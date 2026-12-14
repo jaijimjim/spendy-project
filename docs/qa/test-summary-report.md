@@ -9,6 +9,8 @@
 
 > **อัปเดต 2026-11-23 (Sprint 2 Day 1 ค่ำ — PR #3 verification):** → [§11](#11-sprint-2--pr-3-verification-2026-11-23) (**Pass 135 / Fail 3 / Blocked 8 / Not run 1**, 147 TC) · CI PR #3 ✅ · สลิปจริง raw = redacted = ที่ Dev รายงาน (payee 12/16, ชื่อผู้โอน 0/16, category ใบชัด 6/9, amount 15/16, ยอดผิดแบบเงียบ 0, date 16/16) · QA pass: OMX-051, 053, 054, **028** · ไม่ผ่าน: 049/050a/050b (Layer B template ภาพใหม่ + promote fixture ตาม AC) · OMX-048 รอ merge PR #2 + dispatch
 
+> **อัปเดต 2026-12-14 (PR #3 re-test + หมวดที่ผู้ใช้ยืนยัน):** → [§12](#12-pr-3-re-test-และหมวดที่ผู้ใช้ยืนยัน-2026-12-14) (**Pass 136 / Fail 3 / Blocked 8 / Not run 1**, 148 TC) · CI ✅ · 049 ✅ 050b ✅ · **050a ❌ category สลิปจริง 7/14 < 9/14** (BUG-017/018) · BUG-016 Closed → BUG-019 (Low) · หลักฐาน live ก่อน PR #3: ยอดถูก 1/5 (BUG-011)
+
 ## 1. Recommendation
 
 ### ✅ GO for UAT — **conditional**
@@ -467,3 +469,62 @@ UAT readiness จะประเมินใหม่เมื่อ #1, #2, #4 
 - **PR #2:** ✅ พร้อม merge จากมุม QA (merge ก่อน PR #3 เพื่อให้ post-deploy ตรวจ deploy ของ PR #3 ได้)
 - **PR #3:** ⚠️ **ยังไม่ merge** — parser/UI ผ่านและผลบนสลิปจริง (raw + redacted) ตรงกับที่ Dev รายงานทุก field, ไม่มีชื่อผู้โอนหลุด, CI เขียว · ขาด Layer B template 4 ใบ + promote fixture (049 AC7/AC11, 050a AC7, 050b AC6) → Dev เพิ่ม (gen ได้ด้วย system Chrome) **หรือ** PO waive/ย้าย S3 · 051/053/054 QA pass
 - Bugs ใหม่: **BUG-016 (Low)** เท่านั้น · High ที่ยังไม่แก้หลัง PR #3 = 0
+
+## 12. PR #3 re-test และหมวดที่ผู้ใช้ยืนยัน (2026-12-14)
+
+> Owner: QA · `feat/s2-parser-fixes` @ `b562566` (Dev แก้ตาม §11: `37a77e0` 049 b19/d25 + qaGolden 16 ใบ · `ca79e2c` 050a b20 · `82094ca` 050b b21 · `b562566` BUG-016) + commit QA (fixture หมวดที่ผู้ใช้ยืนยัน) · ยังไม่ merge
+
+### 12.1 CI / regression
+
+| Check | ผล |
+|---|---|
+| CI run `49235497755` (pull_request) + `49235491979` (push) | ✅ ทุก job · E2E 92 passed · benchmark 31 ภาพ: type 100 / amount 96.8 (30/31, b16 = BUG-007) / category 100 / date 100 / time 100 · payee 20/31 (64.5%), CER 0.283 |
+| Local `npm run ci` @ `b562566` | ✅ Vitest 427/427 · build + size 172.8 KB gz |
+| Local e2e (system Chrome, `PW_CHROMIUM_PATH=/usr/bin/google-chrome`) | ✅ mobile + desktop + real-ocr **92 passed / 6 skipped** (เคส BUG-016 skip บน desktop by design) · benchmark ตรงกับ CI · ไม่ commit `benchmark-results.json` จากเครื่อง |
+| Privacy | ภาพใหม่ b19/b20/b21/d25 = สลิปสังเคราะห์ ("สลิปทดสอบสังเคราะห์", ธนาคาร/ชื่อสมมติ) · denylist ชื่อ/เลขจริง 0 match ใน diff |
+
+### 12.2 049 / 050a / 050b ตาม AC ที่ค้างจาก §11
+
+| AC | ผล |
+|---|---|
+| 049 AC7 — arrow template ×2 | ✅ b19 + d25 (rotate/blur/JPEG q45) payee ถูก, `payeeSource = arrow` (assert รายใบใน `layerBRecorded.test.ts`) |
+| 049 AC11 — promote สลิปจริงเข้า Layer A | ✅ `real-redacted-r01…r16` ครบ (open defect เป็น `knownBug` → `it.fails`) |
+| 050a AC7 — restaurant bill "…FOOD" | ✅ b20 → `food`, `payeeExtra = "TESTGRILL FOOD"` (payee ✗ เพราะ OCR "ไก่ข่าง" — AC ไม่บังคับ) |
+| 050b AC6 — marketplace e-wallet | ✅ b21 → `shopping` (Lazada keyword), payee ถูก |
+| Layer B เดิม 27 ใบ | ✅ ไม่เปลี่ยน (type/category/date 100%, amount 26/27) |
+
+### 12.3 หมวดที่ผู้ใช้ยืนยัน (FB-015) → วัด category ใหม่
+
+ผู้ใช้ตอบ UQ7/UQ8: r04 housing · r06 food · r07 other · r09 **food** · r10 **donation** · r11 **other** · r13 **other** · r14 **travel** · r08 payee ว่าง = ผ่าน (ยืนยัน) → `expected.json` + `expected.local.json` ทุกใบ `categoryStatus: clear`
+
+| กลุ่ม | ผล (redacted CI = raw local) |
+|---|---|
+| **หมวดที่มีในแอป (n = 14)** | **7/14 (50%)** ✓ r01, r02 transfer · r03 food · r05, r16 transport · r07, r13 other |
+| ✗ ในกลุ่ม 14 | r04 → other (housing, BUG-018) · r06 → other (food, BUG-018) · r09 → other (food, BUG-018) · **r11 → shopping High (other, BUG-017 — ผิดแบบไม่ highlight)** · r08 → other (transfer, OMX-039) · r12 → other (shopping, OMX-056) · r15 → other (food, re-OCR) |
+| **ต้องรอหมวดใหม่ (OMX-058)** | r10 `donation` (parser ให้ `other` = fallback ที่ดีที่สุดในแอปตอนนี้) · r14 `travel` (parser ให้ `other`) — ไม่นับเป็นถูก/ผิด |
+| Gate 050a AC10c (≥ 60% ของชุดที่ยืนยัน, ปัดขึ้น) | **≥ 9/14 → NOT MET (7/14)** |
+| เทียบเดิม | 23 พ.ย.: ใบชัด 6/9 (r10 นับเป็น `other` ถูก, 7 ใบ pending ไม่นับ) — parser ไม่ได้เปลี่ยน ต่างกันที่ ground truth |
+
+**Ratchet (`realSlips.test.ts`):** แทน `category: 9` / `categoryClear: 6` ด้วย `categoryInApp: 7` (นับเฉพาะ 14 ใบที่หมวดมีในแอป, ตรวจด้วย `EXPENSE_CATEGORIES`) — เป็นการวัดใหม่บน ground truth ใหม่ ไม่ใช่ลดเกณฑ์ · gate 9/14 แสดงในตาราง (`NOT MET`) และ comment ใน test · `qaGolden`: r07/r13 assert `other` (ผ่าน), r04/r06/r09/r11 assert หมวดที่ยืนยัน + `knownBug` BUG-017/018 (`it.fails` → จะแดงเมื่อแก้แล้ว), r14 ไม่ assert
+
+### 12.4 หลักฐานผู้ใช้บนเว็บจริง (Samsung S25 Ultra, build ก่อน PR #3, 14 ธ.ค.)
+
+- **Multi-upload:** เลือก 5 สลิป make พร้อมกันได้ → FB-016 ปิดได้ (PO) · TC-008 มีหลักฐาน Android บางส่วน
+- **ยอดเงินถูก 1/5:** 12,000.00 → ว่าง · 180.00 → **13.00** · 90.00 → **1.00** · 40.00 → **1.00** · 250.00 ✓ · หมวด Other 5/5 → ยืนยัน **BUG-011 บน live** (ก่อนแก้) และสอดคล้องกับ TC-163 เดิม
+- "1.00" ตรงกับรูปแบบ BUG-011 ที่ OMX-053 แก้แล้ว (เลขตัวแรกของบรรทัดขยะใต้ "จำนวน") · **"180.00 → 13.00" อาจเป็นรูปแบบใหม่** · 12,000 → ว่าง อาจเป็น BUG-012 (ยอดแตกบรรทัด)
+- **รอผู้ใช้ส่งรูป 5 ใบ** → QA รัน OCR + `parseSlip` ของ PR #3 (local-only, redaction ตาม README) เพื่อยืนยันว่าแก้แล้ว ก่อนปิด BUG-011 บน live
+
+### 12.5 BUG-016 re-test
+
+ปุ่ม ย่อ/ขยาย 44px ไม่ทับยอดแล้ว (TC-185 + e2e ใหม่ใน `qa.spec.ts`) → **Closed** · แต่คำว่า "รายจ่าย/Expense" ถูก ellipsis จน **กว้าง 0px** ที่ 320px (TH ทุกยอด; EN และ 360/375px เมื่อยอด 7 หลัก) → **BUG-019 (Low)** — ประเภทยังสื่อด้วย "−" สีแดง + ไอคอน และ screen reader ยังอ่านได้
+
+### 12.6 ผลต่อ ticket
+
+| Ticket | QA |
+|---|---|
+| **OMX-049** | ✅ **Pass** — AC1–AC7, AC9–AC11 · AC8 (ผู้ใช้ re-test บนเครื่อง) รอหลัง deploy |
+| **OMX-050a** | ❌ **Fail → progress** — AC1–AC7, AC9 ผ่าน แต่ **AC10c bundle gate 7/14 < 9/14** หลังผู้ใช้ยืนยันหมวด (BUG-017 = rule ผิดแบบ High, BUG-018 = rule ขาด) · ทางออก: แก้ BUG-017 (+1 → 8/14) และอย่างน้อย 1 ใบจาก BUG-018 แบบไม่ overfit, **หรือ** PO ตัดสินเปลี่ยน gate ตาม §8 (QA ไม่ลดเกณฑ์เอง) |
+| **OMX-050b** | ✅ **Pass** — AC1–AC8 (b21 shopping, r05/r16 transport) |
+| 051 / 053 / 054 / 028 | คง QA pass จาก §11 (ไม่มีการเปลี่ยนที่กระทบ) |
+
+⚠️ 049/050a/050b เป็นชุดเดียวกัน (joint dependency) และอยู่ใน PR #3 เดียว → **PR #3 ยังไม่ควร merge จนกว่า 050a ผ่านหรือ PO ตัดสิน**

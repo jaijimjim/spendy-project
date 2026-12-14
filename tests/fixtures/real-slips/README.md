@@ -13,7 +13,7 @@
 | ไฟล์ | Commit? | เนื้อหา |
 |---|---|---|
 | `redacted/rNN.txt` | ✅ | OCR text ดิบที่ **ปิดข้อมูลส่วนบุคคลแล้ว** (คง OCR noise ทุกตัว) |
-| `expected.json` | ✅ | ground truth ต่อใบ (ชื่อบุคคลเป็นชื่อสมมติชุดเดียวกับ `redacted/`) · `categoryStatus: "pending"` = หมวดที่ยังรอผู้ใช้ยืนยันผ่าน PO · `payeeAlt` = รูปแบบที่ OCR อ่านได้ซึ่งยอมรับว่าถูก |
+| `expected.json` | ✅ | ground truth ต่อใบ (ชื่อบุคคลเป็นชื่อสมมติชุดเดียวกับ `redacted/`) · `categoryStatus` = `clear` ทุกใบ (ผู้ใช้ยืนยันหมวด 14 ธ.ค. 69, FB-015) · `donation` (r10) และ `travel` (r14) ยังไม่มีในแอป (OMX-058) → `realSlips.test.ts` รายงานแยก ไม่นับใน accuracy หมวดที่มีในแอป · `payeeAlt` = รูปแบบที่ OCR อ่านได้ซึ่งยอมรับว่าถูก |
 | `images/` | ⛔ git-ignored | รูปสลิปจริง `r01.jpg … r16.jpg` — **ห้าม commit, ห้าม `git add -f`** |
 | `ocr-raw.local.json` | ⛔ git-ignored | OCR ก่อน redaction (มีชื่อจริง) — key `s01.png … s16.png` = r01 … r16 |
 | `expected.local.json` | ⛔ git-ignored | ground truth ที่มีชื่อจริง |

@@ -481,13 +481,13 @@ export const QA_FIXTURES: QaFixture[] = [
     today: REAL_TODAY,
     expected: {
       type: 'expense',
-      // category pending UQ7 (air-con cleaning) — not asserted, rules not tuned to it
+      category: 'housing', // user-confirmed 14 ธ.ค. 69 (FB-015)
       amountSatang: 120000,
       date: '2026-11-18',
       time: '14:01',
       payee: 'ฮิปโป เซอร์วิส เซ็นเตอร์',
     },
-    knownBug: [],
+    knownBug: ['BUG-018 user-confirmed housing (air-con cleaning) — no rule, parser gives other'],
   },
   {
     id: 'real-redacted-r05',
@@ -523,7 +523,7 @@ export const QA_FIXTURES: QaFixture[] = [
     today: REAL_TODAY,
     expected: {
       type: 'expense',
-      category: 'other',
+      category: 'other', // user: `donation` — not in the app yet (OMX-058); `other` = in-app fallback
       amountSatang: 3000,
       date: '2026-11-12',
       time: '17:06',
@@ -531,20 +531,24 @@ export const QA_FIXTURES: QaFixture[] = [
     },
     knownBug: [],
   },
-  // ---- OMX-049 AC11: every other real slip (REDACTED text). Category omitted = pending UQ7;
-  //      payee omitted = OCR misreads the name (not a parser pick). knownBug = open defect. ----
+  // ---- OMX-049 AC11: every other real slip (REDACTED text).
+  //      Categories user-confirmed 14 ธ.ค. 69 (r14 travel = not in app). payee omitted = OCR misreads
+  //      the name (not a parser pick). knownBug = open defect. ----
   {
     id: 'real-redacted-r06',
     text: realR06,
     today: REAL_TODAY,
     expected: {
       type: 'expense',
+      category: 'food', // user-confirmed 14 ธ.ค. 69 (FB-015)
       amountSatang: 5000,
       date: '2026-11-19',
       time: '12:50',
       payee: 'TrueMoney Shop (นัวสะเด็ด)',
     },
-    knownBug: [],
+    knownBug: [
+      'BUG-018 user-confirmed food (TrueMoney Shop ร้านอาหาร) — no rule, parser gives other',
+    ],
   },
   {
     id: 'real-redacted-r07',
@@ -552,6 +556,7 @@ export const QA_FIXTURES: QaFixture[] = [
     today: REAL_TODAY,
     expected: {
       type: 'expense',
+      category: 'other', // user-confirmed 14 ธ.ค. 69 (FB-015)
       amountSatang: 14000,
       date: '2026-11-19',
       time: '12:57',
@@ -581,11 +586,12 @@ export const QA_FIXTURES: QaFixture[] = [
     today: REAL_TODAY,
     expected: {
       type: 'expense',
+      category: 'food', // user-confirmed 14 ธ.ค. 69 (FB-015)
       amountSatang: 22500,
       date: '2026-11-12',
       time: '16:37',
     },
-    knownBug: [],
+    knownBug: ['BUG-018 user-confirmed food (มณี SHOP) — no rule, parser gives other'],
   },
   {
     id: 'real-redacted-r11',
@@ -593,12 +599,13 @@ export const QA_FIXTURES: QaFixture[] = [
     today: REAL_TODAY,
     expected: {
       type: 'expense',
+      category: 'other', // user-confirmed 14 ธ.ค. 69 (FB-015)
       amountSatang: 3000,
       date: '2026-11-07',
       time: '16:24',
       payee: 'KSHER_SIAM PARAGON ONLINE',
     },
-    knownBug: [],
+    knownBug: ['BUG-017 user-confirmed other — parser gives shopping (false positive)'],
   },
   {
     id: 'real-redacted-r12',
@@ -620,6 +627,7 @@ export const QA_FIXTURES: QaFixture[] = [
     today: REAL_TODAY,
     expected: {
       type: 'expense',
+      category: 'other', // user-confirmed 14 ธ.ค. 69 (FB-015)
       amountSatang: 10000,
       date: '2026-11-05',
       time: '12:41',
@@ -633,6 +641,7 @@ export const QA_FIXTURES: QaFixture[] = [
     today: REAL_TODAY,
     expected: {
       type: 'expense',
+      // category: user-confirmed `travel` — not an app category yet (OMX-058) → not asserted
       amountSatang: 32100,
       date: '2026-11-03',
       time: '23:04',

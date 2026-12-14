@@ -12,6 +12,7 @@
  */
 import { parseSlip, type ParsedSlip } from './parseSlip';
 import { normalizePayee } from './parties';
+import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '../types';
 import expectedFile from '../../../tests/fixtures/real-slips/expected.json';
 
 interface ExpectedSlip {
@@ -57,12 +58,21 @@ const BASELINE = {
   /** OMX-049: 11 exact + r08 empty (own account, AC10) */
   payee: 12,
   /**
-   * OMX-049: r01, r02 → transfer (BUG-014); OMX-050a: r03 food, r10 other; OMX-050b: r05, r16
-   * transport (+ pending r07/r09/r11). Clear 6/9 = bundle gate (050a AC10c).
+   * Category ground truth confirmed by the user 14 ธ.ค. 69 (UQ7/UQ8, FB-015) — every slip is
+   * `clear` now. Counted only on the 14 slips whose category exists in the app; r10 `donation`
+   * and r14 `travel` wait for OMX-058 and are reported separately (never counted as correct).
+   * Measured on this parser: r01, r02 transfer · r03 food · r05, r16 transport · r07, r13 other.
+   * This is a re-measure against new ground truth, not a lowered bar: the old `categoryClear 6/9`
+   * counted r10 (now `donation`) and excluded the 7 pending slips.
+   * ⚠️ 050a AC10c bundle gate = ≥ 60% of the confirmed set = ≥ 9/14 → NOT MET (7/14).
+   * Open: BUG-017 (r11 → shopping, user: other) · BUG-018 (r04 housing, r06/r09 food → other)
+   * · r08 OMX-039 · r12 OMX-056 · r15 re-OCR.
    */
-  category: 9,
-  categoryClear: 6,
+  categoryInApp: 7,
 } as const;
+/** 050a AC10c: ≥ 60% of the confirmed in-app set, rounded up — reported, tracked by QA (not a ratchet). */
+const CATEGORY_GATE_PCT = 0.6;
+const APP_CATEGORIES = new Set<string>([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES]);
 
 const textOf = (id: string): string => {
   const t = REDACTED[`/tests/fixtures/real-slips/redacted/${id}.txt`];
@@ -99,6 +109,7 @@ interface Row {
   payeeIsSender: boolean;
   category: boolean;
   categoryStatus: string;
+  inApp: boolean;
   got: string;
 }
 
@@ -115,6 +126,7 @@ function score(e: ExpectedSlip, r: ParsedSlip): Row {
     payeeIsSender: SENDER_NAME.test(r.payee ?? ''),
     category: r.categoryId === e.category,
     categoryStatus: e.categoryStatus,
+    inApp: APP_CATEGORIES.has(e.category),
     got: `${r.amountSatang ?? '∅'} · ${r.flags.noDate ? 'today' : r.date} · ${r.categoryId} · ${r.payee ?? '∅'}`,
   };
 }
@@ -140,11 +152,12 @@ describe('OMX-042 real slips (Layer C, redacted OCR text, n = 16)', () => {
         date: mark(x.date),
         time: mark(x.time),
         payee: mark(x.payee),
-        category: `${mark(x.category)}${x.categoryStatus === 'pending' ? ' (pending)' : ''}`,
+        category: `${mark(x.category)}${x.inApp ? '' : ' (not in app)'}`,
         got: x.got,
       })),
     );
-    const clear = rows.filter((x) => x.categoryStatus === 'clear');
+    const inApp = rows.filter((x) => x.inApp);
+    const gate = Math.ceil(inApp.length * CATEGORY_GATE_PCT);
     const fields = {
       type: count(rows, 'type'),
       amount: count(rows, 'amount'),
@@ -152,8 +165,7 @@ describe('OMX-042 real slips (Layer C, redacted OCR text, n = 16)', () => {
       date: count(rows, 'date'),
       time: count(rows, 'time'),
       payee: count(rows, 'payee'),
-      category: count(rows, 'category'),
-      categoryClear: count(clear, 'category'),
+      categoryInApp: count(inApp, 'category'),
     };
     console.table({
       type: pct(fields.type, 16),
@@ -162,8 +174,13 @@ describe('OMX-042 real slips (Layer C, redacted OCR text, n = 16)', () => {
       date: pct(fields.date, 16),
       time: pct(fields.time, 16),
       payee: pct(fields.payee, 16),
-      'category (all, vs proposed)': pct(fields.category, 16),
-      'category (clear only)': pct(fields.categoryClear, clear.length),
+      'category (in app, user-confirmed)': pct(fields.categoryInApp, inApp.length),
+      [`050a AC10c gate ≥ ${gate}/${inApp.length}`]:
+        fields.categoryInApp >= gate ? 'met' : 'NOT MET',
+      'category not in app yet (OMX-058)': rows
+        .filter((x) => !x.inApp)
+        .map((x) => x.id)
+        .join(', '),
     });
     const apps = [...new Set(rows.map((x) => x.app))];
     console.table(
@@ -193,8 +210,8 @@ describe('OMX-042 real slips (Layer C, redacted OCR text, n = 16)', () => {
     expect(fields.date).toBeGreaterThanOrEqual(BASELINE.date);
     expect(fields.time).toBeGreaterThanOrEqual(BASELINE.time);
     expect(fields.payee).toBeGreaterThanOrEqual(BASELINE.payee);
-    expect(fields.category).toBeGreaterThanOrEqual(BASELINE.category);
-    expect(fields.categoryClear).toBeGreaterThanOrEqual(BASELINE.categoryClear);
+    expect(inApp).toHaveLength(14);
+    expect(fields.categoryInApp).toBeGreaterThanOrEqual(BASELINE.categoryInApp);
     // OMX-049 AC10: the sender's name is never returned as payee.
     expect(rows.filter((x) => x.payeeIsSender).map((x) => x.id)).toEqual([]);
   });

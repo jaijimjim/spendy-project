@@ -1,6 +1,6 @@
 # Bug Report — Omnitrix Money MVP_0001 (Sprint 1)
 
-> Owner: QA · อัปเดตล่าสุด 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
+> Owner: QA · อัปเดตล่าสุด 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
 > *(ก่อนหน้า: 2026-11-23 Sprint 2 Day 0 — BUG-009/010 จาก FB-011, impediment B3, O6 · Build เดิม local `main` + `vite preview` (Chromium 1243) · CI run `43827185503`)*
 > Severity ตาม grooming §2.3 — **Critical** data loss/leak/XSS · **High** flow หลักใช้ไม่ได้/ยอดรวมผิด · **Medium** extraction ผิดบางรูปแบบ, UI ผิดบางขนาดจอ, AC ไม่ครบแต่มี workaround · **Low** cosmetic
 > Regression: ทุก bug มี automated test — ตัวที่ยัง Open รันเป็น `test.fail()` / `it.fails` (CI เขียว, จะแดงเมื่อแก้แล้ว → ลบ marker)
@@ -19,14 +19,19 @@
 | BUG-008 | Low | OMX-015 / 025 | Placeholder ช่องค้นหา EN ถูกตัดที่ 375px ("…or amour") | **Closed** (Dev `1852bed`) — QA re-test Pass 2026-11-13 | Dev |
 | BUG-009 | High | OMX-009 / 010 → **OMX-049** | สลิป KBank / K PLUS: ชื่อผู้รับอยู่ใต้ลูกศร "↓" ไม่มีป้าย "ไปยัง/ถึง" → payee ว่าง (0/3) | **Fixed in PR #3, verified locally; re-verify on live after deploy** (OMX-049, `10e2593`) — payee real n = 16: 0 → **12/16**, ชื่อผู้โอน 0/16 · เหลือ r05/r09/r15/r16 = OCR เพี้ยนในชื่อร้าน (S3) | Dev |
 | BUG-010 | High | OMX-010 → **OMX-050a/b** | Category ผิดบนสลิปจริง: "จ่ายบิล" ชนะชื่อร้าน/biller อาหาร (→ Bills) และ "บลูเพย-ลาชาดาเพย" → Other (1/3 ถูก) · *scope update Day 1:* n = 16 → หมวดถูก **0/9** ใบที่หมวดชัดเจน | **Fixed in PR #3, verified locally; re-verify on live after deploy** (OMX-050a `874e141` + 050b `a9625c5`) — category ใบชัด 0 → **6/9**, K PLUS จ่ายบิล → bills 4/4 → 0/4 · เหลือ r15 (ชื่อร้าน OCR เพี้ยน) | Dev |
-| BUG-011 | High | OMX-007 | ยอดเงิน **ผิดแบบไม่ว่าง** (1.00 แทน 1,200.00 / 200.00) เมื่อบรรทัดถัดจาก "จำนวน" เป็นขยะที่มีตัวเลข หรือ "บาท" ถูก OCR เป็น "vn"/แยกบรรทัด (make 2/9) | **Fixed in PR #3, verified locally; re-verify on live after deploy** (OMX-053, `aaa662b`) — ยอดผิดแบบเงียบ 2 → **0/16**, amount 13 → 15/16 | Dev |
+| BUG-011 | High | OMX-007 | ยอดเงิน **ผิดแบบไม่ว่าง** (1.00 แทน 1,200.00 / 200.00) เมื่อบรรทัดถัดจาก "จำนวน" เป็นขยะที่มีตัวเลข หรือ "บาท" ถูก OCR เป็น "vn"/แยกบรรทัด (make 2/9) | **Fixed in PR #3, verified locally; re-verify on live after deploy** (OMX-053, `aaa662b`) — ยอดผิดแบบเงียบ 2 → **0/16**, amount 13 → 15/16 · **หลักฐาน live ก่อนแก้ (2026-12-14, ผู้ใช้ S25 Ultra):** make 5 ใบ ยอดถูก 1/5 (180.00 → 13.00, 90.00 → 1.00, 40.00 → 1.00, 12,000.00 → ว่าง) — รอรูป 5 ใบเพื่อยืนยันกับ parser ใหม่ (180 → 13 อาจเป็นรูปแบบใหม่) | Dev |
 | BUG-012 | Low | OMX-007 | ยอดเงินถูก OCR แตกเป็นหลายบรรทัด ("21" / "3 .00 บาท") → amount ว่าง (1/16) | **Open → PO** | Dev |
 | BUG-013 | Medium | OMX-008 | เดือน "พ.ย." ถูก OCR เป็น "w.g." (ละติน) → วันที่ตกเป็นวันนี้ (make 3/9) | **Fixed in PR #3, verified locally; re-verify on live after deploy** (OMX-054, `9bfbf68`) — date 13 → **16/16** | Dev |
 | BUG-014 | ~~Medium~~ **Low** | OMX-010 | Category keyword/rule gaps นอก scope 050a/b: Rabbit top-up → Other, โอนให้บุคคล/บัญชีตัวเองไม่ได้ `transfer` เพราะไม่มี payee, memo "ค่า…" ไม่ถูกใช้ | **Partially fixed in PR #3, verified locally; re-verify on live after deploy** — ✓ r01/r02 → transfer (049) · ✓ r05/r16 Rabbit → transport (050b) · ✗ r08 โอนเข้าบัญชีตัวเอง (→ OMX-039) · ✗ r12 memo (→ OMX-056/BUG-015) → **Medium → Low** | Dev |
 | BUG-015 | Low | OMX-006 / 009 | Secondary fields บนสลิปจริง: memo ของ make ไม่ถูกอ่าน (ไม่มี label) และ disclaimer "หมายเหตุ:" ถูกอ่านเป็น memo · bank = null บน make 6/9 + Krungthai · type confidence Low 5/16 | **Open → PO** | Dev |
-| BUG-016 | Low | OMX-012a / 025 | Review card ที่ 320px: ปุ่ม X (ปิด/ยุบการ์ด) มุมขวาบนทับคำว่า "รายจ่าย" ข้างยอดเงิน | **Fixed (Dev, branch `feat/s2-parser-fixes`) — รอ QA re-test** · root cause: `.summary > * { min-width: 0 }` ทำให้ปุ่ม 44px ถูกบีบ ไอคอนล้นทับคำ · แก้: ปุ่ม `flex: none`, คำ "รายจ่าย" ตัดด้วย ellipsis · e2e `qa.spec.ts` BUG-016 (mobile) | Dev |
+| BUG-016 | Low | OMX-012a / 025 | Review card ที่ 320px: ปุ่ม X (ปิด/ยุบการ์ด) มุมขวาบนทับคำว่า "รายจ่าย" ข้างยอดเงิน | **Closed** — Dev `b562566`, QA re-test 2026-12-14: ปุ่ม 44px ไม่ทับยอด/ข้อความแล้ว (TC-185, `qa.spec.ts` BUG-016) · ผลข้างเคียง: คำบอกประเภทถูกตัดจนหาย → **BUG-019** | Dev |
+| BUG-017 | Medium | OMX-010 / 050a | ชื่อห้าง "Siam Paragon" → `shopping` แบบ **High** (ไม่ highlight) แต่ผู้ใช้ยืนยันว่า r11 (KSHER_SIAM PARAGON ONLINE, 30 บาท) = `other` | **Open → PO/Dev** | Dev |
+| BUG-018 | Low | OMX-010 | หมวดที่ผู้ใช้ยืนยันแต่ไม่มี rule: r04 ล้างแอร์ → `housing`, r06 TrueMoney Shop (นัวสะเด็ด) → `food`, r09 มณี SHOP (โจนมุมตึก) → `food` — parser ให้ `other` (Low confidence → highlight ให้แก้) | **Open → PO** (ระวัง overfit ชื่อร้าน) | Dev |
+| BUG-019 | Low | OMX-012a / 025 | Review card: คำบอกประเภท "รายจ่าย/Expense" ถูก ellipsis จนกว้าง 0px ที่ 320px (และ 360/375px เมื่อยอด 7 หลัก) หลังแก้ BUG-016 | **Open → Designer/Dev** | Dev |
 
-**Totals (2026-11-23, Sprint 2 Day 1 ค่ำ — PR #3 verification):** 16 bugs · Critical 0 · High 4 (BUG-002 Fixed ตั้งแต่ S1 · 009/010/011 Fixed in PR #3) · Medium 6 · Low 6 · **Closed 7** · **Fixed in PR #3 — verified locally, รอ re-verify บน live 4: BUG-009, 010, 011 (High), BUG-013 (Medium)** · **Partially fixed 1: BUG-014 (Medium → Low)** · **Open 4: BUG-007, 012, 015, 016 (Low)** · ⚠️ **High ที่ยังไม่แก้ = 0** หลัง PR #3 merge + deploy (DoD #6) — ปิดเป็น Closed เมื่อ re-verify บน Pages ผ่าน (`realSlips.test.ts` ใน CI + live smoke) · BUG-012 → OMX-055 (S3), BUG-015 → OMX-056
+**Totals (2026-12-14 — PR #3 re-test):** 19 bugs · Critical 0 · High 4 (BUG-002 Fixed S1 · 009/010/011 Fixed in PR #3, verified locally — re-verify on live) · Medium 7 · Low 8 · **Closed 8** (+BUG-016) · Fixed in PR #3 รอ live 4 (009, 010, 011, 013) · Partially fixed 1 (014) · **Open 6: BUG-017 (Medium) · BUG-007, 012, 015, 018, 019 (Low)** · ⚠️ BUG-017/018 ทำให้ category สลิปจริง (หมวดที่ผู้ใช้ยืนยัน, มีในแอป) = 7/14 < 60% (050a AC10c) · หมวดใหม่ donation/travel = feature (OMX-058) ไม่ใช่ bug
+
+> *Totals 2026-11-23 ค่ำ:* 16 bugs · Critical 0 · High 4 (BUG-002 Fixed ตั้งแต่ S1 · 009/010/011 Fixed in PR #3) · Medium 6 · Low 6 · **Closed 7** · **Fixed in PR #3 — verified locally, รอ re-verify บน live 4: BUG-009, 010, 011 (High), BUG-013 (Medium)** · **Partially fixed 1: BUG-014 (Medium → Low)** · **Open 4: BUG-007, 012, 015, 016 (Low)** · ⚠️ **High ที่ยังไม่แก้ = 0** หลัง PR #3 merge + deploy (DoD #6) — ปิดเป็น Closed เมื่อ re-verify บน Pages ผ่าน (`realSlips.test.ts` ใน CI + live smoke) · BUG-012 → OMX-055 (S3), BUG-015 → OMX-056
 
 > *Totals Day 1 (ก่อน PR #3):* 15 bugs · Critical 0 · **High 4** · Medium 7 · Low 4 · **Closed 7** · **Open 8: BUG-009, 010, 011 (High) · BUG-013, 014 (Medium) · BUG-007, 012, 015 (Low)** · ⚠️ **3 High open** — ทั้งหมดพบจากสลิปจริง (OMX-042 Layer C, n = 16) ไม่ใช่ regression ของ build: Layer A/B synthetic ยัง 100% · BUG-011 … 015 **ยังไม่มี OMX ticket** — PO ตัดสินว่าจะเพิ่ม OMX ใหม่หรือรวมเข้า 049/050a/050b (ข้อเสนอ QA ดู [`test-summary-report.md` §9.6](test-summary-report.md#96-ข้อเสนอต่อ-po--ticket-และคำถามถึงผู้ใช้))
 >
@@ -188,11 +193,28 @@
 - **Suggestion:** memo make = บรรทัดสุดท้ายหลัง "รหัสธุรกรรม/เลขที่รายการ" ที่เป็นข้อความไทยล้วน (ตัด junk โลโก้ `ก  A`) · ตัด `หมายเหตุ: ธนาคาร…` ออกจาก memo · bank: "make" / "by KBank" → `kplus`, "กรงไทย" → `ktb` · "เติมเงินสำเร็จ" → expense rule strong
 
 ## BUG-016 — Review card at 320px: close button overlaps the type label
-- **Severity:** Low (cosmetic; ปุ่มยังกดได้ ข้อความยังอ่านได้บางส่วน) · **Story:** OMX-012a / OMX-025 · **Found by:** QA ad-hoc 320px (TC-174, PR #3 verification) · **Status:** Open → backlog
+- **Severity:** Low (cosmetic; ปุ่มยังกดได้ ข้อความยังอ่านได้บางส่วน) · **Story:** OMX-012a / OMX-025 · **Found by:** QA ad-hoc 320px (TC-174, PR #3 verification) · **Status:** ~~Open~~ → **Closed 2026-12-14** (Dev `b562566`: `.summary > .expandBtn { flex: none }`; QA re-test TC-185 Pass — ผลข้างเคียงแยกเป็น BUG-019)
 - **Steps:** viewport 320×700, TH, fake OCR 2 ใบ → Review → ดูหัวการ์ด
 - **Actual:** ปุ่ม X มุมขวาบนของการ์ดวางทับคำว่า "รายจ่าย" ที่อยู่ข้าง "−100.00" · ชื่อหมวดในหัวการ์ดถูกตัด ("ค่าบิลและสาธารเ…") ซึ่งยอมรับได้
 - **Expected:** ปุ่มกับข้อความไม่ทับกันที่ 320px (OMX-025 AC1 ดู overflow แนวนอนเท่านั้น จึงไม่จับเคสนี้ — `scrollWidth` = 320)
 - **Note:** ไม่ได้เทียบกับ `main` — น่าจะมีอยู่ก่อน PR #3 (PR นี้เพิ่มเฉพาะบรรทัด payee ใต้วันที่ ไม่ได้แก้หัวการ์ด) · หลักฐาน: screenshot local `/tmp/qa/d1d2-th.png` (ไม่ commit)
+
+## BUG-017 — Mall name "Siam Paragon" forces `shopping` with High confidence
+- **Severity:** Medium (หมวดผิด**แบบไม่ highlight** — confidence High ⇒ การ์ดไม่ถูกนับเป็น "ควรตรวจ" ผู้ใช้อาจบันทึกโดยไม่เห็น) · **Story:** OMX-010 (rule Sprint 1) / bundle gate 050a AC10c · **Found by:** QA 2026-12-14 หลังผู้ใช้ยืนยันหมวด (FB-015) · **Status:** Open → PO/Dev
+- **Fixture:** `tests/fixtures/real-slips/redacted/r11.txt` (make, payee "KSHER_SIAM PARAGON ONLINE", 30.00 บาท) · `qaGolden` `real-redacted-r11` (knownBug)
+- **Actual:** `categoryResult = { category: 'shopping', confidence: 'high', field: 'payee', keyword: 'Siam Paragon' }` · **Expected (ผู้ใช้):** `other`
+- **Root cause:** keyword ชื่อห้าง (`Siam Paragon` ใน `shopping`) ถือเป็น merchant แบบ strong แต่ห้างมีทั้งร้านอาหาร ที่จอดรถ ฯลฯ — ยอด 30 บาทจาก gateway "KSHER … ONLINE" ไม่ใช่การช้อปปิ้ง
+- **Suggestion:** ชื่อห้าง/ศูนย์การค้า → tier "venue" ที่ให้ **Medium** (highlight D2) แทน High หรือให้แพ้ keyword ร้านที่เจาะจงกว่า · เพิ่ม negative fixture
+
+## BUG-018 — User-confirmed categories with no rule (r04, r06, r09)
+- **Severity:** Low (parser ให้ `other` แบบ Low/Medium → Review highlight ให้แก้ ไม่ใช่ผิดแบบเงียบ) · **Story:** OMX-010 · **Found by:** QA 2026-12-14 (FB-015) · **Status:** Open → PO
+- **Cases:** r04 "ฮิปโป เซอร์วิส เซ็นเตอร์" (ล้างแอร์) → ผู้ใช้ `housing` · r06 "TrueMoney Shop (นัวสะเด็ด)" → `food` · r09 "SCB มณี SHOP (โจนมุมตึก)" → `food` · ได้ `other` ทั้ง 3
+- **Note:** ชื่อร้านไม่มีคำบอกประเภท — การเพิ่ม keyword ชื่อร้านเฉพาะ = overfit · ทางที่ยั่งยืนกว่า: จำหมวดที่ผู้ใช้แก้ต่อ payee (merchant memory) หรือคำทั่วไป เช่น "แอร์/ล้างแอร์/ซ่อม" → housing · PO ตัดสิน scope (S3)
+
+## BUG-019 — Review card: type word truncated to nothing at 320px
+- **Severity:** Low (ประเภทยังสื่อด้วยเครื่องหมาย "−" สีแดง + ไอคอนลูกศร และ toggle ประเภทในการ์ดที่ขยาย; ข้อความยังอยู่ใน DOM ให้ screen reader) · **Story:** OMX-012a / OMX-025 (WCAG 1.4.10 Reflow — ข้อมูลที่มองเห็นหายที่ 320px) · **Found by:** QA re-test BUG-016 (2026-12-14) · **Status:** Open → Designer/Dev
+- **Measured:** `.typeWord` กว้าง **0px** (scrollWidth 46) ที่ 320px TH ทั้งยอด 100.00 และ 1,234,567.89 · EN 320px ยอด 100.00 เหลือ 9px · ที่ 360/375px ยอด 7 หลัก = 0px
+- **Suggestion:** ให้คำบอกประเภทขึ้นบรรทัดใหม่ใต้ยอด (wrap) แทน ellipsis หรือย่อเป็น badge สั้น
 
 ## QA verification of PR #3 (2026-11-23, Sprint 2 Day 1 ค่ำ)
 

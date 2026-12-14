@@ -1,5 +1,5 @@
 {
-  "$comment": "OMX-042 ground truth for redacted/rNN.txt. Person names and ids are FAKE (see README.md). Category status \"pending\" = waiting for user confirmation via PO.",
+  "$comment": "OMX-042 ground truth for redacted/rNN.txt. Person names and ids are FAKE (see README.md). Categories confirmed by the user 14 ธ.ค. 69 (UQ7/UQ8, FB-015): all categoryStatus = clear. r10 'donation' and r14 'travel' are NOT app categories yet (OMX-058) — reported separately, not counted as in-app accuracy.",
   "today": "2026-11-23",
   "slips": [
     {
@@ -59,7 +59,7 @@
       "payeeAlt": [],
       "memo": "ล้างแอร์",
       "category": "housing",
-      "categoryStatus": "pending",
+      "categoryStatus": "clear",
       "note": "air-con cleaning: housing? (confirm with user)"
     },
     {
@@ -89,7 +89,7 @@
       "payeeAlt": [],
       "memo": null,
       "category": "food",
-      "categoryStatus": "pending",
+      "categoryStatus": "clear",
       "note": "TrueMoney Shop merchant \"นัวสะเด็ด\" = food? (confirm)"
     },
     {
@@ -104,7 +104,7 @@
       "payeeAlt": ["1โโธ(นาง วันวิสา sampong)"],
       "memo": null,
       "category": "other",
-      "categoryStatus": "pending",
+      "categoryStatus": "clear",
       "note": "QR payment to a person-named merchant: what was bought? (confirm)"
     },
     {
@@ -133,8 +133,8 @@
       "payee": "SCB มณี SHOP (โจนมุมตึก)",
       "payeeAlt": [],
       "memo": null,
-      "category": "other",
-      "categoryStatus": "pending",
+      "category": "food",
+      "categoryStatus": "clear",
       "note": "SCB มณี SHOP merchant \"โจนมุมตึก\": what kind of shop? (confirm)"
     },
     {
@@ -148,7 +148,7 @@
       "payee": "ถุงเงิน เติมบุญ (วัดกลางเกร็ด)",
       "payeeAlt": [],
       "memo": null,
-      "category": "other",
+      "category": "donation",
       "categoryStatus": "clear",
       "note": "temple donation — no donation category in MVP"
     },
@@ -163,8 +163,8 @@
       "payee": "KSHER_SIAM PARAGON ONLINE",
       "payeeAlt": [],
       "memo": null,
-      "category": "shopping",
-      "categoryStatus": "pending",
+      "category": "other",
+      "categoryStatus": "clear",
       "note": "Siam Paragon online payment = shopping? (confirm)"
     },
     {
@@ -193,8 +193,8 @@
       "payee": "เติมเงิน G-Wallet (G-WALLET)",
       "payeeAlt": ["เติมเงิน G-Wallet"],
       "memo": null,
-      "category": "transfer",
-      "categoryStatus": "pending",
+      "category": "other",
+      "categoryStatus": "clear",
       "note": "G-Wallet (เป๋าตัง) top-up = transfer? (confirm)"
     },
     {
@@ -208,8 +208,8 @@
       "payee": "วิสาหกิจชุมชนท่องเที่ยว",
       "payeeAlt": [],
       "memo": "โกรกอีดก",
-      "category": "entertainment",
-      "categoryStatus": "pending",
+      "category": "travel",
+      "categoryStatus": "clear",
       "note": "community tourism enterprise, memo \"โกรกอีดก\" = entertainment/travel? (confirm)"
     },
     {
