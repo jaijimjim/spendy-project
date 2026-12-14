@@ -1,6 +1,7 @@
 # 01 — Product Backlog: Spendy Money (MVP_0001) — เดิมชื่อ Omnitrix Money
 
-> Owner: PO/PM · Last updated: 2026-11-23 (Sprint 2 Day 1 — scope change) · Version: v8
+> Owner: PO/PM · Last updated: 2026-12-14 (Sprint 2 — resume หลังหยุด 23 พ.ย.) · Version: v9
+> **v9 (2026-12-14):** ผู้ใช้ตอบ UQ7/UQ8 (FB-015 Closed) → หมวดใหม่ "บริจาค / Donation" (r10) + "ท่องเที่ยว / Travel" (r14) = **OMX-058** (3, Should, **S3 candidate** — Sprint 2 เต็ม 29) · gate category Sprint 2 ขยายเป็น **≥ 9/14** ใบที่หมวดชัด (050a AC10c) · r08 payee ว่าง = ผู้ใช้ยืนยัน (049 AC10) · FB-016 Closed (S25 Ultra อัปโหลดหลายรูปได้) · FB-017 (live ยอดผิด 4/5 สลิป make) → merge เข้า 053/050a/050b ใน PR #3
 > **v8 (2026-11-23, Sprint 2 Day 1 บ่าย — scope change หลัง OMX-042 n = 16):** UQ4 ปิด — สลิปจริง 16 ใบ (make 9 · K PLUS 6 · Krungthai 1) เก็บ local-only/git-ignored, commit เฉพาะ redacted OCR text (`tests/fixtures/real-slips`) · **OMX-042 → Done** (PO accept; bank mix + AC4 → OMX-057) · triage BUG-011…015 (FB-014): ใหม่ **OMX-053** amount robustness (2, High, S2) · **OMX-054** month `w.g.` (1, S2) · OMX-055 spike amount split (2, S3) · OMX-056 secondary fields (3, S3) · OMX-057 real-slip round 2 (2, S3) · re-estimate **049 3→5** (ทุกแอป), **050b 2→3** (+Rabbit/transport), **048 2→3** (`post-deploy.yml`) · 040/045/046 → S3 · AC บนสลิปจริงของ 049/050a/050b/053/054 วัดด้วย `realSlips.test.ts` (gate: payee ≥ 12/16, category ใบชัด ≥ 60%, amount ยอดผิด 0, date 16/16) · 039 + AC5 (โอนเข้าบัญชีตัวเอง) · commit **26 → 29** · ดู `sprints/sprint-2/02-sprint-planning.md` §9
 > **v7 (2026-11-23, Sprint 2 Planning):** **B3 ปิดแล้ว** — repo public `spendy-project`, Pages Source = GitHub Actions, run `45208481550` (commit `6ebe779`) เขียวทุก job รวม Deploy · live https://jaijimjim.github.io/spendy-project/ · Sprint 2 commit **26 pts** (Sprint = `S2`): 052, 028, 048, 051, 049, 050a, 050b, 043, 042, 029, 040, 045, 046 · stretch `S2-stretch` = 003a/003b, 041 (B2, UQ3 ยังไม่ยืนยัน) · 044 conditional · DoR ของ 049/050a/050b = ✓ ภายใต้สมมติฐาน **UQ1 = synthetic OCR text** · URL ใน AC ของ 028/048 เปลี่ยนเป็น `spendy-project` · ดู `sprints/sprint-2/02-sprint-planning.md`
 > **v6 (2026-11-23):** FB-013 → **OMX-052** rename เป็น Spendy Money + repo `spendy-project` (public) · 1 pt · Done ในโค้ด รอ deploy · ปลด B3 ได้เมื่อผู้ใช้ตั้ง Pages Source = GitHub Actions
@@ -153,6 +154,8 @@
 | OMX-055 | E2 | Spike: re-OCR amount crop when the amount is split across lines (BUG-012) *(new v8)* | Could | 2 | New | S3 candidate |
 | OMX-056 | E2 | Secondary fields on real slips: make memo, bank disclaimer, bank id, "เติมเงิน" type rule (BUG-015, BUG-014 r12) *(new v8)* | Should | 3 | New | S3 candidate |
 | OMX-057 | E2 | Real-slip measurement round 2: bank mix + UAT correction rate (split from 042) *(new v8)* | Should | 2 | New (needs UQ10 slips) | S3 candidate |
+| OMX-058 | E2 | New expense categories: บริจาค / Donation + ท่องเที่ยว / Travel (taxonomy v2) *(new v9, FB-015)* | Should | 3 | New — needs Designer icon/colour + copy | S3 candidate |
+| OMX-059 | E7 | UI refresh ด้วย Impeccable skill (audit → critique → polish) *(new, คำขอผู้ใช้ 14 ธ.ค.)* | Should | 5 | New — Designer | S3 candidate |
 
 ¹ ต้องมี Google OAuth Client ID + consent screen test users (action A3, owner PO) ก่อนทดสอบกับ Google จริง; dev ทำงานกับ wrapper ที่ mock ได้ระหว่างรอ
 ² ต้องได้ push access + เปิด Pages source = GitHub Actions จาก repo owner (action A4) · *(v4)* push/CI ผ่านแล้ว (CI เขียวบน GitHub) เหลือ **B3** = เปิด Pages ซึ่ง repo private บน GitHub Free ทำไม่ได้ → ต้องเปลี่ยน repo เป็น public หรือใช้ plan ที่รองรับ Pages สำหรับ private repo (FB-012) · *(v7)* **B3 ปิดแล้ว 23 พ.ย. 69** — repo public `spendy-project`, deploy run `45208481550` เขียว
@@ -163,6 +166,7 @@
 **New in v4 (from FB-011, real slips):** OMX-049 – OMX-050 = 8 pts (PO estimate)
 **v5 (Sprint 2 Grooming):** OMX-049 (3) + OMX-050a (3) + OMX-050b (2) + OMX-051 (2) = **10 pts** (planning poker)
 **v7 (Sprint 2 Planning):** committed `S2` = **26 pts** (Must 20 · Should 2 · Could 4) · `S2-stretch` = 4 pts (003a/b 2 + 041 2, B2) · 044 conditional · buffer ~10 · ดู `sprints/sprint-2/02-sprint-planning.md`
+**v9:** + OMX-058 (3, S3 candidate) · Sprint 2 commit คง 29
 **v8 (Sprint 2 Day 1 scope change):** committed `S2` = **29 pts** (Must 26 · Should 3 · Could 0) = 052 1 · 028 1 · 048 3 · 051 2 · 049 5 · 050a 3 · 050b 3 · 053 2 · 054 1 · 043 3 · 042 3 · 029 2 · Done = 4 (052, 042) · new backlog 055/056/057 = 7 pts (S3 candidate) · 040/045/046 (4) → S3 candidate · planning §9
 
 ---
@@ -697,6 +701,16 @@
 >
 > **Joint dependency (spike Dev S2/S4):** สลิป "จ่ายบิล" + ไก่ย่าง แก้ได้ก็ต่อเมื่อมีทั้ง **OMX-049 และ OMX-050a** → ทั้งสอง (และ 050b) commit เป็นชุดเดียว ห้ามตัดตัวใดตัวหนึ่งออกตอน scope cut · ลำดับทำ **051 → 049 → 050a → 050b** (051 ขนานได้ตั้งแต่ Day 1)
 
+#### OMX-059 — UI refresh ด้วย Impeccable skill *(new, คำขอผู้ใช้ 14 ธ.ค. 69)*
+
+**Priority:** Should · **Pts (PO est.):** 5 · **Owner:** Designer (+ Dev) · **Sprint:** S3 candidate · **Epic:** E7
+
+- **AC1** — ติดตั้ง skill `impeccable` จาก `pbakaus/impeccable` (Apache-2.0, pin เวอร์ชัน/commit) ไว้ที่ `.claude/skills/impeccable/` และตรวจเนื้อหา skill + scripts ก่อนใช้
+- **AC2** — Designer รัน audit/critique บนหน้าหลัก (Home, Add slips, Review, Transactions, Settings) ที่ 320 / 390 / 1280px ทั้ง light/dark แล้วจัดลำดับ finding ร่วมกับ PO (รวม BUG-016 "รายจ่าย" ถูกตัดที่ 320px)
+- **AC3** — Polish ผ่าน design tokens (`design/tokens.css`) และ copy deck เดิม ไม่เพิ่ม dependency runtime ใหม่ · bundle ไม่เกิน limit 300 KB gz
+- **AC4** — ไม่ถอยหลัง: a11y score ≥ เดิม (Lighthouse 100), e2e + visual check ผ่าน, ข้อความ TH/EN ครบ
+- **AC5** — บันทึก before/after (screenshot) ใน Sprint Review
+
 #### OMX-052 — Rename app to Spendy Money *(new v6, FB-013)*
 
 **Priority:** Must · **Pts:** 1 · **Status:** In QA — deployed in run `45208481550`, ยืนยัน AC บน live ใน OMX-048 *(v7)* · **Sprint:** S2 (chore, ทำก่อน Planning ตามคำขอผู้ใช้)
@@ -736,7 +750,7 @@
 - **AC7 (measured, no regression)** — Given OMX-051, When the benchmark runs on the original 27 Layer B slips, Then type 100%, amount ≥ 96.3% (26/27, b16 = BUG-007), category 100%, date 100%, and payee exact-match % / CER is not worse than the OMX-051 baseline; Layer B gains 2 arrow-layout templates (1 base + 1 degraded, fake bank/name) whose payee is correct.
 - **AC8 (real slips — Layer C)** — Given the 3 real slips from FB-011, When the user re-tests on their own device with the Sprint 2 build, Then payee is correct for **3/3 (target)**; **≥ 2/3 is the acceptance minimum**; a shortfall is decided by the PO (UAT exit #3) and does not auto-block merge. Only counts are reported — no images/text leave the device.
 - **AC9 (privacy)** — Given the PR, When reviewed, Then `git diff --stat` contains no real slip image (no `.png/.jpg/.heic` outside generated `tests/fixtures/slips/images`), fixtures are redacted text only (QA checklist) and gitleaks passes.
-- **AC10 (real slips n = 16 — gate)** *(v8)* — Given `tests/fixtures/real-slips/redacted/r01–r16.txt` + `expected.json` (`payee` / `payeeAlt`), When `realSlips.test.ts` runs in CI, Then payee is correct for **≥ 12/16** (target 14/16) with **≥ 1 correct per app** (make, K PLUS, Krungthai); the sender's name is returned as payee on **0/16**; r08 (own account, recipient = sender) passes with payee empty (AC4; category → OMX-039 AC5); and `BASELINE.payee` is raised in the same PR. Category of r01, r02 (โอนให้บุคคล) = `transfer` once payee is found (BUG-014).
+- **AC10 (real slips n = 16 — gate)** *(v8)* — Given `tests/fixtures/real-slips/redacted/r01–r16.txt` + `expected.json` (`payee` / `payeeAlt`), When `realSlips.test.ts` runs in CI, Then payee is correct for **≥ 12/16** (target 14/16) with **≥ 1 correct per app** (make, K PLUS, Krungthai); the sender's name is returned as payee on **0/16**; r08 (own account, recipient = sender) passes with payee empty (AC4; category → OMX-039 AC5); and `BASELINE.payee` is raised in the same PR. *(v9: ผู้ใช้ยืนยัน 24 พ.ย./14 ธ.ค. ว่า r08 ผู้รับว่างได้ — รายงานทั้งตัวเลข gate และ strict (QA §11.5: strict 11/16) ใน Review)* Category of r01, r02 (โอนให้บุคคล) = `transfer` once payee is found (BUG-014).
 - **AC11 (fixtures promoted)** *(v8)* — Given each real slip fixed by this story, When merged, Then it is added to `qaGolden.ts` as `real-redacted-rNN` (redacted text only) so Layer A keeps it at 100%.
 
 #### OMX-050a — Category precedence: merchant/biller outranks transaction-type phrase + Thai food keywords (BUG-010 part a) *(split v5)*
@@ -754,7 +768,7 @@
 - **AC7 (no regression)** — Given Layer A, Then category 100% (all existing + new fixtures); Given the original 27 Layer B slips, Then category 100% and type/amount/date unchanged (100% / ≥ 96.3% / 100%), incl. b05, b06, b16 (bills), b09 (housing), b17 (shopping), b18 (entertainment); Layer B gains 1 restaurant bill template (biller "…FOOD", fake names).
 - **AC8 (real slips)** — Together with 049/050b: the 3 FB-011 slips re-tested by the user → category **3/3 target, ≥ 2/3 minimum** (counts only).
 - **AC9 (privacy)** — Same as OMX-049 AC9.
-- **AC10 (real slips n = 16)** *(v8)* — Given `tests/fixtures/real-slips` in `realSlips.test.ts`: (a) the 4 K PLUS "จ่ายบิล" slips (r03, r06, r09, r10 — none is a utility biller) are **not** `bills` (0/4, baseline 4/4); r03 (ก๋วยเตี๋ยวเรือ…) = `food`; r10 (บริจาค วัด) = `other` (หรือหมวดตามคำตอบ UQ8) · (b) new `food` keywords `ก๋วยเตี๋ยว`, `ก๋วยเตียว` (OCR หาย ๋), `ลูกชิ้น` with table tests + no false positive on Layer A/B · (c) **bundle gate (049 + 050a + 050b):** category on clear slips **≥ 6/9** (≥ 60%, target 7/9: r01, r02, r03, r05, r10, r15, r16); when the user answers UQ7 the confirmed slips join the clear set and the gate becomes ≥ 60% of it (rounded up) · `BASELINE.category`/`categoryClear` raised in the same PR.
+- **AC10 (real slips n = 16)** *(v8)* — Given `tests/fixtures/real-slips` in `realSlips.test.ts`: (a) the 4 K PLUS "จ่ายบิล" slips (r03, r06, r09, r10 — none is a utility biller) are **not** `bills` (0/4, baseline 4/4); r03 (ก๋วยเตี๋ยวเรือ…) = `food`; r10 (บริจาค วัด) = `other` (หรือหมวดตามคำตอบ UQ8) · (b) new `food` keywords `ก๋วยเตี๋ยว`, `ก๋วยเตียว` (OCR หาย ๋), `ลูกชิ้น` with table tests + no false positive on Layer A/B · (c) **bundle gate (049 + 050a + 050b):** category on clear slips **≥ 6/9** (≥ 60%, target 7/9: r01, r02, r03, r05, r10, r15, r16); when the user answers UQ7 the confirmed slips join the clear set and the gate becomes ≥ 60% of it (rounded up) — *(v9, UQ7 ตอบแล้ว)* clear set = r01, r02, r03, r05, r08, r12, r15, r16 + r04 (housing), r06 (food), r07 (other), r09 (food), r11 (other), r13 (other) = **14 ใบ → gate ≥ 9/14**; r10 (donation) / r14 (travel) ย้ายไปวัดใน OMX-058 เพราะหมวดยังไม่มี · ห้ามเพิ่ม keyword เฉพาะชื่อร้านรายใบเพื่อให้ผ่าน gate (overfit) — ถ้าไม่ถึง QA รายงานทั้ง 6/9 (gate เดิม) และ x/14 แล้ว PO ตัดสินใน Review; ช่องว่างที่เหลือ → OMX-035 (จำหมวดจากการแก้ของผู้ใช้) / S3 · `BASELINE.category`/`categoryClear` raised in the same PR.
 
 #### OMX-050b — Fuzzy keywords for Lazada / Shopee tolerant to Thai OCR noise (BUG-010 part b) *(split v5)*
 **Priority:** Must · **Severity:** High · **Pts:** **3** *(v8, เดิม 2 — + transport keywords BUG-014)* · **Status:** Ready — DoR ✓ *(v7: UQ1 = synthetic; variant + negative list QA G6 Day 1)* · **Sprint:** S2 · **Source:** FB-011 / BUG-010 · BUG-014 (FB-014)
@@ -818,6 +832,20 @@
 - **AC1** — Given additional redacted slips (≥ 2 SCB EASY, ≥ 1 more Krungthai NEXT, salary slips in 3 formats, ≥ 2 received-transfer slips), When added to `tests/fixtures/real-slips` under the same privacy rules, Then `realSlips.test.ts` reports per app/format and gaps are logged as FB/bugs.
 - **AC2** — = OMX-042 AC4: UAT participants report correction counts (fields edited on Review) from their own devices; no data leaves the device.
 
+#### OMX-058 — New expense categories: บริจาค / Donation + ท่องเที่ยว / Travel (taxonomy v2) *(new v9, FB-015)*
+**Priority:** Should · **Pts:** 3 *(PO prelim — Dev/Designer ยืนยันใน Sprint 3 grooming)* · **Status:** New · **Sprint:** S3 candidate · **Owner:** Dev / Designer (icon, สี, copy) / QA · **Source:** FB-015 — ผู้ใช้ตอบ UQ8 (r10 บริจาควัด → "บริจาค") และ UQ7 (r14 วิสาหกิจชุมชนท่องเที่ยว → "ท่องเที่ยว"), 14 ธ.ค. 69 · changes §4 Category taxonomy v1 → v2
+**Why not Sprint 2:** commit 29 pts เต็ม commit line และ sprint ยืดเกินกำหนดแล้ว · cut order ที่เหลือ (029, 043 AC3) เป็นงานยืนยันบน live/อุปกรณ์ที่ต้องปิดก่อน UAT — ไม่ตัดเพื่อเพิ่มฟีเจอร์ taxonomy
+**Story:** As a user who donates to temples and travels, I want "บริจาค" and "ท่องเที่ยว" as their own expense categories, so that my monthly breakdown (and later tax-deductible donations) is not hidden in "อื่น ๆ / Other" or "บันเทิง".
+
+**Acceptance Criteria**
+- **AC1 (ids)** — Given `EXPENSE_CATEGORIES`, When updated, Then it gains `donation` and `travel` (placed before `other`, which stays last); `other` remains the fallback; income categories are unchanged.
+- **AC2 (i18n)** — Given `design/copy-deck.json`, Then `categories.donation` = "บริจาค" / "Donation" and `categories.travel` = "ท่องเที่ยว" / "Travel"; the i18n check passes and the CSV export uses the localized names (OMX-023, BUG-004 rule).
+- **AC3 (visual — Designer)** — Given the category picker, chips, list rows and the Dashboard breakdown chart, Then each new category has an icon and a colour token that is distinct from the existing 12 in light and dark themes, meets WCAG AA contrast (non-text ≥ 3:1) and is not distinguished by colour alone.
+- **AC4 (keywords)** — Given `categories.rules.ts`, When categorised: `donation` ← "บริจาค", "ทำบุญ", "วัด" (as a word/prefix of a payee such as "วัด…", not inside other words), "มูลนิธิ", "ถุงเงิน เติมบุญ", "เติมบุญ", "Donation", "Foundation" · `travel` ← "ท่องเที่ยว", "วิสาหกิจชุมชนท่องเที่ยว", "ทัวร์", "Tour", "โรงแรม", "Hotel", "รีสอร์ท", "Resort", "Agoda", "Booking.com", "ที่พัก" · Thai ones flagged `fuzzy: true` where ≥ 5 chars (OMX-050b) · table-driven tests + ≥ 10 negative fixtures (e.g. "วัดผล", "ถนนวัด…" merchant that is food, "โรงแรม" restaurant with a food keyword → longest/merchant precedence per §4) → 0 false positives on Layer A/B.
+- **AC5 (real slips)** — Given `tests/fixtures/real-slips`, Then **r10 = `donation`** and **r14 = `travel`** in `realSlips.test.ts`; r10 no longer falls to the "จ่ายบิล" weak tier; `BASELINE` raised in the same PR.
+- **AC6 (backward compatible)** — Given existing `localStorage` data (`omx.v1`) and JSON backups made before this change (incl. `omnitrix-money` backups), When loaded/imported, Then they load unchanged (no migration, no re-categorisation of saved transactions); a backup that contains `donation`/`travel` imports in this version; the backup schema version/compat rule is documented (an older build rejecting unknown categories is acceptable only with a clear error, not data loss).
+- **AC7 (no regression)** — Layer A 100%, Layer B type/category 100% (no existing fixture changes category), Dashboard/Transactions filters and CSV include the new categories; TH/EN, 320px and screen-reader labels checked (Designer design QA, AI-5).
+
 #### Won't (this release)
 
 | ID | Title | Story (summary) | Notes |
@@ -830,7 +858,7 @@
 | OMX-037 | Installable PWA / offline mode | As a mobile user, I want to install the app and use it offline. | ได้ประโยชน์จาก self-hosted Tesseract assets |
 | OMX-038 | HEIC/HEIF image support | As an iPhone user, I want to upload HEIC photos directly. | ต้องมี decoder ใน browser (ขนาดใหญ่) |
 
-**Parked ideas (from grooming, not yet stories):** *(v8)* หมวด "บริจาค / Donation" (taxonomy v2 — รอ UQ8/FB-015; ถ้าผู้ใช้ต้องการ = story S3), *(v8)* อัปโหลดหลายรูป (FB-016 — Need info/UQ9: โค้ดมี `multiple` แล้ว; ทางเลือก hint การเลือกหลายรูป / Google Photos Picker OMX-003a/b / ตรวจ append-vs-replace เมื่อเลือกซ้ำ), *(v5)* **D3 quick chip หมวดอันดับ 2 บน Review** (Designer, Sprint 2 grooming — ประเมินใหม่หลังผล OMX-042; ทำคู่กับ amount chips), *(v5)* hint "จัดหมวดจาก…" (explainability — ทำคู่กับ OMX-035 ถ้า revive), *(v5)* search ที่ค้นชื่อหมวดด้วย (Designer Q3), *(v5)* tech debt: อัปเกรด GitHub Actions ที่รันบน Node 20 → major ที่รองรับ Node 24 (Dev, PR แยกหลัง deploy แรกเขียว), amount alternative chips on Review (Designer), "บันทึกและเพิ่มอีก / Save & add another" (Designer), backup nudge after 20 new transactions (Designer), dark mode, staging path separate from production (QA Q10), multi-currency, multiple wallets, receipt line-item parsing, LLM/ML classification, shared household ledger.
+**Parked ideas (from grooming, not yet stories):** ~~หมวดบริจาค~~ → OMX-058 (v9), ~~อัปโหลดหลายรูป~~ (FB-016 Closed v9 — ใช้ได้บน S25 Ultra), *(v5)* **D3 quick chip หมวดอันดับ 2 บน Review** (Designer, Sprint 2 grooming — ประเมินใหม่หลังผล OMX-042; ทำคู่กับ amount chips), *(v5)* hint "จัดหมวดจาก…" (explainability — ทำคู่กับ OMX-035 ถ้า revive), *(v5)* search ที่ค้นชื่อหมวดด้วย (Designer Q3), *(v5)* tech debt: อัปเกรด GitHub Actions ที่รันบน Node 20 → major ที่รองรับ Node 24 (Dev, PR แยกหลัง deploy แรกเขียว), amount alternative chips on Review (Designer), "บันทึกและเพิ่มอีก / Save & add another" (Designer), backup nudge after 20 new transactions (Designer), dark mode, staging path separate from production (QA Q10), multi-currency, multiple wallets, receipt line-item parsing, LLM/ML classification, shared household ledger.
 
 ---
 

@@ -95,3 +95,29 @@
 | Role | Done | Next | Blockers |
 |---|---|---|---|
 | **Dev (parser)** | บน `feat/s2-parser-fixes` (ยังไม่ push): **049** `37a77e0` — `templates/arrow.html` + b19 (arrow base) + d25 (degraded: rotate/blur/JPEG q45) → real-OCR payee ถูกทั้งคู่ · AC11 สลิปจริงครบ 16 ใบใน `qaGolden` (หมวด pending ไม่ assert; r08/r12/r14/r15 = `knownBug`) · r08 ว่าง = ผ่าน ตามผู้ใช้ยืนยัน 24 พ.ย. 69 · **050a** `ca79e2c` — b20 จ่ายบิล + ไก่ย่าง + "TESTGRILL FOOD" → food (payee OCR "ไก่ข่าง") · **050b** `82094ca` — b21 marketplace e-wallet → shopping · benchmark 31 ใบ: type/category/date/time 100%, amount 96.8% (b16 = BUG-007), payee 20/31 · **BUG-016** แก้ (ปุ่มยุบการ์ดไม่ถูกบีบที่ 320px) · `npm run ci` ✓ · e2e ในเครื่อง (system Chrome) 94 passed / 6 skipped | QA re-verify 049/050a/050b + BUG-016 | ไม่มี |
+
+---
+
+## Resume — 2026-12-14 (จันทร์) · PO update
+
+> **งานหยุดตั้งแต่ 23 พ.ย. (Day 1) ถึง 14 ธ.ค.** เพราะลิมิตการใช้งานของ agent — ไม่มีงานเกิดขึ้นระหว่างนั้น (ยกเว้นผู้ใช้ตอบ r08 วันที่ 24 พ.ย.) · Sprint 2 (วางไว้ 23–27 พ.ย.) ยืดเกินกำหนด → แผนปิด `02-sprint-planning.md` §10
+
+### สรุปสิ่งที่เกิดขึ้น (23 พ.ย. → 14 ธ.ค.)
+- **Dev** ทำ parser bundle ครบบน `feat/s2-parser-fixes` (**PR #3**): 051, 049, 053, 050a, 050b, 054 · สลิปจริง n = 16: payee 0 → 12/16 · category ใบชัด 0 → 6/9 · amount 13 → 15/16 (ยอดผิดแบบเงียบ 2 → 0) · date 13 → 16/16 · 14 ธ.ค. เพิ่ม Layer B template b19/d25/b20/b21 + สลิปจริงครบ 16 ใบใน `qaGolden` ตาม QA §11 + แก้ BUG-016 (Low)
+- **Dev** ทำ OMX-048 `post-deploy.yml` + main-only guard ใน `deploy.yml` (**PR #2**, branch `ci/omx-028-048`) — QA review ✅ พร้อม merge
+- **OMX-028 AC1** พิสูจน์แล้ว: draft PR #1 (closed, ไม่ merge) + `workflow_dispatch` run `45218667703` บน `ci/omx-028-failing-proof` → Build for Pages / Deploy = **skipped** → QA pass ทุก AC
+- **QA** (§11): 051/053/054 pass · 049/050a/050b functional ผ่าน แต่ขาด Layer B template/promote fixture → Dev แก้แล้ว 14 ธ.ค. → รอ re-verify
+
+| Role | Done | Next | Blockers |
+|---|---|---|---|
+| **PO/PM** | บันทึกคำตอบผู้ใช้: **UQ7/UQ8 ปิด** (FB-015 Closed) — r04 housing, r06 food, r07 other, r09 food, r11 other, r13 other, r10 → **บริจาค**, r14 → **ท่องเที่ยว** · หมวดใหม่ → **OMX-058** (3, S3 — Sprint 2 เต็ม 29, ไม่ตัด 029/043 เพื่อเพิ่มฟีเจอร์) · gate category ขยายเป็น **≥ 9/14** (ห้าม overfit ชื่อร้านรายใบ) · **r08** payee ว่าง = ยืนยัน (049 AC10) · **FB-016 Closed** (S25 Ultra อัปโหลด 5 รูปพร้อมกันได้, UQ9 ปิด) · **FB-017** ใหม่: live (ก่อน PR #3) ยอดผิด 4/5 สลิป make + หมวด Other ทั้งหมด → merge เข้า 053/050a/050b · ขอสลิป 5 ใบ (UQ11) · backlog **v9** · เสนอปิด Sprint 2 **16 ธ.ค.** | accept 028 (QA pass) · หลัง QA re-verify + deploy: accept 049/050a/050b/051/053/054 · 048 ผ่าน → 92 pts Done + tag `v0.1.0-uat` · ติดตาม UQ11, UQ3 (B2), UQ5 (re-test) | ผู้ใช้: merge PR #2/#3 (orchestrator/ผู้ใช้ push) · ลบ branch `ci/omx-028-failing-proof` |
+| **QA** | §11 PR #3 verification + PR #2 review | re-verify 049/050a/050b + BUG-016 · อัปเดต `expected.json` ตาม UQ7 (gate x/14) และรายงาน strict payee (11/16) คู่กับ gate (12/16) · วัดสลิป FB-017 เมื่อได้ (local-only) · post-deploy checklist §11.6 | — |
+| **Dev** | ดูข้างบน | แก้ตามผล re-verify · รอ merge | — |
+
+### Board snapshot (14 ธ.ค.)
+
+| Backlog (S3) | To Do | In Progress | QA | Done |
+|---|---|---|---|---|
+| 040, 045, 046, 055, 056, 057, **058** | 043 (3) · 029 (2) | 048 (3) | 028 · 049 · 050a · 050b · 051 · 053 · 054 | 052 · 042 |
+
+**Burndown:** commit 29 · Done 4 · ใน QA 19 · remaining (ยังไม่ถึง QA) 8 = 048, 043, 029 · Sprint 1: 92 pts รอ 048
