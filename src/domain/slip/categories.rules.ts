@@ -20,6 +20,11 @@ export interface CategoryRule {
    * (`fold()` in keywords.ts). Each must fold to ≥ 5 characters (AC3, R6).
    */
   fuzzy?: readonly string[];
+  /**
+   * BUG-017: broad venue names (malls / department stores host restaurants, parking, …). A match
+   * on these is capped at Medium so Review highlights it; a more specific keyword still wins.
+   */
+  broad?: readonly string[];
 }
 
 export const CATEGORY_RULES: readonly CategoryRule[] = [
@@ -148,7 +153,12 @@ export const CATEGORY_RULES: readonly CategoryRule[] = [
       'ห้างสรรพสินค้า',
       'ซูเปอร์มาร์เก็ต',
       'TikTok Shop',
+      // generic goods words (memo / shop name), BUG-018 re-test — not shop names
+      'กางเกง',
+      'เสื้อ',
+      'รองเท้า',
     ],
+    broad: ['Central', 'Siam Paragon', 'The Mall', 'Robinson', 'ห้างสรรพสินค้า'],
     // OMX-050b AC1/AC2: OCR garbles the Thai names ("บลูเพย-ลาชาดาเพย", "ชอปปี")
     fuzzy: [
       'Shopee',
@@ -207,6 +217,14 @@ export const CATEGORY_RULES: readonly CategoryRule[] = [
       'condo',
       'dormitory',
       'อพาร์ทเมนท์',
+      // generic home services (memo / shop name), BUG-018 re-test — not shop names
+      'ล้างแอร์',
+      'ซ่อมแอร์',
+      'ช่างแอร์',
+      'ติดตั้งแอร์',
+      'ซ่อมบ้าน',
+      'ช่างประปา',
+      'ช่างไฟ',
     ],
   },
   {

@@ -487,7 +487,7 @@ export const QA_FIXTURES: QaFixture[] = [
       time: '14:01',
       payee: 'ฮิปโป เซอร์วิส เซ็นเตอร์',
     },
-    knownBug: ['BUG-018 user-confirmed housing (air-con cleaning) — no rule, parser gives other'],
+    knownBug: [], // fixed: make unlabelled memo + generic service/clothing words (050a re-test)
   },
   {
     id: 'real-redacted-r05',
@@ -619,7 +619,7 @@ export const QA_FIXTURES: QaFixture[] = [
       time: '16:10',
       payee: 'AMELIA HOME',
     },
-    knownBug: ["OMX-056 unlabelled make memo 'ค่ากางเกง' → shopping"],
+    knownBug: [], // fixed: make unlabelled memo + generic service/clothing words (050a re-test)
   },
   {
     id: 'real-redacted-r13',

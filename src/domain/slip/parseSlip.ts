@@ -6,7 +6,7 @@ import type { BankId, CategoryId, Confidence, TxType } from '../types';
 import { addYears } from '../date';
 import { extractAmount, isUnusualAmount } from './amount';
 import { categorize, type CategoryResult } from './categorize';
-import { extractArrowPayee } from './arrowPayee';
+import { extractArrowPayee, extractTrailingMemo } from './arrowPayee';
 import { hasThai, normalizeText, toColumnLines, toLines } from './normalize';
 import { extractParties } from './parties';
 import { findDates, findSalaryDate, findTime } from './slipDate';
@@ -60,11 +60,14 @@ export function parseSlip(rawText: string, today: string): ParsedSlip {
   const typeResult = detectType(text, amount.satang !== null);
 
   const parties = extractParties(lines, text);
+  const colLines = toColumnLines(rawText);
+  // make by KBank: the user's memo has no label (bottom line) — generic layout rule, not per shop.
+  const memo = parties.memo ?? extractTrailingMemo(colLines);
   const expense = typeResult.type === 'expense' && !typeResult.isSalary;
   // OMX-049: label rule first (AC5); the arrow-layout fallback only for expense slips (AC4).
   const arrow =
     expense && !parties.payee
-      ? extractArrowPayee(toColumnLines(rawText))
+      ? extractArrowPayee(colLines)
       : { payee: null, payeeExtra: null, account: null };
   const expensePayee = parties.payee ?? arrow.payee;
   const payee = typeResult.isSalary ? (parties.employer ?? parties.sender) : expensePayee;
@@ -88,7 +91,7 @@ export function parseSlip(rawText: string, today: string): ParsedSlip {
     isSalary: typeResult.isSalary,
     payee: expensePayee,
     payeeExtra: arrow.payeeExtra,
-    memo: parties.memo,
+    memo,
     text,
   });
 
@@ -113,7 +116,7 @@ export function parseSlip(rawText: string, today: string): ParsedSlip {
     payee,
     payeeSource,
     payeeExtra: arrow.payeeExtra,
-    note: parties.memo,
+    note: memo,
     bank: parties.bank,
     refNo: parties.refNo,
     confidence,

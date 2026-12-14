@@ -13,6 +13,8 @@ export interface CategoryResult {
   keyword?: string;
   /** OMX-050b: the keyword matched only after OCR-confusable folding */
   fuzzy?: true;
+  /** BUG-017: matched a broad venue keyword (mall) — confidence capped at Medium */
+  broad?: true;
 }
 
 interface Match {
@@ -21,6 +23,7 @@ interface Match {
   length: number;
   priority: number;
   fuzzy?: true;
+  broad?: true;
 }
 
 /** Best match inside one field: longest keyword, then rule priority (AC2). */
@@ -38,6 +41,7 @@ export function bestMatch(fieldText: string | null | undefined): Match | null {
         length: keywordLength(keyword),
         priority: rule.priority,
         ...(exact ? {} : { fuzzy: true as const }),
+        ...(rule.broad?.includes(keyword) ? { broad: true as const } : {}),
       };
       if (
         !best ||
@@ -71,30 +75,33 @@ export function categorize(input: CategorizeInput): CategoryResult {
   if (payeeMatch)
     return {
       category: payeeMatch.category,
-      confidence: 'high',
+      confidence: payeeMatch.broad ? 'medium' : 'high',
       field: 'payee',
       keyword: payeeMatch.keyword,
       ...(payeeMatch.fuzzy ? { fuzzy: true as const } : {}),
+      ...(payeeMatch.broad ? { broad: true as const } : {}),
     };
 
   const extraMatch = bestMatch(input.payeeExtra);
   if (extraMatch)
     return {
       category: extraMatch.category,
-      confidence: 'high',
+      confidence: extraMatch.broad ? 'medium' : 'high',
       field: 'payeeExtra',
       keyword: extraMatch.keyword,
       ...(extraMatch.fuzzy ? { fuzzy: true as const } : {}),
+      ...(extraMatch.broad ? { broad: true as const } : {}),
     };
 
   const memoMatch = bestMatch(input.memo);
   if (memoMatch)
     return {
       category: memoMatch.category,
-      confidence: 'high',
+      confidence: memoMatch.broad ? 'medium' : 'high',
       field: 'memo',
       keyword: memoMatch.keyword,
       ...(memoMatch.fuzzy ? { fuzzy: true as const } : {}),
+      ...(memoMatch.broad ? { broad: true as const } : {}),
     };
 
   // Person-to-person transfer: personal prefix and no merchant/bill keyword (AC5). Never for companies.
@@ -111,6 +118,7 @@ export function categorize(input: CategorizeInput): CategoryResult {
       field: 'text',
       keyword: textMatch.keyword,
       ...(textMatch.fuzzy ? { fuzzy: true as const } : {}),
+      ...(textMatch.broad ? { broad: true as const } : {}),
     };
 
   // Weak tier (AC2/AC3): a type phrase only decides when the merchant is unknown.

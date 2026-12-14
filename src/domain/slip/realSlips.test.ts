@@ -61,14 +61,14 @@ const BASELINE = {
    * Category ground truth confirmed by the user 14 ธ.ค. 69 (UQ7/UQ8, FB-015) — every slip is
    * `clear` now. Counted only on the 14 slips whose category exists in the app; r10 `donation`
    * and r14 `travel` wait for OMX-058 and are reported separately (never counted as correct).
-   * Measured on this parser: r01, r02 transfer · r03 food · r05, r16 transport · r07, r13 other.
-   * This is a re-measure against new ground truth, not a lowered bar: the old `categoryClear 6/9`
-   * counted r10 (now `donation`) and excluded the 7 pending slips.
-   * ⚠️ 050a AC10c bundle gate = ≥ 60% of the confirmed set = ≥ 9/14 → NOT MET (7/14).
-   * Open: BUG-017 (r11 → shopping, user: other) · BUG-018 (r04 housing, r06/r09 food → other)
-   * · r08 OMX-039 · r12 OMX-056 · r15 re-OCR.
+   * Measured on this parser: r01, r02 transfer · r03 food · r04 housing (memo "ล้างแอร์") ·
+   * r05, r16 transport · r07, r13 other · r12 shopping (memo "ค่ากางเกง") = 9/14.
+   * r04/r12 come from GENERIC rules (make by KBank unlabelled memo + service/clothing words), not
+   * shop names (PO rule 14 ธ.ค. 69). 050a AC10c gate ≥ 60% = ≥ 9/14 → met (exactly at the gate).
+   * Still open: BUG-017 r11 → shopping (now Medium + highlighted; user: other) · BUG-018 r06/r09
+   * food (shop names carry no generic food word) · r08 OMX-039 · r15 re-OCR.
    */
-  categoryInApp: 7,
+  categoryInApp: 9,
 } as const;
 /** 050a AC10c: ≥ 60% of the confirmed in-app set, rounded up — reported, tracked by QA (not a ratchet). */
 const CATEGORY_GATE_PCT = 0.6;

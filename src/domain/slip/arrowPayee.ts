@@ -195,3 +195,29 @@ export function extractArrowPayee(lines: readonly string[]): ArrowPayee {
   }
   return NONE;
 }
+
+/** make by KBank marker (printed next to the fee): the layout that carries an unlabelled memo. */
+const MAKE_MARKER = /สแกนเพื่อตรวจสอบ/;
+const REF_LINE =
+  /^(?:เลขที่รายการ|เลขที่อ้างอิง|เลขทีรายการ|รหัส|ข้อมูลอ้างอิง|Ref)|(?:^|\s)[A-Za-z0-9]*\d{8,}[A-Za-z0-9]*(?:\s|$)/i;
+const MEMO_TAIL_MAX = 3;
+
+/**
+ * OMX-050a re-test (BUG-015/018, generic): make by KBank prints the user's own memo ("ล้างแอร์",
+ * "ค่ากางเกง") WITHOUT a label as the last line(s), after the reference codes. Only on that layout,
+ * only when ≤ 3 lines follow the last reference line and none of them is a field label; the first
+ * name-like left-column segment is the memo. Otherwise null (no guess).
+ */
+export function extractTrailingMemo(lines: readonly string[]): string | null {
+  if (!lines.some((l) => MAKE_MARKER.test(l))) return null;
+  let lastRef = -1;
+  lines.forEach((l, i) => {
+    if (REF_LINE.test(l.replace(new RegExp(COLUMN_GAP, 'g'), ' '))) lastRef = i;
+  });
+  if (lastRef < 0) return null;
+  const tail = lines.slice(lastRef + 1);
+  if (!tail.length || tail.length > MEMO_TAIL_MAX) return null;
+  const cleaned = tail.map(cleanSegment);
+  if (cleaned.some((c) => STOP_LABEL.test(c) || MAKE_MARKER.test(c))) return null;
+  return cleaned.find(isNameLike)?.slice(0, 500) ?? null;
+}
