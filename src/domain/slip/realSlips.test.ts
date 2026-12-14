@@ -74,6 +74,7 @@ const textOf = (id: string): string => {
  * OMX-049 AC10 / planning §9.3 (PO): r08 is a transfer to the owner's own account at another bank
  * (recipient = sender). The sender guard (AC4) must keep payee EMPTY there, and empty counts as
  * correct for this slip only — owner detection is OMX-039 (Sprint 3).
+ * Confirmed by the user (PO decision, 24 พ.ย. 69): "โอนเข้าบัญชีตัวเอง → ช่องผู้รับว่างได้ นับเป็นผ่าน".
  */
 const OWN_ACCOUNT = new Set(['r08']);
 /** Fake owner (sender) name used in every redacted slip, incl. its OCR-distorted forms. */

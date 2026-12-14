@@ -13,6 +13,16 @@ import realR01 from '../../../../tests/fixtures/real-slips/redacted/r01.txt?raw'
 import realR02 from '../../../../tests/fixtures/real-slips/redacted/r02.txt?raw';
 import realR03 from '../../../../tests/fixtures/real-slips/redacted/r03.txt?raw';
 import realR10 from '../../../../tests/fixtures/real-slips/redacted/r10.txt?raw';
+import realR06 from '../../../../tests/fixtures/real-slips/redacted/r06.txt?raw';
+import realR07 from '../../../../tests/fixtures/real-slips/redacted/r07.txt?raw';
+import realR08 from '../../../../tests/fixtures/real-slips/redacted/r08.txt?raw';
+import realR09 from '../../../../tests/fixtures/real-slips/redacted/r09.txt?raw';
+import realR11 from '../../../../tests/fixtures/real-slips/redacted/r11.txt?raw';
+import realR12 from '../../../../tests/fixtures/real-slips/redacted/r12.txt?raw';
+import realR13 from '../../../../tests/fixtures/real-slips/redacted/r13.txt?raw';
+import realR14 from '../../../../tests/fixtures/real-slips/redacted/r14.txt?raw';
+import realR15 from '../../../../tests/fixtures/real-slips/redacted/r15.txt?raw';
+import realR16 from '../../../../tests/fixtures/real-slips/redacted/r16.txt?raw';
 import realR04 from '../../../../tests/fixtures/real-slips/redacted/r04.txt?raw';
 import realR05 from '../../../../tests/fixtures/real-slips/redacted/r05.txt?raw';
 
@@ -518,6 +528,141 @@ export const QA_FIXTURES: QaFixture[] = [
       date: '2026-11-12',
       time: '17:06',
       payee: 'ถุงเงิน เติมบุญ (วัดกลางเกร็ด)',
+    },
+    knownBug: [],
+  },
+  // ---- OMX-049 AC11: every other real slip (REDACTED text). Category omitted = pending UQ7;
+  //      payee omitted = OCR misreads the name (not a parser pick). knownBug = open defect. ----
+  {
+    id: 'real-redacted-r06',
+    text: realR06,
+    today: REAL_TODAY,
+    expected: {
+      type: 'expense',
+      amountSatang: 5000,
+      date: '2026-11-19',
+      time: '12:50',
+      payee: 'TrueMoney Shop (นัวสะเด็ด)',
+    },
+    knownBug: [],
+  },
+  {
+    id: 'real-redacted-r07',
+    text: realR07,
+    today: REAL_TODAY,
+    expected: {
+      type: 'expense',
+      amountSatang: 14000,
+      date: '2026-11-19',
+      time: '12:57',
+      payee: '1โโธ(นาง วันวิสา sampong)',
+    },
+    knownBug: [],
+  },
+  {
+    id: 'real-redacted-r08',
+    text: realR08,
+    today: REAL_TODAY,
+    expected: {
+      type: 'expense',
+      category: 'transfer',
+      amountSatang: 150000,
+      date: '2026-11-16',
+      time: '17:10',
+      payee: null,
+    },
+    knownBug: [
+      'OMX-039 own-account transfer → transfer (category other today); payee empty = pass (PO/user 24 พ.ย. 69)',
+    ],
+  },
+  {
+    id: 'real-redacted-r09',
+    text: realR09,
+    today: REAL_TODAY,
+    expected: {
+      type: 'expense',
+      amountSatang: 22500,
+      date: '2026-11-12',
+      time: '16:37',
+    },
+    knownBug: [],
+  },
+  {
+    id: 'real-redacted-r11',
+    text: realR11,
+    today: REAL_TODAY,
+    expected: {
+      type: 'expense',
+      amountSatang: 3000,
+      date: '2026-11-07',
+      time: '16:24',
+      payee: 'KSHER_SIAM PARAGON ONLINE',
+    },
+    knownBug: [],
+  },
+  {
+    id: 'real-redacted-r12',
+    text: realR12,
+    today: REAL_TODAY,
+    expected: {
+      type: 'expense',
+      category: 'shopping',
+      amountSatang: 30000,
+      date: '2026-11-05',
+      time: '16:10',
+      payee: 'AMELIA HOME',
+    },
+    knownBug: ["OMX-056 unlabelled make memo 'ค่ากางเกง' → shopping"],
+  },
+  {
+    id: 'real-redacted-r13',
+    text: realR13,
+    today: REAL_TODAY,
+    expected: {
+      type: 'expense',
+      amountSatang: 10000,
+      date: '2026-11-05',
+      time: '12:41',
+      payee: 'เติมเงิน G-Wallet',
+    },
+    knownBug: [],
+  },
+  {
+    id: 'real-redacted-r14',
+    text: realR14,
+    today: REAL_TODAY,
+    expected: {
+      type: 'expense',
+      amountSatang: 32100,
+      date: '2026-11-03',
+      time: '23:04',
+      payee: 'วิสาหกิจชุมชนท่องเที่ยว',
+    },
+    knownBug: ['BUG-012 / OMX-055 amount split across lines (stays empty)'],
+  },
+  {
+    id: 'real-redacted-r15',
+    text: realR15,
+    today: REAL_TODAY,
+    expected: {
+      type: 'expense',
+      category: 'food',
+      amountSatang: 8500,
+      date: '2026-11-03',
+      time: '19:03',
+    },
+    knownBug: ["OCR 'ลูกช์แปลา' — shop name unreadable → food not detected (re-OCR, S3)"],
+  },
+  {
+    id: 'real-redacted-r16',
+    text: realR16,
+    today: REAL_TODAY,
+    expected: {
+      type: 'expense',
+      category: 'transport',
+      amountSatang: 20000,
+      date: '2026-11-01',
+      time: '15:09',
     },
     knownBug: [],
   },

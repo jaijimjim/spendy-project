@@ -1,5 +1,5 @@
 /**
- * Layer B — recorded real-OCR text of the 27 synthetic slips (OMX-051 AC2–AC4, OMX-049 AC7).
+ * Layer B — recorded real-OCR text of the synthetic slips (27 original + 4 arrow-layout, Sprint 2) (OMX-051 AC2–AC4, OMX-049 AC7).
  *
  * `tests/fixtures/slips/benchmark-results.json` keeps the raw Tesseract text that the real-OCR
  * benchmark (`tests/e2e/benchmark.real-ocr.spec.ts`) read from each image. Re-parsing it here lets
@@ -24,8 +24,13 @@ interface Expected {
 const IMAGES = expectedFile.images as Record<string, { expected: Expected }>;
 const TODAY = expectedFile.today;
 
-/** Payee baseline on `main` before OMX-049 (OMX-051 AC3). Raise when payee improves. */
-const BASELINE_PAYEE = 17;
+/**
+ * Payee ratchet: OMX-051 AC3 baseline 17 on the original 27 + each Sprint 2 arrow template whose
+ * payee is read correctly (b19, d25, b21). b20 misses only because OCR reads "ไก่ย่าง" as "ไก่ข่าง".
+ */
+const BASELINE_PAYEE = 19;
+/** Arrow-layout templates added in Sprint 2 (OMX-049 AC7, OMX-050a AC7, OMX-050b AC6). */
+const ARROW = ['b19-arrow-transfer-person.png', 'd25-b19-arrow-degraded.jpg'];
 
 const rows = bench.rows.map((row) => {
   const e = IMAGES[row.file]!.expected;
@@ -33,13 +38,21 @@ const rows = bench.rows.map((row) => {
   return { file: row.file, e, r };
 });
 
-describe('Layer B recorded OCR text (27 synthetic slips)', () => {
+describe('Layer B recorded OCR text (29 synthetic slips)', () => {
   it('has an expected payee for every image', () => {
-    expect(rows).toHaveLength(27);
+    expect(rows).toHaveLength(29);
     for (const { e } of rows) expect(e.payee, 'payee').toBeDefined();
   });
 
-  it('keeps type / category / date at 100% and amount ≥ 26/27', () => {
+  it('arrow-layout templates: payee read under the arrow (OMX-049 AC7, 050b AC6)', () => {
+    for (const f of ARROW) {
+      const x = rows.find((r) => r.file === f)!;
+      expect(payeeMatches(x.r.payee, x.e.payee), `${f}: ${x.r.payee}`).toBe(true);
+      expect(x.r.payeeSource, f).toBe('arrow');
+    }
+  });
+
+  it('keeps type / category / date at 100% and amount ≥ 28/29 (b16 = BUG-007)', () => {
     const miss = (k: 'type' | 'category' | 'date' | 'amount') =>
       rows
         .filter(({ e, r }) =>

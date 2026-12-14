@@ -300,6 +300,24 @@
         "OMX-010 AC2 (entertainment)"
       ]
     },
+    "b19-arrow-transfer-person.png": {
+      "case": "b19-arrow-transfer-person",
+      "template": "arrow",
+      "expected": {
+        "payee": "นาย สมมุติ รักงาน",
+        "type": "expense",
+        "category": "transfer",
+        "amountSatang": 35000,
+        "date": "2026-11-12",
+        "time": "18:20"
+      },
+      "covers": [
+        "OMX-049 AC1",
+        "OMX-049 AC7 (arrow base)",
+        "OMX-010 AC5 (person → transfer)"
+      ],
+      "note": "Arrow layout (make/K PLUS style): no จาก/ไปยัง labels — payee is the first name line under the sender's masked account (OMX-049)."
+    },
     "d13-b02-jpeg-lowres.jpg": {
       "case": "b02-transfer-th-grabfood-balance",
       "template": "transfer-th",
@@ -499,6 +517,30 @@
         "OMX-008 AC5",
         "robustness: salary rotated 2°"
       ]
+    },
+    "d25-b19-arrow-degraded.jpg": {
+      "case": "b19-arrow-transfer-person",
+      "template": "arrow",
+      "variant": {
+        "bodyClass": "rotate blur",
+        "format": "jpeg",
+        "quality": 45
+      },
+      "expected": {
+        "payee": "นาย สมมุติ รักงาน",
+        "type": "expense",
+        "category": "transfer",
+        "amountSatang": 35000,
+        "date": "2026-11-12",
+        "time": "18:20"
+      },
+      "covers": [
+        "OMX-049 AC1",
+        "OMX-049 AC7 (arrow base)",
+        "OMX-010 AC5 (person → transfer)",
+        "OMX-049 AC2/AC7 (arrow degraded: rotation + blur + JPEG q45)"
+      ],
+      "note": "Arrow layout (make/K PLUS style): no จาก/ไปยัง labels — payee is the first name line under the sender's masked account (OMX-049)."
     }
   }
 }

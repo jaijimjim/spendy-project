@@ -527,6 +527,36 @@
         "time": "22:10"
       },
       "covers": ["OMX-008 AC2 (dd/mm/CE)", "OMX-010 AC2 (entertainment)"]
+    },
+    {
+      "id": "b19-arrow-transfer-person",
+      "template": "arrow",
+      "data": {
+        "accent": "#138a5b",
+        "bankName": "ออมนิ พลัส ทดสอบ",
+        "title": "โอนเงินสำเร็จ",
+        "when": "12 พ.ย. 69 18:20 น.",
+        "fromName": "น.ส. ทดลอง ใจดี",
+        "fromBank": "ธ.ออมนิทดสอบ",
+        "fromAcct": "xxx-x-x4321-x",
+        "arrow": "↓",
+        "toName": "นาย สมมุติ รักงาน",
+        "toExtra": "ธ.ฟ้าใสทดสอบ",
+        "toAcct": "xxx-x-x8765-x",
+        "amount": "350.00",
+        "fee": "0.00",
+        "ref": "016316182012ABC4019"
+      },
+      "expected": {
+        "payee": "นาย สมมุติ รักงาน",
+        "type": "expense",
+        "category": "transfer",
+        "amountSatang": 35000,
+        "date": "2026-11-12",
+        "time": "18:20"
+      },
+      "note": "Arrow layout (make/K PLUS style): no จาก/ไปยัง labels — payee is the first name line under the sender's masked account (OMX-049).",
+      "covers": ["OMX-049 AC1", "OMX-049 AC7 (arrow base)", "OMX-010 AC5 (person → transfer)"]
     }
   ],
   "variants": [
@@ -589,6 +619,14 @@
       "base": "b13-salary-th-bonus-month",
       "bodyClass": "rotate",
       "covers": ["robustness: salary rotated 2°"]
+    },
+    {
+      "id": "d25-b19-arrow-degraded",
+      "base": "b19-arrow-transfer-person",
+      "bodyClass": "rotate blur",
+      "format": "jpeg",
+      "quality": 45,
+      "covers": ["OMX-049 AC2/AC7 (arrow degraded: rotation + blur + JPEG q45)"]
     }
   ]
 }

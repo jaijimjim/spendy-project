@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="base.css" />
+    <style>
+      :root { --accent: {{accent}}; }
+      /* Arrow layout (make by KBank / K PLUS / Krungthai style, OMX-049): no "จาก/ไปยัง" labels —
+         sender block, a down arrow, then the recipient / merchant block. Fictional data only. */
+      .who { padding: 14px 0; }
+      .who .name { font-size: 32px; font-weight: 700; }
+      .who .sub { font-size: 26px; color: #4a5560; margin-top: 2px; }
+      .arrow { font-size: 40px; color: var(--accent); padding-left: 8px; line-height: 1; }
+      .amt { border-top: 2px solid #eef1f4; padding: 12px 0; }
+      .amt .k { font-size: 28px; color: #4a5560; }
+      .amt .v { font-size: 44px; font-weight: 700; }
+      .deco { float: right; width: 90px; height: 90px; border-radius: 45px; background: #f2c94c; }
+    </style>
+  </head>
+  <body class="{{bodyClass}}">
+    <div class="slip">
+      <div class="brand">
+        <div class="mark"></div>
+        <div class="brand-name">{{bankName}}</div>
+      </div>
+      <h1>{{title}}</h1>
+      <p class="when">{{when}}</p>
+      <div class="who">
+        <div class="name">{{fromName}}</div>
+        <div class="sub">{{fromBank}}</div>
+        <div class="sub">{{fromAcct}}</div>
+      </div>
+      <div class="arrow">{{arrow}}</div>
+      <div class="who">
+        <div class="deco"></div>
+        <div class="name">{{toName}}</div>
+        <div class="sub">{{toExtra}}</div>
+        <div class="sub">{{toAcct}}</div>
+      </div>
+      <div class="amt">
+        <div class="k">จำนวน:</div>
+        <div class="v">{{amount}} บาท</div>
+      </div>
+      <div class="row"><span class="k">ค่าธรรมเนียม:</span><span class="v">{{fee}} บาท</span></div>
+      <div class="row"><span class="k">เลขที่รายการ:</span><span class="v">{{ref}}</span></div>
+      <div class="footer">สลิปทดสอบสังเคราะห์ (synthetic test slip) — ไม่ใช่เอกสารจริง</div>
+    </div>
+  </body>
+</html>

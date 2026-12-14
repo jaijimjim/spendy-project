@@ -7,6 +7,8 @@
  *
  *   node tests/fixtures/slips/generate.mjs
  *   PW_CHROMIUM_PATH=/path/to/chrome node tests/fixtures/slips/generate.mjs   (offline sandboxes)
+ *   SLIP_ONLY=b19-arrow-transfer-person,d25-b19-arrow-degraded node …  render only these ids
+ *     (other images are kept byte-for-byte; expected.json is still written for every case)
  */
 /* global process, document, console */
 import { chromium } from 'playwright';
@@ -52,7 +54,8 @@ function render(template, data, bodyClass = '') {
 
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
 const browser = await chromium.launch(executablePath ? { executablePath } : {});
-rmSync(outDir, { recursive: true, force: true });
+const only = (process.env.SLIP_ONLY ?? '').split(',').filter(Boolean);
+if (!only.length) rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
 const byId = Object.fromEntries(spec.cases.map((c) => [c.id, c]));
@@ -75,6 +78,11 @@ const expected = {
   images: {},
 };
 for (const j of jobs) {
+  const file = `${j.id}.${j.format === 'jpeg' ? 'jpg' : 'png'}`;
+  if (only.length && !only.includes(j.id)) {
+    expected.images[file] = expectedEntry(j);
+    continue;
+  }
   // Write the rendered HTML next to the templates so relative font/css URLs resolve via file://.
   const tmp = join(tplDir, `.render-${j.id}.html`);
   writeFileSync(tmp, render(j.c.template, j.c.data, j.bodyClass));
@@ -84,7 +92,6 @@ for (const j of jobs) {
   });
   await page.goto(pathToFileURL(tmp).href);
   await page.evaluate(() => document.fonts.ready);
-  const file = `${j.id}.${j.format === 'jpeg' ? 'jpg' : 'png'}`;
   const target = j.bodyClass.includes('rotate') ? page.locator('body') : page.locator('.slip');
   await target.screenshot({
     path: join(outDir, file),
@@ -93,7 +100,12 @@ for (const j of jobs) {
   });
   await page.close();
   rmSync(tmp);
-  expected.images[file] = {
+  expected.images[file] = expectedEntry(j);
+  console.log(`[slips] ${file}`);
+}
+
+function expectedEntry(j) {
+  return {
     case: j.c.id,
     template: j.c.template,
     variant: j.variant
@@ -108,7 +120,6 @@ for (const j of jobs) {
     covers: [...(j.c.covers ?? []), ...(j.variant?.covers ?? [])],
     note: j.c.note,
   };
-  console.log(`[slips] ${file}`);
 }
 await browser.close();
 writeFileSync(join(here, 'expected.json'), JSON.stringify(expected, null, 2) + '\n');
