@@ -318,6 +318,24 @@
       ],
       "note": "Arrow layout (make/K PLUS style): no จาก/ไปยัง labels — payee is the first name line under the sender's masked account (OMX-049)."
     },
+    "b20-arrow-bill-restaurant-food.png": {
+      "case": "b20-arrow-bill-restaurant-food",
+      "template": "arrow",
+      "expected": {
+        "payee": "ร้านไก่ย่างทดสอบ",
+        "type": "expense",
+        "category": "food",
+        "amountSatang": 8900,
+        "date": "2026-11-11",
+        "time": "12:35"
+      },
+      "covers": [
+        "OMX-050a AC1",
+        "OMX-050a AC7 (restaurant bill template)",
+        "OMX-049 AC3"
+      ],
+      "note": "Bill-payment flow to a restaurant: merchant/biller FOOD outranks 'จ่ายบิล' (OMX-050a); second biller line = payeeExtra (OMX-049 AC3)."
+    },
     "d13-b02-jpeg-lowres.jpg": {
       "case": "b02-transfer-th-grabfood-balance",
       "template": "transfer-th",

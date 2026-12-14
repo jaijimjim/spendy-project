@@ -557,6 +557,36 @@
       },
       "note": "Arrow layout (make/K PLUS style): no จาก/ไปยัง labels — payee is the first name line under the sender's masked account (OMX-049).",
       "covers": ["OMX-049 AC1", "OMX-049 AC7 (arrow base)", "OMX-010 AC5 (person → transfer)"]
+    },
+    {
+      "id": "b20-arrow-bill-restaurant-food",
+      "template": "arrow",
+      "data": {
+        "accent": "#138a5b",
+        "bankName": "ออมนิ พลัส ทดสอบ",
+        "title": "จ่ายบิลสำเร็จ",
+        "when": "11 พ.ย. 69 12:35 น.",
+        "fromName": "น.ส. ทดลอง ใจดี",
+        "fromBank": "ธ.ออมนิทดสอบ",
+        "fromAcct": "xxx-x-x4321-x",
+        "arrow": "↓",
+        "toName": "ร้านไก่ย่างทดสอบ",
+        "toExtra": "TESTGRILL FOOD",
+        "toAcct": "123456789012345",
+        "amount": "89.00",
+        "fee": "0.00",
+        "ref": "016315123544ABC5020"
+      },
+      "expected": {
+        "payee": "ร้านไก่ย่างทดสอบ",
+        "type": "expense",
+        "category": "food",
+        "amountSatang": 8900,
+        "date": "2026-11-11",
+        "time": "12:35"
+      },
+      "note": "Bill-payment flow to a restaurant: merchant/biller FOOD outranks 'จ่ายบิล' (OMX-050a); second biller line = payeeExtra (OMX-049 AC3).",
+      "covers": ["OMX-050a AC1", "OMX-050a AC7 (restaurant bill template)", "OMX-049 AC3"]
     }
   ],
   "variants": [

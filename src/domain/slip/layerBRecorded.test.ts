@@ -38,9 +38,9 @@ const rows = bench.rows.map((row) => {
   return { file: row.file, e, r };
 });
 
-describe('Layer B recorded OCR text (29 synthetic slips)', () => {
+describe('Layer B recorded OCR text (30 synthetic slips)', () => {
   it('has an expected payee for every image', () => {
-    expect(rows).toHaveLength(29);
+    expect(rows).toHaveLength(30);
     for (const { e } of rows) expect(e.payee, 'payee').toBeDefined();
   });
 
@@ -52,7 +52,13 @@ describe('Layer B recorded OCR text (29 synthetic slips)', () => {
     }
   });
 
-  it('keeps type / category / date at 100% and amount ≥ 28/29 (b16 = BUG-007)', () => {
+  it('restaurant bill template b20: "…FOOD" biller beats "จ่ายบิล" (OMX-050a AC7)', () => {
+    const x = rows.find((r) => r.file === 'b20-arrow-bill-restaurant-food.png')!;
+    expect(x.r.categoryId).toBe('food');
+    expect(x.r.payeeExtra).toBe('TESTGRILL FOOD');
+  });
+
+  it('keeps type / category / date at 100% and amount ≥ 29/30 (b16 = BUG-007)', () => {
     const miss = (k: 'type' | 'category' | 'date' | 'amount') =>
       rows
         .filter(({ e, r }) =>
