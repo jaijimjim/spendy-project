@@ -28,9 +28,13 @@ const TODAY = expectedFile.today;
  * Payee ratchet: OMX-051 AC3 baseline 17 on the original 27 + each Sprint 2 arrow template whose
  * payee is read correctly (b19, d25, b21). b20 misses only because OCR reads "ไก่ย่าง" as "ไก่ข่าง".
  */
-const BASELINE_PAYEE = 19;
+const BASELINE_PAYEE = 20;
 /** Arrow-layout templates added in Sprint 2 (OMX-049 AC7, OMX-050a AC7, OMX-050b AC6). */
-const ARROW = ['b19-arrow-transfer-person.png', 'd25-b19-arrow-degraded.jpg'];
+const ARROW = [
+  'b19-arrow-transfer-person.png',
+  'd25-b19-arrow-degraded.jpg',
+  'b21-arrow-marketplace-wallet.png',
+];
 
 const rows = bench.rows.map((row) => {
   const e = IMAGES[row.file]!.expected;
@@ -38,9 +42,9 @@ const rows = bench.rows.map((row) => {
   return { file: row.file, e, r };
 });
 
-describe('Layer B recorded OCR text (30 synthetic slips)', () => {
+describe('Layer B recorded OCR text (31 synthetic slips)', () => {
   it('has an expected payee for every image', () => {
-    expect(rows).toHaveLength(30);
+    expect(rows).toHaveLength(31);
     for (const { e } of rows) expect(e.payee, 'payee').toBeDefined();
   });
 
@@ -58,7 +62,12 @@ describe('Layer B recorded OCR text (30 synthetic slips)', () => {
     expect(x.r.payeeExtra).toBe('TESTGRILL FOOD');
   });
 
-  it('keeps type / category / date at 100% and amount ≥ 29/30 (b16 = BUG-007)', () => {
+  it('marketplace e-wallet template b21 → shopping via Lazada keywords (OMX-050b AC6)', () => {
+    const x = rows.find((r) => r.file === 'b21-arrow-marketplace-wallet.png')!;
+    expect(x.r.categoryId).toBe('shopping');
+  });
+
+  it('keeps type / category / date at 100% and amount ≥ 30/31 (b16 = BUG-007)', () => {
     const miss = (k: 'type' | 'category' | 'date' | 'amount') =>
       rows
         .filter(({ e, r }) =>

@@ -336,6 +336,23 @@
       ],
       "note": "Bill-payment flow to a restaurant: merchant/biller FOOD outranks 'จ่ายบิล' (OMX-050a); second biller line = payeeExtra (OMX-049 AC3)."
     },
+    "b21-arrow-marketplace-wallet.png": {
+      "case": "b21-arrow-marketplace-wallet",
+      "template": "arrow",
+      "expected": {
+        "payee": "บลูเพย์-ลาซาด้าเพย์",
+        "type": "expense",
+        "category": "shopping",
+        "amountSatang": 45900,
+        "date": "2026-11-10",
+        "time": "21:05"
+      },
+      "covers": [
+        "OMX-050b AC1",
+        "OMX-050b AC6 (marketplace e-wallet template)"
+      ],
+      "note": "Marketplace e-wallet payment (fictional wallet name pattern) → shopping via (fuzzy) Lazada keywords (OMX-050b)."
+    },
     "d13-b02-jpeg-lowres.jpg": {
       "case": "b02-transfer-th-grabfood-balance",
       "template": "transfer-th",

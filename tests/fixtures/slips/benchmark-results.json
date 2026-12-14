@@ -1,21 +1,21 @@
 {
   "summary": {
-    "runAt": "2026-11-23T17:16:48.173Z",
-    "images": 30,
-    "ocrTotalSeconds": 38.4,
+    "runAt": "2026-12-14T07:22:14.875Z",
+    "images": 31,
+    "ocrTotalSeconds": 38.7,
     "ocrSecondsPerImage": 1.2,
     "accuracy": {
-      "type": 100.0,
-      "amount": 96.7,
-      "category": 100.0,
-      "date": 100.0,
-      "time": 100.0
+      "type": 100,
+      "amount": 96.8,
+      "category": 100,
+      "date": 100,
+      "time": 100
     },
     "payee": {
-      "n": 30,
-      "exact": 19,
-      "exactPct": 63.3,
-      "meanCer": 0.292
+      "n": 31,
+      "exact": 20,
+      "exactPct": 64.5,
+      "meanCer": 0.283
     },
     "targets": {
       "type": 90,
@@ -726,6 +726,41 @@
       },
       "payeeCer": 0.063,
       "rawText": "BB  ออมนิ Waa ทดสอบ\nย     —    ๐    เซ\nจายบลสาเรจ\n11 พ.ุย. 69 12:35 น.\nน.ส. ทดลอง ใจดี\nธ.ออมนิทดสอบ\nXXX-X-X4321-X\nง\nร้านไก่ข่างทดสอบ\nTESTGRILL FOOD\n123456789012345\nจํานวน:\n89.00 บาท\nค่าธรรมเนียม:                               0.00 บาท\nเลขที่รายการ:           016315123544ABC5020\nสลิปทดสอบสังเคราะห์ (synthetic test slip) - ไม่ใช่เอกสารจริง"
+    },
+    {
+      "file": "b21-arrow-marketplace-wallet.png",
+      "expected": {
+        "payee": "บลูเพย์-ลาซาด้าเพย์",
+        "type": "expense",
+        "category": "shopping",
+        "amountSatang": 45900,
+        "date": "2026-11-10",
+        "time": "21:05"
+      },
+      "app": {
+        "type": "expense",
+        "category": "shopping",
+        "amountSatang": 45900,
+        "date": "2026-11-10",
+        "time": "21:05",
+        "payee": "บลูเพย์-ลาซาด้าเพย์"
+      },
+      "reparsed": {
+        "type": "expense",
+        "category": "shopping",
+        "amountSatang": 45900,
+        "date": "2026-11-10"
+      },
+      "ok": {
+        "type": true,
+        "amount": true,
+        "category": true,
+        "date": true,
+        "time": true,
+        "payee": true
+      },
+      "payeeCer": 0,
+      "rawText": "BB  ออมนิ Waa ทดสอบ\n๐       —    ๐    เซ\nชาระเงแสาเรจ\n10 พุย. 69 21:05 u.\nน.ส. ทดลอง ใจดี\nธ.ออมนิทดสอบ\nXXX-X-X4321-X\nง\nบลูเพย์-ลาซาด้าเพย์\n004999000123456\nจํานวน:\n459.00 บาท\nค่าธรรมเนียม:                               0.00 บาท\nเลขที่รายการ:           016314210533ABC6021\nสลิปทดสอบสังเคราะห์ (synthetic test slip) - ไม่ใช่เอกสารจริง"
     },
     {
       "file": "d13-b02-jpeg-lowres.jpg",
