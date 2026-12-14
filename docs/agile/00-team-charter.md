@@ -66,6 +66,13 @@ Story ถือว่า Done เมื่อ:
 
 > ในโหมด compressed (เช่น ทำงานภายในวันเดียว) ให้คงลำดับเดิม: Grooming → Planning → (Daily checkpoints) → Demo/Review → Retro
 
+### 5.1 Sprint Report ทุกครั้งที่จบ sprint *(กฎจากผู้ใช้ · 14 ธ.ค. 69)*
+
+- ทุก Sprint Review ต้องมี **Sprint Report** ตาม `docs/agile/templates/sprint-report.md` บันทึกที่ `docs/agile/sprints/sprint-N/06-sprint-report.md` และส่งผู้ใช้เป็นหน้าเอกสาร
+- **Progress:** ทุก ticket ใน sprint ระบุสถานะ **Done / On track / Delay** (Delay ต้องมีสาเหตุและแผนใหม่) อ้างจาก Spendy board
+- **Bug:** จำนวนตาม severity **Critical / High / Medium / Low** (เปิด, แก้แล้ว, ยกไป) และแผนแก้ของ **ทุก bug ที่ยังเปิด**: ticket, วิธีแก้, sprint/วันที่เป้า, effort
+- PO รวบรวม · QA รับผิดชอบตัวเลข bug และคุณภาพ · Dev/Designer ยืนยันสถานะงานของตัวเอง
+
 ## 6. Working Agreement
 - **Single source of truth:** Product Backlog = `docs/agile/01-product-backlog.md`; feedback = `docs/agile/feedback-log.md`
 - **Git flow:** branch ชื่อ `feat/OMX-xxx-short-name`, `fix/OMX-xxx-…`; commit message อ้างอิง story ID; ห้าม push ตรงเข้า `main`
