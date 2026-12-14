@@ -411,3 +411,22 @@ test.describe('QA — defect regressions (test.fail = still open)', () => {
     expect(box!.height + extra).toBeGreaterThanOrEqual(44);
   });
 });
+
+test.describe('BUG-016 — Review card header at 320px', () => {
+  test('expand button keeps 44px and does not cover the amount line', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'mobile layout only (the expand button is hidden on desktop)');
+    await page.setViewportSize({ width: 320, height: 700 });
+    await setup(page);
+    await page.goto('./#/add');
+    await page.getByTestId('file-input').setInputFiles([png('slip-food.png', 1)]);
+    await page.getByRole('button', { name: /ตรวจรายการ/ }).click();
+    const card = page.getByTestId('review-card').first();
+    const btn = await card.getByRole('button', { name: /^(ย่อ|ขยาย)$/ }).boundingBox();
+    const amount = await card.locator('p').first().boundingBox();
+    expect(btn!.width).toBeGreaterThanOrEqual(44);
+    expect(amount!.x + amount!.width).toBeLessThanOrEqual(btn!.x + 0.5);
+  });
+});

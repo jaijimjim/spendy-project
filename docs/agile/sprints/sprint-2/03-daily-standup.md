@@ -89,3 +89,9 @@
 **ไม่ถึง target / ข้อจำกัด (ไม่ได้ปรับ expected):** payee ✗ r05/r16 (OCR "ซิสแทม"/"ซัส เทม" ≠ "ซิสเทม"), r09 (โลโก้ SCB อ่านเป็น "5008"), r15 ("ลูกช์แปลา") → ต้อง re-OCR/fuzzy compare (S3) · category ✗ r08 (โอนเข้าบัญชีตัวเอง → OMX-039), r12 (memo ไม่มีป้าย → OMX-056), r15 (ชื่อร้าน OCR เพี้ยน) → target 7/9 ไม่ถึง · ใบ pending UQ7 ไม่ได้ปรับ rule ให้ตรง
 
 **Estimate ยืนยัน (Dev):** 049 = 5 · 053 = 2 · 050a = 3 · 050b = 3 · 054 = 1 (ตาม PO prelim)
+
+### Update 2026-12-14 (Dev · parser) — แก้ตาม QA PR #3 §11
+
+| Role | Done | Next | Blockers |
+|---|---|---|---|
+| **Dev (parser)** | บน `feat/s2-parser-fixes` (ยังไม่ push): **049** `37a77e0` — `templates/arrow.html` + b19 (arrow base) + d25 (degraded: rotate/blur/JPEG q45) → real-OCR payee ถูกทั้งคู่ · AC11 สลิปจริงครบ 16 ใบใน `qaGolden` (หมวด pending ไม่ assert; r08/r12/r14/r15 = `knownBug`) · r08 ว่าง = ผ่าน ตามผู้ใช้ยืนยัน 24 พ.ย. 69 · **050a** `ca79e2c` — b20 จ่ายบิล + ไก่ย่าง + "TESTGRILL FOOD" → food (payee OCR "ไก่ข่าง") · **050b** `82094ca` — b21 marketplace e-wallet → shopping · benchmark 31 ใบ: type/category/date/time 100%, amount 96.8% (b16 = BUG-007), payee 20/31 · **BUG-016** แก้ (ปุ่มยุบการ์ดไม่ถูกบีบที่ 320px) · `npm run ci` ✓ · e2e ในเครื่อง (system Chrome) 94 passed / 6 skipped | QA re-verify 049/050a/050b + BUG-016 | ไม่มี |

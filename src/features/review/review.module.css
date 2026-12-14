@@ -245,6 +245,23 @@
 .summary > * {
   min-width: 0;
 }
+/* BUG-016: at 320px the 44px expand button was shrunk by `min-width: 0` and its chevron drew over
+   "รายจ่าย"; keep it full size — the type word truncates instead (amount stays whole). */
+.summary > .expandBtn {
+  flex: none;
+}
+.amount {
+  min-width: 0;
+  white-space: nowrap;
+}
+.amount > svg {
+  flex: none;
+}
+.amount .typeWord {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .card {
   min-width: 0;
   overflow: hidden;
