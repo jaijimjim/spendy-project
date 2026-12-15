@@ -1,6 +1,7 @@
 # 01 — Product Backlog: Spendy Money (MVP_0001) — เดิมชื่อ Omnitrix Money
 
-> Owner: PO/PM · Last updated: 2026-12-14 (Sprint 2 — resume หลังหยุด 23 พ.ย.) · Version: v9
+> Owner: PO/PM · Last updated: 2026-12-15 (ปิด Sprint 2) · Version: **v10**
+> **v10 (2026-12-15, ปิด Sprint 2):** PR #3 merge (`f2d6983`) → Deploy `49586718209` ✓ → post-deploy `49588307837` ✓ · **PO accept → Done:** 028, 048, 051, 049, 050a, 050b, 053, 054 (049/050a/053/054 มี follow-up: ผู้ใช้ re-test FB-011/FB-017 บน live → ปิด BUG-009/010/011/013) · **Sprint 1 92 pts → Done** (048 AC4) + tag `v0.1.0-uat` · Sprint 2 velocity **24/29** · **043 (3), 029 (2) → S3 carry-over** · **OMX-059 = spike Done** → แตกเป็น **OMX-060a** (2, Must High) · **060b** (5) · **061** (2, BUG-019) · **062** (2, รวม OMX-047) · **063** (1) · **OMX-058 3 → 4** (+icon/สีกลุ่ม) · ใหม่ **OMX-064** (2, BUG-020/021) · Sprint 3 = ข้อเสนอใน `sprints/sprint-3/00-grooming-agenda.md` (ยังไม่ commit) · Sprint Report `sprints/sprint-2/06-sprint-report.md`
 > **v9 (2026-12-14):** ผู้ใช้ตอบ UQ7/UQ8 (FB-015 Closed) → หมวดใหม่ "บริจาค / Donation" (r10) + "ท่องเที่ยว / Travel" (r14) = **OMX-058** (3, Should, **S3 candidate** — Sprint 2 เต็ม 29) · gate category Sprint 2 ขยายเป็น **≥ 9/14** ใบที่หมวดชัด (050a AC10c) · r08 payee ว่าง = ผู้ใช้ยืนยัน (049 AC10) · FB-016 Closed (S25 Ultra อัปโหลดหลายรูปได้) · FB-017 (live ยอดผิด 4/5 สลิป make) → merge เข้า 053/050a/050b ใน PR #3
 > **v8 (2026-11-23, Sprint 2 Day 1 บ่าย — scope change หลัง OMX-042 n = 16):** UQ4 ปิด — สลิปจริง 16 ใบ (make 9 · K PLUS 6 · Krungthai 1) เก็บ local-only/git-ignored, commit เฉพาะ redacted OCR text (`tests/fixtures/real-slips`) · **OMX-042 → Done** (PO accept; bank mix + AC4 → OMX-057) · triage BUG-011…015 (FB-014): ใหม่ **OMX-053** amount robustness (2, High, S2) · **OMX-054** month `w.g.` (1, S2) · OMX-055 spike amount split (2, S3) · OMX-056 secondary fields (3, S3) · OMX-057 real-slip round 2 (2, S3) · re-estimate **049 3→5** (ทุกแอป), **050b 2→3** (+Rabbit/transport), **048 2→3** (`post-deploy.yml`) · 040/045/046 → S3 · AC บนสลิปจริงของ 049/050a/050b/053/054 วัดด้วย `realSlips.test.ts` (gate: payee ≥ 12/16, category ใบชัด ≥ 60%, amount ยอดผิด 0, date 16/16) · 039 + AC5 (โอนเข้าบัญชีตัวเอง) · commit **26 → 29** · ดู `sprints/sprint-2/02-sprint-planning.md` §9
 > **v7 (2026-11-23, Sprint 2 Planning):** **B3 ปิดแล้ว** — repo public `spendy-project`, Pages Source = GitHub Actions, run `45208481550` (commit `6ebe779`) เขียวทุก job รวม Deploy · live https://jaijimjim.github.io/spendy-project/ · Sprint 2 commit **26 pts** (Sprint = `S2`): 052, 028, 048, 051, 049, 050a, 050b, 043, 042, 029, 040, 045, 046 · stretch `S2-stretch` = 003a/003b, 041 (B2, UQ3 ยังไม่ยืนยัน) · 044 conditional · DoR ของ 049/050a/050b = ✓ ภายใต้สมมติฐาน **UQ1 = synthetic OCR text** · URL ใน AC ของ 028/048 เปลี่ยนเป็น `spendy-project` · ดู `sprints/sprint-2/02-sprint-planning.md`
@@ -93,39 +94,39 @@
 
 | ID | Epic | Title | Priority | Pts | Status | Sprint |
 |---|---|---|---|---|---|---|
-| OMX-001 | E1 | Upload slip images (multi-file picker) | Must | 3 | Accepted (pending deploy) | S1 |
-| OMX-002 | E1 | Drag & drop upload | Should | 2 | Accepted (pending deploy) | S1-stretch #1 |
+| OMX-001 | E1 | Upload slip images (multi-file picker) | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-002 | E1 | Drag & drop upload | Should | 2 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1-stretch #1 |
 | OMX-003a | E1 | Google Photos: sign-in & open Picker | Must | 5 | Blocked (B2, UQ3) — carry-over, remaining ≈ 1 | S2-stretch #1 |
 | OMX-003b | E1 | Google Photos: poll, download & queue | Must | 3 | Blocked (B2, UQ3) — carry-over, remaining ≈ 1 | S2-stretch #1 |
-| OMX-004 | E1 | Google Photos "not configured" & auth error states | Must | 2 | Accepted (pending deploy) | S1 |
-| OMX-005 | E2 | In-browser OCR with progress (queue) | Must | 5 | Accepted (pending deploy) | S1 |
-| OMX-006 | E2 | Auto-detect transaction type (income / expense) | Must | 3 | Accepted (pending deploy) | S1 |
-| OMX-007 | E2 | Extract amount | Must | 5 | Accepted (pending deploy) | S1 |
-| OMX-008 | E2 | Extract date & time (Thai/BE formats) | Must | 5 | Accepted (pending deploy) | S1 |
-| OMX-009 | E2 | Extract recipient / sender / memo / bank | Should | 5 | Accepted (pending deploy) | S1-stretch #8 |
-| OMX-010 | E2 | Auto-categorize slip (rule-based) | Must | 5 | Accepted (pending deploy) | S1 |
-| OMX-011 | E2 | Duplicate slip detection | Should | 3 | Accepted (pending deploy) | S1-stretch #7 |
-| OMX-012a | E3 | Review: editable list, validation, save/discard | Must | 5 | Accepted (pending deploy) | S1 |
-| OMX-012b | E3 | Review: image viewer, raw text, leave-guard, flags | Must | 3 | Accepted (pending deploy) | S1 |
-| OMX-013 | E3 | Manual income/expense entry form | Must | 3 | Accepted (pending deploy) | S1 |
-| OMX-014 | E4 | Transaction list | Must | 3 | Accepted (pending deploy) | S1 |
-| OMX-015 | E4 | Filter & search transactions | Should | 3 | Accepted (pending deploy) | S1-stretch #2 |
-| OMX-016 | E4 | Edit & delete transaction | Must | 3 | Accepted (pending deploy) | S1 |
-| OMX-017 | E5 | Month selector | Must | 2 | Accepted (pending deploy) | S1 |
-| OMX-018 | E5 | Monthly summary (income / expense / balance) | Must | 2 | Accepted (pending deploy) | S1 |
-| OMX-019 | E5 | Category breakdown chart (horizontal bar) | Should | 3 | Accepted (pending deploy) | S1-stretch #3 |
-| OMX-020 | E5 | Monthly trend chart | Should | 3 | Accepted (pending deploy) | S1-stretch #4 |
-| OMX-021 | E6 | Persist data in localStorage | Must | 3 | Accepted (pending deploy) | S1 |
-| OMX-022 | E6 | JSON backup export / import | Should | 3 | Accepted (pending deploy) | S1-stretch #5 |
-| OMX-023 | E6 | CSV export | Should | 2 | Accepted (pending deploy) | S1-stretch #6 |
-| OMX-024 | E7 | TH / EN language switch | Must | 3 | Accepted (pending deploy) | S1 |
-| OMX-025 | E7 | Mobile-first responsive layout & navigation | Must | 3 | Accepted (pending deploy) | S1 |
-| OMX-026 | E7 | Empty states & error handling | Must | 3 | Accepted (pending deploy) | S1 |
-| OMX-027 | E7 | Accessibility (WCAG 2.1 AA) | Must | 3 | Accepted (pending deploy) | S1 |
-| OMX-028 | E7 | Deploy to GitHub Pages via GitHub Actions | Must | 3 | In Progress — AC2–AC5 ✓ on live; AC1 = failing-gate proof (v8 §9.5) (remaining 1) | S2 |
-| OMX-029 | E8 | NFR — Performance budget | Should | 3 | Ready — carry-over AC1/AC3/AC5 (remaining 2) | S2 |
-| OMX-030 | E8 | NFR — Privacy: images stay in the browser | Must | 2 | Accepted (pending deploy) | S1 |
-| OMX-031 | E8 | NFR — Security & configuration hygiene | Should | 2 | Accepted (pending deploy) | S1-stretch #10 |
+| OMX-004 | E1 | Google Photos "not configured" & auth error states | Must | 2 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-005 | E2 | In-browser OCR with progress (queue) | Must | 5 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-006 | E2 | Auto-detect transaction type (income / expense) | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-007 | E2 | Extract amount | Must | 5 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-008 | E2 | Extract date & time (Thai/BE formats) | Must | 5 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-009 | E2 | Extract recipient / sender / memo / bank | Should | 5 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1-stretch #8 |
+| OMX-010 | E2 | Auto-categorize slip (rule-based) | Must | 5 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-011 | E2 | Duplicate slip detection | Should | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1-stretch #7 |
+| OMX-012a | E3 | Review: editable list, validation, save/discard | Must | 5 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-012b | E3 | Review: image viewer, raw text, leave-guard, flags | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-013 | E3 | Manual income/expense entry form | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-014 | E4 | Transaction list | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-015 | E4 | Filter & search transactions | Should | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1-stretch #2 |
+| OMX-016 | E4 | Edit & delete transaction | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-017 | E5 | Month selector | Must | 2 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-018 | E5 | Monthly summary (income / expense / balance) | Must | 2 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-019 | E5 | Category breakdown chart (horizontal bar) | Should | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1-stretch #3 |
+| OMX-020 | E5 | Monthly trend chart | Should | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1-stretch #4 |
+| OMX-021 | E6 | Persist data in localStorage | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-022 | E6 | JSON backup export / import | Should | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1-stretch #5 |
+| OMX-023 | E6 | CSV export | Should | 2 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1-stretch #6 |
+| OMX-024 | E7 | TH / EN language switch | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-025 | E7 | Mobile-first responsive layout & navigation | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-026 | E7 | Empty states & error handling | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-027 | E7 | Accessibility (WCAG 2.1 AA) | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-028 | E7 | Deploy to GitHub Pages via GitHub Actions | Must | 3 | **Done** (v10 — AC1 run `45218667703`, deploy `49586718209`) | S2 |
+| OMX-029 | E8 | NFR — Performance budget | Should | 3 | Ready — *(v10)* AC1 ✓ บน live (LCP 0.76 s); เหลือ AC3/AC5 บนอุปกรณ์อ้างอิง (remaining 2) · carry-over | **S3 candidate** (carry-over) |
+| OMX-030 | E8 | NFR — Privacy: images stay in the browser | Must | 2 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-031 | E8 | NFR — Security & configuration hygiene | Should | 2 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1-stretch #10 |
 | OMX-032 | E9 | Cloud sync & login | Won't | — | Deferred | — |
 | OMX-033 | E9 | Budgets & overspend alerts | Won't | — | Deferred | — |
 | OMX-034 | E9 | PDF payslip import | Won't | — | Deferred | — |
@@ -137,25 +138,31 @@
 | OMX-040 | E2 | Robust Thai-digit amount extraction (BUG-007) | Could | 2 | Ready — *(v8)* moved out of Sprint 2 (scope change) | S3 candidate |
 | OMX-041 | E1 | Google Photos per-item Failed row + Retry (K1) | Must | 2 | Blocked (B2 acceptance) — Dev may start on stub | S2-stretch #2 |
 | OMX-042 | E2 | Real-slip accuracy measurement (Layer C + UAT) | Must | 3 | **Done** (v8, n = 16; AC4 + bank mix → OMX-057) | S2 |
-| OMX-043 | E8 | Real-device & assistive-tech verification (Tier 1) | Must | 3 | Ready (B3 closed) | S2 |
+| OMX-043 | E8 | Real-device & assistive-tech verification (Tier 1) | Must | 3 | Ready — *(v10)* ไม่ได้เริ่มใน S2 (ต้องใช้ S25 Ultra + TalkBack ของผู้ใช้) · carry-over | **S3 candidate** (carry-over) |
 | OMX-044 | E4 | Transaction list virtualization (large months) | Should | 3 | New — conditional (only if 029 AC5 fails) | S2-conditional |
 | OMX-045 | E2 | Salary slip date rule when pay-period end is in the future (O2) | Could | 1 | Ready — PO decided option A · *(v8)* moved out of Sprint 2 | S3 candidate |
 | OMX-046 | E7 | Search placeholder fits at 320px (O5) | Could | 1 | Ready (copy G3) · *(v8)* moved out of Sprint 2 | S3 candidate |
-| OMX-047 | E7 | Manual light/dark theme switch | Could | 2 | New — deferred (not needed for Sprint 2 Goal) | S3 candidate |
-| OMX-048 | E7 | Post-deploy verification on GitHub Pages (DoD closure) | Must | **3** *(v8: +1 `post-deploy.yml`)* | In Progress — live smoke ✓; AC1–AC3 via GitHub Actions | S2 |
-| OMX-049 | E2 | Recipient extraction for KBank/K PLUS arrow (↓) layout (BUG-009) + payee empty state (D1) — *(v8)* all real-slip apps | Must (High) | **5** *(v8, was 3)* | Ready → In Progress (Dev) · real-slip fixtures available | S2 |
+| OMX-047 | E7 | Manual light/dark theme switch | Could | 2 | *(v10)* **Merged → OMX-062 AC3** | — |
+| OMX-048 | E7 | Post-deploy verification on GitHub Pages (DoD closure) | Must | **3** | **Done** (v10 — run `49588307837` บน `f2d6983`; AC4: 92 pts → Done + tag `v0.1.0-uat`) | S2 |
+| OMX-049 | E2 | Recipient extraction for KBank/K PLUS arrow (↓) layout (BUG-009) + payee empty state (D1) — *(v8)* all real-slip apps | Must (High) | **5** | **Done** (v10 — payee 12/16, ชื่อผู้โอน 0) · follow-up AC8 ผู้ใช้ re-test | S2 |
 | ~~OMX-050~~ | E2 | *Split in v5 → OMX-050a + OMX-050b* | — | ~~5~~ | Split | — |
-| OMX-050a | E2 | Category precedence: merchant/biller > transaction-type phrase + Thai food keywords + Medium highlight (D2) (BUG-010a) | Must (High) | 3 | Ready (v8: + real-slip AC10) | S2 |
-| OMX-050b | E2 | Fuzzy keywords Lazada/Shopee tolerant to OCR noise (BUG-010b) + *(v8)* Rabbit/transport (BUG-014) | Must (High) | **3** *(v8, was 2)* | Ready | S2 |
-| OMX-051 | E2 | Payee measurement in Layer A/B fixtures & benchmark (enabler) | Must | 2 | In Progress (QA + Dev, Day 1) | S2 |
-| OMX-052 | E7 | Rename app to Spendy Money / repo spendy-project (FB-013) | Must | 1 | Done (board) — deployed; final live check rides on 048 | S2 |
-| OMX-053 | E2 | Amount robustness on make slips: junk after label, "บาท" OCR variants (BUG-011) *(new v8)* | Must (High) | 2 | Ready | S2 |
-| OMX-054 | E2 | Thai month look-alike `w.g.` → พ.ย. on make slips (BUG-013) *(new v8)* | Should | 1 | Ready | S2 |
+| OMX-050a | E2 | Category precedence: merchant/biller > transaction-type phrase + Thai food keywords + Medium highlight (D2) (BUG-010a) | Must (High) | 3 | **Done** (v10 — category 9/14 = gate) · follow-up AC8 | S2 |
+| OMX-050b | E2 | Fuzzy keywords Lazada/Shopee tolerant to OCR noise (BUG-010b) + *(v8)* Rabbit/transport (BUG-014) | Must (High) | **3** | **Done** (v10) | S2 |
+| OMX-051 | E2 | Payee measurement in Layer A/B fixtures & benchmark (enabler) | Must | 2 | **Done** (v10) | S2 |
+| OMX-052 | E7 | Rename app to Spendy Money / repo spendy-project (FB-013) | Must | 1 | **Done** | S2 |
+| OMX-053 | E2 | Amount robustness on make slips: junk after label, "บาท" OCR variants (BUG-011) *(new v8)* | Must (High) | 2 | **Done** (v10 — amount 15/16, ผิดเงียบ 0) · follow-up FB-017 5 ใบ re-test บน live | S2 |
+| OMX-054 | E2 | Thai month look-alike `w.g.` → พ.ย. on make slips (BUG-013) *(new v8)* | Should | 1 | **Done** (v10 — date 16/16) | S2 |
 | OMX-055 | E2 | Spike: re-OCR amount crop when the amount is split across lines (BUG-012) *(new v8)* | Could | 2 | New | S3 candidate |
 | OMX-056 | E2 | Secondary fields on real slips: make memo, bank disclaimer, bank id, "เติมเงิน" type rule (BUG-015, BUG-014 r12) *(new v8)* | Should | 3 | New | S3 candidate |
 | OMX-057 | E2 | Real-slip measurement round 2: bank mix + UAT correction rate (split from 042) *(new v8)* | Should | 2 | New (needs UQ10 slips) | S3 candidate |
-| OMX-058 | E2 | New expense categories: บริจาค / Donation + ท่องเที่ยว / Travel (taxonomy v2) *(new v9, FB-015)* | Should | 3 | New — needs Designer icon/colour + copy | S3 candidate |
-| OMX-059 | E7 | UI refresh ด้วย Impeccable skill (audit → critique → polish) *(new, คำขอผู้ใช้ 14 ธ.ค.)* | Should | 5 | New — Designer | S3 candidate |
+| OMX-058 | E2 | New expense categories: บริจาค / Donation + ท่องเที่ยว / Travel (taxonomy v2) *(new v9, FB-015)* + *(v10)* icon/สีกลุ่มหมวด (OMX-059) | Should | **4** *(v10: 3 → 4)* | New — needs Designer icon/colour + copy (DQ4/DQ5) | S3 candidate |
+| OMX-059 | E7 | Spike: UI/UX audit ด้วย Impeccable *(คำขอผู้ใช้ 14 ธ.ค., FB-018)* | Should | (5) | **Done — spike** (v10, 15 ธ.ค.) · ไม่นับ velocity · แตกเป็น 060a/060b/061/062/063 + 058+ | — |
+| OMX-060a | E3 | Review: don't pre-select risky slips + confirm amount before save *(new v10)* | Must (High) | 2 | New | S3 candidate |
+| OMX-060b | E3 | One-slip-at-a-time Review on mobile with the slip image beside the amount *(new v10)* | Should | 5 | New (re-estimate หลัง DQ1) | S3 candidate |
+| OMX-061 | E7 | BUG-019 type word truncated + reflow at 200% text *(new v10)* | Should | 2 | New | S3 candidate |
+| OMX-062 | E7 | Colour tokens + placeholder contrast + in-app theme choice (absorbs OMX-047) *(new v10)* | Should | 2 | New | S3 candidate |
+| OMX-063 | E7 | Touch targets 44 px + primary actions in thumb zone *(new v10)* | Could | 1 | New | S3 candidate |
+| OMX-064 | E8 | Tech debt: GitHub Actions on Node 24 + e2e `live` project only with `E2E_BASE_URL` (BUG-020, BUG-021) *(new v10)* | Should | 2 | New | S3 candidate |
 
 ¹ ต้องมี Google OAuth Client ID + consent screen test users (action A3, owner PO) ก่อนทดสอบกับ Google จริง; dev ทำงานกับ wrapper ที่ mock ได้ระหว่างรอ
 ² ต้องได้ push access + เปิด Pages source = GitHub Actions จาก repo owner (action A4) · *(v4)* push/CI ผ่านแล้ว (CI เขียวบน GitHub) เหลือ **B3** = เปิด Pages ซึ่ง repo private บน GitHub Free ทำไม่ได้ → ต้องเปลี่ยน repo เป็น public หรือใช้ plan ที่รองรับ Pages สำหรับ private repo (FB-012) · *(v7)* **B3 ปิดแล้ว 23 พ.ย. 69** — repo public `spendy-project`, deploy run `45208481550` เขียว
@@ -167,6 +174,7 @@
 **v5 (Sprint 2 Grooming):** OMX-049 (3) + OMX-050a (3) + OMX-050b (2) + OMX-051 (2) = **10 pts** (planning poker)
 **v7 (Sprint 2 Planning):** committed `S2` = **26 pts** (Must 20 · Should 2 · Could 4) · `S2-stretch` = 4 pts (003a/b 2 + 041 2, B2) · 044 conditional · buffer ~10 · ดู `sprints/sprint-2/02-sprint-planning.md`
 **v9:** + OMX-058 (3, S3 candidate) · Sprint 2 commit คง 29
+**v10 (ปิด Sprint 2):** Sprint 2 Done **24/29** (052 1 · 042 3 · 028 1 · 048 3 · 051 2 · 049 5 · 050a 3 · 050b 3 · 053 2 · 054 1) · carry-over 043 (3) + 029 (2) → S3 · Sprint 1 92 pts → Done · ใหม่ 060a 2 + 060b 5 + 061 2 + 062 2 + 063 1 + 064 2 = **14 pts** · 058 +1 · 047 merged → 062 · S3 candidates บน board = 34 pts · ข้อเสนอ commit S3 ≈ 20 (`sprints/sprint-3/00-grooming-agenda.md`)
 **v8 (Sprint 2 Day 1 scope change):** committed `S2` = **29 pts** (Must 26 · Should 3 · Could 0) = 052 1 · 028 1 · 048 3 · 051 2 · 049 5 · 050a 3 · 050b 3 · 053 2 · 054 1 · 043 3 · 042 3 · 029 2 · Done = 4 (052, 042) · new backlog 055/056/057 = 7 pts (S3 candidate) · 040/045/046 (4) → S3 candidate · planning §9
 
 ---
@@ -705,6 +713,8 @@
 
 #### OMX-059 — UI refresh ด้วย Impeccable skill *(new, คำขอผู้ใช้ 14 ธ.ค. 69)*
 
+> **(v10) PO: ปิดเป็น spike Done (15 ธ.ค.)** — AC1 ✓ (skill pin `pbakaus/impeccable` @ `0e4429a`, ใช้เป็น checklist ไม่รัน launcher) · AC2 ✓ รายงาน `docs/design/omx-059-ui-audit.md` (15 ข้อ, health 14/20, mockup — branch `design/omx-059-audit` `d29c092`, ยังไม่เข้า `main`) · **AC3–AC5 (polish) ย้ายไปเป็น slice OMX-060a/060b/061/062/063 + OMX-058 AC8** ด้านล่าง — AC4 (a11y ไม่ถอย) และ AC5 (before/after) ใช้กับทุก slice
+
 **Priority:** Should · **Pts (PO est.):** 5 · **Owner:** Designer (+ Dev) · **Sprint:** S3 candidate · **Epic:** E7
 
 - **AC1** — ติดตั้ง skill `impeccable` จาก `pbakaus/impeccable` (Apache-2.0, pin เวอร์ชัน/commit) ไว้ที่ `.claude/skills/impeccable/` และตรวจเนื้อหา skill + scripts ก่อนใช้
@@ -848,6 +858,53 @@
 - **AC6 (backward compatible)** — Given existing `localStorage` data (`omx.v1`) and JSON backups made before this change (incl. `omnitrix-money` backups), When loaded/imported, Then they load unchanged (no migration, no re-categorisation of saved transactions); a backup that contains `donation`/`travel` imports in this version; the backup schema version/compat rule is documented (an older build rejecting unknown categories is acceptable only with a clear error, not data loss).
 - **AC7 (no regression)** — Layer A 100%, Layer B type/category 100% (no existing fixture changes category), Dashboard/Transactions filters and CSV include the new categories; TH/EN, 320px and screen-reader labels checked (Designer design QA, AI-5).
 
+### New items from OMX-059 UI/UX audit + Sprint 2 close (v10)
+
+> ที่มา: `docs/design/omx-059-ui-audit.md` §2, §7 (Designer, 15 ธ.ค.) · FB-017 · BUG-019/020/021 · AC ด้านล่างเป็นร่างจาก audit — Designer + QA เขียนเป็น Given/When/Then ฉบับเต็มใน Sprint 3 grooming (DoR #2, #4) · ข้อมูลทดสอบ = สลิปสังเคราะห์เท่านั้น
+
+#### OMX-060a — Review: don't pre-select risky slips + confirm amount before save *(new v10)*
+**Priority:** Must (High — ป้องกันยอดผิดแบบเงียบ) · **Pts:** 2 · **Owner:** Dev / Designer (copy) / QA · **Sprint:** S3 candidate · **Source:** OMX-059 P0 #1, FB-017
+**Story:** As a user saving many slips at once, I want risky slips left unticked and every amount confirmed before saving, so that a misread amount never goes into my totals without me seeing it.
+- **AC1** — slip ที่ confidence Low หรือมี flag `noAmount` / `amountUnusual` / `amountFallback` เริ่มแบบไม่ติ๊ก
+- **AC2** — ปุ่มบันทึกนับเฉพาะใบที่ยืนยันยอดแล้ว (ขอบเขต "ทุกใบ" vs "เฉพาะใบเสี่ยง" ตามคำตอบ DQ1)
+- **AC3** — แก้ช่องยอด = ยืนยันในตัว · copy เตือนบอกค่าที่อ่านได้และสิ่งที่ต้องทำ (TH/EN)
+- **AC4** — e2e: 4 สลิปสังเคราะห์ (รวมใบที่อ่าน 13.00 แบบ High) บันทึกไม่ได้จนกว่าจะยืนยัน · axe ไม่มี critical
+
+#### OMX-060b — One-slip-at-a-time Review on mobile with the slip image beside the amount *(new v10)*
+**Priority:** Should · **Pts:** 5 (re-estimate หลัง DQ1) · **Owner:** Dev / Designer · **Depends on:** 060a · **Source:** OMX-059 P0 #2, P2 #10, mockup `audit-s3/review-card-proposal`
+- **AC1** — < 1024 px แสดงทีละใบ + แถบสถานะ (รูปทรง + เลข ไม่พึ่งสี)
+- **AC2** — ภาพสลิป fit-width (crop บริเวณยอดถ้ามี bbox) อยู่เหนือกล่องยืนยันยอด
+- **AC3** — ปุ่ม "ยอดตรง" ≥ 48 px ใน footer (โซนนิ้วโป้ง)
+- **AC4** — ประกาศ "ใบที่ x จาก n" ผ่าน `aria-live` · axe ผ่าน
+- **AC5** — สรุปก่อนบันทึก "ยืนยันแล้ว x · ข้าม y" · desktop ≥ 1024 px คง layout list แต่กติกาเดียวกัน
+
+#### OMX-061 — BUG-019 type word truncated + reflow at 200% text *(new v10)*
+**Priority:** Should · **Pts:** 2 · **Owner:** Dev / Designer · **Source:** BUG-019 (Low), OMX-059 P1 #4/#5
+- **AC1** — 320/360/375 px ยอด 7 หลัก: คำ "รายจ่าย/Expense" มองเห็นครบ (wrap ได้ ไม่หาย)
+- **AC2** — text 200% ที่ 390 px ไม่มี scroll แนวนอนทุกหน้า
+- **AC3** — แถวรายการ wrap 2 บรรทัดแทน ellipsis กลางคำไทย
+- **AC4** — toast ไม่บังปุ่มหลัก · e2e ครอบคลุมทั้ง 3 ความกว้าง (retro AI-S2-6)
+
+#### OMX-062 — Colour tokens + placeholder contrast + in-app theme choice *(new v10, absorbs OMX-047)*
+**Priority:** Should · **Pts:** 2 · **Owner:** Designer / Dev · **Source:** OMX-059 P1 #6/#7, P3 #14, FB-009
+- **AC1** — token ตาม audit §4.1 (`text-subtle`, `verify*`, dark `text-muted`/`border-strong`) + `::placeholder` ≥ 4.5:1 ทั้ง 2 ธีม
+- **AC2** — สคริปต์ contrast ใน CI (`scripts/check-contrast.mjs`) — ทุกคู่ ≥ เกณฑ์
+- **AC3** — Settings → ธีม อัตโนมัติ/สว่าง/มืด เก็บใน settings (แทน OMX-047)
+- **AC4** — badge "ไม่ครบ" มี icon · focus ring มองเห็นใน forced-colors
+
+#### OMX-063 — Touch targets 44 px + primary actions in thumb zone *(new v10)*
+**Priority:** Could · **Pts:** 1 · **Owner:** Dev · **Source:** OMX-059 P2 #9/#10
+- **AC1** — segment รายจ่าย/รายรับ, ปุ่ม sm, `<summary>` สูง ≥ 44 px (probe Playwright)
+- **AC2** — การกระทำหลักของ Review อยู่ใน footer · **AC3** — icon ใช้หน่วย `em` ขยายตามตัวอักษร
+
+#### OMX-064 — Tech debt: GitHub Actions on Node 24 + e2e `live` project guard *(new v10)*
+**Priority:** Should · **Pts:** 2 · **Owner:** Dev / QA · **Source:** BUG-020, BUG-021 (Low)
+- **AC1** — `actions/checkout`, `setup-node`, `upload-artifact`, gitleaks ใน `ci.yml`/`deploy.yml`/`post-deploy.yml` เป็นรุ่นที่รองรับ Node 24 + pin SHA · run ไม่มี annotation Node 20
+- **AC2** — project `live` ของ Playwright รันเฉพาะเมื่อมี `E2E_BASE_URL` → `npm run e2e` ในเครื่องเขียว (TC-191 → Pass)
+
+#### OMX-058 — เพิ่ม AC (v10, จาก OMX-059 §4.3/§5)
+- **AC8 (icon/สีกลุ่ม)** — mapping icon: อาหาร `Soup`, โอนให้คน `UserRound`, บริจาค `HandHeart`, ท่องเที่ยว `Luggage`, อื่น ๆ `CircleEllipsis` (lucide-react เดิม) · chip ใช้ tint 6 กลุ่มทั้ง 2 ธีม (ตามคำตอบ DQ5) · ชื่อหมวดคู่ icon ทุกที่ · bundle เพิ่ม ≤ 1 KB gz
+
 #### Won't (this release)
 
 | ID | Title | Story (summary) | Notes |
@@ -855,7 +912,7 @@
 | OMX-032 | Cloud sync & login | As a user, I want to log in and sync across devices so that I don't lose data. | ต้องมี backend/auth → เปลี่ยน architecture constraint |
 | OMX-033 | Budgets & overspend alerts | As a user, I want monthly budgets per category with alerts so that I control spending. | ต่อยอดจาก E5 |
 | OMX-034 | PDF payslip import | As a salaried user, I want to import PDF payslips so that I don't need screenshots. | pdf.js render → OCR / text layer |
-| OMX-035 | Learn custom category rules | As a user, I want the app to remember my category corrections per payee. | ต่อยอด OMX-039 · *(v5)* = Designer D4 — คง Won't ใน Sprint 2; พิจารณา revive เป็น Sprint 3 candidate หลังผล OMX-049/042 |
+| OMX-035 | Learn custom category rules | As a user, I want the app to remember my category corrections per payee. | ต่อยอด OMX-039 · *(v5)* = Designer D4 — คง Won't ใน Sprint 2; พิจารณา revive เป็น Sprint 3 candidate หลังผล OMX-049/042 · *(v10)* ทางแก้หลักของ BUG-017/018 (Low) → ถามผู้ใช้ (S3 grooming Q10) ว่าเปิดเป็น S4 ไหม |
 | OMX-036 | Recurring transactions | As a user, I want recurring items (rent, subscriptions) added automatically. | |
 | OMX-037 | Installable PWA / offline mode | As a mobile user, I want to install the app and use it offline. | ได้ประโยชน์จาก self-hosted Tesseract assets |
 | OMX-038 | HEIC/HEIF image support | As an iPhone user, I want to upload HEIC photos directly. | ต้องมี decoder ใน browser (ขนาดใหญ่) |
@@ -911,3 +968,9 @@ Status ณ grooming: QA re-run Pass 120 / Fail 2 / Blocked 9 / Not run 1 · **NO
 **Proposed commit (for Planning) = 29 pts:** Must 23 (ranks 1–10) + Should 2 (029) + Could 4 (040, 045, 046) · buffer ~10 · total ≈ 39 ≤ velocity ~40
 **B3 risk:** ranks 1, 2, 8, 11 (= 8 pts) ทำไม่ได้จนกว่า Pages เปิด — ถ้า B3 ยังไม่ปิดภายใน Day 2 ให้ทำ 051/049/050a/050b/041/040 ก่อน และ PO ทบทวน Sprint Goal ร่วมกับทีม (charter §8)
 **Cut order (if needed, last-in first-out):** 046 → 045 → 040 → 029 → 041. **ห้ามตัด** 049/050a/050b แยกกัน (joint dependency)
+
+---
+
+## 10. Sprint 3 Candidate List (prep v10 — **ยังไม่ commit**)
+
+ข้อเสนอ PO (รอผู้ใช้ยืนยัน): goal = ยืนยันยอดก่อนบันทึก + UI refresh ที่เข้าถึงได้ + หมวดใหม่ + bug Low ด้าน CI แล้วตรวจบน S25 Ultra · velocity S2 = 24 → **commit ≈ 20** + buffer ~4 · commit ที่เสนอ: 060a 2 · 061 2 · 062 2 · 058 4 · 060b 5 · 043 3 · 064 2 · stretch: 063, 029, 046, 040 · รายละเอียด + คำถามผู้ใช้: `sprints/sprint-3/00-grooming-agenda.md`
