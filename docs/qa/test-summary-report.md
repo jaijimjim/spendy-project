@@ -528,3 +528,71 @@ UAT readiness จะประเมินใหม่เมื่อ #1, #2, #4 
 | 051 / 053 / 054 / 028 | คง QA pass จาก §11 (ไม่มีการเปลี่ยนที่กระทบ) |
 
 ⚠️ 049/050a/050b เป็นชุดเดียวกัน (joint dependency) และอยู่ใน PR #3 เดียว → **PR #3 ยังไม่ควร merge จนกว่า 050a ผ่านหรือ PO ตัดสิน**
+
+## 13. Sprint 2 — final QA 15 ธ.ค.
+
+> Owner: QA · 2026-12-15 ~23:00 น. · PR #3 `feat/s2-parser-fixes` @ `2999f61` (Dev `857f356` = OMX-050a re-test) — **ยังไม่ merge** · OMX-048 บน live: PR #2 merge แล้ว (`2046e55`) → Deploy run `49237386459` ✓ → Post-deploy verification run `49238028553` ✓
+
+### 13.1 CI / regression (PR #3)
+
+| Check | ผล |
+|---|---|
+| `npx vitest run src/domain/slip/realSlips.test.ts` | ✅ 3/3 (รวมเคส "redaction is neutral" ที่รันเฉพาะเครื่องที่มี `ocr-raw.local.json`) · category in-app **9/14 — gate met** |
+| Local `npm run ci` (typecheck, lint, i18n, Vitest + coverage, build, size) | ✅ Vitest **464/464** (19 files) · coverage lines 98.72% / branches 91.45% · initial JS **173.1 KB gz** ≤ 300 |
+| CI ของ PR #3 @ `2999f61` — run `49582728678` (pull_request) + `49582719338` (push) | ✅ ทุก job: Secret scan · Lint·typecheck·unit · Build without/with-google · E2E **92 passed / 6 skipped** · มีแค่ annotation Node 20 deprecated (BUG-020) |
+| Local e2e (system Chrome, `PW_CHROMIUM_PATH`) | ✅ mobile + desktop + real-ocr **94 passed / 6 skipped** · benchmark 31 ภาพ: type 100 / amount 96.8 / category 100 / date 100 / time 100 · payee 20/31 (64.5%), CER 0.283 = เท่าเดิม · ❌ project `live` ล้มเมื่อรันกับ `vite preview` (2 รอบติด) → **BUG-021 (Low, test infra)** — CI ไม่รัน project นี้, บน Pages ผ่าน · ไม่ commit `benchmark-results.json` จากเครื่อง |
+| Layer A `qaGolden` / Layer B recorded | ✅ category 100% ไม่เปลี่ยน · r04/r12 `knownBug` ถูกล้าง (assert หมวดที่ผู้ใช้ยืนยันแล้วผ่าน) · r06/r09/r11 ยัง `it.fails` |
+| Negative tests (`categoryGeneric.test.ts`, Dev) | ✅ Airport Rail Link / แอร์พอร์ต / ซ่อมรถ / เสือ / ค่าแรงแม่บ้าน ไม่ match · Café Amazon ในห้าง = food High · Shopee/Uniqlo High · memo ไม่ใช้นอก layout make, ไม่ใช้เมื่อมี label ตามหลังเลขอ้างอิง |
+| Privacy | `git diff origin/main...HEAD`: ภาพใน diff = สลิปสังเคราะห์ b19/b20/b21/d25 เท่านั้น · denylist ชื่อ/เลขจริง (76 บรรทัด + 60 token) **0 match** · `images/`, `*.local.json` ยัง git-ignored · ไฟล์ temp ของ QA ลบแล้ว |
+
+### 13.2 สลิปจริง n = 16 — OCR ดิบ (local-only) เทียบ redacted
+
+วิธีเดียวกับ §11.2: test ชั่วคราวใน `src/` → `parseSlip` ของ branch นี้บน `ocr-raw.local.json` → เทียบ `expected.local.json` → ลบทิ้ง · ไม่มีชื่อ/ข้อความจริงในเอกสารนี้
+
+| Field | Dev รายงาน | QA redacted (CI + local) | QA raw (local) | ตรงกัน |
+|---|---|---|---|---|
+| type | 16/16 | 16/16 | 16/16 | ✅ |
+| amount / ยอดผิดแบบเงียบ | 15/16 / 0 | 15/16 / 0 | 15/16 / 0 (r14 ว่าง = BUG-012) | ✅ |
+| date / time | 16/16 / 16/16 | 16/16 / 16/16 | 16/16 / 16/16 | ✅ |
+| payee | 12/16 | 12/16 | 12/16 (รวม OCR variant ที่ยอมรับ + r08 ว่าง = ผ่าน) | ✅ |
+| ชื่อผู้โอนเป็น payee | 0/16 | 0/16 | **0/16** | ✅ |
+| **category (หมวดที่มีในแอป, n = 14)** | **9/14** | **9/14 (64.3%)** | **9/14** | ✅ — gate 050a AC10c ≥ 9/14 **ผ่านพอดี** |
+
+- ✓ ใหม่: **r04** `housing` (memo "ล้างแอร์" → คำบริการทั่วไป, High, `field: memo`) · **r12** `shopping` (memo "ค่ากางเกง" → "กางเกง", High) — ทั้งสองมาจาก rule ทั่วไป ไม่ใช่ชื่อร้าน (ตรงเงื่อนไข anti-overfit ของ AC10c)
+- ✗ ที่เหลือ: r06, r09 → `other` Low + highlight (BUG-018) · r11 → `shopping` **Medium + highlight** (BUG-017, Low) · r08 → `other` (OMX-039) · r15 → `other` (ชื่อร้าน OCR เพี้ยน) · r10/r14 = หมวดใหม่ (OMX-058) รายงานแยก
+- **memo ไม่มีป้ายของ make (9 ใบ):** อ่านได้ **4/4** ใบที่มี memo (r04, r08, r12, r14 ตรง ground truth ทุกตัวอักษร) · อีก 5 ใบ (r01, r05, r07, r11, r15) = `null` → **ไม่พบขยะ** (การ์ตูน/โลโก้, QR, เลขอ้างอิง, รหัสร้านค้า) · ชื่อ/token จริงใน memo 0 · K PLUS / Krungthai ไม่เข้า rule (ไม่มี "สแกนเพื่อตรวจสอบ")
+- **Probe เพิ่ม (synthetic, ต่อท้าย r01 redacted):** ขยะคอลัมน์ขวา, ละติน `Zh =a`, `[EE`, บล็อก QR, `เลขที่อ้างอิง 2: …`, เลขยาว, ตัวอักษรเดียว, > 3 บรรทัด → `null` ✓ · ⚠️ ข้อสังเกต: บรรทัดขยะที่ OCR ออกมาเป็นคำไทย (เช่น `รกบไม้`, `เวรม en กร` ที่อยู่กลางสลิป r01/r15) ถ้าไปอยู่**คอลัมน์ซ้ายหลังเลขอ้างอิง**จะถูกอ่านเป็น memo — ไม่พบในสลิปจริง 9 ใบ และผลกระทบแค่ note ที่ผู้ใช้เห็น/แก้ได้ (หมวดเปลี่ยนเฉพาะเมื่อขยะ match keyword) → ไม่เปิด bug, เสนอ negative fixture ใน OMX-056 (S3)
+- r10 (K PLUS) memo = disclaimer "หมายเหตุ: ธนาคาร…" — พฤติกรรมเดิม (BUG-015 b) ไม่ใช่จาก commit นี้
+
+### 13.3 OMX-048 — Post-deploy verification บน live (run `49238028553`)
+
+ตรวจซ้ำด้วย `gh run view 49238028553` + `gh run view --job=<id> --log` (artifact download ถูก proxy บล็อก) · trigger = `workflow_run` อัตโนมัติหลัง Deploy run `49237386459` (ทุก job ✓ รวม Build for Pages + Deploy) · `TEST_REF` = `2046e55`
+
+| AC | Job | ผล |
+|---|---|---|
+| — | Live site is up (`151477505044`) | ✅ title "Spendy Money", Tesseract worker + `tha`/`eng` ตอบ 200 |
+| **AC1** | E2E on live (`151477549424`) | ✅ **86 passed / 5 skipped** / 0 failed (mobile + desktop + real-ocr, ไม่รวม Google Photos + Layer B) |
+| **AC2** (+ OMX-029 AC1) | Lighthouse mobile ×3 (`151477549454`) | ✅ simulated Slow 4G, CPU ×4, Lighthouse 13.6.0 · `/` median LCP **0.76 s** (842/754/755 ms), a11y **100**, perf 100 · `#/add` median LCP **0.76 s** (835/754/756 ms), a11y **100**, perf 100 · `lhci assert` ผ่าน |
+| **AC3** (+ OMX-030 AC1) | HAR upload → OCR → save (`151477549601`) | ✅ 1 passed · 32 requests, **`foreign: []`** · visit 1 worker / core / `tha` / `eng` จาก `https://jaijimjim.github.io/spendy-project/tesseract/…` (200) · visit 2 `fromCache: true`, 0 bytes |
+| AC4 | PO | รอ PO: ย้าย "Accepted (pending deploy)" → Done + tag `v0.1.0-uat` |
+
+**TC ที่เปลี่ยน:** TC-139 Blocked → **Pass** · TC-135 คง Blocked (Lighthouse a11y บน Pages ✅ แล้ว เหลือ screen reader + 200% zoom บนอุปกรณ์ → OMX-043) · TC-008 คง Blocked (iOS/กล้อง) · ใหม่ TC-186/187/188 Pass · **Annotation:** actions ที่ pin ใน `post-deploy.yml` (checkout/setup-node/upload-artifact v4.x) + `@v4`/gitleaks `@v2` ใน `ci.yml`/`deploy.yml` target Node 20 (deprecated) → **BUG-020 (Low, tech debt)**
+
+### 13.4 ผลต่อ ticket
+
+| Ticket | QA | หมายเหตุ |
+|---|---|---|
+| **OMX-050a** | ✅ **Pass** | AC1–AC7, AC9, **AC10c 9/14** (redacted = raw) · AC8 ผู้ใช้ re-test หลัง deploy · ผ่านแบบไม่มี margin — ถ้า re-OCR บน live ทำให้หลุด 1 ใบจะต่ำกว่า gate |
+| OMX-049 / 050b / 051 / 053 / 054 | ✅ Pass (คงเดิม) | ตัวเลขไม่ถอย · 049/050a AC8 + BUG-011 FB-017 (UQ11 รูป 5 ใบ) รอหลัง deploy |
+| OMX-028 | ✅ Pass (คงเดิม) | deploy ผ่าน PR #2 แล้ว — รอ PO accept |
+| **OMX-048** | ✅ **Pass (AC1–AC3)** | AC4 = PO |
+
+### 13.5 Bugs (สำหรับ Sprint Report §5.1)
+
+21 bugs · **Critical 0 · High 4 · Medium 6 · Low 11** · Closed 8 · Fixed in PR #3 รอ re-verify บน live 4 (BUG-009, 010, 011 High · 013 Medium) · **ยังเปิด 9 — ทั้งหมด Low** (007, 012, 014*, 015*, 017*, 018*, 019, 020, 021; * = partially fixed) · ใหม่วันนี้: BUG-020, BUG-021 · BUG-017 Medium → Low · แผนแก้ราย bug: [`bug-report.md` Summary](bug-report.md#summary)
+
+### 13.6 Recommendation
+
+- **PR #3: ✅ พร้อม merge จากมุม QA** (PO accept + ผู้ใช้อนุมัติ merge) — CI เขียว, สลิปจริงผ่านทุก gate, ไม่มี High/Critical เปิด, privacy ผ่าน
+- หลัง merge + deploy: post-deploy รอบสองต้องเขียว → re-verify BUG-009/010/011/013 บน live → ปิดเป็น Closed · ผู้ใช้ re-test FB-011 3 ใบ + FB-017 5 ใบ (049/050a AC8)
+- **OMX-048: ✅ QA pass** → PO ทำ AC4 (92 pts Sprint 1 → Done + tag `v0.1.0-uat`)
