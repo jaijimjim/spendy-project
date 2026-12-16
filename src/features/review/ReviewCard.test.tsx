@@ -173,6 +173,15 @@ describe('ReviewCard amount confirmation (OMX-060a)', () => {
     );
   });
 
+  it('BUG-028: clearing a confirmed amount shows "couldn’t read" again, not "confirmed"', () => {
+    renderCard(MISREAD);
+    fireEvent.click(screen.getByRole('button', { name: 'Amount matches — item 1' }));
+    fireEvent.change(screen.getByLabelText(/Amount \(THB\)/), { target: { value: '' } });
+    expect(item().amountConfirmed).toBe(false);
+    expect(screen.queryByRole('group', { name: 'Amount confirmed' })).toBeNull();
+    expect(screen.getByRole('group', { name: /Couldn’t read the amount/ })).toBeInTheDocument();
+  });
+
   it('"Edit amount" moves focus to the amount field', async () => {
     renderCard(MISREAD);
     fireEvent.click(screen.getByRole('button', { name: 'Edit amount — item 1' }));

@@ -130,7 +130,7 @@ export function ReviewCard({
   const bank = p.bank ? BANK_LABEL[p.bank] : null;
 
   // OMX-060a: every amount is confirmed by the user ("ยอดตรง" or an edit) before it can be saved.
-  const confirmed = item.amountConfirmed;
+  const confirmed = item.amountConfirmed && money.ok && money.satang > 0; // BUG-028
   // BUG-026: "edited" means the value differs from what was read — not that the field was visited
   const edited = money.ok && money.satang !== p.amountSatang;
   const verifyId = `${idp}-verify`;

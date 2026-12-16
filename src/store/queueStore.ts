@@ -334,12 +334,15 @@ export const useQueueStore = create<QueueState>((set, get) => {
             p.amount !== undefined &&
             amountChanged(i.draft.amount, p.amount) &&
             isPositive(p.amount);
+          // BUG-028: an empty / invalid amount can never count as confirmed
+          const breaks = p.amount !== undefined && !isPositive(p.amount);
           return {
             ...i,
             draft: { ...i.draft, ...p },
             ...(confirms
               ? { amountConfirmed: true, selected: i.duplicate ? i.selected : true }
               : {}),
+            ...(breaks ? { amountConfirmed: false } : {}),
           };
         }),
       }));

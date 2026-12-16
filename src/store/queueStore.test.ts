@@ -169,6 +169,18 @@ describe('OMX-060a AC2/AC3 — confirm before save', () => {
     expect(get('c').amountConfirmed).toBe(false);
   });
 
+  it('BUG-028: clearing or breaking a confirmed amount makes it unconfirmed again', () => {
+    const st = useQueueStore.getState();
+    st.confirmAmount('a', true);
+    st.updateDraft('a', { amount: '' });
+    expect(get('a').amountConfirmed).toBe(false);
+    st.updateDraft('b', { amount: '90' });
+    expect(get('b').amountConfirmed).toBe(true);
+    st.updateDraft('b', { amount: '9..0' });
+    expect(get('b').amountConfirmed).toBe(false);
+    expect(useQueueStore.getState().items.filter(isReadyToSave)).toHaveLength(0);
+  });
+
   it('saves only confirmed + ticked slips; the rest stay in Review', () => {
     const st = useQueueStore.getState();
     st.confirmAmount('a', true);
