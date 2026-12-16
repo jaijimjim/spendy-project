@@ -434,7 +434,7 @@ test.describe('BUG-016 — Review card header at 320px', () => {
 
 /**
  * Sprint 3 re-test of OMX-060a (single decision model @ 786d22e) — synthetic OCR text only.
- * test.fail() = the defect is still open; remove the marker when Dev fixes it.
+ * Final QA before merge: BUG-030/031/032 fixed (c54ff40/11ebf0c/523cece) — markers removed.
  */
 test.describe('QA — OMX-060a re-test (BUG-030/031/032)', () => {
   const FAKE = {
@@ -451,10 +451,9 @@ test.describe('QA — OMX-060a re-test (BUG-030/031/032)', () => {
     await expect(page.getByTestId('review-card')).toHaveCount(2);
   }
 
-  test('BUG-031 (open): "ข้ามไว้ก่อน" / "ตรวจใบนี้" by keyboard keep focus inside the card', async ({
+  test('BUG-031 (fixed): "ข้ามไว้ก่อน" / "ตรวจใบนี้" by keyboard keep focus inside the card', async ({
     page,
   }) => {
-    test.fail(true, 'BUG-031: the pressed button unmounts and focus falls back to <body>');
     await open(page);
     await page.getByRole('button', { name: 'ข้ามไว้ก่อน — รายการ 1', exact: true }).focus();
     await page.keyboard.press('Enter');
@@ -466,12 +465,11 @@ test.describe('QA — OMX-060a re-test (BUG-030/031/032)', () => {
     expect(await inCard()).toBe(true);
   });
 
-  test('BUG-032 (open): at 200% text the amount to verify breaks only after a thousands separator', async ({
+  test('BUG-032 (fixed): at 200% text the amount to verify breaks only after a thousands separator', async ({
     page,
     isMobile,
   }) => {
     test.skip(!isMobile, 'narrow layout only');
-    test.fail(true, 'BUG-032: .verifyValue ends with overflow-wrap: anywhere → "1,200,000.0⏎0"');
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page);
     await page.addStyleTag({ content: 'html{font-size:200% !important}' });
@@ -503,12 +501,11 @@ test.describe('QA — OMX-060a re-test (BUG-030/031/032)', () => {
     }
   });
 
-  test('BUG-030 (open): keyboard focus is never hidden behind the Review footer (WCAG 2.4.11)', async ({
+  test('BUG-030 (fixed): keyboard focus is never hidden behind the Review footer (WCAG 2.4.11)', async ({
     page,
     isMobile,
   }) => {
     test.skip(!isMobile, 'mobile layout');
-    test.fail(true, 'BUG-030: fixed footer is not in scroll-padding → focused fields sit under it');
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page);
     await page.locator('h1').first().focus();
@@ -532,5 +529,59 @@ test.describe('QA — OMX-060a re-test (BUG-030/031/032)', () => {
       if (covered) hidden.push(covered);
     }
     expect(hidden).toEqual([]);
+  });
+  test('BUG-033 (open): desktop — keyboard focus is never hidden behind the sticky Review footer (WCAG 2.4.11)', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'desktop layout (sticky footer)');
+    test.fail(
+      true,
+      'BUG-033: sticky footer (data-omx-footer=inline) is not in scroll-padding / focus nudge',
+    );
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page);
+    await page.locator('h1').first().focus();
+    const hidden = new Set<string>();
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press('Tab');
+      const covered = await page.evaluate(() => {
+        const a = document.activeElement as HTMLElement;
+        const footer = document.querySelector('[data-omx-footer]')!;
+        if (!a || a === document.body || footer.contains(a)) return null;
+        const r = a.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          r.left + r.width / 2,
+          Math.min(r.top + r.height / 2, innerHeight - 1),
+        );
+        return hit && footer.contains(hit) ? a.getAttribute('aria-label') || a.tagName : null;
+      });
+      if (covered) hidden.add(covered);
+    }
+    expect([...hidden]).toEqual([]);
+  });
+
+  test('BUG-034 (open): 320px text 200% — the amount to verify is not smaller than body text', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'narrow layout only');
+    test.fail(true, 'BUG-034: .verifyValue min(2xl, 20cqi) → 20.4px while body is 32px');
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.addInitScript(() =>
+      document.addEventListener('DOMContentLoaded', () => {
+        document.documentElement.style.fontSize = '200%';
+      }),
+    );
+    await open(page);
+    await page.waitForTimeout(300);
+    const { amount, body } = await page
+      .getByTestId('verify-amount-value')
+      .first()
+      .evaluate((e) => ({
+        amount: parseFloat(getComputedStyle(e).fontSize),
+        body: parseFloat(getComputedStyle(document.body).fontSize),
+      }));
+    expect(amount).toBeGreaterThanOrEqual(body);
   });
 });

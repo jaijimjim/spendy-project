@@ -11,6 +11,8 @@
 
 > **อัปเดต 2026-12-14 (PR #3 re-test + หมวดที่ผู้ใช้ยืนยัน):** → [§12](#12-pr-3-re-test-และหมวดที่ผู้ใช้ยืนยัน-2026-12-14) (**Pass 136 / Fail 3 / Blocked 8 / Not run 1**, 148 TC) · CI ✅ · 049 ✅ 050b ✅ · **050a ❌ category สลิปจริง 7/14 < 9/14** (BUG-017/018) · BUG-016 Closed → BUG-019 (Low) · หลักฐาน live ก่อน PR #3: ยอดถูก 1/5 (BUG-011)
 
+> **อัปเดต 2026-12-16 ดึก (Sprint 3 — final QA before merge @ `523cece`):** → [§17](#17-sprint-3--final-qa-before-merge) (**Pass 191 / Fail 3 / Blocked 7 / Not run 2**, 203 TC) · CI ✅ ไม่มี Node 20 · **OMX-061 ✅ พร้อม merge · OMX-064 ✅ พร้อม merge · OMX-060a ❌ ยังไม่พร้อม** — เหลือ BUG-033 (Medium, desktop focus ใต้ sticky footer — fix เล็ก) · BUG-034 (Low) ไม่ block
+
 > **อัปเดต 2026-12-16 ค่ำ (Sprint 3 — re-test 061/064/060a @ `786d22e`):** → [§16](#16-sprint-3--re-test-061064060a) (**Pass 179 / Fail 5 / Blocked 7 / Not run 2**, 193 TC) · CI ✅ · **OMX-064 ✅** · **OMX-060a ✅ Pass (มีเงื่อนไข)** — BUG-026 High ปิด, AC1–AC7 ผ่าน; ใหม่ BUG-031 (Medium, focus หลัง "ข้าม") + BUG-030 (Medium, footer 200%) · **OMX-061 ❌ เหลือ 1 จุด** — BUG-023 Add ระหว่างอ่านสลิป EN 200% = 415px (Low) · BUG-032 (Low)
 
 > **อัปเดต 2026-12-16 (Sprint 3 Day 1 — OMX-060a @ `3f044e9`):** → [§15](#15-sprint-3-day-1--omx-060a) (**Pass 165 / Fail 6 / Blocked 7 / Not run 2**, 180 TC) · CI ✅ · **OMX-060a ❌ ส่งกลับ Dev** — แค่ focus/blur ช่องยอดก็นับว่ายืนยัน → 13.00 (จริง 180) บันทึกได้ (**BUG-026 High**) + 200% ปุ่มถูกตัด (BUG-027 Medium) · BUG-028 Low · BUG-029 UX → PO/Designer · a11y/contrast ✅
@@ -762,3 +764,68 @@ UAT readiness จะประเมินใหม่เมื่อ #1, #2, #4 
 - **OMX-064:** พร้อม merge · **OMX-060a:** PO accept ได้หลัง Dev แก้ BUG-031 (focus หลังข้าม/ตรวจใบนี้) — QA re-test TC-224 · **OMX-061:** แก้ BUG-023 (การ์ด "Reading slips" wrap ใน EN) + BUG-032 แล้ว re-test TC-194/226 (~เล็ก)
 - **Designer:** BUG-030 footer ที่ตัวอักษรใหญ่ — ตัดสินพร้อม layout footer ของ 060b (ปุ่ม "ยอดตรง" ใน footer จะทำให้ footer สูงขึ้นอีก)
 - เพิ่ม `reflow.spec.ts` AC2 ภาษา EN + state "กำลังอ่านสลิป" (BUG-023 หลุดเพราะวัดหลัง OCR เสร็จ)
+
+## 17. Sprint 3 — final QA before merge
+
+> Owner: QA · 2026-12-16 ดึก · `feat/s3-dev-061-064` @ `523cece` (merge เข้า `qa/s3-061-064`) — **ยังไม่ merge** · commit ที่ตรวจ: `c54ff40` BUG-031 · `11ebf0c` BUG-032 · `81c262b` BUG-023 · `523cece` BUG-030 · เครื่องมือ: Playwright + system Chrome, `vite preview :4173` (QA เริ่มเอง — ไม่มี server เดิม), fake OCR สังเคราะห์ + seed — **ไม่ใช้สลิปจริง** · 200% = root `font-size: 200%`
+
+### 17.1 ผลตัดสินต่อ ticket
+
+| Ticket | พร้อม merge? | เหตุผล |
+|---|---|---|
+| **OMX-061** (reflow) | ✅ **ใช่** | AC1–AC4 ผ่าน · BUG-019/022/023 fixed · matrix 6 หน้า × 320/390/1280 × TH/EN × light/dark × 100/200% ไม่มี h-scroll, axe 0 · กฎ footer 30% ไม่ทำให้ Add/ฟอร์ม/หน้าอื่นถอยหลัง (ขนาดปกติ fixed เหมือนเดิม) · BUG-034 (Low) เป็นผลข้างเคียงของ 060a ไม่ block |
+| **OMX-064** (Actions Node 24) | ✅ **ใช่** | ไม่มีการเปลี่ยนแปลงตั้งแต่รอบก่อน · CI `49864934371` 5 job ✓ ไม่มี annotation Node 20 · `actions:check` 26 refs ✓ · BUG-020/021/024 fixed |
+| **OMX-060a** (ยืนยันยอด) | ❌ **ยังไม่** (ใกล้แล้ว) | flow หลักทั้งหมดผ่าน (TC-231) · BUG-026..032 fixed · แต่ **BUG-033 (Medium, WCAG 2.4.11 AA)**: desktop 1280×900 focus 5 จุดถูก sticky footer บังทั้งตัว — เกณฑ์เดียวกับที่ทำให้ BUG-030 ต้องแก้ และแก้เล็ก (ให้ `ActionFooter` ครอบ sticky ด้วย) · ถ้า PO ยอมรับเป็น known issue (desktop เป็น secondary ของ PWA มือถือ) merge ได้โดย QA ไม่คัดค้าน แต่ QA แนะนำแก้ก่อน · BUG-034 (Low) แก้ทีหลังได้ |
+
+### 17.2 Regression BUG-022..032
+
+| Bug | ผล |
+|---|---|
+| 022, 024, 025, 026, 027, 028, 029 | คงผล **Fixed in branch, verified** — e2e/unit ทั้งหมดผ่าน |
+| 023 | **Fixed** (`81c262b`) — Add ระหว่างอ่านสลิป EN/TH 200% = 390px |
+| 030 | **Fixed (mobile)** (`523cece`) — desktop แยกเป็น BUG-033 |
+| 031 | **Fixed** (`c54ff40`) — focus อยู่ในการ์ดเดิม |
+| 032 | **Fixed** (`11ebf0c`) — ตัดหลัง comma เท่านั้น · ขนาดแยกเป็น BUG-034 |
+
+`qa.spec.ts`: ลบ `test.fail` ของ BUG-030/031/032 (ผ่านจริง, `--repeat-each=5` เสถียร) · เพิ่ม `test.fail` BUG-033 (desktop) / BUG-034 (mobile) — ตรวจแล้วว่าล้มด้วยเหตุผลที่ถูก (ถอด marker → ได้ list focus ที่ถูกบัง / 20.4 < 32)
+
+### 17.3 กฎ footer 30% (ที่ Dev ขอให้เน้น)
+
+| หน้า | 320×640–800 100% | 320 200% | 390×844 100% | 390×844 200% | 1280 |
+|---|---|---|---|---|---|
+| Review (3 ใบ) | fixed 20–27% | **static** (96–104%) | fixed 20% | **static** (76–88%) | sticky (18%) → BUG-033 |
+| Add (มีคิว) | fixed 11% | static 37% | fixed 9% | fixed 19% | sticky |
+| ฟอร์มเพิ่มเอง | fixed 16–20% | static 36–45% | fixed 15% | fixed 25–26% | sticky |
+| Home / Transactions / Settings | ไม่มี ActionFooter — bottom nav fixed เหมือนเดิม, h-scroll 0 | | | | |
+
+- Focus ถูกบัง **0** ทุกชุด mobile (Tab 40–60 ครั้ง + `elementFromPoint`) · ปุ่มบันทึกไปถึงได้และกดได้ทุกชุด · 200% → 100% กลับเป็น fixed · landscape 844×390 100% ฟอร์ม 33% → static (ยอมรับได้ — จอเตี้ย)
+- **ความเห็น UX — ต้องเลื่อนลงไปหาปุ่มบันทึกที่ 200%: ยอมรับได้** สำหรับ merge — ที่ 200% footer ของ Review สูง 76–104% ของจอ ถ้า fixed จะใช้งานไม่ได้เลย, static เป็นแนวทางที่ WCAG 1.4.10/2.4.11 ยอมรับ และลำดับ DOM/TalkBack ไม่เปลี่ยน · ข้อเสีย: 3 ใบ = หน้ายาว ~6,600px, สรุป "ยืนยันแล้ว x…" และ "ไปใบที่ยังไม่ตรวจ" ไปอยู่ท้ายสุดด้วย (live region ยังประกาศ) · ข้อเสนอ follow-up (Designer, ไม่ block): ตอน static ให้มีแถบย่อ fixed ≤ 15% (สรุปสั้น + ปุ่มบันทึก) หรือปุ่ม "ไปที่ปุ่มบันทึก" ใต้หัวหน้า · Add/ฟอร์มที่ 390/200% ยัง fixed จึงไม่กระทบเคสหลักของ S25 Ultra (~384–412px)
+- **ตัวเลขยอดที่ 320/200%**: 20.4px < body 32px (และ < 28px ที่ 100%) — ยังอ่านได้ (bold) แต่ไม่ผ่านเกณฑ์ "≥ body" → BUG-034 (Low) · 390/200% 34.4px ✓ · 1280 = 28/56px ✓
+
+### 17.4 Keyboard / screen reader / axe
+
+- Keyboard: ข้าม → focus "ตรวจใบนี้ — รายการ n" · ตรวจใบนี้ → "ยอดตรง"/"กรอกยอด" · ยอดตรง/บันทึกซ้ำคง focus · Tab/แตะช่องยอดแล้วออก = ไม่นับ ✓
+- aria-live: เฉพาะ `confirm-status` (polite) — ไม่เปลี่ยนเมื่อ footer static · `<wbr>` ไม่เข้า accessible text
+- axe (wcag2a/aa/21/22aa): **0 critical/serious** ทั้ง 144 หน้า (6 หน้า × 24 ชุด)
+
+### 17.5 CI / automated
+
+- `npm run ci` ✓ — lint, typecheck, i18n, actions:check (26 refs), Vitest **494 passed + 1 skipped**, build, size 175.9 KB gz
+- `PW_CHROMIUM_PATH=/usr/bin/google-chrome npx playwright test` ✓ **169 passed / 55 skipped** (ก่อนเพิ่ม 033/034)
+- GitHub CI run `49864934371` (HEAD `523cece`) ✓ 5 job — E2E 161 passed / 53 skipped · annotations: มีแค่ Playwright summary, **ไม่มี Node 20**
+
+### 17.6 Checklist หลัง deploy (live)
+
+1. post-deploy workflow (`har-live`, smoke) เขียว ไม่มี annotation Node 20 · PWA โหลดเวอร์ชันใหม่ (service worker update)
+2. Review 3 สลิปสังเคราะห์บน live: ไม่มี checkbox · ยืนยัน/ข้าม/ตรวจใบนี้/แก้ยอด/บันทึก → ใบที่เหลือยังอยู่ · Tab ผ่านช่องยอดไม่นับ
+3. 100%: footer Add/Review/ฟอร์ม fixed · ตัวอักษรใหญ่ (Chrome text scaling 200%) → Review footer static, ปุ่มบันทึกไปถึงได้
+4. EN 200% Add ระหว่างโหลด/อ่านด้วย OCR จริง (สถานะค้างนานกว่า fake) ไม่มี h-scroll
+5. ยอด 7 หลักบน Home/กล่องยืนยันตัดหลัง comma เท่านั้น
+
+### 17.7 ต้องตรวจบน S25 Ultra + TalkBack (OMX-043)
+
+1. TalkBack: กด "ข้ามไว้ก่อน"/"ตรวจใบนี้" → ประกาศปุ่มใหม่ในการ์ดเดิม (ไม่กระโดดไปต้นหน้า) · สรุปประกาศครั้งเดียวต่อการเปลี่ยน · อ่านยอด "1,200,000.00 บาท" ถูก
+2. Android Font size/Display size สูงสุด: กฎ 30% ทำงานกับ text scaling ของ Chrome Android (วัดจริง ไม่ใช่ media query) · footer ไม่สลับ fixed/static ไปมาเมื่อยืนยันใบสุดท้าย
+3. คีย์บอร์ดบนจอเปิด (innerHeight ลด) ขณะพิมพ์ยอด: footer ไม่บังช่องที่พิมพ์, layout ไม่กระโดด
+4. Gesture bar / safe-area ล่าง: ปุ่มบันทึกไม่ถูกบัง · touch target ≥ 48dp
+5. ผู้ใช้ทดสอบสลิปจริงของตัวเองบนเครื่อง (QA ไม่ใช้สลิปจริง)
