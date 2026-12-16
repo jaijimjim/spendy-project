@@ -144,6 +144,31 @@ test.describe('OMX-060a — confirm amounts before saving (single decision model
     await expect(cards).toHaveCount(4);
   });
 
+  test('BUG-031: keyboard "ข้ามไว้ก่อน" / "ตรวจใบนี้" keep focus on the button that replaces it', async ({
+    page,
+  }) => {
+    const cards = await openFour(page);
+    // 1.00 (amount read) — skip → "ตรวจใบนี้" → "ยอดตรง"
+    await cards.nth(1).getByRole('button', { name: 'ข้ามไว้ก่อน — รายการ 2', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(cards.nth(1).getByRole('button', { name: 'ตรวจใบนี้ — รายการ 2' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(cards.nth(1).getByRole('button', { name: 'ยอดตรง — รายการ 2' })).toBeFocused();
+    // still a real keyboard flow: Space on the focused button confirms it
+    await page.keyboard.press('Space');
+    await expect(cards.nth(1).getByTestId('verify-amount')).toHaveAttribute(
+      'data-decision',
+      'confirmed',
+    );
+    // no amount read — skip → "ตรวจใบนี้" → "กรอกยอด" (there is no "ยอดตรง")
+    await cards.nth(3).getByRole('button', { name: 'ข้ามไว้ก่อน — รายการ 4', exact: true }).click();
+    await expect(cards.nth(3).getByRole('button', { name: 'ตรวจใบนี้ — รายการ 4' })).toBeFocused();
+    await cards.nth(3).getByRole('button', { name: 'ตรวจใบนี้ — รายการ 4' }).click();
+    await expect(cards.nth(3).getByRole('button', { name: 'กรอกยอด — รายการ 4' })).toBeFocused();
+    // focus never fell back to <body>
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
+  });
+
   test('"ไปใบที่ยังไม่ตรวจ (z)" moves focus to the next pending card', async ({ page }) => {
     const cards = await openFour(page);
     await cards
