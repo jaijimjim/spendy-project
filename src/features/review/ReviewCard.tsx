@@ -1,5 +1,5 @@
 /** Review card (design-system §6.17, OMX-012a/b, OMX-011): collapsed summary + editable form. */
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowDownLeft,
@@ -155,7 +155,11 @@ export function ReviewCard({
         <div className={s.meta}>
           <p className={cn(s.amount, 'omx-amount', income ? ui.amountIncome : ui.amountExpense)}>
             <Arrow size={18} aria-hidden="true" />
-            {money.ok ? f.txSigned({ type: d.type, amountSatang: money.satang }) : '—'}
+            <span className={s.amountValue}>
+              {money.ok
+                ? breakAfterCommas(f.txSigned({ type: d.type, amountSatang: money.satang }))
+                : '—'}
+            </span>
             <span className={s.typeWord}>{t(`type.${d.type}`)}</span>
           </p>
           {d.categoryId && (
@@ -355,4 +359,18 @@ export function ReviewCard({
 
 function isDesktop(): boolean {
   return typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 1024px)').matches;
+}
+
+/** "−1,234,567.89" → line-break opportunities after each thousands separator (OMX-061). */
+function breakAfterCommas(text: string) {
+  return text.split(',').map((part, i, all) => (
+    <Fragment key={i}>
+      {part}
+      {i < all.length - 1 && (
+        <>
+          ,<wbr />
+        </>
+      )}
+    </Fragment>
+  ));
 }

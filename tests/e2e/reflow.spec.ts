@@ -1,0 +1,167 @@
+/**
+ * OMX-061 (BUG-019 + OMX-059 audit P1 #4/#5) — reflow at narrow widths and 200% text.
+ * AC1  320/360/375 px, 7-digit amount: the type word "รายจ่าย/Expense" is fully visible (wraps).
+ * AC2  text 200% at 390 px: no horizontal scroll on any page.
+ * AC3  transaction rows wrap to 2 lines instead of an ellipsis in the middle of a Thai word.
+ * AC4  the toast never covers the primary action.
+ * Text 200% is emulated with a root `font-size: 200%` (all type/spacing tokens are rem), as in the
+ * Designer audit. Runs in the `mobile` project only (fake OCR, synthetic text — no real slips).
+ */
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { makePng, seed, setup, tx } from './helpers';
+
+const BIG = (type: 'expense' | 'income') =>
+  type === 'expense'
+    ? 'โอนเงินสำเร็จ\n13 พ.ย. 69 10:00\nไปยัง\nร้าน ทดสอบ\nจำนวนเงิน 1,234,567.89 บาท'
+    : 'รับเงินโอน\n13 พ.ย. 69 10:00\nจาก\nนาย ทดสอบ ระบบ\nจำนวนเงิน 1,234,567.89 บาท';
+
+const png = (name: string, n: number) => ({
+  name,
+  mimeType: 'image/png',
+  buffer: makePng(n, 24),
+});
+
+async function textScale200(page: Page) {
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.style.fontSize = '200%';
+    });
+  });
+}
+
+/**
+ * Mobile Chrome widens the layout viewport to fit overflowing content (and body has
+ * overflow-x: hidden), so compare against the device width, not window.innerWidth.
+ */
+async function noHorizontalScroll(page: Page) {
+  const vw = page.viewportSize()!.width;
+  const { sw, iw } = await page.evaluate(() => ({
+    sw: document.documentElement.scrollWidth,
+    iw: window.innerWidth,
+  }));
+  expect(iw, 'layout viewport was not widened by overflowing content').toBeLessThanOrEqual(vw);
+  expect(sw, 'document scrollWidth must not exceed the viewport').toBeLessThanOrEqual(vw);
+}
+
+/** The element is laid out, not clipped by its own box, and inside the viewport horizontally. */
+async function fullyVisible(el: Locator, page: Page) {
+  const m = await el.evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return { w: r.width, left: r.left, right: r.right, sw: e.scrollWidth, cw: e.clientWidth };
+  });
+  const vw = page.viewportSize()!.width;
+  expect(m.w).toBeGreaterThan(0);
+  expect(m.sw, 'content is not truncated').toBeLessThanOrEqual(m.cw + 1);
+  expect(m.left).toBeGreaterThanOrEqual(0);
+  expect(m.right).toBeLessThanOrEqual(vw + 0.5);
+}
+
+async function openReview(page: Page, type: 'expense' | 'income') {
+  await page.goto('./#/add');
+  await page.getByTestId('file-input').setInputFiles([png(`big-${type}.png`, 7)]);
+  await page.getByRole('button', { name: /ตรวจรายการ|Review/ }).click();
+  return page.getByTestId('review-card').first();
+}
+
+test.describe('OMX-061 AC1 / BUG-019 — Review card type word at narrow widths', () => {
+  for (const width of [320, 360, 375])
+    for (const lang of ['th', 'en'] as const)
+      for (const type of ['expense', 'income'] as const)
+        test(`${width}px ${lang} ${type} 1,234,567.89: type word visible, no h-scroll`, async ({
+          page,
+          isMobile,
+        }) => {
+          test.skip(!isMobile, 'mobile layout only');
+          await page.setViewportSize({ width, height: 800 });
+          await setup(page, { fakeOcr: { [`big-${type}.png`]: BIG(type) } }, lang);
+          const card = await openReview(page, type);
+          const word = card
+            .locator('p')
+            .first()
+            .getByText(
+              lang === 'th'
+                ? type === 'expense'
+                  ? 'รายจ่าย'
+                  : 'รายรับ'
+                : type === 'expense'
+                  ? 'Expense'
+                  : 'Income',
+              { exact: true },
+            );
+          await expect(card.locator('p').first()).toContainText('1,234,567.89');
+          await fullyVisible(word, page);
+          // BUG-016 must stay fixed: the 44px expand button does not cover the amount line.
+          const btn = await card.getByRole('button', { name: /^(ย่อ|ขยาย|Collapse|Expand)$/ });
+          const b = (await btn.boundingBox())!;
+          const amount = (await card.locator('p').first().boundingBox())!;
+          expect(b.width).toBeGreaterThanOrEqual(44);
+          expect(amount.x + amount.width).toBeLessThanOrEqual(b.x + 0.5);
+          await noHorizontalScroll(page);
+        });
+});
+
+test.describe('OMX-061 AC2–AC4 — text 200% at 390 px', () => {
+  test.beforeEach(async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'mobile layout only');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await textScale200(page);
+  });
+
+  for (const route of ['', 'transactions', 'transactions/new', 'add', 'settings'])
+    test(`AC2: no horizontal scroll on #/${route}`, async ({ page }) => {
+      await setup(page);
+      await seed(page, [
+        tx({ amountSatang: 123456789, payee: 'ร้านอาหารและเครื่องดื่มริมทาง', date: '2026-11-13' }),
+        tx({ type: 'income', categoryId: 'salary', amountSatang: 4620000, date: '2026-11-01' }),
+      ]);
+      await page.goto(`./#/${route}`);
+      await expect(page.locator('main')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await noHorizontalScroll(page);
+    });
+
+  test('AC2: no horizontal scroll on Review, type word still visible', async ({ page }) => {
+    await setup(page, { fakeOcr: { 'big-expense.png': BIG('expense') } });
+    const card = await openReview(page, 'expense');
+    await fullyVisible(card.locator('p').first().getByText('รายจ่าย', { exact: true }), page);
+    await noHorizontalScroll(page);
+    await card.getByRole('button', { name: /^(ย่อ|ขยาย)$/ }).click();
+    await noHorizontalScroll(page);
+  });
+
+  test('AC3: transaction row wraps a long Thai title instead of an ellipsis', async ({ page }) => {
+    await setup(page);
+    await seed(page, [
+      tx({
+        categoryId: 'food',
+        amountSatang: 12000,
+        payee: 'ร้านข้าวมันไก่ประตูน้ำเจ้าเก่า',
+        date: '2026-11-13',
+      }),
+    ]);
+    await page.goto('./#/transactions');
+    const title = page.getByTestId('tx-row').first().getByText('ร้านข้าวมันไก่ประตูน้ำเจ้าเก่า');
+    await fullyVisible(title, page);
+    const h = await title.evaluate((e) => ({ sh: e.scrollHeight, ch: e.clientHeight }));
+    expect(h.sh, 'not clamped vertically').toBeLessThanOrEqual(h.ch + 1);
+  });
+
+  test('AC4: toast does not cover the primary action on Add', async ({ page }) => {
+    await setup(page);
+    await page.goto('./#/add');
+    const file = png('dup.png', 3);
+    await page.getByTestId('file-input').setInputFiles([file]);
+    await page.getByTestId('file-input').setInputFiles([file]);
+    const toast = page.getByTestId('toast');
+    await expect(toast).toBeVisible();
+    const cta = page.getByRole('button', { name: /ตรวจรายการ/ });
+    await expect(cta).toBeVisible();
+    await cta.scrollIntoViewIfNeeded();
+    const a = (await toast.boundingBox())!;
+    const b = (await cta.boundingBox())!;
+    const overlap =
+      a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    expect(overlap, `toast ${JSON.stringify(a)} overlaps CTA ${JSON.stringify(b)}`).toBe(false);
+    await noHorizontalScroll(page);
+  });
+});

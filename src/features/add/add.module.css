@@ -180,10 +180,16 @@
   }
 }
 .spacer {
-  height: 80px;
+  /* room for the fixed footer so the last queue row is reachable (taller at 200% text) */
+  height: max(80px, var(--omx-action-footer-h, 0px) - var(--omx-bottom-nav-h));
 }
 
 .itemSummary {
   color: var(--omx-color-text-muted);
   font-size: var(--omx-text-sm);
+}
+/* OMX-061 AC2: beats the global .omx-amount nowrap so the summary wraps at 200% text */
+.itemMain .itemSummary {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

@@ -37,9 +37,16 @@
 .heroValue {
   display: flex;
   align-items: baseline;
+  min-width: 0;
   gap: var(--omx-space-1);
   margin: var(--omx-space-1) 0;
   font-weight: var(--omx-font-weight-bold);
+}
+/* OMX-061 AC2: a long balance breaks only when it cannot fit (200% text), never overflows */
+.heroValue > :global(.omx-amount) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .heroCurrency {
   font-size: var(--omx-text-lg);
@@ -104,6 +111,10 @@
   line-height: var(--omx-leading-tight);
   overflow-wrap: anywhere;
 }
+/* OMX-061 AC2: beats the global .omx-amount nowrap so 7-digit totals wrap at 200% text */
+.tiles .tileValue {
+  white-space: normal;
+}
 @media (min-width: 1024px) {
   .grid {
     display: grid;
@@ -145,7 +156,8 @@
 }
 .catRow {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  /* OMX-061 AC2: minmax(0, …) so a 7-digit amount at 200% text cannot widen the page */
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--omx-space-3);
   row-gap: var(--omx-space-1);
@@ -163,9 +175,12 @@
 .catName {
   font-weight: var(--omx-font-weight-medium);
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .catValue {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: baseline;
   gap: var(--omx-space-2);
   font-weight: var(--omx-font-weight-semibold);

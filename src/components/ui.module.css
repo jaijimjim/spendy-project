@@ -7,7 +7,7 @@
   justify-content: center;
   gap: var(--omx-space-2);
   min-height: var(--omx-control-h);
-  padding: 0 var(--omx-space-5);
+  padding: var(--omx-space-2) var(--omx-space-5);
   border: 1px solid transparent;
   border-radius: var(--omx-radius-md);
   font-size: var(--omx-text-md);
@@ -17,7 +17,9 @@
   transition:
     background-color var(--omx-duration-fast) var(--omx-ease-standard),
     transform var(--omx-duration-fast) var(--omx-ease-standard);
-  white-space: nowrap;
+  /* OMX-061 AC2: labels wrap at 200% text instead of pushing the page wider than the screen */
+  text-align: center;
+  overflow-wrap: break-word;
 }
 .btn:active:not([aria-disabled='true']) {
   transform: scale(0.98);
@@ -59,7 +61,7 @@
 }
 .sm {
   min-height: var(--omx-control-h-sm);
-  padding: 0 var(--omx-space-4);
+  padding: var(--omx-space-1) var(--omx-space-4);
   font-size: var(--omx-text-md);
 }
 .block {
@@ -114,6 +116,7 @@
 }
 .cardHeader {
   display: flex;
+  flex-wrap: wrap; /* OMX-061 AC2: the action link drops below the title at 200% text */
   align-items: center;
   justify-content: space-between;
   gap: var(--omx-space-2);
@@ -439,7 +442,11 @@
 .toastRegion {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--omx-bottom-nav-h) + var(--omx-safe-bottom) + var(--omx-space-3));
+  /* OMX-061 AC4: above the bottom nav or a fixed action footer (ActionFooter), whichever is taller */
+  bottom: calc(
+    max(var(--omx-bottom-nav-h) + var(--omx-safe-bottom), var(--omx-action-footer-h, 0px)) +
+      var(--omx-space-3)
+  );
   z-index: var(--omx-z-toast);
   width: min(420px, calc(100vw - 32px));
   transform: translateX(-50%);

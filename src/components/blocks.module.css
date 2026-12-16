@@ -83,6 +83,7 @@
 /* Transaction row (§6.19) */
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--omx-space-3);
   width: 100%;
@@ -96,33 +97,45 @@
 .row:hover {
   background: var(--omx-color-surface-2);
 }
+/* OMX-061 AC3: titles wrap to 2 lines (Thai has no spaces — an ellipsis cut words in half);
+   when the text is large the amount column wraps under the title instead of squeezing it. */
 .rowMain {
-  flex: 1;
+  flex: 1 1 4.5rem;
   min-width: 0;
   display: grid;
 }
-.rowTitle {
+.rowTitle,
+.rowMeta {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+.rowTitle {
   font-weight: var(--omx-font-weight-medium);
 }
 .rowMeta {
   color: var(--omx-color-text-muted);
   font-size: var(--omx-text-sm);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .rowSide {
   display: grid;
   justify-items: end;
   gap: 2px;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
 }
 .rowAmount {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
   gap: 2px;
   font-size: var(--omx-text-lg);
   font-weight: var(--omx-font-weight-semibold);

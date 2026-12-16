@@ -66,14 +66,27 @@
   display: grid;
   gap: 2px;
 }
+/* OMX-061 / BUG-019: the type word never shrinks — it wraps under the amount instead, and the
+   amount itself may break as a last resort (200% text) rather than overflow the card. */
 .amount {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--omx-space-2);
+  gap: 0 var(--omx-space-2);
   font-size: var(--omx-text-lg);
   font-weight: var(--omx-font-weight-bold);
 }
+.amount > svg {
+  flex: none;
+}
+/* breaks after a thousands separator (<wbr>) when the card is too narrow, anywhere as last resort */
+.amountValue {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .typeWord {
+  flex: none;
   font-size: var(--omx-text-sm);
   font-weight: var(--omx-font-weight-medium);
   color: var(--omx-color-text-muted);
@@ -112,6 +125,10 @@
   flex-wrap: wrap;
   gap: var(--omx-space-1);
   margin-top: var(--omx-space-1);
+}
+/* OMX-061: "Low confidence" etc. may wrap inside the badge at 320px instead of widening the card */
+.badges > span {
+  white-space: normal;
 }
 .body {
   display: grid;
@@ -195,11 +212,12 @@
 }
 .footerRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--omx-space-2);
 }
 .footerRow > :last-child {
-  flex: 1;
+  flex: 1 1 auto;
 }
 .reason {
   display: flex;
@@ -246,21 +264,13 @@
   min-width: 0;
 }
 /* BUG-016: at 320px the 44px expand button was shrunk by `min-width: 0` and its chevron drew over
-   "รายจ่าย"; keep it full size — the type word truncates instead (amount stays whole). */
+   "รายจ่าย"; keep it full size. BUG-019 (OMX-061): the type word then wraps under the amount
+   (see .amount / .typeWord above) instead of being truncated to 0px. */
 .summary > .expandBtn {
   flex: none;
 }
 .amount {
   min-width: 0;
-  white-space: nowrap;
-}
-.amount > svg {
-  flex: none;
-}
-.amount .typeWord {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .card {
   min-width: 0;

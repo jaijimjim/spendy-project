@@ -17,6 +17,7 @@ import { Button, IconButton } from '../../components/Button';
 import { ConfirmDialog, Modal } from '../../components/Modal';
 import { EmptyState } from '../../components/Feedback';
 import { TransactionRow } from '../../components/TransactionRow';
+import { ActionFooter } from '../../components/ActionFooter';
 import {
   isItemValid,
   processingCount,
@@ -235,7 +236,7 @@ export function ReviewPage() {
               />
             ))}
           </div>
-          <div className={s.footer}>
+          <ActionFooter className={s.footer}>
             <div className={s.footerInner}>
               {!canSave && (
                 <p id={reasonId} className={s.reason}>
@@ -263,7 +264,7 @@ export function ReviewPage() {
                 </Button>
               </div>
             </div>
-          </div>
+          </ActionFooter>
         </>
       )}
 
