@@ -11,6 +11,8 @@
 
 > **อัปเดต 2026-12-14 (PR #3 re-test + หมวดที่ผู้ใช้ยืนยัน):** → [§12](#12-pr-3-re-test-และหมวดที่ผู้ใช้ยืนยัน-2026-12-14) (**Pass 136 / Fail 3 / Blocked 8 / Not run 1**, 148 TC) · CI ✅ · 049 ✅ 050b ✅ · **050a ❌ category สลิปจริง 7/14 < 9/14** (BUG-017/018) · BUG-016 Closed → BUG-019 (Low) · หลักฐาน live ก่อน PR #3: ยอดถูก 1/5 (BUG-011)
 
+> **อัปเดต 2026-12-16 ค่ำ (Sprint 3 — re-test 061/064/060a @ `786d22e`):** → [§16](#16-sprint-3--re-test-061064060a) (**Pass 179 / Fail 5 / Blocked 7 / Not run 2**, 193 TC) · CI ✅ · **OMX-064 ✅** · **OMX-060a ✅ Pass (มีเงื่อนไข)** — BUG-026 High ปิด, AC1–AC7 ผ่าน; ใหม่ BUG-031 (Medium, focus หลัง "ข้าม") + BUG-030 (Medium, footer 200%) · **OMX-061 ❌ เหลือ 1 จุด** — BUG-023 Add ระหว่างอ่านสลิป EN 200% = 415px (Low) · BUG-032 (Low)
+
 > **อัปเดต 2026-12-16 (Sprint 3 Day 1 — OMX-060a @ `3f044e9`):** → [§15](#15-sprint-3-day-1--omx-060a) (**Pass 165 / Fail 6 / Blocked 7 / Not run 2**, 180 TC) · CI ✅ · **OMX-060a ❌ ส่งกลับ Dev** — แค่ focus/blur ช่องยอดก็นับว่ายืนยัน → 13.00 (จริง 180) บันทึกได้ (**BUG-026 High**) + 200% ปุ่มถูกตัด (BUG-027 Medium) · BUG-028 Low · BUG-029 UX → PO/Designer · a11y/contrast ✅
 
 > **อัปเดต 2026-12-16 (Sprint 3 Day 1 — OMX-061/064 บน `feat/s3-dev-061-064` @ `76a1766`):** → [§14](#14-sprint-3-day-1--061064) (**Pass 152 / Fail 3 / Blocked 7 / Not run 2**, 164 TC) · CI ✅ ไม่มี annotation Node 20 · **OMX-064 ✅ Pass** (deploy/post-deploy ตรวจหลัง merge) · **OMX-061 ❌ ส่งกลับ Dev** — AC2 ภาษา EN ยังล้น (BUG-023 Medium) + ไทล์ Home ตัดกลางตัวเลข (BUG-022 Low) · BUG-019/020/021 Fixed in branch
@@ -697,3 +699,66 @@ UAT readiness จะประเมินใหม่เมื่อ #1, #2, #4 
 
 - **OMX-060a: ❌ ยังไม่พร้อม accept — ส่งกลับ Dev:** แก้ BUG-026 (ยืนยันเฉพาะเมื่อค่าเปลี่ยนจริง + unit/e2e blur) และ BUG-027 (ปุ่ม wrap ที่ 200% + assertion) · BUG-028 แก้รอบเดียวกันได้ (~เล็ก) · BUG-029 รอ PO/Designer ตัดสิน (อาจรวม 060b)
 - DoD #6 (ไม่มี High เปิด) **ไม่ผ่าน** จนกว่า BUG-026 ปิด · QA re-test: TC-205, 208, 215 + RC ทั้งไฟล์
+
+## 16. Sprint 3 — re-test 061/064/060a
+
+> Owner: QA · 2026-12-16 ค่ำ · `feat/s3-dev-061-064` @ `786d22e` (merge เข้า `qa/s3-061-064`) — **ยังไม่ merge** · commit ที่ตรวจ: `a8e8279` BUG-023 · `430a65e` BUG-022 · `7a2af84` BUG-024 · `3fd7ede` BUG-025 · `918f3ec` BUG-026 · `3259d5c` BUG-028 · `8797dcd` BUG-027 · `786d22e` BUG-029 (โมเดลสถานะเดียว) · ข้อมูลสังเคราะห์ทั้งหมด (fake OCR แบบ FB-017 + ใบซ้ำ 245.00 + ใบซ้ำ refNo ไม่มียอด + 1,200,000.00) — ไม่ใช้สลิปจริง · `vite preview :4176` + Playwright system Chrome · script/ภาพนอก repo · หมายเหตุ: AC5–AC7 ใช้ตามข้อความใน commit `786d22e` + unit test ของ Dev (backlog/Designer spec ที่ commit แล้วยังมีแค่ AC1–AC4)
+
+### 16.1 CI / regression
+
+| Check | ผล |
+|---|---|
+| CI run `49854451658` (push, `786d22e`) | ✅ Secret scan · Lint·typecheck·unit · Build ×2 · E2E (146 passed / 40 skipped) · annotations ทุก job: ไม่มี Node 20 (มีแค่ Playwright summary) |
+| CI run `49844975492` (`8797dcd`) | ❌ `app.spec.ts:13` mobile+desktop หา "1 รายการยังไม่ครบ" ไม่เจอ — commit กลางทาง, แก้ใน `786d22e` (ไม่กระทบ) |
+| Local `npm run ci` | ✅ Vitest **494 + 1 skipped** (22 files) · coverage lines 98.72% · `actions:check` 26 refs + node test 8 ข้อ · initial JS 175.7 KB gz |
+| Local e2e ทุก project | ✅ **150 passed / 40 skipped** (ไม่มี server ค้างที่ :4173 ก่อนรัน) |
+| BUG-025 ภายใต้โหลด | ✅ `app.spec.ts` `--repeat-each=10` mobile+desktop: edit/delete 20/20 (2 ล้มจาก `test-results/` ถูกล้างโดย QA run ขนาน — ไม่ใช่แอป) |
+
+### 16.2 Bug เดิม (re-test วิธีเดียวกับที่พบ)
+
+| Bug | ผล | หลักฐาน |
+|---|---|---|
+| BUG-022 Low | ✅ Fixed | ไทล์ 7/8 หลัก 320/360/390/412 × light/dark: "−11,235,⏎999.88" ตัดหลัง comma เท่านั้น |
+| BUG-023 → Low | ⚠️ Reopened | 390/200% EN+TH ทุก route = 390 · bottom nav ✓ · **Add ระหว่างอ่านสลิป EN = 415** (การ์ด "Reading slips 0/1 · Cancel" + "Loading language model") — OCR จริงค้างหลายวินาที · 320/200% (นอก AC): Settings EN 326, Add (คิว) EN 415 / TH 349 |
+| BUG-024 Low | ✅ Fixed | 6 แบบ (comment หลายคำ, flow mapping, quoted, `@main # x y`, SHA v4 + comment หลายคำ) → exit 1 |
+| BUG-025 Low | ✅ Fixed | ดู 16.1 |
+| BUG-026 **High** | ✅ Fixed | แก้ยอด→Tab · แตะช่อง→แตะ h1 · พิมพ์ "13" (= 13.00) → Tab · Tab 60 ครั้งทั้งหน้า → ทุกใบ `pending`, "บันทึก 0 รายการ" · ใบที่ยืนยันแล้วพิมพ์ค่าเดิมยังยืนยัน · ป้าย "ยอดที่แก้แล้ว" เฉพาะเมื่อค่าต่างจากที่อ่าน |
+| BUG-027 Medium | ✅ Fixed | ปุ่มอยู่ในกล่องทุกชุด 320/390 × 200% · เหลือป้ายวันที่ในฟอร์ม 320/200% ล้น 13px (นอก AC2 390) |
+| BUG-028 Low | ✅ Fixed | ว่าง / 0 / "1.234" → pending + "อ่านยอดไม่ได้ … กรอกยอด" ไม่นับ · พิมพ์ 90 กลับ → ยืนยัน |
+| BUG-029 Low (UX) | ✅ Fixed | โมเดลสถานะเดียว — §16.3 |
+
+### 16.3 โมเดลใหม่ (exploratory, 7 สลิป)
+
+- **AC5:** ไม่มี checkbox/เลือกทั้งหมด · สรุป "ยืนยันแล้ว x · ข้าม y · ยังไม่ตรวจ z" = ปุ่ม "บันทึก {x} รายการ" ตลอด flow (รวมใบซ้ำที่กด "บันทึกซ้ำ ยอดตรง") ✓
+- **AC6:** บันทึก 4 → เหลือ 3 (pending 13.00, skipped 1.2M, ใบซ้ำที่ยังไม่กดบันทึกซ้ำ) → ยืนยัน 13.00 → บันทึก 1 ✓ · localStorage ถูกต้อง (ไม่มี 1.2M/500)
+- **ใบซ้ำ:** แก้ยอดไม่ยืนยัน ✓ · ใบซ้ำไม่มียอด → กรอก 500 → ข้อความเปลี่ยนเป็น "อาจซ้ำ … กด “บันทึกซ้ำ ยอดตรง”" + ปุ่มปรากฏ → ต้องกดอีกครั้ง (1 tap เพิ่ม — ชัดพอ, ตั้งใจ)
+- **ยกเลิกยืนยัน / ข้าม / ตรวจใบนี้:** ถูกต้อง · ใบ confirmed ไม่มีปุ่มข้าม (ต้องกด "ยอดตรงแล้ว" ก่อน — ยอมรับได้)
+- **"ไปใบที่ยังไม่ตรวจ (z)":** ไปใบ pending ถัดจากใบล่าสุดที่มี focus แล้ววน (7 → 1 → 7) · focus ที่กล่อง verify (group) → Tab = ปุ่มแรก · อยู่เหนือ footer ที่ 390 ✓
+- **AC7:** live region ที่เปลี่ยนมีแค่สรุป (+ toast หลังบันทึก) · hint + เหตุผลผูก `aria-describedby` ของปุ่มบันทึก ✓
+- **Reload:** `beforeunload` เตือน → คิวหาย (R8) ✓
+- **❌ Focus หลัง "ข้ามไว้ก่อน"/"ตรวจใบนี้" → `<body>`** → **BUG-031 Medium**
+
+### 16.4 a11y / layout
+
+- axe (wcag2a/aa/21/22aa) **0 violations** 20 ชุด: 320/390/1280 × light/dark × TH/EN + 320/390 × 200% ✓ · ปุ่ม ≥ 48px · h-scroll 0
+- **Footer 320/200% (คำถามของ Dev):** วัดได้ 390×844 = 49–61% (Dev ~60% ✓), 320×640 = **94%** (EN มากกว่า TH) — ใช้งานได้ยากมาก และ focus อยู่ใต้ footer ตั้งแต่ขนาดปกติ (`scroll-padding-bottom: auto`) → **BUG-030 Medium → Designer + Dev** (ข้อเสนอ: `scroll-padding-bottom` = ความสูง footer (เล็ก, Dev) + footer ไม่ fixed/ย่อเหลือสรุป + ปุ่มบันทึกเมื่อตัวอักษรใหญ่ (Designer))
+- ยอดในกล่องยืนยันที่ 200% ตัดกลางตัวเลข → **BUG-032 Low** (`overflow-wrap: anywhere` ซ้ำใน `.verifyValue`)
+- `qa.spec.ts`: เพิ่ม 3 เคส `test.fail` (BUG-030/031/032) — ยืนยันแล้วว่าล้มด้วยเหตุผลที่ถูก (focus = body, "000.0", 6 tab stops ใต้ footer)
+
+### 16.5 ผลต่อ ticket
+
+| Ticket | ผล | เหตุผล |
+|---|---|---|
+| OMX-064 | ✅ **Pass** | BUG-024 ปิด · CI ไม่มี Node 20 · TC-201 (deploy/post-deploy) ยังรอ merge |
+| OMX-061 | ❌ **ยังไม่ผ่าน (เหลือ 1 จุด)** | AC1/AC3/AC4 ✓ · BUG-022 ปิด · AC2: ทุก route ✓ ยกเว้น Add ระหว่างอ่านสลิป EN 200% (BUG-023 Low) · BUG-032 ควรแก้รอบเดียวกัน |
+| OMX-060a | ✅ **Pass (มีเงื่อนไข)** | AC1–AC7 ✓ · BUG-026 (High) / 027 / 028 / 029 ปิด → DoD #6 (ไม่มี High) ผ่าน · ขอแก้ BUG-031 ก่อน merge (เล็ก) · BUG-030 ส่ง Designer (ตัดสินร่วม 060b footer) |
+
+### 16.6 Bugs
+
+32 bugs · **Critical 0 · High 5 · Medium 9 · Low 18** · ใหม่: BUG-030 (Medium), BUG-031 (Medium), BUG-032 (Low) · BUG-023 Medium → Low (reopened) · ยังเปิด 10 (**High 0**) · รายละเอียด [`bug-report.md`](bug-report.md#summary)
+
+### 16.7 Recommendation
+
+- **OMX-064:** พร้อม merge · **OMX-060a:** PO accept ได้หลัง Dev แก้ BUG-031 (focus หลังข้าม/ตรวจใบนี้) — QA re-test TC-224 · **OMX-061:** แก้ BUG-023 (การ์ด "Reading slips" wrap ใน EN) + BUG-032 แล้ว re-test TC-194/226 (~เล็ก)
+- **Designer:** BUG-030 footer ที่ตัวอักษรใหญ่ — ตัดสินพร้อม layout footer ของ 060b (ปุ่ม "ยอดตรง" ใน footer จะทำให้ footer สูงขึ้นอีก)
+- เพิ่ม `reflow.spec.ts` AC2 ภาษา EN + state "กำลังอ่านสลิป" (BUG-023 หลุดเพราะวัดหลัง OCR เสร็จ)

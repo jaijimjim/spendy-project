@@ -431,3 +431,106 @@ test.describe('BUG-016 — Review card header at 320px', () => {
     expect(amount!.x + amount!.width).toBeLessThanOrEqual(btn!.x + 0.5);
   });
 });
+
+/**
+ * Sprint 3 re-test of OMX-060a (single decision model @ 786d22e) — synthetic OCR text only.
+ * test.fail() = the defect is still open; remove the marker when Dev fixes it.
+ */
+test.describe('QA — OMX-060a re-test (BUG-030/031/032)', () => {
+  const FAKE = {
+    'qa-a.png': 'โอนเงินสำเร็จ\n13 พ.ย. 69 18:20 น.\nไปยัง\nGrabFood\nจำนวน: 13.00 บาท',
+    'qa-b.png': 'โอนเงินสำเร็จ\n13 พ.ย. 69 10:10 น.\nไปยัง\nนาย ทดสอบ สี่\nจำนวน: 1,200,000.00 บาท',
+  };
+  async function open(page: Page) {
+    await setup(page, { fakeOcr: FAKE });
+    await page.goto('./#/add');
+    await page
+      .getByTestId('file-input')
+      .setInputFiles(Object.keys(FAKE).map((name, i) => png(name, 60 + i, 24)));
+    await page.getByRole('button', { name: /ตรวจรายการ \(2/ }).click();
+    await expect(page.getByTestId('review-card')).toHaveCount(2);
+  }
+
+  test('BUG-031 (open): "ข้ามไว้ก่อน" / "ตรวจใบนี้" by keyboard keep focus inside the card', async ({
+    page,
+  }) => {
+    test.fail(true, 'BUG-031: the pressed button unmounts and focus falls back to <body>');
+    await open(page);
+    await page.getByRole('button', { name: 'ข้ามไว้ก่อน — รายการ 1', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    const inCard = () =>
+      page.evaluate(() => !!document.activeElement?.closest('[data-testid=review-card]'));
+    expect(await inCard()).toBe(true);
+    await page.getByRole('button', { name: 'ตรวจใบนี้ — รายการ 1', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    expect(await inCard()).toBe(true);
+  });
+
+  test('BUG-032 (open): at 200% text the amount to verify breaks only after a thousands separator', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'narrow layout only');
+    test.fail(true, 'BUG-032: .verifyValue ends with overflow-wrap: anywhere → "1,200,000.0⏎0"');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page);
+    await page.addStyleTag({ content: 'html{font-size:200% !important}' });
+    const lines = await page.getByTestId('verify-amount-value').evaluateAll((els) =>
+      els.map((el) => {
+        const rows = new Map<number, string>();
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let n: Node | null;
+        while ((n = walker.nextNode())) {
+          const t = n as Text;
+          for (let i = 0; i < t.length; i++) {
+            const r = document.createRange();
+            r.setStart(t, i);
+            r.setEnd(t, i + 1);
+            const rc = r.getClientRects()[0];
+            if (!rc || !t.data[i]!.trim()) continue;
+            const k = Math.round(rc.bottom / 8);
+            rows.set(k, (rows.get(k) ?? '') + t.data[i]);
+          }
+        }
+        return [...rows.values()];
+      }),
+    );
+    // every line but the last (currency) ends at a group boundary: "1,200," / "000.00"
+    for (const ls of lines) {
+      const digits = ls.filter((l) => /\d/.test(l));
+      for (const l of digits.slice(0, -1)) expect(l).toMatch(/,$/);
+      expect(digits.at(-1)).toMatch(/^\d{1,3}(,\d{3})*\.\d{2}|^\d{3}\.\d{2}/);
+    }
+  });
+
+  test('BUG-030 (open): keyboard focus is never hidden behind the Review footer (WCAG 2.4.11)', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'mobile layout');
+    test.fail(true, 'BUG-030: fixed footer is not in scroll-padding → focused fields sit under it');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page);
+    await page.locator('h1').first().focus();
+    const hidden: string[] = [];
+    for (let i = 0; i < 30; i++) {
+      await page.keyboard.press('Tab');
+      const covered = await page.evaluate(() => {
+        const a = document.activeElement as HTMLElement;
+        const footer = document
+          .querySelector('[data-testid=save-confirmed]')!
+          .closest('footer, [class*=footer]')!;
+        if (footer.contains(a)) return null;
+        let f: Element | null = footer;
+        while (f && !['fixed', 'sticky'].includes(getComputedStyle(f).position))
+          f = f.parentElement;
+        const top = (f ?? footer).getBoundingClientRect().top;
+        return a.getBoundingClientRect().top >= top - 1
+          ? a.getAttribute('aria-label') || a.id
+          : null;
+      });
+      if (covered) hidden.push(covered);
+    }
+    expect(hidden).toEqual([]);
+  });
+});
