@@ -196,3 +196,42 @@ test.describe('OMX-060a — confirm amounts before saving', () => {
       expect(sw).toBeLessThanOrEqual(vw);
     });
 });
+
+// 200% text is checked at 390px (OMX-061 AC2). 320px is covered at 100% above: 320 + 200% equals a
+// 160px-wide screen, beyond WCAG 1.4.10 (320 CSS px at 100%) — see the BUG-027 note to QA.
+test.describe('BUG-027 — confirm box at 200% text', () => {
+  for (const width of [390])
+    for (const lang of ['th', 'en'] as const)
+      test(`${width}px ${lang}: every action stays inside its box and the card is not clipped`, async ({
+        page,
+        isMobile,
+      }) => {
+        test.skip(!isMobile, 'mobile layout only');
+        await page.setViewportSize({ width, height: 860 });
+        await page.addInitScript(() => {
+          document.addEventListener('DOMContentLoaded', () => {
+            document.documentElement.style.fontSize = '200%';
+          });
+        });
+        const cards = await openFour(page, lang);
+        await cards
+          .nth(1)
+          .getByRole('button', { name: lang === 'th' ? /^ยอดตรง/ : /^Amount matches/ })
+          .click();
+        for (let i = 0; i < 4; i++) {
+          const card = cards.nth(i);
+          const box = card.getByTestId('verify-amount');
+          const b = (await box.boundingBox())!;
+          for (const btn of await box.getByRole('button').all()) {
+            const r = (await btn.boundingBox())!;
+            expect(r.x, `card ${i + 1} button left`).toBeGreaterThanOrEqual(b.x - 0.5);
+            expect(r.x + r.width, `card ${i + 1} button right`).toBeLessThanOrEqual(
+              b.x + b.width + 0.5,
+            );
+            expect(r.height).toBeGreaterThanOrEqual(44);
+          }
+          const clip = await card.evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth }));
+          expect(clip.sw, `card ${i + 1} not clipped`).toBeLessThanOrEqual(clip.cw + 1);
+        }
+      });
+});

@@ -18,6 +18,7 @@
 }
 .summary {
   display: flex;
+  flex-wrap: wrap; /* BUG-027: at large text the details drop under the checkbox + thumbnail */
   align-items: flex-start;
   gap: var(--omx-space-3);
 }
@@ -61,9 +62,10 @@
   color: var(--omx-color-text);
 }
 .meta {
-  flex: 1;
+  flex: 1 1 4.5rem;
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
 /* OMX-061 / BUG-019: the type word never shrinks — it wraps under the amount instead, and the
@@ -281,6 +283,7 @@
    State = icon shape + words (○/△ ask · ✓ confirmed) + aria-pressed, never colour alone. */
 .verify {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--omx-space-2);
   margin-top: var(--omx-space-3);
   padding: var(--omx-space-3);
@@ -328,6 +331,8 @@
 }
 .verifyValue {
   min-width: 0;
+  white-space: normal; /* BUG-027: beats the global .omx-amount nowrap; breaks only at <wbr> */
+  overflow-wrap: normal;
   margin-left: auto;
   color: var(--omx-color-text);
   font-size: var(--omx-text-2xl);
@@ -347,9 +352,21 @@
   flex-wrap: wrap;
   gap: var(--omx-space-2);
 }
+/* BUG-027: 8rem is 256px at 200% text — cap the basis at the box width and let labels wrap, so
+   the buttons sit side by side at normal size and stack inside the box at large text */
 .verifyActions > button {
-  flex: 1 1 8rem;
+  flex: 1 1 min(8rem, 100%);
+  min-width: 0;
+  max-width: 100%;
   min-height: 48px;
+  padding-inline: var(--omx-space-3);
+}
+.verify {
+  min-width: 0;
+}
+.verifyHead,
+.verifyAmount {
+  min-width: 0;
 }
 .confirmStatus {
   display: flex;
