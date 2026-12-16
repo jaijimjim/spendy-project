@@ -42,11 +42,12 @@
   margin: var(--omx-space-1) 0;
   font-weight: var(--omx-font-weight-bold);
 }
-/* OMX-061 AC2: a long balance breaks only when it cannot fit (200% text), never overflows */
+/* OMX-061 AC2 + BUG-022: a long balance breaks only when it cannot fit, and only after a thousands
+   separator (<wbr> from AmountText) — never inside a digit group or the decimals */
 .heroValue > :global(.omx-amount) {
   min-width: 0;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 .heroCurrency {
   font-size: var(--omx-text-lg);
@@ -72,7 +73,9 @@
 }
 .tiles {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* BUG-022: two tiles side by side at normal text (≥ 320px); at large text (rem grows) they stack
+     so a 7–8 digit total has room to break only between digit groups */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
   gap: var(--omx-space-3);
 }
 .tile {
@@ -109,7 +112,7 @@
   font-size: clamp(1.05rem, 0.6rem + 2.4vw, 1.375rem);
   font-weight: var(--omx-font-weight-bold);
   line-height: var(--omx-leading-tight);
-  overflow-wrap: anywhere;
+  overflow-wrap: normal; /* BUG-022: break only at the <wbr> after a comma */
 }
 /* OMX-061 AC2: beats the global .omx-amount nowrap so 7-digit totals wrap at 200% text */
 .tiles .tileValue {
@@ -155,9 +158,10 @@
   list-style: none;
 }
 .catRow {
-  display: grid;
-  /* OMX-061 AC2: minmax(0, …) so a 7-digit amount at 200% text cannot widen the page */
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  /* OMX-061 AC2 + BUG-022: flex-wrap instead of a 3-column grid — at large text the amount drops
+     under the category name rather than squeezing the name to one letter per line */
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   column-gap: var(--omx-space-3);
   row-gap: var(--omx-space-1);
@@ -173,17 +177,26 @@
   text-decoration: underline;
 }
 .catName {
+  flex: 1 1 6rem;
   font-weight: var(--omx-font-weight-medium);
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .catValue {
+  flex: 0 1 auto;
+  margin-left: auto;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: baseline;
   gap: var(--omx-space-2);
+  min-width: 0;
   font-weight: var(--omx-font-weight-semibold);
+}
+.catValue > :global(.omx-amount) {
+  white-space: normal;
+  overflow-wrap: normal;
+  text-align: right;
 }
 .catPct {
   color: var(--omx-color-text-muted);
@@ -193,7 +206,9 @@
   text-align: right;
 }
 .bar {
-  grid-column: 2 / -1;
+  /* full row under name + value, aligned after the 32px chip */
+  flex: 1 0 calc(100% - 32px - var(--omx-space-3));
+  margin-left: calc(32px + var(--omx-space-3));
   height: 8px;
   border-radius: var(--omx-radius-full);
   background: var(--omx-color-chart-track);

@@ -9,9 +9,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const dir = join(root, '.github', 'workflows');
-
 // Lowest major of each action whose `runs.using` is node24 (checked in action.yml of each tag).
 const MIN_NODE24_MAJOR = {
   'actions/checkout': 5,
@@ -24,37 +21,70 @@ const MIN_NODE24_MAJOR = {
   'gitleaks/gitleaks-action': 3,
 };
 
-const USES = /^\s*-?\s*uses:\s*(\S+)(?:\s+#\s*(\S+))?\s*$/;
-const errors = [];
-let count = 0;
+/**
+ * BUG-024: find every `uses:` key first — block style, flow mapping (`- { uses: … }`), quoted —
+ * then read its value. A `uses:` whose value cannot be read is an error, never a silent skip.
+ */
+const USES_KEY = /(?:^|[\s{,])uses:(.*)$/;
+const VALUE = /^\s*(["']?)([^\s"'#,}]+)\1/;
 
-for (const file of readdirSync(dir).filter((f) => /\.ya?ml$/.test(f))) {
-  readFileSync(join(dir, file), 'utf8')
-    .split('\n')
-    .forEach((line, i) => {
-      const m = USES.exec(line);
-      if (!m) return;
-      const [, ref, comment] = m;
-      if (ref.startsWith('./') || ref.startsWith('docker://')) return;
-      count++;
-      const where = `${file}:${i + 1} ${ref}`;
-      const [name, sha] = ref.split('@');
-      if (!/^[0-9a-f]{40}$/.test(sha ?? ''))
-        errors.push(`${where} — not pinned to a full commit SHA`);
-      const ver = /^v(\d+)(\.\d+){0,2}$/.exec(comment ?? '');
-      if (!ver) {
-        errors.push(`${where} — missing "# vX.Y.Z" version comment`);
-        return;
-      }
-      const min = MIN_NODE24_MAJOR[name];
-      if (min === undefined) errors.push(`${where} — unknown action, add it to MIN_NODE24_MAJOR`);
-      else if (Number(ver[1]) < min)
-        errors.push(`${where} — ${comment} targets Node 20 (need v${min}+)`);
-    });
+/** @returns {{ count: number, errors: string[] }} */
+export function checkWorkflow(file, text) {
+  const errors = [];
+  let count = 0;
+  text.split(/\r?\n/).forEach((line, i) => {
+    if (/^\s*#/.test(line)) return; // a commented-out step
+    const key = USES_KEY.exec(line);
+    if (!key) return;
+    const rest = key[1];
+    const value = VALUE.exec(rest);
+    const ref = value?.[2];
+    if (ref && (ref.startsWith('./') || ref.startsWith('docker://'))) return;
+    count++;
+    if (!ref) {
+      errors.push(`${file}:${i + 1} — cannot read the action after "uses:"`);
+      return;
+    }
+    const where = `${file}:${i + 1} ${ref}`;
+    const hash = line.indexOf('#', line.indexOf(ref) + ref.length);
+    const comment =
+      hash === -1
+        ? ''
+        : line
+            .slice(hash + 1)
+            .trim()
+            .split(/\s+/)[0];
+    const [name, sha] = ref.split('@');
+    if (!/^[0-9a-f]{40}$/.test(sha ?? ''))
+      errors.push(`${where} — not pinned to a full commit SHA`);
+    const ver = /^v(\d+)(\.\d+){0,2}$/.exec(comment);
+    if (!ver) {
+      errors.push(`${where} — missing "# vX.Y.Z" version comment`);
+      return;
+    }
+    const min = MIN_NODE24_MAJOR[name];
+    if (min === undefined) errors.push(`${where} — unknown action, add it to MIN_NODE24_MAJOR`);
+    else if (Number(ver[1]) < min)
+      errors.push(`${where} — ${comment} targets Node 20 (need v${min}+)`);
+  });
+  return { count, errors };
 }
 
-if (errors.length) {
-  console.error(`✗ ${errors.length} action pin problem(s):\n  ${errors.join('\n  ')}`);
-  process.exit(1);
+function main() {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const dir = join(root, '.github', 'workflows');
+  const errors = [];
+  let count = 0;
+  for (const file of readdirSync(dir).filter((f) => /\.ya?ml$/.test(f))) {
+    const r = checkWorkflow(file, readFileSync(join(dir, file), 'utf8'));
+    count += r.count;
+    errors.push(...r.errors);
+  }
+  if (errors.length) {
+    console.error(`✗ ${errors.length} action pin problem(s):\n  ${errors.join('\n  ')}`);
+    process.exit(1);
+  }
+  console.log(`✓ ${count} action references pinned to SHA on Node 24 releases`);
 }
-console.log(`✓ ${count} action references pinned to SHA on Node 24 releases`);
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

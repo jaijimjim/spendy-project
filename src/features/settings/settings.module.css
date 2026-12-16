@@ -20,6 +20,7 @@
 }
 .langRow {
   display: flex;
+  flex-wrap: wrap; /* BUG-023: EN at 200% — the TH/EN switch drops under the heading */
   align-items: center;
   justify-content: space-between;
   gap: var(--omx-space-2);

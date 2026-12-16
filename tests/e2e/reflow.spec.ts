@@ -129,6 +129,45 @@ test.describe('OMX-061 AC2–AC4 — text 200% at 390 px', () => {
     await noHorizontalScroll(page);
   });
 
+  // BUG-023: English labels are longer than Thai — every route must also reflow in EN.
+  for (const route of ['', 'transactions', 'transactions/new', 'add', 'settings'])
+    test(`AC2 EN (BUG-023): no horizontal scroll on #/${route}`, async ({ page }) => {
+      await setup(page, {}, 'en');
+      await seed(
+        page,
+        [
+          tx({
+            amountSatang: 123456789,
+            payee: 'Roadside food and drinks shop',
+            date: '2026-11-13',
+          }),
+          tx({ type: 'income', categoryId: 'salary', amountSatang: 4620000, date: '2026-11-01' }),
+        ],
+        'en',
+      );
+      await page.goto(`./#/${route}`);
+      await expect(page.locator('main')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await noHorizontalScroll(page);
+      // bottom nav items stay inside the viewport
+      for (const link of await page.getByRole('navigation').getByRole('link').all()) {
+        if (!(await link.isVisible())) continue;
+        const b = (await link.boundingBox())!;
+        expect(b.x + b.width, 'nav item inside viewport').toBeLessThanOrEqual(390 + 0.5);
+      }
+    });
+
+  test('AC2 EN (BUG-023): Add with one queued image, then Review', async ({ page }) => {
+    await setup(page, { fakeOcr: { 'big-expense.png': BIG('expense') } }, 'en');
+    await page.goto('./#/add');
+    await page.getByTestId('file-input').setInputFiles([png('big-expense.png', 7)]);
+    await expect(page.getByRole('button', { name: /Review \(1 ready\)/ })).toBeVisible();
+    await noHorizontalScroll(page);
+    await page.getByRole('button', { name: /Review/ }).click();
+    await page.getByTestId('review-card').first().waitFor();
+    await noHorizontalScroll(page);
+  });
+
   test('AC3: transaction row wraps a long Thai title instead of an ellipsis', async ({ page }) => {
     await setup(page);
     await seed(page, [
@@ -164,4 +203,66 @@ test.describe('OMX-061 AC2–AC4 — text 200% at 390 px', () => {
     expect(overlap, `toast ${JSON.stringify(a)} overlaps CTA ${JSON.stringify(b)}`).toBe(false);
     await noHorizontalScroll(page);
   });
+});
+
+/** The text of each rendered line of an element (character ranges grouped by line top). */
+async function renderedLines(el: Locator): Promise<string[]> {
+  return el.evaluate((root) => {
+    const lines: { top: number; text: string }[] = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const text = n.textContent ?? '';
+      for (let i = 0; i < text.length; i++) {
+        const r = document.createRange();
+        r.setStart(n, i);
+        r.setEnd(n, i + 1);
+        const rect = r.getBoundingClientRect();
+        if (!rect.width && !rect.height) continue;
+        const last = lines[lines.length - 1];
+        if (last && Math.abs(last.top - rect.top) < rect.height / 2) last.text += text[i];
+        else lines.push({ top: rect.top, text: text[i]! });
+      }
+    }
+    return lines.map((l) => l.text.trim()).filter(Boolean);
+  });
+}
+
+test.describe('BUG-022 — Home amounts break only after a thousands separator', () => {
+  // normal text at the narrow widths QA measured + 200% text at 390px (OMX-061 AC2 scope)
+  for (const [width, scale] of [
+    [320, '100%'],
+    [360, '100%'],
+    [390, '100%'],
+    [390, '200%'],
+  ] as const)
+    test(`${width}px text ${scale}: balance, tiles, recent rows never break inside a digit group`, async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(!isMobile, 'mobile layout only');
+      await page.setViewportSize({ width, height: 844 });
+      if (scale === '200%') await textScale200(page);
+      await setup(page);
+      await seed(page, [
+        tx({ type: 'income', categoryId: 'salary', amountSatang: 462000000, date: '2026-11-01' }),
+        tx({ amountSatang: 1123599988, date: '2026-11-13' }),
+      ]);
+      await page.goto('./#/');
+      const targets = ['balance', 'total-income', 'total-expense'].map((id) => ({
+        id,
+        el: page.getByTestId(id),
+      }));
+      for (const [i, el] of (await page.getByTestId('tx-amount').all()).entries())
+        targets.push({ id: `tx-amount ${i}`, el });
+      expect(targets.length).toBe(5);
+      for (const { id, el } of targets) {
+        await expect(el).toBeVisible();
+        const lines = await renderedLines(el);
+        expect(lines.join(''), id).toMatch(/\d,\d{3},\d{3}\.\d{2}$/);
+        for (const line of lines.slice(0, -1))
+          expect(line, `${id} lines ${JSON.stringify(lines)}`).toMatch(/,$/);
+        await fullyVisible(el, page);
+      }
+      await noHorizontalScroll(page);
+    });
 });

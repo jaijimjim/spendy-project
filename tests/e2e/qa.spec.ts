@@ -90,7 +90,7 @@ test.describe('QA — dates & money', () => {
       await page.getByTestId('file-input').setInputFiles([png('late.png', 21)]);
       await page.getByRole('button', { name: /Review \(1 ready\)/ }).click();
       await page.getByRole('button', { name: /^Amount matches/ }).click();
-      await page.getByRole('button', { name: /Save confirmed \(1\/1\)/ }).click();
+      await page.getByRole('button', { name: 'Save 1' }).click();
       await page.goto('./#/transactions');
       await expect(page.getByText('No transactions this month')).toBeVisible();
       await page.getByRole('button', { name: 'Previous month' }).click();
