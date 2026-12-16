@@ -4,13 +4,18 @@ import { defineConfig, devices } from '@playwright/test';
  * E2E runs against the production build served by `vite preview` under the GitHub Pages base path.
  * - default projects use the fake OCR engine (fast, deterministic) — QA request
  * - `real-ocr` runs real Tesseract on a generated slip image to prove self-hosted assets load
- * - `live` (OMX-048 AC3) records a HAR of upload → real OCR → save with a synthetic slip; meant for
- *   the deployed site (`E2E_BASE_URL`, `.github/workflows/post-deploy.yml`) but also runs locally
+ * - `live` (OMX-048 AC3) records a HAR of upload → real OCR → save with a synthetic slip. It exists
+ *   only when `E2E_BASE_URL` is set (OMX-064 / BUG-021): its "visit 2 reuses cached Tesseract
+ *   assets" check relies on GitHub Pages cache headers that `vite preview` does not send, so a
+ *   plain local `npx playwright test` skips it. Run it with
+ *   `E2E_BASE_URL=https://jaijimjim.github.io/spendy-project/ npx playwright test --project=live`
+ *   (`.github/workflows/post-deploy.yml` job `har-live`).
  * Set PW_CHROMIUM_PATH to use a pre-installed Chromium (offline sandboxes).
  */
 const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:4173/spendy-project/';
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
 const launchOptions = executablePath ? { executablePath } : {};
+const isLive = !!process.env.E2E_BASE_URL;
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -53,12 +58,16 @@ export default defineConfig({
         launchOptions,
       },
     },
-    {
-      name: 'live',
-      testMatch: /live-har\.spec/,
-      timeout: 300_000,
-      use: { ...devices['Desktop Chrome'], launchOptions },
-    },
+    ...(isLive
+      ? [
+          {
+            name: 'live',
+            testMatch: /live-har\.spec/,
+            timeout: 300_000,
+            use: { ...devices['Desktop Chrome'], launchOptions },
+          },
+        ]
+      : []),
     {
       name: 'real-ocr',
       testMatch: /real-ocr\.spec/,
@@ -66,7 +75,7 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], launchOptions },
     },
   ],
-  webServer: process.env.E2E_BASE_URL
+  webServer: isLive
     ? undefined
     : {
         command: 'npx vite preview --port 4173 --strictPort',

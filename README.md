@@ -193,6 +193,7 @@ Try the app without real OCR: open `http://localhost:5173/?ocr=fake#/add` and up
 3. Push to `main`. `deploy.yml` reuses `ci.yml` as a gate, then builds with `VITE_BASE=/<repo>/` and deploys. Any failed step blocks the deploy.
 4. Routing uses `HashRouter` (`#/transactions`) so refresh/deep links never 404 on Pages. Tesseract files are served from `/spendy-project/tesseract/` and cached by the browser (language data in IndexedDB after the first run, ~8 MB).
 5. *Run workflow* (`workflow_dispatch`) works on any branch, but only `main` builds and deploys; other branches run CI only. On `workflow_dispatch` gitleaks scans the full history — reviewed false positives live in `.gitleaksignore`.
+6. Every third-party action is pinned to a full commit SHA with a `# vX.Y.Z` comment, on releases that run on Node 24 (OMX-064). `npm run actions:check` (part of `npm run ci` and the CI `quality` job) fails on a floating tag or a Node 20 major. To bump one, resolve the tag with `git ls-remote https://github.com/<owner>/<repo> refs/tags/<tag>` and check `runs.using` in its `action.yml`.
 
 ### Post-deploy verification (OMX-048)
 
@@ -209,7 +210,7 @@ Try the app without real OCR: open `http://localhost:5173/?ocr=fake#/add` and up
 
 ```bash
 E2E_BASE_URL=https://jaijimjim.github.io/spendy-project/ npx playwright test --project=mobile --project=desktop --project=real-ocr --grep-invert "Google Photos|Layer B"
-E2E_BASE_URL=https://jaijimjim.github.io/spendy-project/ npx playwright test --project=live   # HAR → test-results/live-har/
+E2E_BASE_URL=https://jaijimjim.github.io/spendy-project/ npx playwright test --project=live   # HAR → test-results/live-har/ (project exists only when E2E_BASE_URL is set)
 npx --yes @lhci/cli@0.16.1 collect --url=https://jaijimjim.github.io/spendy-project/ && npx --yes @lhci/cli@0.16.1 upload && node scripts/lhci-summary.mjs && npx --yes @lhci/cli@0.16.1 assert
 ```
 
