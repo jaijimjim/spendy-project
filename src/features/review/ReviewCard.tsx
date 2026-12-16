@@ -296,6 +296,8 @@ export function ReviewCard({
           </span>
           <span className={cn(s.verifyValue, 'omx-amount')} data-testid="verify-amount-value">
             {money.ok ? <AmountText text={f.money(money.satang)} /> : '—'}
+            {/* BUG-032: "00" + "บาท" has no break opportunity of its own — the unit may wrap whole */}
+            <wbr />
             <span className={s.verifyCurrency}>{t('app.currency')}</span>
           </span>
         </div>
