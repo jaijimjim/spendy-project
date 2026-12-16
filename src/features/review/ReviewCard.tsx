@@ -1,5 +1,5 @@
 /** Review card (design-system §6.17, OMX-012a/b, OMX-011): collapsed summary + editable form. */
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowDownLeft,
@@ -165,6 +165,20 @@ export function ReviewCard({
             : isRiskySlip(p) && !touched.amount
               ? t('review.verifyRisky')
               : t('review.verifyAsk');
+  // BUG-031 (WCAG 2.4.3): "ข้ามไว้ก่อน" / "ตรวจใบนี้" unmount the pressed button — move focus to the
+  // first action that replaces it in the same box ("ตรวจใบนี้" after a skip; "ยอดตรง" or "กรอกยอด"
+  // after un-skipping) instead of letting it fall back to <body>.
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const refocus = useRef(false);
+  const decide = (next: 'pending' | 'skipped') => {
+    refocus.current = true;
+    setDecision(item.id, next);
+  };
+  useLayoutEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    actionsRef.current?.querySelector<HTMLElement>('button')?.focus();
+  }, [decision]);
   const editAmount = () => {
     if (!expanded) onToggle();
     // the form body mounts (mobile) on the next frame; then move focus into the amount field
@@ -282,16 +296,18 @@ export function ReviewCard({
           </span>
           <span className={cn(s.verifyValue, 'omx-amount')} data-testid="verify-amount-value">
             {money.ok ? <AmountText text={f.money(money.satang)} /> : '—'}
+            {/* BUG-032: "00" + "บาท" has no break opportunity of its own — the unit may wrap whole */}
+            <wbr />
             <span className={s.verifyCurrency}>{t('app.currency')}</span>
           </span>
         </div>
-        <div className={s.verifyActions}>
+        <div ref={actionsRef} className={s.verifyActions}>
           {skipped ? (
             <Button
               variant="secondary"
               aria-label={t('review.unskipItem', { index })}
               icon={<Undo2 size={20} aria-hidden="true" />}
-              onClick={() => setDecision(item.id, 'pending')}
+              onClick={() => decide('pending')}
             >
               {t('review.unskip')}
             </Button>
@@ -341,7 +357,7 @@ export function ReviewCard({
                   variant={dup ? 'primary' : 'ghost'}
                   aria-label={t('review.skipItem', { index })}
                   icon={<Redo2 size={20} aria-hidden="true" />}
-                  onClick={() => setDecision(item.id, 'skipped')}
+                  onClick={() => decide('skipped')}
                 >
                   {t('review.skip')}
                 </Button>

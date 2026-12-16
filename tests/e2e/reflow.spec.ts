@@ -168,6 +168,33 @@ test.describe('OMX-061 AC2–AC4 — text 200% at 390 px', () => {
     await noHorizontalScroll(page);
   });
 
+  // BUG-023 (reopened): the queue card while slips are being read — title + "Cancel" + the
+  // "Loading language model…" notice. The fake engine finishes in ~0.5 s, so the clock is paused
+  // to hold the reading state the way real OCR does while the model loads.
+  for (const lang of ['en', 'th'] as const)
+    test(`AC2 ${lang.toUpperCase()} (BUG-023): Add while reading slips (model loading)`, async ({
+      page,
+    }) => {
+      await page.clock.install({ time: new Date('2026-11-13T10:00:00+07:00') });
+      await setup(page, { fakeOcr: { 'big-expense.png': BIG('expense') } }, lang);
+      await page.goto('./#/add');
+      await expect(page.locator('main')).toBeVisible();
+      await page.clock.pauseAt(new Date('2026-11-13T10:00:05+07:00'));
+      await page
+        .getByTestId('file-input')
+        .setInputFiles([png('big-expense.png', 7), png('second.png', 8)]);
+      const queue = page.locator('section[aria-labelledby="queue-title"]');
+      await expect(
+        queue.getByRole('heading', { name: /Reading slips 0\/2|อ่านสลิป.*0\/2/ }),
+      ).toBeVisible();
+      const cancel = queue.getByRole('button', { name: lang === 'en' ? 'Cancel' : 'ยกเลิก' });
+      await expect(cancel).toBeVisible();
+      await expect(queue.locator('p').first()).toBeVisible(); // "Loading language model…"
+      await noHorizontalScroll(page);
+      await fullyVisible(cancel, page);
+      await fullyVisible(queue.getByRole('heading'), page);
+    });
+
   test('AC3: transaction row wraps a long Thai title instead of an ellipsis', async ({ page }) => {
     await setup(page);
     await seed(page, [
@@ -265,4 +292,50 @@ test.describe('BUG-022 — Home amounts break only after a thousands separator',
       }
       await noHorizontalScroll(page);
     });
+});
+
+// BUG-032: the amount in the Review confirm box ("ยอดที่อ่านได้") follows the same rule as BUG-022 —
+// it may wrap only after a thousands separator, and the currency word is never split.
+test.describe('BUG-032 — Review confirm amount breaks only after a thousands separator', () => {
+  const FAKE = {
+    'v-big.png': 'โอนเงินสำเร็จ\n13 พ.ย. 69 10:10 น.\nไปยัง\nนาย ทดสอบ สี่\nจำนวน: 1,200,000.00 บาท',
+    'v-small.png': 'โอนเงินสำเร็จ\n13 พ.ย. 69 18:20 น.\nไปยัง\nGrabFood\nจำนวน: 13.00 บาท',
+  };
+  for (const width of [320, 390])
+    for (const lang of ['th', 'en'] as const)
+      test(`${width}px text 200% ${lang}: no break inside a digit group or the currency`, async ({
+        page,
+        isMobile,
+      }) => {
+        test.skip(!isMobile, 'mobile layout only');
+        await page.setViewportSize({ width, height: 844 });
+        await textScale200(page);
+        await setup(page, { fakeOcr: FAKE }, lang);
+        await page.goto('./#/add');
+        await page
+          .getByTestId('file-input')
+          .setInputFiles(Object.keys(FAKE).map((name, i) => png(name, 60 + i)));
+        await page.getByRole('button', { name: /ตรวจรายการ \(2|Review \(2/ }).click();
+        const values = page.getByTestId('verify-amount-value');
+        await expect(values).toHaveCount(2);
+        const currency = lang === 'th' ? 'บาท' : 'THB';
+        const seen: string[] = [];
+        for (const el of await values.all()) {
+          const lines = await renderedLines(el);
+          const all = lines.join('');
+          seen.push(all);
+          expect(all).toMatch(new RegExp(`^(\\d{1,3}(,\\d{3})*\\.\\d{2})${currency}$`));
+          expect(
+            lines.some((l) => l.includes(currency)),
+            `currency in one piece: ${JSON.stringify(lines)}`,
+          ).toBe(true);
+          // every line that is followed by more digits ends at a group boundary
+          for (let i = 0; i < lines.length - 1; i++)
+            if (/\d/.test(lines[i + 1]!.replace(currency, '')))
+              expect(lines[i], `lines ${JSON.stringify(lines)}`).toMatch(/,$/);
+          await fullyVisible(el, page);
+        }
+        expect(seen.sort()).toEqual([`1,200,000.00${currency}`, `13.00${currency}`].sort());
+        await noHorizontalScroll(page);
+      });
 });

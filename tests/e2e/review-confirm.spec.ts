@@ -144,6 +144,31 @@ test.describe('OMX-060a — confirm amounts before saving (single decision model
     await expect(cards).toHaveCount(4);
   });
 
+  test('BUG-031: keyboard "ข้ามไว้ก่อน" / "ตรวจใบนี้" keep focus on the button that replaces it', async ({
+    page,
+  }) => {
+    const cards = await openFour(page);
+    // 1.00 (amount read) — skip → "ตรวจใบนี้" → "ยอดตรง"
+    await cards.nth(1).getByRole('button', { name: 'ข้ามไว้ก่อน — รายการ 2', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(cards.nth(1).getByRole('button', { name: 'ตรวจใบนี้ — รายการ 2' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(cards.nth(1).getByRole('button', { name: 'ยอดตรง — รายการ 2' })).toBeFocused();
+    // still a real keyboard flow: Space on the focused button confirms it
+    await page.keyboard.press('Space');
+    await expect(cards.nth(1).getByTestId('verify-amount')).toHaveAttribute(
+      'data-decision',
+      'confirmed',
+    );
+    // no amount read — skip → "ตรวจใบนี้" → "กรอกยอด" (there is no "ยอดตรง")
+    await cards.nth(3).getByRole('button', { name: 'ข้ามไว้ก่อน — รายการ 4', exact: true }).click();
+    await expect(cards.nth(3).getByRole('button', { name: 'ตรวจใบนี้ — รายการ 4' })).toBeFocused();
+    await cards.nth(3).getByRole('button', { name: 'ตรวจใบนี้ — รายการ 4' }).click();
+    await expect(cards.nth(3).getByRole('button', { name: 'กรอกยอด — รายการ 4' })).toBeFocused();
+    // focus never fell back to <body>
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
+  });
+
   test('"ไปใบที่ยังไม่ตรวจ (z)" moves focus to the next pending card', async ({ page }) => {
     const cards = await openFour(page);
     await cards
@@ -306,5 +331,75 @@ test.describe('BUG-027 — confirm box at 200% text', () => {
           const clip = await card.evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth }));
           expect(clip.sw, `card ${i + 1} not clipped`).toBeLessThanOrEqual(clip.cw + 1);
         }
+      });
+});
+
+// BUG-030 (WCAG 2.4.11 Focus Not Obscured + 1.4.10): the Review footer stays fixed only while it is
+// small; when it would cover more than ~30% of the screen (large text, short screens) it becomes a
+// normal block after the last card. While fixed, `scroll-padding-bottom` keeps keyboard focus above it.
+test.describe('BUG-030 — Review footer never hides keyboard focus', () => {
+  const sizes = [
+    [390, 844, '100%'],
+    [390, 844, '200%'],
+    [320, 640, '100%'],
+    [320, 640, '200%'],
+    [320, 568, '100%'],
+  ] as const;
+  for (const [width, height, scale] of sizes)
+    for (const lang of scale === '200%' ? (['th', 'en'] as const) : (['th'] as const))
+      test(`${width}×${height} text ${scale} ${lang}: footer ≤ 30% or static, focus never under it`, async ({
+        page,
+        isMobile,
+      }) => {
+        test.skip(!isMobile, 'mobile layout only (desktop footer is sticky inside the column)');
+        await page.setViewportSize({ width, height });
+        if (scale === '200%')
+          await page.addInitScript(() => {
+            document.addEventListener('DOMContentLoaded', () => {
+              document.documentElement.style.fontSize = '200%';
+            });
+          });
+        const cards = await openFour(page, lang);
+        await expect(cards.first()).toBeVisible();
+        const footer = page
+          .getByTestId('confirm-status')
+          .locator('xpath=ancestor::*[@data-omx-footer]');
+        await expect(footer).toHaveCount(1);
+        const mode = await footer.getAttribute('data-omx-footer');
+        const share = await footer.evaluate(
+          (el) => el.getBoundingClientRect().height / window.innerHeight,
+        );
+        if (mode === 'fixed')
+          expect(share, 'a fixed footer covers ≤ 30% of the screen').toBeLessThanOrEqual(0.3);
+        if (scale === '200%') expect(mode).toBe('static');
+        if (width === 390 && scale === '100%') expect(mode).toBe('fixed');
+
+        await page.locator('h1').first().focus();
+        const hidden: string[] = [];
+        for (let i = 0; i < 70; i++) {
+          await page.keyboard.press('Tab');
+          const r = await page.evaluate(() => {
+            const a = document.activeElement as HTMLElement | null;
+            if (!a || a === document.body) return { done: true };
+            const f = document.querySelector<HTMLElement>('[data-omx-footer]')!;
+            const name = a.getAttribute('aria-label') || a.textContent?.trim().slice(0, 30) || a.id;
+            if (f.contains(a)) return { done: a.dataset.testid === 'save-confirmed', name };
+            if (getComputedStyle(f).position !== 'fixed') {
+              const b = a.getBoundingClientRect();
+              return { covered: b.bottom <= 0 || b.top >= window.innerHeight, name };
+            }
+            const top = f.getBoundingClientRect().top;
+            const b = a.getBoundingClientRect();
+            // the focused control is entirely above the footer (or, if taller than the space
+            // left, at least starts above it)
+            const room = top - 0;
+            return { covered: b.height <= room ? b.bottom > top + 1 : b.top >= top - 1, name };
+          });
+          if (r.covered) hidden.push(r.name!);
+          if (r.done) break;
+        }
+        expect(hidden, 'focused elements hidden under the footer').toEqual([]);
+        // the save button itself is reachable and visible
+        await expect(page.getByTestId('save-confirmed')).toBeInViewport();
       });
 });

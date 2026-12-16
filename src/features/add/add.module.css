@@ -88,12 +88,18 @@
 }
 .queueHead {
   display: flex;
+  flex-wrap: wrap; /* BUG-023: "Reading slips 0/1" + "Cancel" is wider than the card at 200% EN */
   align-items: center;
   justify-content: space-between;
   gap: var(--omx-space-2);
   margin-bottom: var(--omx-space-2);
 }
+.queueHead > button {
+  max-width: 100%;
+}
 .queueTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--omx-text-lg);
   font-weight: var(--omx-font-weight-semibold);
 }
