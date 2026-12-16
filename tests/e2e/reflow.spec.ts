@@ -168,6 +168,33 @@ test.describe('OMX-061 AC2–AC4 — text 200% at 390 px', () => {
     await noHorizontalScroll(page);
   });
 
+  // BUG-023 (reopened): the queue card while slips are being read — title + "Cancel" + the
+  // "Loading language model…" notice. The fake engine finishes in ~0.5 s, so the clock is paused
+  // to hold the reading state the way real OCR does while the model loads.
+  for (const lang of ['en', 'th'] as const)
+    test(`AC2 ${lang.toUpperCase()} (BUG-023): Add while reading slips (model loading)`, async ({
+      page,
+    }) => {
+      await page.clock.install({ time: new Date('2026-11-13T10:00:00+07:00') });
+      await setup(page, { fakeOcr: { 'big-expense.png': BIG('expense') } }, lang);
+      await page.goto('./#/add');
+      await expect(page.locator('main')).toBeVisible();
+      await page.clock.pauseAt(new Date('2026-11-13T10:00:05+07:00'));
+      await page
+        .getByTestId('file-input')
+        .setInputFiles([png('big-expense.png', 7), png('second.png', 8)]);
+      const queue = page.locator('section[aria-labelledby="queue-title"]');
+      await expect(
+        queue.getByRole('heading', { name: /Reading slips 0\/2|อ่านสลิป.*0\/2/ }),
+      ).toBeVisible();
+      const cancel = queue.getByRole('button', { name: lang === 'en' ? 'Cancel' : 'ยกเลิก' });
+      await expect(cancel).toBeVisible();
+      await expect(queue.locator('p').first()).toBeVisible(); // "Loading language model…"
+      await noHorizontalScroll(page);
+      await fullyVisible(cancel, page);
+      await fullyVisible(queue.getByRole('heading'), page);
+    });
+
   test('AC3: transaction row wraps a long Thai title instead of an ellipsis', async ({ page }) => {
     await setup(page);
     await seed(page, [
