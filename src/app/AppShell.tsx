@@ -333,7 +333,7 @@ export function AppShell() {
               <li key={to}>
                 <NavLink to={to} end={end} className={s.navItem}>
                   <Icon size={24} aria-hidden="true" />
-                  {label}
+                  <span className={s.navLabel}>{label}</span>
                 </NavLink>
               </li>
             ))}
@@ -349,13 +349,13 @@ export function AppShell() {
                 <span className={s.fab} aria-hidden="true">
                   <Plus size={28} />
                 </span>
-                {t('nav.add')}
+                <span className={s.navLabel}>{t('nav.add')}</span>
               </button>
             </li>
             <li>
               <NavLink to="/settings" className={s.navItem}>
                 <Settings size={24} aria-hidden="true" />
-                {t('nav.settings')}
+                <span className={s.navLabel}>{t('nav.settings')}</span>
               </NavLink>
             </li>
           </ul>

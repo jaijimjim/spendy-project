@@ -129,6 +129,45 @@ test.describe('OMX-061 AC2–AC4 — text 200% at 390 px', () => {
     await noHorizontalScroll(page);
   });
 
+  // BUG-023: English labels are longer than Thai — every route must also reflow in EN.
+  for (const route of ['', 'transactions', 'transactions/new', 'add', 'settings'])
+    test(`AC2 EN (BUG-023): no horizontal scroll on #/${route}`, async ({ page }) => {
+      await setup(page, {}, 'en');
+      await seed(
+        page,
+        [
+          tx({
+            amountSatang: 123456789,
+            payee: 'Roadside food and drinks shop',
+            date: '2026-11-13',
+          }),
+          tx({ type: 'income', categoryId: 'salary', amountSatang: 4620000, date: '2026-11-01' }),
+        ],
+        'en',
+      );
+      await page.goto(`./#/${route}`);
+      await expect(page.locator('main')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await noHorizontalScroll(page);
+      // bottom nav items stay inside the viewport
+      for (const link of await page.getByRole('navigation').getByRole('link').all()) {
+        if (!(await link.isVisible())) continue;
+        const b = (await link.boundingBox())!;
+        expect(b.x + b.width, 'nav item inside viewport').toBeLessThanOrEqual(390 + 0.5);
+      }
+    });
+
+  test('AC2 EN (BUG-023): Add with one queued image, then Review', async ({ page }) => {
+    await setup(page, { fakeOcr: { 'big-expense.png': BIG('expense') } }, 'en');
+    await page.goto('./#/add');
+    await page.getByTestId('file-input').setInputFiles([png('big-expense.png', 7)]);
+    await expect(page.getByRole('button', { name: /Review \(1 ready\)/ })).toBeVisible();
+    await noHorizontalScroll(page);
+    await page.getByRole('button', { name: /Review/ }).click();
+    await page.getByTestId('review-card').first().waitFor();
+    await noHorizontalScroll(page);
+  });
+
   test('AC3: transaction row wraps a long Thai title instead of an ellipsis', async ({ page }) => {
     await setup(page);
     await seed(page, [

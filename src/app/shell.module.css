@@ -50,7 +50,8 @@
 }
 .bottomNav ul {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* BUG-023: minmax(0, …) — a long label ("Transactions" at 200%) must not widen its column */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   height: 100%;
   margin: 0;
   padding: 0;
@@ -63,7 +64,7 @@
   align-content: center;
   gap: 2px;
   height: 100%;
-  min-width: 64px;
+  min-width: 0;
   border: 0;
   background: transparent;
   color: var(--omx-color-text-muted);
@@ -71,6 +72,17 @@
   font-weight: var(--omx-font-weight-semibold);
   text-decoration: none;
   width: 100%;
+}
+/* BUG-023: the bar has a fixed height and 4 equal columns, so its label grows with text size only
+   until it fills the column (≥ 12px, never below the 100% size); the icon + aria-current carry the
+   rest and the page title repeats the word at full size. Last resort: wrap rather than overflow. */
+.navLabel {
+  max-width: 100%;
+  padding: 0 2px;
+  font-size: min(var(--omx-text-xs), max(12px, 3.4vw));
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .navItem[aria-current='page'] {
   color: var(--omx-color-primary);
@@ -195,6 +207,7 @@
 /* Page header */
 .pageHeader {
   display: flex;
+  flex-wrap: wrap; /* BUG-023: at 200% text the trailing controls drop under a long title */
   align-items: center;
   justify-content: space-between;
   gap: var(--omx-space-2);
@@ -209,6 +222,8 @@
   min-width: 0;
 }
 .h1 {
+  min-width: 0;
+  overflow-wrap: anywhere; /* last resort for one long word at 200% text (BUG-023) */
   font-size: var(--omx-text-xl);
   font-weight: var(--omx-font-weight-bold);
   line-height: var(--omx-leading-thai);
