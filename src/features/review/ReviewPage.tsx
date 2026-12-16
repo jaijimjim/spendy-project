@@ -9,6 +9,7 @@ import {
   ImageUp,
   PencilLine,
   ScanText,
+  TriangleAlert,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -17,8 +18,10 @@ import { Button, IconButton } from '../../components/Button';
 import { ConfirmDialog, Modal } from '../../components/Modal';
 import { EmptyState } from '../../components/Feedback';
 import { TransactionRow } from '../../components/TransactionRow';
+import { ActionFooter } from '../../components/ActionFooter';
 import {
   isItemValid,
+  isReadyToSave,
   processingCount,
   reviewableItems,
   useQueueStore,
@@ -29,6 +32,7 @@ import { useUiStore } from '../../store/uiStore';
 import { useBeforeUnload } from '../add/useBeforeUnload';
 import { ReviewCard } from './ReviewCard';
 import { categoryNeedsCheck } from '../../domain/slip/needsReview';
+import { cn } from '../../components/cn';
 import ui from '../../components/ui.module.css';
 import s from './review.module.css';
 
@@ -68,8 +72,7 @@ export function ReviewPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const items = useQueueStore((st) => st.items);
-  const saveSelected = useQueueStore((st) => st.saveSelected);
-  const selectAll = useQueueStore((st) => st.selectAll);
+  const saveConfirmed = useQueueStore((st) => st.saveConfirmed);
   const discard = useQueueStore((st) => st.discard);
   const transactions = useAppStore((st) => st.transactions);
   const showToast = useUiStore((st) => st.showToast);
@@ -83,9 +86,38 @@ export function ReviewPage() {
     reviewable.length === 0 &&
     stillProcessing === 0 &&
     items.every((i) => i.status === 'failed' || i.status === 'cancelled');
-  const selected = reviewable.filter((i) => i.selected);
-  const invalidSelected = selected.filter((i) => !isItemValid(i)).length;
-  const canSave = selected.length > 0 && invalidSelected === 0;
+  // OMX-060a + BUG-029: one decision per slip; the save button counts exactly the "confirmed" of
+  // the summary (AC5), skipped and pending slips stay in Review (AC6).
+  const ready = reviewable.filter(isReadyToSave);
+  const skippedCount = reviewable.filter((i) => i.decision === 'skipped').length;
+  const pending = reviewable.filter((i) => !isReadyToSave(i) && i.decision !== 'skipped');
+  const invalidReady = ready.filter((i) => !isItemValid(i)).length;
+  const canSave = ready.length > 0 && invalidReady === 0;
+  const allDecided = reviewable.length > 0 && pending.length === 0;
+
+  /**
+   * "ไปใบที่ยังไม่ตรวจ": the next pending card after the last card that held focus, else the first.
+   * Tracked in a ref — pressing the footer button moves focus out of the card before onClick runs.
+   */
+  const lastCard = useRef<string | null>(null);
+  const trackCard = (target: EventTarget) => {
+    const hit = reviewable.find((i) =>
+      document
+        .getElementById(`rv-${i.id}-verify`)
+        ?.closest('article')
+        ?.contains(target as Node),
+    );
+    if (hit) lastCard.current = hit.id;
+  };
+  const goToNextPending = () => {
+    const at = reviewable.findIndex((i) => i.id === lastCard.current);
+    const next = pending.find((i) => reviewable.indexOf(i) > at) ?? pending[0];
+    const el = next && document.getElementById(`rv-${next.id}-verify`);
+    if (!el) return;
+    lastCard.current = next.id;
+    el.scrollIntoView?.({ block: 'center' });
+    el.focus({ preventScroll: true });
+  };
 
   // First card needing attention starts expanded.
   const firstAttention = useMemo(
@@ -122,7 +154,7 @@ export function ReviewPage() {
   const save = () => {
     setShowErrors(true);
     if (!canSave) return;
-    const r = saveSelected();
+    const r = saveConfirmed();
     if (!r.ok) return; // storage banner (OMX-012a AC7)
     setSavedAny(true);
     showToast({
@@ -146,6 +178,7 @@ export function ReviewPage() {
       ? transactions.find((tx) => tx.id === existing.duplicate!.existingId)
       : undefined;
   const reasonId = 'review-save-reason';
+  const hintId = 'review-save-hint';
 
   return (
     <>
@@ -212,7 +245,7 @@ export function ReviewPage() {
               {t('review.stillProcessing', { count: stillProcessing })}
             </p>
           )}
-          <div className={s.list}>
+          <div className={s.list} onFocus={(e) => trackCard(e.target)}>
             {reviewable.map((item, i) => (
               <ReviewCard
                 key={item.id}
@@ -235,35 +268,56 @@ export function ReviewPage() {
               />
             ))}
           </div>
-          <div className={s.footer}>
+          <ActionFooter className={s.footer}>
             <div className={s.footerInner}>
+              {/* AC7: only this summary line is live — never the warnings or the hint below */}
+              <p
+                className={cn(s.confirmStatus, allDecided && s.confirmStatusDone)}
+                role="status"
+                aria-live="polite"
+                data-testid="confirm-status"
+              >
+                {allDecided ? (
+                  <CircleCheck size={18} aria-hidden="true" />
+                ) : (
+                  <TriangleAlert size={18} aria-hidden="true" />
+                )}
+                <span>
+                  {t('review.decisionSummary', {
+                    confirmed: ready.length,
+                    skipped: skippedCount,
+                    pending: pending.length,
+                  })}
+                </span>
+              </p>
+              <p id={hintId} className={s.hint}>
+                {t('review.unconfirmedHint')}
+              </p>
               {!canSave && (
                 <p id={reasonId} className={s.reason}>
                   <CircleAlert size={16} aria-hidden="true" />
-                  {selected.length === 0
-                    ? t('review.noneSelected')
-                    : t('review.needsFixing', { count: invalidSelected })}
+                  {ready.length === 0
+                    ? t('review.noneConfirmed')
+                    : t('review.needsFixing', { count: invalidReady })}
                 </p>
               )}
               <div className={s.footerRow}>
-                <Button
-                  variant="ghost"
-                  onClick={() => selectAll(selected.length !== reviewable.length)}
-                >
-                  {selected.length === reviewable.length
-                    ? t('common.selectNone')
-                    : t('common.selectAll')}
-                </Button>
+                {pending.length > 0 && (
+                  <Button variant="ghost" onClick={goToNextPending}>
+                    {t('review.nextToCheck', { count: pending.length })}
+                  </Button>
+                )}
                 <Button
                   disabled={!canSave}
-                  aria-describedby={!canSave ? reasonId : undefined}
+                  aria-describedby={canSave ? hintId : `${hintId} ${reasonId}`}
                   onClick={save}
+                  data-testid="save-confirmed"
                 >
-                  {t('review.saveSelected', { count: selected.length })}
+                  {t('review.saveCount', { count: ready.length })}
                 </Button>
               </div>
             </div>
-          </div>
+          </ActionFooter>
         </>
       )}
 

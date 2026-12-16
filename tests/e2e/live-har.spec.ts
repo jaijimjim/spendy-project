@@ -87,7 +87,8 @@ test('HAR: upload → real OCR → save stays on our origin and reuses cached Te
   });
   await page.getByRole('button', { name: /ตรวจรายการ/ }).click();
   await expect(page.getByTestId('review-card').getByLabel('จำนวนเงิน (บาท)')).toHaveValue('245.00');
-  await page.getByRole('button', { name: /บันทึกที่เลือก \(1\)/ }).click();
+  await page.getByRole('button', { name: /^ยอดตรง/ }).click(); // OMX-060a: confirm the amount
+  await page.getByRole('button', { name: 'บันทึก 1 รายการ' }).click();
   await expect(page.getByTestId('toast')).toContainText('บันทึกแล้ว 1 รายการ');
 
   // ── Visit 2: reload (same cache/IndexedDB), saved row persists, OCR again ────────────────

@@ -66,3 +66,34 @@ test('capture dark EN dashboard', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.screenshot({ path: out('9-dashboard-desktop'), fullPage: true });
 });
+
+// OMX-060a: amount-confirmation box at 390px, light + dark (synthetic OCR text, FB-017 pattern).
+for (const scheme of ['light', 'dark'] as const)
+  test(`capture review confirm 390 ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const slip = (amount: string, payee: string) =>
+      `โอนเงินสำเร็จ\n13 พ.ย. 69 18:20 น.\nไปยัง\n${payee}\n${amount}`;
+    await setup(page, {
+      fakeOcr: {
+        'c-a.png': slip('จำนวน: 13.00 บาท', 'GrabFood'),
+        'c-b.png': slip('จำนวน: 1.00 บาท', 'นาย ทดสอบ หนึ่ง'),
+        'c-c.png': slip('จำนวน:', 'นาง ทดสอบ สาม'),
+      },
+    });
+    await page.goto('./#/add');
+    await page.getByTestId('file-input').setInputFiles(
+      ['c-a.png', 'c-b.png', 'c-c.png'].map((name, i) => ({
+        name,
+        mimeType: 'image/png',
+        buffer: makePng(60 + i, 40),
+      })),
+    );
+    await page.getByRole('button', { name: /ตรวจรายการ \(3/ }).click();
+    await page.getByTestId('review-card').first().waitFor();
+    await page.getByRole('button', { name: 'ยอดตรง — รายการ 2' }).click();
+    await page.getByRole('button', { name: 'ข้ามไว้ก่อน — รายการ 3' }).click();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: out(`10-review-confirm-390-${scheme}`) });
+    await page.screenshot({ path: out(`11-review-confirm-390-${scheme}-full`), fullPage: true });
+  });

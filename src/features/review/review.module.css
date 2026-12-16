@@ -18,21 +18,9 @@
 }
 .summary {
   display: flex;
+  flex-wrap: wrap; /* BUG-027: at large text the details drop under the checkbox + thumbnail */
   align-items: flex-start;
   gap: var(--omx-space-3);
-}
-.check {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: -10px -6px -10px -10px;
-  flex: none;
-}
-.check input {
-  width: 24px;
-  height: 24px;
-  accent-color: var(--omx-color-primary);
 }
 .thumbBtn {
   position: relative;
@@ -61,19 +49,33 @@
   color: var(--omx-color-text);
 }
 .meta {
-  flex: 1;
+  flex: 1 1 4.5rem;
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
+/* OMX-061 / BUG-019: the type word never shrinks — it wraps under the amount instead, and the
+   amount itself may break as a last resort (200% text) rather than overflow the card. */
 .amount {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--omx-space-2);
+  gap: 0 var(--omx-space-2);
   font-size: var(--omx-text-lg);
   font-weight: var(--omx-font-weight-bold);
 }
+.amount > svg {
+  flex: none;
+}
+/* breaks after a thousands separator (<wbr>) when the card is too narrow, anywhere as last resort */
+.amountValue {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .typeWord {
+  flex: none;
   font-size: var(--omx-text-sm);
   font-weight: var(--omx-font-weight-medium);
   color: var(--omx-color-text-muted);
@@ -112,6 +114,10 @@
   flex-wrap: wrap;
   gap: var(--omx-space-1);
   margin-top: var(--omx-space-1);
+}
+/* OMX-061: "Low confidence" etc. may wrap inside the badge at 320px instead of widening the card */
+.badges > span {
+  white-space: normal;
 }
 .body {
   display: grid;
@@ -195,11 +201,12 @@
 }
 .footerRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--omx-space-2);
 }
 .footerRow > :last-child {
-  flex: 1;
+  flex: 1 1 auto;
 }
 .reason {
   display: flex;
@@ -246,23 +253,157 @@
   min-width: 0;
 }
 /* BUG-016: at 320px the 44px expand button was shrunk by `min-width: 0` and its chevron drew over
-   "รายจ่าย"; keep it full size — the type word truncates instead (amount stays whole). */
+   "รายจ่าย"; keep it full size. BUG-019 (OMX-061): the type word then wraps under the amount
+   (see .amount / .typeWord above) instead of being truncated to 0px. */
 .summary > .expandBtn {
   flex: none;
 }
 .amount {
   min-width: 0;
-  white-space: nowrap;
-}
-.amount > svg {
-  flex: none;
-}
-.amount .typeWord {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .card {
   min-width: 0;
   overflow: hidden;
+}
+
+/* OMX-060a — amount confirmation box (audit OMX-059 §4.1/§6; full 2px frame, not a side stripe).
+   State = icon shape + words (○/△ ask · ✓ confirmed) + aria-pressed, never colour alone. */
+.verify {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--omx-space-2);
+  margin-top: var(--omx-space-3);
+  padding: var(--omx-space-3);
+  border: 2px solid var(--omx-color-verify-border);
+  border-radius: var(--omx-radius-md);
+  background: var(--omx-color-verify-subtle);
+}
+.verify[data-decision='confirmed'] {
+  border-color: var(--omx-color-success);
+  background: var(--omx-color-success-subtle);
+}
+.verifyHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--omx-space-2);
+  color: var(--omx-color-verify);
+  font-weight: var(--omx-font-weight-medium);
+}
+.verify[data-decision='confirmed'] .verifyHead {
+  color: var(--omx-color-success);
+}
+/* skipped: neutral, dashed frame — shape + words say "not this time", not colour alone */
+.verify[data-decision='skipped'] {
+  border-style: dashed;
+  border-color: var(--omx-color-border-strong);
+  background: var(--omx-color-surface-2);
+}
+.verify[data-decision='skipped'] .verifyHead {
+  color: var(--omx-color-text-muted);
+}
+.verify:focus-visible {
+  outline: none;
+  box-shadow: var(--omx-focus-ring);
+}
+.verifyHead svg {
+  flex: none;
+  margin-top: 2px;
+}
+.verifyHead > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.verifyAmount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--omx-space-2);
+  min-height: 56px;
+  padding: var(--omx-space-2) var(--omx-space-3);
+  border: 1px solid var(--omx-color-border-strong);
+  border-radius: var(--omx-radius-sm);
+  background: var(--omx-color-surface);
+}
+.verifyLabel {
+  color: var(--omx-color-text-muted);
+  font-size: var(--omx-text-sm);
+}
+.verifyValue {
+  min-width: 0;
+  white-space: normal; /* BUG-027: beats the global .omx-amount nowrap; breaks only at <wbr> */
+  overflow-wrap: normal;
+  margin-left: auto;
+  color: var(--omx-color-text);
+  font-size: var(--omx-text-2xl);
+  font-weight: var(--omx-font-weight-bold);
+  line-height: 1.3;
+  text-align: right;
+}
+/* BUG-032: never break inside a digit group (the <wbr> after each comma is the only break) — at
+   200% text on a 320px screen one group "000.00" is wider than the box, so the size also follows
+   the box width instead of letting the browser cut the number */
+.verifyAmount {
+  container-type: inline-size;
+}
+/* BUG-034: …but never smaller than body text (WCAG 1.4.4 — the number to check is the most
+   important text in the box). On a narrow screen with large text the nested paddings (page +
+   card + box + amount row, 24px each at 200%) left the number 102px, so the paddings of the box
+   and the amount row stop growing past 12px when the screen is narrow (unchanged at 100% and on
+   wide screens) and the number, if it does not fit beside its label, takes its own full line;
+   a long number still breaks only after a thousands separator (BUG-032). */
+.verifyValue {
+  font-size: max(var(--omx-text-md), min(var(--omx-text-2xl), 20cqi));
+}
+.verify,
+.verifyAmount {
+  padding-inline: min(var(--omx-space-3), max(12px, 3vw));
+}
+.verifyCurrency {
+  white-space: nowrap;
+  margin-left: var(--omx-space-1);
+  color: var(--omx-color-text-muted);
+  font-size: min(var(--omx-text-md), 1em);
+  font-weight: var(--omx-font-weight-regular);
+}
+.verifyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--omx-space-2);
+}
+/* BUG-027: 8rem is 256px at 200% text — cap the basis at the box width and let labels wrap, so
+   the buttons sit side by side at normal size and stack inside the box at large text */
+.verifyActions > button {
+  flex: 1 1 min(8rem, 100%);
+  min-width: 0;
+  max-width: 100%;
+  min-height: 48px;
+  padding-inline: var(--omx-space-3);
+}
+.verify {
+  min-width: 0;
+}
+.verifyHead,
+.verifyAmount {
+  min-width: 0;
+}
+.confirmStatus {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--omx-space-1);
+  color: var(--omx-color-verify);
+  font-size: var(--omx-text-sm);
+  font-weight: var(--omx-font-weight-medium);
+}
+.confirmStatus svg {
+  flex: none;
+  margin-top: 1px;
+}
+.confirmStatusDone {
+  color: var(--omx-color-success);
+}
+
+.hint {
+  color: var(--omx-color-text-muted);
+  font-size: var(--omx-text-sm);
 }

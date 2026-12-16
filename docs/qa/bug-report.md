@@ -1,6 +1,6 @@
 # Bug Report — Omnitrix Money MVP_0001 (Sprint 1)
 
-> Owner: QA · อัปเดตล่าสุด **2026-12-15 (Sprint 2 final QA** — PR #3 @ `2999f61` + OMX-048 live run `49238028553`: BUG-014/015/017/018 partially fixed, BUG-017 Medium → Low, เพิ่ม BUG-020/021) · *ก่อนหน้า: 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
+> Owner: QA · อัปเดตล่าสุด **2026-12-17 (Sprint 3 — ยืนยัน BUG-033/034 บน `feat/s3-dev-061-064` @ `3af5ff0`** + CI run `49872982282`: BUG-033/034 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-035 (Low, มีอยู่ก่อนแล้วบน `main`)) · *ก่อนหน้า: 2026-12-16 ดึก (Sprint 3 — final QA before merge บน `feat/s3-dev-061-064` @ `523cece`** + CI run `49864934371`: BUG-023/030/031/032 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-033 (Medium, desktop) / BUG-034 (Low)) · *ก่อนหน้า: 2026-12-16 ค่ำ (Sprint 3 — re-test 061/064/060a บน `feat/s3-dev-061-064` @ `786d22e`** + CI run `49854451658`: BUG-022/024/025/026/027/028/029 Fixed in branch, verified — รอ deploy · BUG-023 Partially fixed → Reopened (Low) · เพิ่ม BUG-030/031/032) · *ก่อนหน้า: 2026-12-16 (Sprint 3 Day 1 — QA ตรวจ `feat/s3-dev-061-064` @ `76a1766`** (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586`: BUG-019/020/021 Fixed in branch, verified locally + CI — รอ deploy · เพิ่ม BUG-022/023/024/025) · *ก่อนหน้า: 2026-12-15 (Sprint 2 final QA — PR #3 @ `2999f61` + OMX-048 live run `49238028553`: BUG-014/015/017/018 partially fixed, BUG-017 Medium → Low, เพิ่ม BUG-020/021)* · *ก่อนหน้า: 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
 > *(ก่อนหน้า: 2026-11-23 Sprint 2 Day 0 — BUG-009/010 จาก FB-011, impediment B3, O6 · Build เดิม local `main` + `vite preview` (Chromium 1243) · CI run `43827185503`)*
 > Severity ตาม grooming §2.3 — **Critical** data loss/leak/XSS · **High** flow หลักใช้ไม่ได้/ยอดรวมผิด · **Medium** extraction ผิดบางรูปแบบ, UI ผิดบางขนาดจอ, AC ไม่ครบแต่มี workaround · **Low** cosmetic
 > Regression: ทุก bug มี automated test — ตัวที่ยัง Open รันเป็น `test.fail()` / `it.fails` (CI เขียว, จะแดงเมื่อแก้แล้ว → ลบ marker)
@@ -27,21 +27,45 @@
 | BUG-016 | Low | OMX-012a / 025 | Review card ที่ 320px: ปุ่ม X (ปิด/ยุบการ์ด) มุมขวาบนทับคำว่า "รายจ่าย" ข้างยอดเงิน | **Closed** — Dev `b562566`, QA re-test 2026-12-14: ปุ่ม 44px ไม่ทับยอด/ข้อความแล้ว (TC-185, `qa.spec.ts` BUG-016) · ผลข้างเคียง: คำบอกประเภทถูกตัดจนหาย → **BUG-019** | Dev |
 | BUG-017 | ~~Medium~~ **Low** | OMX-010 / 050a | ชื่อห้าง "Siam Paragon" → `shopping` แบบ **High** (ไม่ highlight) แต่ผู้ใช้ยืนยันว่า r11 (KSHER_SIAM PARAGON ONLINE, 30 บาท) = `other` | **Partially fixed in PR #3, verified locally + CI (2026-12-15)** — ชื่อห้างเป็น tier `broad` → r11 `shopping` **Medium + highlight** (ไม่ผิดแบบเงียบแล้ว, TC-190) · หมวดยังไม่ตรงที่ผู้ใช้ยืนยัน (`other`) → **Medium → Low**, Open → OMX-035 (จำหมวดจากการแก้ของผู้ใช้, S3) | Dev |
 | BUG-018 | Low | OMX-010 | หมวดที่ผู้ใช้ยืนยันแต่ไม่มี rule: r04 ล้างแอร์ → `housing`, r06 TrueMoney Shop (นัวสะเด็ด) → `food`, r09 มณี SHOP (โจนมุมตึก) → `food` — parser ให้ `other` (Low confidence → highlight ให้แก้) | **Partially fixed in PR #3, verified locally + CI (2026-12-15)** — ✓ r04 → `housing` จาก memo "ล้างแอร์" + คำบริการทั่วไป (ไม่ใช่ชื่อร้าน) · ✗ r06, r09 → `other` Low (highlight) — ชื่อร้านไม่มีคำบอกประเภท → **Open → OMX-035 (S3)** | Dev |
-| BUG-019 | Low | OMX-012a / 025 | Review card: คำบอกประเภท "รายจ่าย/Expense" ถูก ellipsis จนกว้าง 0px ที่ 320px (และ 360/375px เมื่อยอด 7 หลัก) หลังแก้ BUG-016 | **Open → Designer/Dev** | Dev |
-| BUG-020 | Low | OMX-028 / 048 / 031 | Tech debt: GitHub Actions ที่ใช้ target Node.js 20 (deprecated — runner บังคับรันบน Node 24): `actions/checkout`, `setup-node`, `upload-artifact` (pin SHA v4.x ใน `post-deploy.yml`; `@v4` ใน `ci.yml`/`deploy.yml`) + `gitleaks/gitleaks-action@v2` | **Open → Dev (S3)** — ทุก run ยังเขียว (annotation warning เท่านั้น) | Dev |
-| BUG-021 | Low | OMX-048 (test infra) | `npx playwright test` / `npm run e2e` ในเครื่องล้ม: project `live` (`live-har.spec.ts`) รันกับ `vite preview` แล้ว visit 2 โหลด Tesseract worker/core ซ้ำ | **Open → Dev (S3)** — CI/post-deploy ไม่กระทบ (เลือก `--project`), บน Pages ผ่าน | Dev |
+| BUG-019 | Low | OMX-012a / 025 | Review card: คำบอกประเภท "รายจ่าย/Expense" ถูก ellipsis จนกว้าง 0px ที่ 320px (และ 360/375px เมื่อยอด 7 หลัก) หลังแก้ BUG-016 | **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (OMX-061 `0b59c68`) — คำบอกประเภทขึ้นบรรทัดใต้ยอด 320/360/375 TH/EN ✓ (TC-192) | Dev |
+| BUG-020 | Low | OMX-028 / 048 / 031 | Tech debt: GitHub Actions ที่ใช้ target Node.js 20 (deprecated — runner บังคับรันบน Node 24): `actions/checkout`, `setup-node`, `upload-artifact` (pin SHA v4.x ใน `post-deploy.yml`; `@v4` ใน `ci.yml`/`deploy.yml`) + `gitleaks/gitleaks-action@v2` | **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (OMX-064 `4341ee2`) — 8 actions รุ่น Node 24 pin SHA, CI run `49699995586` ไม่มี annotation Node 20 (TC-198) · `deploy.yml`/`post-deploy.yml` รันจริงหลัง merge | Dev |
+| BUG-021 | Low | OMX-048 (test infra) | `npx playwright test` / `npm run e2e` ในเครื่องล้ม: project `live` (`live-har.spec.ts`) รันกับ `vite preview` แล้ว visit 2 โหลด Tesseract worker/core ซ้ำ | **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (OMX-064 `4341ee2`) — ไม่มี `E2E_BASE_URL` → ไม่มี project `live` (TC-191 Pass) | Dev |
+| BUG-022 | Low | OMX-061 / OMX-018 | Home: ยอดในไทล์รายรับ/รายจ่าย 7 หลักขึ้นไปตัดบรรทัด**กลางตัวเลข** ("+4,620,000.⏎00", "−11,235,999.8⏎8") ที่ขนาดตัวอักษรปกติ — ผลข้างเคียงของ OMX-061 (`white-space: normal` + `overflow-wrap: anywhere`) | **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (`430a65e` — `<wbr>` หลัง comma) · 7/8 หลัก 320–412px light/dark ตัดเฉพาะหลัง comma ("−11,235,⏎999.88") — TC-197 | Dev |
+| BUG-023 | ~~Medium~~ **Low** | OMX-061 AC2 / OMX-027 | Text 200% ที่ 390px **ภาษา EN** ยังมี scroll แนวนอน: Settings 485px, Add (มีคิว 1 รูป) 417px, Transactions 392px, bottom nav "Settings" ล้น 3px ทุกหน้า — TH ผ่านทุกหน้า | **Fixed in branch, verified** (`81c262b`) — Add ระหว่างอ่านสลิป EN/TH 200% = 390 (`reflow.spec` AC2) · matrix 320/390 EN 200% ทุก route ไม่มี h-scroll · รอ deploy · ~~Partially fixed — Reopened (`a8e8279`)~~ | Dev |
+| BUG-024 | Low | OMX-064 AC1 (CI guard) | `npm run actions:check` ข้ามบรรทัด `uses:` ที่ comment มีหลายคำ (`@v4 # pin later`) หรือเป็น flow mapping (`- { uses: …@v4 }`) โดยไม่เตือน → tag ลอยผ่าน check ได้ · ไม่ตรวจว่า SHA ตรงกับ `# vX.Y.Z` | **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (`7a2af84`) — `@v4 # pin later`, `- { uses: …@v4 }`, quoted, `@main # x y` → exit 1 · SHA v4.2.2 + comment หลายคำ → "targets Node 20" · TC-199 | Dev |
+| BUG-025 | Low | OMX-013/016 (test infra) | e2e `app.spec.ts:96` (mobile) flaky: หลังแก้ยอดเป็น 80 ได้ "−801,000.00" (`fill` ต่อท้ายค่าเดิม) — ล้ม 1/2 รอบของ full run ในเครื่อง, ผ่าน 16/16 เมื่อรันเดี่ยว, CI ผ่าน | **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (`3fd7ede` useRouteFocus ไม่แย่ง focus + unit test) — `app.spec.ts` mobile+desktop `--repeat-each=10` (440 runs ขนาน): edit/delete test 20/20 ✓ · full run 150 passed · TC-229 | Dev |
+| BUG-026 | **High** | OMX-060a AC2/AC3 | แค่ focus แล้วออกจากช่องยอด (Tab / แตะช่องแล้วแตะที่อื่น / กด "แก้ยอด" แล้วไม่พิมพ์) = **ยืนยันยอด + ติ๊กให้** → สลิป 13.00 (จริง 180.00) ถูกบันทึกโดยผู้ใช้ไม่ได้ยืนยัน — `AmountInput` onBlur เรียก `onChange` (จัดรูปแบบ) เสมอ + `updateDraft` นับทุก patch ที่มี `amount` เป็นการยืนยัน | **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (`918f3ec` + `786d22e`) — แก้ยอด→Tab, แตะช่อง→แตะที่อื่น, พิมพ์ "13" ซ้ำ (reformat 13.00), Tab 60 ครั้งผ่านทั้งหน้า → ทุกใบยัง `pending`, ปุ่ม "บันทึก 0 รายการ" · TC-205 | Dev |
+| BUG-027 | Medium | OMX-060a / OMX-061 AC2 | Text 200% (390/320px): ปุ่ม "ยอดตรง"/"แก้ยอด" ล้นกล่องยืนยันยอดและถูก card ตัด (ไม่มี h-scroll จึงไม่ถูกจับใน `reflow.spec.ts`) — `flex: 1 1 8rem` = 256px ที่ 200% | **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (`8797dcd`) — ปุ่มในกล่องยืนยันอยู่ในกล่องทุกชุด 320/390 × light/dark × TH/EN × 200% · *เหลือ (นอก AC): ป้ายวันที่ "13 พ.ย. 2569" ในฟอร์มที่ 320px/200% ล้นการ์ด 13px* · TC-215 | Dev |
+| BUG-028 | Low | OMX-060a AC3 | ลบยอดจนว่าง/พิมพ์ยอดที่ไม่ถูกต้อง → กล่องขึ้น "ยืนยันยอดแล้ว · ยอดที่แก้แล้ว —" และนับใน "ยืนยันยอดแล้ว x จาก n ใบ" (บันทึกยังถูก validation กัน) | **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (`3259d5c`) — ยอดว่าง / 0 / "1.234" → `pending` + "อ่านยอดไม่ได้ … กรอกยอด", ไม่นับ · TC-208 | Dev |
+| BUG-029 | Low (UX) | OMX-060a AC2 | สถานะ "ติ๊ก" กับ "ยืนยันยอด" สับสน: ใบที่ติ๊กแต่ยังไม่ยืนยัน (ค่าเริ่มต้นของใบ High + "เลือกทั้งหมด") ไม่ถูกบันทึกโดยไม่มีข้อความเฉพาะ · ใบซ้ำที่ยืนยันแล้วนับใน "ยืนยันแล้ว 1 จาก 5" แต่ปุ่มเป็น (0/5) | **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (`786d22e` — PO/Designer เลือกโมเดลสถานะเดียว `pending|confirmed|skipped`, ไม่มี checkbox) — TC-218–223 | PO/Des |
+| BUG-030 | Medium | OMX-060a / OMX-061 AC2 / OMX-063 | Review: `ActionFooter` (สรุป + คำอธิบาย + เหตุผล + 2 ปุ่ม) กินจอ **49–61%** ที่ 390×844/200%, **94%** ที่ 320×640/200% (เหลือเห็นเนื้อหา 38px) และ focus ของคีย์บอร์ดไปอยู่**ใต้** footer (WCAG 2.4.11) — 390/200% 41/44 tab stops, 390/100% 13/43, 320×568/100% 31/43 | **Fixed in branch (mobile), verified** (`523cece`) — footer > 30% ของจอ → static ต่อท้ายรายการ (Review 200%: 76–104%), ≤ 30% fixed + `scroll-padding-bottom` + focus nudge → focus ถูกบัง 0 ที่ 320/390 × 100/200% · Add/ฟอร์ม/หน้าอื่นไม่ถอยหลัง · desktop sticky footer → **BUG-033** · รอ deploy | Des/Dev |
+| BUG-031 | Medium | OMX-060a (a11y) / OMX-027 | กด "ข้ามไว้ก่อน" หรือ "ตรวจใบนี้" (คีย์บอร์ด/คลิก) → ปุ่มหายแล้ว focus ตกไป `<body>` (WCAG 2.4.3) — screen reader หลุดตำแหน่ง | **Fixed in branch, verified** (`c54ff40`) — ข้าม → focus "ตรวจใบนี้" · ตรวจใบนี้ → "ยอดตรง"/"กรอกยอด" ในการ์ดเดิม · รอ deploy + TalkBack (OMX-043) | Dev |
+| BUG-032 | Low | OMX-060a / OMX-061 (BUG-022 ซ้ำในกล่องยืนยัน) | Text 200%: ยอดในกล่อง "ยอดที่อ่านได้" ตัดกลางตัวเลข — 390px "1,200,⏎000.0⏎0", 320px "1,⏎200⏎,⏎000⏎.00", "13.⏎00", "บ⏎าท" | **Fixed in branch, verified** (`11ebf0c`) — ตัดหลัง comma เท่านั้น ("1,200,⏎000.00⏎บาท") · หน่วย nowrap · ขนาดยอดที่ 320/200% เล็กกว่า body → **BUG-034** · รอ deploy | Dev |
+| BUG-033 | Medium | OMX-060a (a11y) / OMX-027 | **Desktop** (≥ 1024px, 100%): footer ของ Review เป็น `sticky` (`data-omx-footer="inline"`) สูง ~18% ของ 1280×900 แต่ไม่อยู่ใน `scroll-padding-bottom` และ focus nudge ทำงานเฉพาะ `fixed` → Tab ไปช่องประเภท/หมวดหมู่/ดูรูปสลิป/"ข้อความจาก OCR"/"ทิ้ง" แล้ว**ถูก footer บังทั้งตัว** (WCAG 2.4.11) | **Fixed in branch, verified** (`49fe89a`) — sticky footer publish `--omx-sticky-footer-h` → `scroll-padding-bottom` + focus nudge สำหรับ fixed/sticky · Tab 70 ครั้งที่ 1280×900 / 390×844 / 320×640 × 100/200% → focus ถูกบัง **0** (แม้บางส่วน) · 1280/200% footer = static · รอ deploy | Dev |
+| BUG-034 | Low | OMX-060a / OMX-061 AC2 (ต่อจาก BUG-032) | 320px + text 200%: ยอดในกล่อง "ยอดที่อ่านได้" ย่อด้วย `min(2xl, 20cqi)` เหลือ **20.4px** — เล็กกว่าข้อความ body (32px), เล็กกว่ายอดที่ 100% (28px) และเล็กกว่าหน่วย "บาท" (32px) · 390px/200% = 34.4px ✓ | **Fixed in branch, verified** (`3af5ff0`) — `max(text-md, min(2xl, 20cqi))` → 320/200% **32px** = body · 390/200% 44px · 100% 28px · 1280/200% 56px · หน่วย ≤ ยอดทุกขนาด · padding กล่องจอแคบ 12px · รอ deploy | Des/Dev |
+| BUG-035 | Low | OMX-027 / OMX-061 AC2 | **Desktop 1280×900 + text 200%:** ปุ่ม "เพิ่มรายการ" ใน sidebar ถูกตัด — sidebar `height: 100dvh` flex column ไม่มี overflow → ปุ่มถูกบีบเหลือ 51px ขณะข้อความ 2 บรรทัดสูง 70px (ข้อความขาวล้นออกนอกปุ่มบน/ล่าง อ่าน "เพิ่ม" ไม่ได้) · **มีอยู่ก่อนแล้ว** (`main` = ตัดด้านขวา nowrap, `523cece` = ตัดบน/ล่าง เหมือน HEAD) — ไม่ได้มาจาก 49fe89a/3af5ff0 | **Open → Dev** | Dev |
 
-**Totals (2026-12-15 — Sprint 2 final QA, PR #3 @ `2999f61`):** 21 bugs · ตาม severity (ปัจจุบัน): **Critical 0 · High 4 · Medium 6 · Low 11**
+**Totals (2026-12-17 — ยืนยัน BUG-033/034 @ `3af5ff0`):** 35 bugs · ตาม severity (ปัจจุบัน): **Critical 0 · High 5 · Medium 10 · Low 20**
 
-| Severity | ทั้งหมด | Closed | Fixed in PR #3 (verified locally + CI) — รอ re-verify บน live | **ยังเปิด** (รวม Partially fixed) |
+| Severity | ทั้งหมด | Closed | Fixed in branch (verified locally + CI) — รอ merge/deploy | **ยังเปิด** (รวม Partially fixed) |
 |---|---|---|---|---|
 | Critical | 0 | 0 | 0 | **0** |
-| High | 4 | 1 (002) | 3 (009, 010, 011) | **0** |
-| Medium | 6 | 5 (001, 003, 004, 005, 006) | 1 (013) | **0** |
-| Low | 11 | 2 (008, 016) | 0 | **9** — 007, 012, 014*, 015*, 017*, 018*, 019, 020 *(ใหม่)*, 021 *(ใหม่)* |
-| **รวม** | **21** | **8** | **4** | **9** (* = partially fixed ใน PR #3) |
+| High | 5 | 1 (002) | 4 (009, 010, 011 — PR #3 · 026 — `feat/s3-dev-061-064`) | **0** |
+| Medium | 10 | 5 (001, 003, 004, 005, 006) | 5 (013 — PR #3 · 027, 030, 031, 033) | **0** |
+| Low | 20 | 2 (008, 016) | 11 (019, 020, 021, 022, 023, 024, 025, 028, 029, 032, 034 — `feat/s3-dev-061-064`) | **7** — 007, 012, 014*, 015*, 017*, 018*, 035 *(ใหม่, มีก่อนแล้ว)* |
+| **รวม** | **35** | **8** | **20** | **7** (* = partially fixed ใน PR #3) |
 
-> แผนแก้ของ bug ที่ยังเปิด (สำหรับ Sprint Report §5.1 — PO ยืนยัน sprint/effort): BUG-007 → OMX-040 (S3, 2) · BUG-012 → OMX-055 (S3) · BUG-014 (r08) → OMX-039 AC5 (S3) · BUG-015 → OMX-056 (S3) · BUG-017 + 018 → OMX-035 จำหมวดจากการแก้ของผู้ใช้ (S3) · BUG-019 → Designer/Dev wrap คำบอกประเภท (S3, ~1) · BUG-020 → Dev อัปเดต actions เป็นรุ่น Node 24 + pin SHA (S3, ~1) · BUG-021 → Dev ให้ project `live` รันเฉพาะเมื่อมี `E2E_BASE_URL` (S3, ~0.5) · **High/Critical ที่ยังเปิด = 0** → DoD #6 ผ่านเมื่อ PR #3 merge + deploy และ re-verify BUG-009/010/011/013 บน live
+> *Totals 2026-12-16 ดึก (final QA @ `523cece`):* 34 bugs · High 5 · Medium 10 · Low 19 · ยังเปิด 8 (Medium 1: 033)
+
+> *Totals 2026-12-16 ค่ำ (re-test @ `786d22e`):* 32 bugs · High 5 · Medium 9 · Low 18 · ยังเปิด 10 (Medium 2: 030, 031)
+
+> *Totals 2026-12-16 (Sprint 3 Day 1, OMX-060a @ `3f044e9`):* 29 bugs · High 5 · Medium 8 · Low 16 · ยังเปิด 14 (High 1: 026)
+
+> *Totals 2026-12-16 เช้า (061/064 @ `76a1766`):* 25 bugs · High 4 · Medium 7 · Low 14 · ยังเปิด 10
+
+> *Totals 2026-12-15 (Sprint 2 final QA, PR #3 @ `2999f61`):* 21 bugs · Critical 0 · High 4 · Medium 6 · Low 11 · Closed 8 · Fixed in PR #3 รอ live 4 · ยังเปิด 9 (Low ทั้งหมด: 007, 012, 014*, 015*, 017*, 018*, 019, 020, 021)
+
+> แผนแก้ของ bug ที่ยังเปิด (สำหรับ Sprint Report §5.1 — PO ยืนยัน sprint/effort): BUG-007 → OMX-040 (S3, 2) · BUG-012 → OMX-055 (S3) · BUG-014 (r08) → OMX-039 AC5 (S3) · BUG-015 → OMX-056 (S3) · BUG-017 + 018 → OMX-035 จำหมวดจากการแก้ของผู้ใช้ (S3) · ~~BUG-019/020/021~~ → แก้แล้วใน OMX-061/064 (รอ merge + deploy) · **BUG-023 (Medium) → Dev แก้ใน OMX-061 ก่อน accept** (AC2 EN) · BUG-022 → Dev พร้อม BUG-023 (~0.5) · BUG-024 → backlog (~0.5) · BUG-025 → Dev/QA รอบถัดไป · **High/Critical ที่ยังเปิด = 0** → DoD #6 ผ่านเมื่อ PR #3 merge + deploy และ re-verify BUG-009/010/011/013 บน live
 
 > *Totals 2026-12-14 (PR #3 re-test):* 19 bugs · Critical 0 · High 4 (BUG-002 Fixed S1 · 009/010/011 Fixed in PR #3, verified locally — re-verify on live) · Medium 7 · Low 8 · **Closed 8** (+BUG-016) · Fixed in PR #3 รอ live 4 (009, 010, 011, 013) · Partially fixed 1 (014) · **Open 6: BUG-017 (Medium) · BUG-007, 012, 015, 018, 019 (Low)** · ⚠️ BUG-017/018 ทำให้ category สลิปจริง (หมวดที่ผู้ใช้ยืนยัน, มีในแอป) = 7/14 < 60% (050a AC10c) · หมวดใหม่ donation/travel = feature (OMX-058) ไม่ใช่ bug
 
@@ -226,22 +250,184 @@
 - **Note:** ชื่อร้านไม่มีคำบอกประเภท — การเพิ่ม keyword ชื่อร้านเฉพาะ = overfit · ทางที่ยั่งยืนกว่า: จำหมวดที่ผู้ใช้แก้ต่อ payee (merchant memory) หรือคำทั่วไป เช่น "แอร์/ล้างแอร์/ซ่อม" → housing · PO ตัดสิน scope (S3)
 
 ## BUG-019 — Review card: type word truncated to nothing at 320px
-- **Severity:** Low (ประเภทยังสื่อด้วยเครื่องหมาย "−" สีแดง + ไอคอนลูกศร และ toggle ประเภทในการ์ดที่ขยาย; ข้อความยังอยู่ใน DOM ให้ screen reader) · **Story:** OMX-012a / OMX-025 (WCAG 1.4.10 Reflow — ข้อมูลที่มองเห็นหายที่ 320px) · **Found by:** QA re-test BUG-016 (2026-12-14) · **Status:** Open → Designer/Dev
+- **Severity:** Low (ประเภทยังสื่อด้วยเครื่องหมาย "−" สีแดง + ไอคอนลูกศร และ toggle ประเภทในการ์ดที่ขยาย; ข้อความยังอยู่ใน DOM ให้ screen reader) · **Story:** OMX-012a / OMX-025 (WCAG 1.4.10 Reflow — ข้อมูลที่มองเห็นหายที่ 320px) · **Found by:** QA re-test BUG-016 (2026-12-14) · **Status:** ~~Open~~ → **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (OMX-061 `0b59c68`; QA 2026-12-16: `.typeWord` ขึ้นบรรทัดใต้ยอด กว้างเต็มคำที่ 320/360/375 TH/EN ทั้งรายจ่าย/รายรับ, ยอด 1,234,567.89 ตัดหลัง comma ที่ 320px, BUG-016 ไม่กลับมา — `reflow.spec.ts` 12 เคส + ภาพ 320/390/1280 light/dark)
 - **Measured:** `.typeWord` กว้าง **0px** (scrollWidth 46) ที่ 320px TH ทั้งยอด 100.00 และ 1,234,567.89 · EN 320px ยอด 100.00 เหลือ 9px · ที่ 360/375px ยอด 7 หลัก = 0px
 - **Suggestion:** ให้คำบอกประเภทขึ้นบรรทัดใหม่ใต้ยอด (wrap) แทน ellipsis หรือย่อเป็น badge สั้น
 
 ## BUG-020 — GitHub Actions on deprecated Node.js 20
-- **Severity:** Low (tech debt — ยังไม่กระทบผล; runner บังคับรันบน Node 24 และขึ้น annotation) · **Story:** OMX-028 / OMX-048 / OMX-031 · **Found by:** QA review post-deploy run `49238028553` + deploy run `49237386459` + CI `49582728678` (2026-12-15) · **Status:** Open → Dev (S3)
+- **Severity:** Low (tech debt — ยังไม่กระทบผล; runner บังคับรันบน Node 24 และขึ้น annotation) · **Story:** OMX-028 / OMX-048 / OMX-031 · **Found by:** QA review post-deploy run `49238028553` + deploy run `49237386459` + CI `49582728678` (2026-12-15) · **Status:** ~~Open~~ → **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (OMX-064 `4341ee2`; CI run `49699995586` ทุก job ✓, annotations ของ 5 job มีแค่ Playwright summary — **ไม่มี Node 20** · `deploy.yml` (configure-pages v6 / upload-pages-artifact v5 / deploy-pages v5) และ `post-deploy.yml` รันเฉพาะ `main` → ต้องดู annotation อีกครั้งหลัง merge)
 - **Evidence:** annotation "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24" — `actions/checkout@11d5960…`, `actions/setup-node@49933ea…`, `actions/upload-artifact@ea165f8…` (`post-deploy.yml`) · `actions/checkout@v4`, `actions/setup-node@v4`, `actions/upload-artifact@v4`, `gitleaks/gitleaks-action@v2` (`ci.yml`, `deploy.yml`)
 - **Risk:** เมื่อ GitHub เลิกรองรับ Node 20 บน runner ทั้งหมด action รุ่นนี้อาจหยุดทำงาน → CI/deploy แดง
 - **Suggestion:** อัปเดตเป็นรุ่นที่ target Node 24 แล้ว pin SHA ทุกไฟล์ (รวม `deploy.yml` ที่ยังใช้ tag) · ตรวจ SHA กับ tag ด้วย `git ls-remote` แบบเดียวกับ §11.6
 
 ## BUG-021 — Local `npm run e2e` fails: `live` project runs against `vite preview`
-- **Severity:** Low (test infra — ไม่กระทบผู้ใช้หรือ CI) · **Story:** OMX-048 · **Found by:** QA local e2e 2026-12-15 (TC-191) · **Status:** Open → Dev (S3)
+- **Severity:** Low (test infra — ไม่กระทบผู้ใช้หรือ CI) · **Story:** OMX-048 · **Found by:** QA local e2e 2026-12-15 (TC-191) · **Status:** ~~Open~~ → **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (OMX-064 `4341ee2`; `npx playwright test --list` ไม่มี `[live]` เมื่อไม่ตั้ง `E2E_BASE_URL`, มีเมื่อตั้ง · full local run 114 passed / 26 skipped — TC-191 Pass)
 - **Steps:** `npm run build` → `PW_CHROMIUM_PATH=/usr/bin/google-chrome npx playwright test` (ทุก project, ไม่ตั้ง `E2E_BASE_URL`)
 - **Actual:** `[live] live-har.spec.ts:164` `expect(downloadedAgain).toEqual([])` ล้ม 2 รอบติด — visit 2 ได้ `GET …/tesseract/worker.min.js` และ `…/tesseract-core-relaxedsimd-lstm.wasm.js` status 200, `fromCache: false` (`vite preview` ไม่ส่ง header cache แบบ GitHub Pages)
 - **Expected:** project `live` ใช้กับ site ที่ deploy แล้ว — ข้ามเมื่อไม่มี `E2E_BASE_URL` หรือผ่านในเครื่อง (comment ใน `playwright.config.ts` บอกว่า "also runs locally")
 - **Note:** CI (`ci.yml`) และ `post-deploy.yml` เลือก `--project` เอง จึงไม่เจอ · บน Pages ผ่าน (TC-188) · **Suggestion:** `testIgnore` project `live` เมื่อไม่มี `E2E_BASE_URL` หรือ skip เฉพาะ assertion visit 2 บน localhost
+
+## BUG-022 — Home tiles: 7-digit amounts break in the middle of the number
+- **Severity:** Low (cosmetic; ตัวเลขยังครบ แต่อ่านผิดได้ เช่น "−11,235,999.8" + "8" บรรทัดใหม่) · **Story:** OMX-061 (ผลข้างเคียง) / OMX-018 · **Found by:** QA visual check OMX-061 (2026-12-16, TC-197) · **Status:** ~~Open → Dev~~ → **Fixed in branch, verified (re-test `786d22e`)**
+- **Steps:** seed รายรับ 4,620,000.00 + รายจ่ายรวม 11,235,999.88 (ข้อมูลสังเคราะห์) → Home ที่ขนาดตัวอักษรปกติ
+- **Actual (วัดความสูงไทล์ `.tileValue`):** 7 หลัก (1,123,599.88) ตัด 2 บรรทัดที่ 320/360px · 8 หลักตัดที่ 320–390px · ตำแหน่งตัดเป็นตัวอักษรใดก็ได้ ("+4,620,000.⏎00", "−11,235,999⏎.88", "−11,235,999.8⏎8") · 6 หลักไม่ตัด · ≥ 412px ไม่ตัด
+- **Before (`sprint-3`):** 1 บรรทัดเสมอ — ที่ 320px ตัวเลขล้นขอบไทล์ (ไม่ล้นจอ), ที่ 390px อยู่ในไทล์พอดี → ที่ 390px + 8 หลัก **แย่ลง**
+- **Cause:** `dashboard.module.css` `.tiles .tileValue { white-space: normal }` + `overflow-wrap: anywhere` เดิม
+- **Suggestion:** ให้ตัดได้เฉพาะหลัง comma (`<wbr>` แบบ `breakAfterCommas` ใน ReviewCard) หรือ `overflow-wrap: normal` + `font-size: clamp(…)` ในไทล์
+
+## BUG-023 — Text 200% at 390px in English still scrolls horizontally
+- **Severity:** ~~Medium~~ **Low** (re-test: เหลือ state เดียว) (UI ผิดบางขนาด/ภาษา, AC ไม่ครบ — OMX-061 AC2 "ทุกหน้า") · **Story:** OMX-061 AC2 / OMX-027 · **Found by:** QA visual + probe (2026-12-16, TC-194) · **Status:** ~~Open → Dev~~ → ~~Partially fixed → Reopened (Low)~~ → **Fixed in branch, verified** (`81c262b`, final QA 16 ธ.ค. ดึก)
+- **Steps:** Pixel 7 emulation 390×844, root `font-size: 200%` (วิธีเดียวกับ `reflow.spec.ts`), ภาษา EN, ข้อมูลสังเคราะห์ → เปิดทุก route
+- **Actual (`scrollWidth` / layout viewport):** `#/settings` **485px** (การ์ด Language — `langRow` + ปุ่ม TH/EN ไม่ wrap) · `#/add` หลังเลือก 1 รูป **417px** (TH 390 ✓) · `#/transactions` **392px** (ปุ่มภาษาในหัวหน้า + bottom nav) · bottom nav item "Settings" right = 393px ทุกหน้า, ป้าย "Home/Transactions/Add/Settings" ชิดกันจนติด · หัวข้อ "Transactions" ถูกตัด
+- **Expected:** ≤ 390px ทุกหน้าเหมือน TH (TH ผ่านครบ 5 route + Review)
+- **Note:** `reflow.spec.ts` AC2 รันเฉพาะ TH → ควรเพิ่ม EN · ก่อนแก้ (`sprint-3`) EN แย่กว่านี้มาก (Home 586, Add 601) — 061 ปรับดีขึ้นแล้วแต่ยังไม่ครบ
+
+## BUG-024 — `actions:check` silently skips some `uses:` forms
+- **Severity:** Low (CI guard — ต้องมีคน review พลาดด้วยจึงหลุด) · **Story:** OMX-064 AC1 · **Found by:** QA code review + negative test (2026-12-16, TC-199) · **Status:** ~~Open → Dev (backlog)~~ → **Fixed in branch, verified (re-test `786d22e`)**
+- **Tested (แก้ `ci.yml` ชั่วคราวแล้ว revert):** `@v4`, `@v7` → fail ✓ · SHA v4.4.0 + `# v4.4.0` → fail "targets Node 20" ✓ · `"…@v4"` (quoted) → fail ✓ · CRLF → fail ✓ · action ไม่รู้จัก → fail ✓ · **`uses: actions/checkout@v4 # pin later` → ผ่าน (นับ 25 แทน 26)** · **`- { uses: actions/checkout@v4 }` → ผ่าน** · SHA เก่า (v4) + comment โกหก `# v7.0.1` → ผ่าน (ตั้งใจ — script ระบุว่าตรวจแค่ format)
+- **Cause:** regex `USES` บังคับให้ comment เป็นคำเดียวถึงท้ายบรรทัด และไม่รองรับ flow mapping — บรรทัดที่ไม่ match ถูกข้ามแทนที่จะ error
+- **Suggestion:** match `uses:` ทุกบรรทัดก่อน (เช่น `/\buses:\s*["']?([^\s"'#}]+)/`) แล้วค่อยแยก comment · บรรทัดที่มี `uses:` แต่ parse ไม่ได้ให้ error · (option) ใน CI ตรวจ SHA ↔ tag ด้วย `git ls-remote`
+
+## BUG-025 — Flaky e2e: edit amount becomes "801,000.00" (OMX-013/016)
+- **Severity:** Low (test infra) · **Story:** OMX-013 / OMX-016 · **Found by:** QA full local e2e (2026-12-16) · **Status:** ~~Open → Dev/QA~~ → **Fixed in branch, verified (re-test `786d22e`)**
+- **Actual:** `[mobile] app.spec.ts:96` — หลัง `fill('80')` ในฟอร์มแก้ไขรายการ 1,000.00 แถวแสดง "−801,000.00" (คาด "−80.00") · เกิด 1 ใน 2 full run (`npx playwright test` ทุก project, workers ขนานกัน) · รันเดี่ยว `--repeat-each=8` ผ่าน 16/16 · CI run `49699995586` ผ่าน (มี `retries: 1` ใน CI)
+- **Suspect:** ค่าเริ่มต้นของฟอร์มแก้ไขถูกเติมหลัง `fill` (race ตอน hydrate draft) → ค่าเดิมถูกต่อท้าย · ไม่เกี่ยวกับ diff ของ 061 โดยตรง (ฟอร์มเปลี่ยนแค่ห่อ `ActionFooter`) แต่ควรยืนยัน
+- **Suggestion:** ใน test รอ `toHaveValue('1,000.00'|'1000')` ก่อน `fill` · ถ้าเป็น race จริงในแอป (ผู้ใช้พิมพ์เร็วก่อนฟอร์มพร้อม) → เปิดเป็น product bug
+
+## BUG-026 — Focusing and leaving the amount field confirms the amount (OMX-060a)
+- **Severity:** High (ทำให้ข้อมูลผิดแบบเงียบ — ทำลายจุดประสงค์ของ 060a/FB-017 โดยตรง) · **Story:** OMX-060a AC2/AC3 · **Found by:** QA keyboard exploratory (2026-12-16, TC-205) · **Status:** ~~Open → Dev (block 060a)~~ → **Fixed in branch, verified (re-test `786d22e`)**
+- **Steps (ข้อมูลสังเคราะห์ FB-017, fake OCR):** อัป 4 สลิป → ตรวจรายการ → ใบ 1 (อ่านได้ 13.00, High) กด "แก้ยอด — รายการ 1" (focus เข้าช่องยอด) → กด **Tab** โดยไม่พิมพ์ → "บันทึกที่ยืนยันแล้ว (1/4)"
+- **Actual:** กล่องเปลี่ยนเป็น "ยืนยันยอดแล้ว · **ยอดที่แก้แล้ว** 13.00", `aria-pressed=true`, ติ๊ก → บันทึกได้ → Home รายจ่าย −258.00 (= seed 245 + **13.00 ที่ผิด**) · ทางอื่นที่เกิดเหมือนกัน: (ก) มือถือ 390 แตะช่องยอดของการ์ดที่เปิดอยู่ (การ์ดแรกที่ต้องตรวจเปิดเอง) แล้วแตะที่อื่น · (ข) ผู้ใช้คีย์บอร์ด/screen reader ที่ Tab ผ่านฟอร์มของการ์ดที่ขยายอยู่ → ใบนั้นถูกยืนยันทั้งที่แค่ผ่าน
+- **Expected:** ยืนยันเฉพาะเมื่อกด "ยอดตรง" หรือ**ค่ายอดเปลี่ยนจริง**
+- **Cause:** `FormControls.tsx` `AmountInput` onBlur → `onChange(formatted)` ทุกครั้งที่ค่าเป็นตัวเลข (แม้ค่าเดิม "13.00" → "13.00") · `queueStore.updateDraft` ถือว่า `'amount' in patch` = ยืนยัน
+- **Suggestion:** ใน `updateDraft` ยืนยันเมื่อ `parseMoneyInput(new).satang !== parseMoneyInput(old).satang` (หรือ AmountInput เรียก onChange ตอน blur เฉพาะเมื่อ formatted ≠ value) · ป้าย "ยอดที่แก้แล้ว" ใช้เงื่อนไขเดียวกัน · เพิ่ม unit test (store: patch amount เท่าเดิม → ไม่ confirm) + e2e (แก้ยอด → Tab → ปุ่ม (0/n))
+
+## BUG-027 — Text 200%: confirm buttons overflow the confirm box and are clipped
+- **Severity:** Medium (เนื้อหา/ปุ่มถูกตัด — WCAG 1.4.4/1.4.10) · **Story:** OMX-060a (+ OMX-061 AC2) · **Found by:** QA visual + bounding box (2026-12-16, TC-215) · **Status:** ~~Open → Dev~~ → **Fixed in branch, verified (re-test `786d22e`)**
+- **Steps:** Pixel 7 390×860 (และ 320), root `font-size: 200%` แบบ `reflow.spec.ts`, 4 สลิปสังเคราะห์ (รวม 1,200,000.00)
+- **Actual (390, light/dark):** กล่องยืนยัน right = 334 แต่ปุ่ม right = **350** (การ์ดที่ยืนยันแล้ว) / **384** (ใบ 1,200,000.00) > ขอบการ์ด 358 → ปุ่ม "ยอดตรง"/"แก้ยอด" และข้อความคำถาม "…ดูยอด" ถูกตัดขวา (card `scrollWidth` 348 > `clientWidth` 322) · 320px: ทุกการ์ดล้น (scrollWidth 265–348 > 252) · หน้าไม่มี h-scroll จึงผ่าน RF AC2
+- **Cause:** `.verifyActions > button { flex: 1 1 8rem }` (8rem = 256px ที่ 200%) + ปุ่ม min-content กว้างกว่ากล่อง
+- **Suggestion:** `flex: 1 1 min(8rem, 100%)` / `min-width: 0` + ให้ข้อความปุ่ม wrap · เพิ่ม assertion "ปุ่มอยู่ในกล่อง" ใน `review-confirm.spec.ts` ที่ 200%
+
+## BUG-028 — Cleared/invalid amount shows "Amount confirmed"
+- **Severity:** Low (บันทึกยังถูก validation กัน แต่ข้อความขัดกัน) · **Story:** OMX-060a AC3 · **Found by:** QA exploratory (2026-12-16, TC-208) · **Status:** ~~Open → Dev~~ → **Fixed in branch, verified (re-test `786d22e`)**
+- **Steps:** ใบ 1.00 กด "แก้ยอด" → ลบยอดจนว่าง
+- **Actual:** กล่อง "ยืนยันยอดแล้ว ✓ · ยอดที่แก้แล้ว — บาท" + ปุ่ม "กรอกยอด", footer "ยืนยันยอดแล้ว 3 จาก 5 ใบ" · ปุ่มบันทึก aria-disabled (needsFixing) ✓
+- **Expected:** ยอดว่าง/ไม่ถูกต้อง = ยังไม่ยืนยัน (คำถาม "อ่านยอดไม่ได้ … กด “กรอกยอด”" และไม่นับ)
+- **Suggestion:** `confirmed = item.amountConfirmed && money.ok` ทั้งใน card และตัวนับ (หรือ store ตั้ง `amountConfirmed` เฉพาะเมื่อ parse ได้)
+
+## BUG-029 — "Ticked" vs "confirmed" is easy to misread (UX proposal)
+- **Severity:** Low (UX — ไม่ทำให้ข้อมูลผิด: ใบที่ไม่ยืนยันไม่ถูกบันทึก) · **Story:** OMX-060a AC2 · **Found by:** QA exploratory (2026-12-16, TC-203/207) · **Status:** ~~Open → PO/Designer (ข้อเสนอ, ตัดสินพร้อม 060b)~~ → **Fixed in branch, verified (re-test `786d22e`)**
+- **Observed:** (1) ใบ High (13.00, 1.00, 1.00, 1,200,000.00) **ติ๊กไว้แต่ยังไม่ยืนยัน** — checkbox บอก "เลือก" แต่จะไม่ถูกบันทึก; footer บอกแค่ข้อความรวม "ใบที่ยังไม่ยืนยันยอดจะไม่ถูกบันทึก" · หลัง "เลือกทั้งหมด": ติ๊ก 3/3, ปุ่ม "(0/3)" + "ยืนยันยอดอย่างน้อย 1 ใบก่อนบันทึก" (ชัดพอ) · (2) ใบซ้ำที่กด "ยอดตรง" → ไม่ติ๊ก (ถูกตาม OMX-011) แต่ footer "ยืนยันยอดแล้ว 1 จาก 5 ใบ" ขณะที่ปุ่ม "(0/5)" — ผู้ใช้ไม่รู้ว่าทำไมใบที่ยืนยันแล้วไม่ถูกบันทึก (ใบซ้ำมี badge อยู่แต่ footer ไม่บอก) · (3) ปุ่ม "ยอดตรง" ที่กดแล้วกลายเป็น outline (เบากว่าตอนยังไม่กด) และไม่มีคำบอกว่ากดซ้ำ = ยกเลิก
+- **Proposal:** (ก) ปุ่มบันทึก/สรุปนับจากสิ่งเดียวกัน: "ยืนยันแล้ว x · ติ๊กแต่ยังไม่ยืนยัน y · ใบซ้ำไม่ได้เลือก z" (ตรงกับ 060b AC5 "ยืนยันแล้ว x · ข้าม y") · (ข) ใบที่ยังไม่ยืนยัน**ไม่ต้องติ๊กไว้ก่อน**เลย (ติ๊ก = ผลของการยืนยัน) — ลดสองสถานะเหลือหนึ่ง, tap ต่อสลิปยังเป็น 1 · (ค) ปุ่มที่กดแล้วแสดง "✓ ยอดตรงแล้ว" + aria-pressed (คงไว้)
+
+## BUG-030 — Review footer covers most of the screen at 200% text and hides keyboard focus
+- **Severity:** Medium (a11y/UI — WCAG 2.4.11 Focus Not Obscured (AA) + 1.4.10; ทำงานต่อได้ด้วยการเลื่อน) · **Story:** OMX-060a (+ OMX-061 AC2, OMX-063 AC2) · **Found by:** QA re-test (2026-12-16 ค่ำ, TC-225) · **Status:** ~~Open~~ → **Fixed in branch (mobile), verified** (`523cece`, final QA 16 ธ.ค. ดึก — TC-232/233) · desktop → BUG-033
+- **Steps:** Review 5 สลิปสังเคราะห์ (ยังไม่ยืนยันเลย → มีบรรทัดเหตุผล) · Pixel-like viewport · root `font-size: 200%` แบบ `reflow.spec.ts` · กด Tab จาก h1 ไปเรื่อย ๆ
+- **Actual (ความสูง footer / viewport):** 390×844 100% = 133–163px (16–19%) · 390×844 200% = 414–519px (**49–61%**) · 320×640 200% = **602px (94%)** — เห็นเนื้อหาแค่ 38px (ภาพ `focus-320x640-t200.png`: สรุป, คำอธิบาย, เหตุผล, "ไปใบที่ยังไม่ตรวจ", "บันทึก 0 รายการ" เต็มจอ) · EN สูงกว่า TH (+44–51px)
+- **Focus ใต้ footer** (`scroll-padding-bottom: auto` → browser ไม่รู้ว่ามี footer ทับ): 390×844 100% 13/43 tab stops (เช่น หมวดหมู่, "ข้อความจาก OCR") · 390×844 200% 41/44 · 360×780 200% 41/44 · 320×568 100% 31/43
+- **Note:** shell padding ล่างตาม footer แล้ว (`786d22e`) → ใบสุดท้ายเลื่อนพ้น footer ได้ ✓ · ปัญหา focus ที่ 100% น่าจะมีอยู่เดิมกับ `ActionFooter` (ฟอร์ม/Add) แต่ footer ใหม่สูงขึ้นจึงชัดขึ้น
+- **Suggestion:** (Dev, เล็ก) ตั้ง `scroll-padding-bottom` ของ `html` = ความสูง footer (ใช้ค่าเดียวกับ padding ที่วัดแล้ว) → focus เลื่อนพ้น footer · (Designer) ที่ตัวอักษรใหญ่/จอเตี้ย: footer ไม่ fixed (`position: static` เมื่อ footer > ~35% ของ viewport หรือ `@media (max-height: …)`) หรือเหลือแค่สรุป + ปุ่มบันทึก — ย้ายคำอธิบาย/เหตุผลไปเป็นข้อความใต้ปุ่มเฉพาะตอนกดไม่ได้ และ "ไปใบที่ยังไม่ตรวจ" เป็นปุ่ม icon/ป้ายสั้น · เพิ่ม e2e: footer ≤ 40% viewport ที่ 390/200% และ focus ไม่อยู่ใต้ footer (`qa.spec.ts` BUG-030 `test.fail`)
+
+## BUG-031 — "Skip for now" / "Check this one" drop keyboard focus to the page body
+- **Severity:** Medium (a11y — WCAG 2.4.3 Focus Order; ผู้ใช้ screen reader/TalkBack หลุดตำแหน่งในการกระทำหลักใหม่) · **Story:** OMX-060a / OMX-027 · **Found by:** QA keyboard exploratory (TC-224) · **Status:** ~~Open~~ → **Fixed in branch, verified** (`c54ff40`, final QA 16 ธ.ค. ดึก)
+- **Steps:** Review 3 สลิปสังเคราะห์ → focus "ข้ามไว้ก่อน — รายการ 1" → Enter · แล้ว focus "ตรวจใบนี้ — รายการ 1" → Enter
+- **Actual:** `document.activeElement` = `<body>` ทั้งสองทาง (ปุ่มที่กดถูก unmount) · Tab ถัดไปของ Chrome ไปต่อที่ "ดูรูปสลิปขนาดใหญ่" (sequential focus starting point) จึงคีย์บอร์ดยังพอไปต่อได้ แต่ screen reader ไม่ประกาศอะไรนอกจากสรุปใน footer · เทียบ: "ยอดตรง"/"ยอดตรงแล้ว"/"บันทึกซ้ำ ยอดตรง" focus อยู่ที่ปุ่มเดิม ✓
+- **Expected:** focus อยู่ในการ์ดเดิม — หลังข้าม → ปุ่ม "ตรวจใบนี้" (หรือกล่อง `-verify` ที่ `tabIndex=-1`) · หลัง "ตรวจใบนี้" → "ยอดตรง"
+- **Suggestion:** ใน `ReviewCard` หลัง `setDecision(...'skipped'|'pending')` ย้าย focus ไปปุ่มใหม่ใน frame ถัดไป (แบบ `editAmount`) หรือคงปุ่มไว้ตำแหน่งเดิม (key เดียวกัน) · `qa.spec.ts` BUG-031 `test.fail` จะเริ่มล้มเมื่อแก้
+
+## BUG-032 — Text 200%: the amount to verify breaks in the middle of the number
+- **Severity:** Low (cosmetic แต่เป็นตัวเลขที่ผู้ใช้ต้องเทียบกับสลิป — "1,200,000.0" + "0" อ่านผิดได้) · **Story:** OMX-060a / OMX-061 (BUG-022 แบบเดียวกันในกล่องยืนยัน) · **Found by:** QA visual (TC-226) · **Status:** ~~Open~~ → **Fixed in branch, verified** (`11ebf0c`, final QA 16 ธ.ค. ดึก) · ขนาดที่ 320/200% → BUG-034
+- **Actual:** 390px/200%: "1,200,⏎000.0⏎0 THB" (ภาพ `verify-1.2m-390-en-t200.png`) · 320px/200%: "1,⏎200⏎,⏎000⏎.00", "13.⏎00", "บ⏎าท" · ขนาดปกติ ✓ ("1,200,⏎000.00" ที่ 320)
+- **Cause:** `review.module.css` `.verifyValue` ประกาศ `overflow-wrap: normal` (บรรทัด 335, BUG-027) แล้วประกาศ `overflow-wrap: anywhere` ซ้ำในบล็อกเดียวกัน (บรรทัด 342) → ตัวหลังชนะ · `.verifyCurrency` ไม่มี `white-space: nowrap`
+- **Suggestion:** ลบ `overflow-wrap: anywhere` ตัวหลัง + `white-space: nowrap` ที่หน่วยเงิน · ถ้ากลุ่มเลข 3 หลักยังกว้างกว่ากล่องที่ 320/200% ให้ลด `font-size` ด้วย `clamp()` แทนการตัดกลางกลุ่ม · `qa.spec.ts` BUG-032 `test.fail`
+
+## BUG-033 — Desktop: the sticky Review footer hides keyboard focus
+- **Severity:** Medium (a11y — WCAG 2.4.11 Focus Not Obscured (AA); ผู้ใช้คีย์บอร์ดบน desktop มองไม่เห็นว่า focus อยู่ไหน — เลื่อนเองได้) · **Story:** OMX-060a / OMX-027 · **Found by:** QA final QA (2026-12-16 ดึก, TC-236) · **Status:** ~~Open~~ → **Fixed in branch, verified** (`49fe89a`, 2026-12-17 — TC-236/241)
+- **Steps:** 1280×900, 100%, TH หรือ EN · Review 2–3 สลิปสังเคราะห์ · focus h1 → กด Tab ไปเรื่อย ๆ
+- **Actual:** footer (สรุป + คำอธิบาย + เหตุผล + "ไปใบที่ยังไม่ตรวจ" + "บันทึก 0 รายการ") เป็น `position: sticky` top 737px (สูง ~163px = 18%) · `ActionFooter` ตั้ง `data-omx-footer="inline"` แล้วลบ `--omx-action-footer-h` → `scroll-padding-bottom` desktop = 8px · `onFocusIn` ทำงานเฉพาะ `fixed` → radio ประเภท, ปุ่มหมวดหมู่, "ดูรูปสลิปขนาดใหญ่", `<summary>` "ข้อความจาก OCR", "ทิ้ง" อยู่ใต้ footer ทั้งตัว (elementFromPoint = ปุ่มบันทึก/สรุป/เหตุผล) · ที่ 1280/200% ไม่เกิด (ลำดับ layout ต่างกัน) · Add/ฟอร์มที่ 1280 ไม่เกิด (footer เตี้ย)
+- **Expected:** focus มองเห็นทุกครั้ง เหมือน mobile หลัง BUG-030
+- **Suggestion:** ใน `ActionFooter` ให้ `inline` ที่เป็น sticky publish ความสูงด้วย (หรือ CSS `scroll-padding-bottom` ใน `@media (min-width: 1024px)` = ความสูง footer) และให้ `onFocusIn` ทำงานเมื่อ `position` เป็น `fixed` **หรือ** `sticky` · `qa.spec.ts` BUG-033 `test.fail` (desktop) จะล้มเมื่อแก้
+- **Verification (2026-12-17, `3af5ff0`):** 1280×900/100% footer `sticky` 163px → `--omx-sticky-footer-h: 164px`, `scroll-padding-bottom` 172px · Tab 70 ครั้ง (25 control) ไม่มี control ใดทับ footer แม้บางส่วน (ภาพ: textarea "บันทึกช่วยจำ" focus อยู่เหนือ footer) · เทียบ `523cece` ด้วย harness เดียวกัน: 1280/100% ถูกบัง 20+ ครั้ง, 1280/200% ก็ถูกบัง (เดิมเข้าใจว่า 200% ไม่เกิด) → harness จับ bug ได้จริง · **1280/200%: footer static แล้ว** (305px > 30% ของ 900) ✓ · 390×844/100% fixed 164px ✓ · 390/200%, 320×640 × 100/200% static ✓ · `qa.spec`/`review-confirm.spec` BUG-033 ผ่านไม่มี `test.fail`
+
+## BUG-034 — 320px / text 200%: the amount to verify is smaller than body text
+- **Severity:** Low (UX/a11y — WCAG 1.4.4 Resize Text: ตัวเลขที่สำคัญที่สุดในกล่องเล็กลงเมื่อผู้ใช้ขยายตัวอักษร · ยังอ่านได้ (bold 20px) และเกิดเฉพาะจอกว้าง ≤ ~340px) · **Story:** OMX-060a / OMX-061 AC2 (ต่อจากการแก้ BUG-032) · **Found by:** QA final QA (TC-237) · **Status:** ~~Open~~ → **Fixed in branch, verified** (`3af5ff0`, 2026-12-17 — TC-237/241)
+- **Steps:** 320×800, root `font-size: 200%`, TH/EN · Review สลิป 13.00 และ 1,200,000.00 · อ่าน computed font-size
+- **Actual:** `.verifyValue` = `min(var(--omx-text-2xl), 20cqi)` → **20.4px** (กล่อง value กว้าง 102px) ขณะที่ป้าย "ยอดที่อ่านได้" / body = 32px และหน่วย "บาท" = 32px → ลำดับความสำคัญกลับหัว (ภาพ `/tmp/qa-final/s-320-th-verify.png` นอก repo) · ที่ 100% = 28px, 390/200% = 34.4px ✓
+- **Expected:** ยอด ≥ ขนาด body เสมอ (ข้อเสนอเดิม BUG-032: ลดขนาดเฉพาะเมื่อจำเป็น แต่ไม่ต่ำกว่าข้อความรอบข้าง)
+- **Suggestion:** (Designer) ที่จอแคบ + ตัวใหญ่ ให้ยอดเต็มความกว้างการ์ด (ป้าย "ยอดที่อ่านได้" อยู่บรรทัดบน, ลด padding ของกล่อง) แล้วใช้ `max(1rem, min(2xl, Ncqi))` · หน่วยเงิน ≤ ขนาดยอด (`font-size: min(var(--omx-text-md), 1em)` ใน `.verifyCurrency`) · `qa.spec.ts` BUG-034 `test.fail` (mobile)
+- **Verification (2026-12-17, `3af5ff0`):** computed font-size ยอด / body / หน่วย — 320×640 100%: 28/16/16 · **320 200%: 32/32/32** ✓ · 390 100%: 28/16/16 · 390 200%: 44/32/32 · 1280 100%: 28/16/16 · 1280 200%: 56/32/32 → ยอด ≥ body และหน่วย ≤ ยอดทุกชุด · padding กล่อง (`.verify`/`.verifyAmount`) ที่ 390/200% และ 320/200% = **12px** ✓ (1280/200% = 24px ไม่เปลี่ยน) · ภาพ 320/200% ยอดอ่านง่าย ตัดหลัง comma (BUG-032 ไม่ถอย)
+
+## BUG-035 — Desktop text 200%: "Add transaction" button in the sidebar is clipped
+- **Severity:** Low (UI/a11y — WCAG 1.4.4: ป้ายปุ่มถูกตัดที่ตัวอักษร 200% · ปุ่มยังกดได้, accessible name ครบ, ไอคอน + บรรทัดล่างยังเห็น · desktop เป็น secondary) · **Story:** OMX-027 (app shell) / OMX-061 AC2 · **Found by:** Dev แจ้ง → QA ยืนยัน (2026-12-17, TC-242) · **Status:** Open → Dev
+- **Steps:** 1280×900, root `font-size: 200%`, TH · หน้าใดก็ได้ (Home / Review) · ดูปุ่ม "+ เพิ่มรายการ" ใน sidebar
+- **Actual:** HEAD `3af5ff0` และ `523cece`: ปุ่ม clientHeight 51px แต่ scrollHeight 70px — ข้อความ wrap 2 บรรทัด ("เพิ่ม" / "รายการ") ล้นขอบบน/ล่าง สีขาวบนพื้นขาว → "เพิ่ม" อ่านไม่ได้ · ที่ 150%/175% ปุ่มขยายสูงได้ (82/95px) ไม่ตัด · `main` (ก่อน Sprint 3): ปุ่ม `nowrap` → ตัดด้านขวา ("เพิ่มรายกาs") · **สาเหตุน่าจะเป็น** `.sideNav { height: 100dvh; display: flex; flex-direction: column }` ไม่มี `overflow-y: auto` → เมื่อเนื้อหา sidebar ที่ 200% สูงเกิน 900px ปุ่มถูก flex-shrink บีบต่ำกว่าความสูงข้อความ
+- **ยืนยันว่าเกิดก่อน:** `git checkout 523cece -- src` / `origin/main -- src` + build + วัดค่าเดียวกัน → เกิดทั้งคู่ → **ไม่ได้มาจาก 49fe89a/3af5ff0** (การแก้ BUG-033/034 ไม่แตะ `AppShell`/`shell.module.css`)
+- **Expected:** ป้ายปุ่มแสดงครบที่ 200%
+- **Suggestion:** `.sideNav` ให้ `overflow-y: auto` (หรือ `min-height: 100dvh` แทน `height`) และ `flex-shrink: 0` ให้ปุ่ม/brand · ไม่ block merge (มีมาก่อน, ไม่ใช่ scope 060a)
+
+## QA verification — BUG-033/034 (2026-12-17)
+
+> Build: `feat/s3-dev-061-064` @ `3af5ff0` (merge เข้า `qa/s3-061-064`) · CI run `49872982282` ✓ 5 job · local `npm run ci` ✓ (Vitest 494 + 1 skipped) · local e2e ทุก project **179 passed / 65 skipped / 0 failed** · รายละเอียด [`test-summary-report.md` §18](test-summary-report.md#18-sprint-3--ยืนยัน-bug-033034)
+
+| Bug | Evidence | Result |
+|---|---|---|
+| BUG-033 | TC-236/241 · Tab 70 × 6 ชุด · เทียบ `523cece` | **Fixed in branch, verified** |
+| BUG-034 | TC-237/241 · font-size 6 ชุด · padding 12px | **Fixed in branch, verified** |
+| BUG-022..032 | e2e ทั้งหมดผ่าน (qa/reflow/review-confirm) | คงผล **Fixed in branch, verified** |
+| ใหม่ | BUG-035 (Low, มีก่อนแล้ว) | Open |
+
+## QA final QA before merge — Sprint 3 — 061/064/060a (2026-12-16 ดึก)
+
+> Build: `feat/s3-dev-061-064` @ `523cece` (merge เข้า `qa/s3-061-064`) · CI run `49864934371` ✓ ทุก job (E2E 161 passed / 53 skipped), annotations ไม่มี Node 20 · local `npm run ci` ✓ (Vitest 494 + 1 skipped) · local e2e ทุก project **169 passed / 55 skipped** · รายละเอียด [`test-summary-report.md` §17](test-summary-report.md#17-sprint-3--final-qa-before-merge)
+
+| Bug | Evidence | Result |
+|---|---|---|
+| BUG-022 | `reflow.spec` digit-group (Home 320–412 × 100/200%) ✓ · matrix | **Fixed in branch, verified** (คงเดิม) |
+| BUG-023 | `reflow.spec` AC2 TH/EN "Add while reading slips" ✓ · matrix 320/390 EN 200% 6 หน้า h-scroll 0 | **Fixed in branch, verified** |
+| BUG-024 | `npm run ci` → `actions:check` 26 refs ✓ + node test | **Fixed in branch, verified** (คงเดิม) |
+| BUG-025 | full run 2 รอบ ไม่ล้ม | **Fixed in branch, verified** (คงเดิม) |
+| BUG-026/028/029 | RC 15 test ✓ ทั้ง 2 project (TC-231) | **Fixed in branch, verified** (คงเดิม) |
+| BUG-027 | RC "every action stays inside its box" 320/390 × TH/EN ✓ | **Fixed in branch, verified** (คงเดิม) |
+| BUG-030 | TC-232/233 · `qa.spec` BUG-030 ไม่มี test.fail ✓ | **Fixed in branch (mobile), verified** → desktop = BUG-033 |
+| BUG-031 | TC-224/235 · `qa.spec` BUG-031 ✓ | **Fixed in branch, verified** |
+| BUG-032 | TC-226 · `qa.spec` BUG-032 ✓ | **Fixed in branch, verified** → ขนาด = BUG-034 |
+| ใหม่ | BUG-033 (Medium, desktop), BUG-034 (Low) | Open |
+
+## QA re-test — Sprint 3 — 061/064/060a (2026-12-16 ค่ำ)
+
+> Build: `feat/s3-dev-061-064` @ `786d22e` (merge เข้า `qa/s3-061-064`) · CI run `49854451658` ✓ ทุก job, annotations ไม่มี Node 20 (run ก่อนหน้า `49844975492` @ `8797dcd` แดงที่ `app.spec.ts:13` — แก้ใน `786d22e`) · local `npm run ci` ✓ (Vitest 494 + 1 skipped) · local e2e ทุก project **150 passed / 40 skipped** · รายละเอียด [`test-summary-report.md` §16](test-summary-report.md#16-sprint-3--re-test-061064060a)
+
+| Bug | Evidence | Result |
+|---|---|---|
+| BUG-022 | M3: 7/8 หลัก × 320/360/390/412 × light/dark ตัดหลัง comma เท่านั้น | **Fixed in branch, verified** |
+| BUG-023 | M2: EN/TH 390 200% ทุก route = 390 · Add ระหว่างอ่านสลิป EN = 415 | **Partially fixed → Reopened (Low)** |
+| BUG-024 | negative test 6 แบบ exit 1 · 26 refs ✓ | **Fixed in branch, verified** |
+| BUG-025 | `--repeat-each=10` 440 runs ไม่มี "801,000" · unit test useRouteFocus | **Fixed in branch, verified** |
+| BUG-026 | 4 ทาง (Tab, แตะ, พิมพ์ค่าเดิม, Tab ทั้งหน้า) → ยัง pending | **Fixed in branch, verified** |
+| BUG-027 | ปุ่มอยู่ในกล่อง 8 ชุด 200% · axe 0 | **Fixed in branch, verified** |
+| BUG-028 | ว่าง/0/"1.234" → pending ไม่นับ | **Fixed in branch, verified** |
+| BUG-029 | โมเดลสถานะเดียว AC5–AC7 (TC-218–223) | **Fixed in branch, verified** |
+| ใหม่ | BUG-030 (Medium → Designer/Dev), BUG-031 (Medium), BUG-032 (Low) | Open |
+
+## QA verification — Sprint 3 Day 1 — OMX-060a (2026-12-16)
+
+> Build: `feat/s3-dev-061-064` @ `3f044e9` (merge เข้า `qa/s3-061-064`) · CI run `49702896037` ✓ ทุก job · local `npm run ci` ✓ (Vitest 476 + 1 skipped) · local e2e ทุก project **128 passed / 28 skipped**, ไม่มี flaky · รายละเอียด [`test-summary-report.md` §15](test-summary-report.md#15-sprint-3-day-1--omx-060a)
+
+| Bug | Evidence | Result |
+|---|---|---|
+| ใหม่ | BUG-026 (**High**), BUG-027 (Medium), BUG-028 (Low), BUG-029 (Low, UX → PO/Designer) | Open |
+
+## QA verification — Sprint 3 Day 1 (2026-12-16)
+
+> Build: `feat/s3-dev-061-064` @ `76a1766` (worktree `qa/s3-061-064`) · CI run `49699995586` (push) ✓ ทุก job · local `npm run ci` ✓ (Vitest 463 + 1 skipped) · local e2e (system Chrome) ทุก project: run 1 113 passed / 1 failed (BUG-025) / 26 skipped, run 2 **114 passed / 26 skipped** · รายละเอียด [`test-summary-report.md` §14](test-summary-report.md#14-sprint-3-day-1--061064)
+
+| Bug | Evidence | Result |
+|---|---|---|
+| BUG-019 | `reflow.spec.ts` AC1 12 เคส ✓ + ภาพ 320/390/1280 × light/dark × TH/EN | **Fixed in branch, verified locally + CI — รอ deploy** |
+| BUG-020 | CI `49699995586` annotations ไม่มี Node 20 · 26 `uses:` pin SHA (`actions:check`) · gitleaks v3 `node24`, log "individual user. No license key is required" | **Fixed in branch, verified locally + CI — รอ deploy** (deploy/post-deploy ตรวจหลัง merge) |
+| BUG-021 | `--list` ไม่มี `[live]` เมื่อไม่มี `E2E_BASE_URL` · full local run ไม่ล้มที่ live | **Fixed in branch, verified locally + CI — รอ deploy** |
+| ใหม่ | BUG-022 (Low), BUG-023 (Medium), BUG-024 (Low), BUG-025 (Low) | Open |
 
 ## QA verification — Sprint 2 final (2026-12-15)
 

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Trash2, X } from 'lucide-react';
 import { PageHeader } from '../../app/PageHeader';
 import { Button, IconButton } from '../../components/Button';
+import { ActionFooter } from '../../components/ActionFooter';
 import { ConfirmDialog } from '../../components/Modal';
 import {
   AmountInput,
@@ -316,7 +317,7 @@ export function TransactionFormPage() {
             </Button>
           </div>
         )}
-        <div className={s.formFooter}>
+        <ActionFooter className={s.formFooter}>
           <div className={s.formFooterInner}>
             {!isEdit && (
               <Button variant="ghost" onClick={() => submit(true)}>
@@ -327,7 +328,7 @@ export function TransactionFormPage() {
               {saving ? t('common.saving') : t('form.save')}
             </Button>
           </div>
-        </div>
+        </ActionFooter>
       </form>
 
       <ConfirmDialog
