@@ -131,6 +131,8 @@ export function ReviewCard({
 
   // OMX-060a: every amount is confirmed by the user ("ยอดตรง" or an edit) before it can be saved.
   const confirmed = item.amountConfirmed;
+  // BUG-026: "edited" means the value differs from what was read — not that the field was visited
+  const edited = money.ok && money.satang !== p.amountSatang;
   const verifyId = `${idp}-verify`;
   const VerifyIcon = confirmed ? CircleCheck : isRiskySlip(p) || !money.ok ? TriangleAlert : Circle;
   const verifyText = confirmed
@@ -261,7 +263,7 @@ export function ReviewCard({
         </div>
         <div className={s.verifyAmount}>
           <span className={s.verifyLabel}>
-            {touched.amount ? t('review.amountEdited') : t('review.amountRead')}
+            {edited ? t('review.amountEdited') : t('review.amountRead')}
           </span>
           <span className={cn(s.verifyValue, 'omx-amount')} data-testid="verify-amount-value">
             {money.ok ? <AmountText text={f.money(money.satang)} /> : '—'}

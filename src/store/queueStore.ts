@@ -103,6 +103,18 @@ export function initiallySelected(p: ParsedSlip, duplicate: DuplicateMatch): boo
   return !duplicate && !isRiskySlip(p);
 }
 
+function isPositive(amount: string): boolean {
+  const m = parseMoneyInput(amount);
+  return m.ok && m.satang > 0;
+}
+
+/** Compares amounts by value, not text ("13" = "13.00" = "13.0"). */
+function amountChanged(before: string, after: string): boolean {
+  const a = parseMoneyInput(before);
+  const b = parseMoneyInput(after);
+  return a.ok && b.ok ? a.satang !== b.satang : before.trim() !== after.trim();
+}
+
 /** OMX-060a AC2: only ticked slips whose amount was confirmed are saved. */
 export function isReadyToSave(item: QueueItem): boolean {
   return item.status === 'done' && item.selected && item.amountConfirmed;
@@ -312,20 +324,24 @@ export const useQueueStore = create<QueueState>((set, get) => {
     },
 
     updateDraft(id, p) {
-      // OMX-060a AC3: editing the amount is itself a confirmation (and ticks a non-duplicate).
-      const editsAmount = 'amount' in p;
       set((s) => ({
-        items: s.items.map((i) =>
-          i.id === id && i.draft
-            ? {
-                ...i,
-                draft: { ...i.draft, ...p },
-                ...(editsAmount
-                  ? { amountConfirmed: true, selected: i.duplicate ? i.selected : true }
-                  : {}),
-              }
-            : i,
-        ),
+        items: s.items.map((i) => {
+          if (i.id !== id || !i.draft) return i;
+          // OMX-060a AC3: changing the amount to another valid amount is itself a confirmation
+          // (and ticks a non-duplicate). BUG-026: the same amount re-written — e.g. the blur
+          // reformat "13" → "13.00" when the user only tabbed through — is not.
+          const confirms =
+            p.amount !== undefined &&
+            amountChanged(i.draft.amount, p.amount) &&
+            isPositive(p.amount);
+          return {
+            ...i,
+            draft: { ...i.draft, ...p },
+            ...(confirms
+              ? { amountConfirmed: true, selected: i.duplicate ? i.selected : true }
+              : {}),
+          };
+        }),
       }));
     },
 

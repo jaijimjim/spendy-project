@@ -159,6 +159,20 @@ describe('ReviewCard amount confirmation (OMX-060a)', () => {
     expect(screen.getByTestId('verify-amount-value')).toHaveTextContent('180.00');
   });
 
+  it('BUG-026: focusing the amount and leaving without typing does not confirm', () => {
+    renderCard(MISREAD);
+    const input = screen.getByLabelText(/Amount \(THB\)/);
+    fireEvent.focus(input);
+    fireEvent.blur(input);
+    expect(item().amountConfirmed).toBe(false);
+    expect(item().draft!.amount).toBe('13.00');
+    expect(screen.getByTestId('verify-amount')).toHaveTextContent('Amount read');
+    expect(screen.getByRole('button', { name: 'Amount matches — item 1' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
   it('"Edit amount" moves focus to the amount field', async () => {
     renderCard(MISREAD);
     fireEvent.click(screen.getByRole('button', { name: 'Edit amount — item 1' }));

@@ -151,6 +151,24 @@ describe('OMX-060a AC2/AC3 — confirm before save', () => {
     expect(get('c')).toMatchObject({ amountConfirmed: true, selected: true });
   });
 
+  it('BUG-026: re-writing the same amount (blur reformat "13.00" → "13.00", "13") is not a confirmation', () => {
+    const st = useQueueStore.getState();
+    st.updateDraft('a', { amount: '13.00' });
+    expect(get('a').amountConfirmed).toBe(false);
+    st.updateDraft('a', { amount: '13' });
+    expect(get('a').amountConfirmed).toBe(false);
+    st.updateDraft('a', { amount: '180' });
+    expect(get('a').amountConfirmed).toBe(true);
+  });
+
+  it('BUG-026: typing an invalid / zero amount does not confirm', () => {
+    const st = useQueueStore.getState();
+    st.updateDraft('c', { amount: 'abc' });
+    expect(get('c').amountConfirmed).toBe(false);
+    st.updateDraft('c', { amount: '0' });
+    expect(get('c').amountConfirmed).toBe(false);
+  });
+
   it('saves only confirmed + ticked slips; the rest stay in Review', () => {
     const st = useQueueStore.getState();
     st.confirmAmount('a', true);

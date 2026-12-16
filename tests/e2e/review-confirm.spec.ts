@@ -99,6 +99,44 @@ test.describe('OMX-060a — confirm amounts before saving', () => {
     await expect(page.getByTestId('total-expense')).toHaveText('−12,180.00');
   });
 
+  test('BUG-026: "แก้ยอด" then Tab away without typing does not confirm', async ({ page }) => {
+    const cards = await openFour(page);
+    await cards.nth(0).getByRole('button', { name: 'แก้ยอด — รายการ 1' }).click();
+    await expect(cards.nth(0).getByLabel('จำนวนเงิน (บาท)')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'บันทึกที่ยืนยันแล้ว (0/4)' })).toBeVisible();
+    await expect(cards.nth(0).getByTestId('verify-amount')).toContainText('ยอดที่อ่านได้');
+    await expect(cards.nth(0).getByRole('button', { name: /^ยอดตรง/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
+  test('BUG-026: tap the amount field of an open card, then tap elsewhere — not confirmed', async ({
+    page,
+  }) => {
+    const cards = await openFour(page);
+    const card = cards.nth(1);
+    const expand = card.getByRole('button', { name: 'ขยาย' });
+    if (await expand.isVisible()) await expand.click();
+    await card.getByLabel('จำนวนเงิน (บาท)').click();
+    await page.getByRole('heading', { level: 1 }).click();
+    await expect(page.getByRole('button', { name: 'บันทึกที่ยืนยันแล้ว (0/4)' })).toBeVisible();
+    await expect(page.getByTestId('confirm-status')).toContainText('ยืนยันยอดแล้ว 0 จาก 4 ใบ');
+  });
+
+  test('BUG-026: keyboard Tab through a whole open card confirms nothing', async ({ page }) => {
+    const cards = await openFour(page);
+    const card = cards.nth(2);
+    const expand = card.getByRole('button', { name: 'ขยาย' });
+    if (await expand.isVisible()) await expand.click();
+    await card.getByRole('button', { name: /^ยอดตรง/ }).focus();
+    for (let i = 0; i < 12; i++) await page.keyboard.press('Tab');
+    await expect(page.getByTestId('confirm-status')).toContainText('ยืนยันยอดแล้ว 0 จาก 4 ใบ');
+    await page.getByRole('button', { name: /บันทึกที่ยืนยันแล้ว/ }).click({ force: true });
+    await expect(cards).toHaveCount(4);
+  });
+
   test('all confirmed: status says so with a check, EN copy', async ({ page }) => {
     const cards = await openFour(page, 'en');
     for (let i = 0; i < 3; i++)

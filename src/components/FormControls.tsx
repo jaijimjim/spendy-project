@@ -168,7 +168,9 @@ export function AmountInput({
           const raw = e.target.value.replace(/,/g, '').trim();
           if (/^\d+(\.\d{1,2})?$/.test(raw)) {
             const [i = '0', d = ''] = raw.split('.');
-            onChange(`${Number(i).toLocaleString('en-US')}.${d.padEnd(2, '0')}`);
+            const formatted = `${Number(i).toLocaleString('en-US')}.${d.padEnd(2, '0')}`;
+            // BUG-026: focus + leave without typing is not an edit — no change event
+            if (formatted !== e.target.value) onChange(formatted);
           }
         }}
       />
