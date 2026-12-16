@@ -260,9 +260,49 @@
 | TC-200 | OMX-064 AC1 | Breaking changes ของรุ่นใหม่ + permissions + gitleaks license | — | อ่าน release notes upload-artifact v5–v7, download-artifact v5–v8, README gitleaks ที่ `e0c47f4` · diff `permissions:` | ไม่มีผลกับ workflow ที่ใช้, permissions ไม่กว้างขึ้น, ไม่ต้องใช้ secret ใหม่ | P2 | manual | — | **Pass** — upload v7: `archive` default true (zip เหมือนเดิม) · download v8: `digest-mismatch: error` + ไม่ unzip ไฟล์ที่ไม่ใช่ zip — เราใช้ by name + zip → OK (E2E job โหลด `dist` ได้) · permissions ไม่เปลี่ยน (ci/post-deploy `contents: read`, deploy `pages`/`id-token: write` เดิม) · gitleaks v3 = v2 + Node 24 ("no changes to inputs, outputs, or behavior"), `GITLEAKS_LICENSE` จำเป็นเฉพาะ org — repo user ไม่ต้อง (log: "individual user. No license key is required") | 2026-12-16 |
 | TC-201 | OMX-064 AC1 | `deploy.yml` + `post-deploy.yml` บน Node 24 หลัง merge (configure-pages v6, upload-pages-artifact v5, deploy-pages v5) | merge เข้า `main` | ดู Deploy + Post-deploy run และ annotations | ✓ ทุก job, ไม่มี Node 20, live site 200 | P1 | CI | — | **Not run** — รอ merge (job เหล่านี้รันเฉพาะ `main`) | — |
 
+
+## Sprint 3 — OMX-060a (ไม่ติ๊กใบเสี่ยงไว้ก่อน + ยืนยันยอดก่อนบันทึก)
+
+> Build `feat/s3-dev-061-064` @ `3f044e9` · **RC** = [`tests/e2e/review-confirm.spec.ts`](../../tests/e2e/review-confirm.spec.ts) (Dev) · **X** = QA exploratory: Playwright + system Chrome บน `vite preview :4176` — fake OCR สังเคราะห์แบบ FB-017 (13.00 High · 1.00 · 1.00 · ไม่มียอด) + 245.00 ซ้ำกับ seed + 1,200,000.00 · **ไม่ใช้สลิปจริง** · script นอก repo · สมมติฐาน **A-DQ1 = ยืนยันทุกใบ**
+
+| ID | Story | Title | Preconditions | Steps | Expected | Prio | Type | Automated | Result | Run date |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TC-202 | OMX-060a AC1 | ใบ Low / `noAmount` / `amountUnusual` / `amountFallback` เริ่มแบบไม่ติ๊ก | 6 สลิปสังเคราะห์ | X: อัป → ตรวจรายการ → อ่าน checkbox ทุกใบ | ใบเสี่ยงไม่ติ๊ก · ใบซ้ำไม่ติ๊ก | P1 | e2e + exploratory | RC AC1 | **Pass** — ไม่มียอด (Low) ไม่ติ๊ก, ใบซ้ำไม่ติ๊ก · ใบ High (13.00, 1.00 ×2, 1,200,000.00 — ไม่ถึงเกณฑ์ unusual 10 ล้าน) ติ๊กไว้แต่บันทึกไม่ได้จนยืนยัน (A-DQ1) · Dev ใช้เกณฑ์เข้มกว่า AC (ไม่ใช่ High = เสี่ยง) | 2026-12-16 |
+| TC-203 | OMX-060a AC2 | ปุ่มบันทึกนับเฉพาะใบที่ติ๊ก + ยืนยันแล้ว; ใบที่เหลือยังอยู่ แล้วยืนยันต่อ + บันทึกรอบ 2 | TC-202 | X: ไม่ยืนยันเลย → กดบันทึก · ติ๊กใบเสี่ยงเองโดยไม่ยืนยัน · ยืนยันใบ 2 → บันทึก · แก้ยอด 2 ใบ → บันทึก | (0/n) disabled + เหตุผล · ใบที่ไม่ยืนยันไม่ถูกบันทึก | P1 | e2e + exploratory | RC AC2 | **Pass** — "(0/6)" aria-disabled + "ยืนยันยอดอย่างน้อย 1 ใบก่อนบันทึก" · ติ๊กใบ 3 เอง → ยัง (0/6) · บันทึก 1 → เหลือ 5 การ์ด "(0/5)" · รอบ 2 บันทึก 2 → เหลือ 2 (ไม่มียอด + ใบซ้ำ) · ความสับสนติ๊ก/ยืนยัน → BUG-029 | 2026-12-16 |
+| TC-204 | OMX-060a AC3 | แก้ช่องยอด = ยืนยัน + copy ใส่ค่าที่อ่านได้ TH/EN | TC-202 | X/RC: "แก้ยอด" ใบ 13.00 → 180 · "กรอกยอด" ใบไม่มียอด → 12000 · EN | กล่อง "ยืนยันยอดแล้ว · ยอดที่แก้แล้ว 180.00", ติ๊กให้ · copy ตามสถานะ | P1 | e2e + exploratory | RC AC3 | **Pass** — ค่าที่อ่านได้แสดงตัวใหญ่ในกล่อง (ไม่ได้อยู่ในประโยคเตือน แต่ติดกัน) · copy ถาม/ไม่แน่ใจ/ผิดปกติ/อ่านไม่ได้/ยืนยันแล้ว ครบ TH/EN | 2026-12-16 |
+| TC-205 | OMX-060a AC2/AC3 (negative) | Focus ช่องยอดแล้วออกโดยไม่แก้ ต้อง**ไม่**นับว่ายืนยัน | TC-202 | X: "แก้ยอด — รายการ 1" (13.00) → Tab · มือถือ: แตะช่องยอดการ์ดที่เปิดอยู่ → แตะหัวข้อ · Tab ผ่านฟอร์มทั้งหน้า | ยังไม่ยืนยัน, ปุ่ม (0/n) | **P0** | exploratory | — | **Fail → BUG-026 (High)** — ทุกทางกลายเป็น "ยืนยันยอดแล้ว · ยอดที่แก้แล้ว 13.00" + ติ๊ก → บันทึก 13.00 ได้ (Home −258.00) | 2026-12-16 |
+| TC-206 | OMX-060a | "ยอดตรง" toggle: กดซ้ำ = ยกเลิก (Space/Enter) | TC-202 | X: focus "ยอดตรง — รายการ 2" → Space → Enter → Enter | aria-pressed true/false/true, ตัวนับตาม | P1 | exploratory | unit (store/card) | **Pass** — true → false → true, ตัวนับ 1 → 0 → 1, focus อยู่ที่ปุ่ม · ยกเลิกแล้ว**ยังติ๊กอยู่**แต่ไม่ถูกบันทึก (ปุ่ม (0/n)) — ตามออกแบบ, ดู BUG-029 | 2026-12-16 |
+| TC-207 | OMX-060a / OMX-011 | ยืนยันใบซ้ำแล้ว**ไม่**ถูกติ๊ก/บันทึก | seed 245.00 GrabFood 14:35 | X: "ยอดตรง — รายการ 5" (ใบซ้ำ) → บันทึก | ไม่ติ๊ก, ไม่ถูกบันทึก, ติ๊กเองได้ | P1 | exploratory | unit | **Pass** — checkbox ไม่ติ๊ก, ปุ่มไม่นับ, ค้างใน Review · footer นับเป็น "ยืนยันแล้ว" ขณะปุ่ม (0/n) → BUG-029 | 2026-12-16 |
+| TC-208 | OMX-060a AC3 (negative) | ลบยอดจนว่างหลังแก้ → ต้องไม่ขึ้น "ยืนยันแล้ว" | TC-202 | X: "แก้ยอด" → Ctrl+A, Backspace | กล่องกลับเป็น "อ่านยอดไม่ได้ … กรอกยอด", ไม่นับ | P2 | exploratory | — | **Fail → BUG-028 (Low)** — "ยืนยันยอดแล้ว · ยอดที่แก้แล้ว —", นับ 3/5 · บันทึกถูก validation กัน ✓ | 2026-12-16 |
+| TC-209 | OMX-060a | ทิ้งการ์ด + reload กลางทาง | หลัง TC-203 รอบ 1 | X: "ทิ้ง" → ยืนยัน · reload ระหว่างมีคิว | ตัวนับ/ปุ่มอัปเดต · reload: เตือนก่อนออก | P2 | exploratory | — | **Pass** — ทิ้ง: 5 → 4 การ์ด, "x จาก 4" · reload: `beforeunload` เตือน → คิว + สถานะยืนยัน**หายทั้งหมด** ("ไม่มีรายการให้ตรวจ") ตามการออกแบบ R8 (คิวไม่ persist) · รายการที่บันทึกแล้วอยู่ครบ | 2026-12-16 |
+| TC-210 | OMX-060a (a11y) | Keyboard ล้วน: tab order, Enter/Space, focus หลัง "แก้ยอด/กรอกยอด", accessible name | 1280 | X: Tab 30 ครั้ง · Enter บน "กรอกยอด — รายการ 2" · ariaSnapshot | ลำดับตามสายตา, focus เข้าช่องยอด, focus ring เห็นได้ | P1 | exploratory | RC AC3 (focus) | **Pass** — checkbox → ดูรูป → **ยอดตรง → แก้ยอด** → ฟอร์ม → ทิ้ง → การ์ดถัดไป · focus เข้า `…-amount` ทั้ง แก้ยอด/กรอกยอด · ring 2+2px `#4433C4` · group ชื่อ = ข้อความสถานะ, ปุ่ม "ยอดตรง — รายการ n" `[pressed]` | 2026-12-16 |
+| TC-211 | OMX-060a (a11y) | `aria-live` ประกาศ "ยืนยันยอดแล้ว x จาก n ใบ" เมื่อเปลี่ยน | TC-202 | X: MutationObserver บน `confirm-status` ระหว่าง TC-206/207 | role=status polite, ข้อความเปลี่ยนทุกครั้ง | P2 | exploratory | RC (attr) | **Pass** — 4 mutation ถูกต้อง (1 → 0 → 1 → 2 จาก 6) · ข้อความรวมคำเตือนยาวต่อท้ายทุกครั้ง (ฟังซ้ำ — ข้อสังเกต) | 2026-12-16 |
+| TC-212 | OMX-060a AC4 (a11y) | axe บน Review ที่มีกล่องยืนยันยอด | 4 สลิป, ยืนยัน 1 | X: axe wcag2a/aa + 21 + 22aa ที่ 320/390/1280 × light/dark × TH/EN + 200% (10 ชุด) | 0 critical/serious | P1 | e2e + exploratory | RC AC4 | **Pass** — 0 violations ทุกชุด | 2026-12-16 |
+| TC-213 | OMX-060a (a11y) | Contrast token `verify*` (คำนวณจาก computed style จริง) | TC-212 | X: คำนวณ contrast ข้อความ/ขอบ/สถานะ | ข้อความ ≥ 4.5, ขอบ ≥ 3 | P1 | exploratory | — | **Pass** — light/dark: คำถาม 7.43/9.54 บน verify-subtle · ขอบ 4.00/7.83 บน surface · ยืนยันแล้ว (success) 5.05/8.51, ขอบ 5.74/10.05 · ยอด 17.35/14.89 · ป้าย 7.30/7.99 · ปุ่ม 8.35/8.55–8.85 · footer status 8.34/12.11 · ตรงกับ audit §4.1 · สถานะไม่พึ่งสี (icon ○/△/✓ + คำ + aria-pressed) | 2026-12-16 |
+| TC-214 | OMX-060a (a11y) | Touch target ≥ 44px | TC-212 | X: bounding box ปุ่มในกล่อง + ปุ่มบันทึก | ≥ 44×44 | P2 | e2e + exploratory | RC 320/390 | **Pass** — 48px (EN 2 บรรทัด 56px; 200% 72–111px) กว้าง ≥ 147px | 2026-12-16 |
+| TC-215 | OMX-060a / 061 AC2 | Layout 320/390/1280 light/dark TH/EN + text 200% | TC-212 | X: ภาพเต็มหน้า + วัด scrollWidth ของการ์ด | ไม่ล้น ไม่ถูกตัด | P2 | visual | RC 320/390 | **Fail → BUG-027 (Medium)** — ขนาดปกติ ✓ ทุกชุด, ไม่มี h-scroll · 200% ปุ่มล้นกล่อง/ถูกการ์ดตัด (390: 2 จาก 4 การ์ด, 320: ทุกการ์ด) | 2026-12-16 |
+| TC-216 | regression | เพิ่มเอง / Google Photos (Not configured) / ส่งออก backup ไม่พัง | — | X: ฟอร์ม 55 บาท → บันทึก · Add → ปุ่ม Google Photos · Settings → ส่งออก JSON | ทำงานเหมือนเดิม | P2 | exploratory | app.spec | **Pass** — toast "บันทึกรายการแล้ว" · GP aria-disabled + "ยังไม่ได้ตั้งค่า Google Photos" · ได้ `spendy-money-backup-20261113.json` | 2026-12-16 |
+| TC-217 | OMX-060a AC4 | e2e 4 สลิปสังเคราะห์ (รวม 13.00 High) บันทึกไม่ได้จนยืนยัน + CI | — | `review-confirm.spec.ts` ใน CI + local ทุก project | ✓ | P1 | e2e / CI | RC | **Pass** — CI `49702896037` ✓ · local 128 passed / 28 skipped · ข้อจำกัด: spec ไม่ครอบ blur (BUG-026) และ 200% (BUG-027) | 2026-12-16 |
+
 ---
 
-## Execution totals (2026-12-16 — Sprint 3 Day 1: `feat/s3-dev-061-064` @ `76a1766`)
+## Execution totals (2026-12-16 — Sprint 3 Day 1: OMX-060a @ `3f044e9`)
+
+> นับจากแถวในตาราง (convention เดิม)
+
+| Result | Count | Δ จาก 16 ธ.ค. เช้า (061/064) |
+|---|---|---|
+| Pass | **165** | +13 — TC-202, 203, 204, 206, 207, 209, 210, 211, 212, 213, 214, 216, 217 |
+| Fail | **6** — TC-045 (BUG-007 Low) · TC-194 (BUG-023 Medium) · TC-197 (BUG-022 Low) · **TC-205 (BUG-026 High)** · TC-208 (BUG-028 Low) · TC-215 (BUG-027 Medium) | +3 |
+| Blocked | **7** — เหมือนเดิม | 0 |
+| Not run | **2** — TC-142 · TC-201 (รอ merge) | 0 |
+| **Total** | **180** | +16 (TC-202–217) |
+
+> Automated (2026-12-16, `3f044e9`): local `npm run ci` ✓ Vitest **476 passed + 1 skipped** (19 files), coverage lines 98.72%, initial JS 174.8 KB gz ≤ 300 · CI run `49702896037` ✓ ทุก job · local e2e (system Chrome) ทุก project **128 passed / 28 skipped** (ไม่มี flaky รอบนี้)
+
+<details><summary>Execution totals 2026-12-16 เช้า (061/064 @ `76a1766`)</summary>
+
+### Execution totals (2026-12-16 — 061/064 @ `76a1766`)
 
 > นับจากแถวในตาราง (convention เดิม)
 
@@ -275,6 +315,8 @@
 | **Total** | **164** | +10 (TC-192–201) |
 
 > Automated (2026-12-16): local `npm run ci` ✓ Vitest **463 passed + 1 skipped** (19 files), `actions:check` 26 refs, initial JS 173.4 KB gz ≤ 300 · CI run `49699995586` ✓ ทุก job, E2E 112 passed / 26 skipped · local e2e (system Chrome) ทุก project 114 passed / 26 skipped (รอบแรก 113 + 1 flaky = BUG-025) · benchmark accuracy ไม่เปลี่ยน (ไม่ commit `benchmark-results.json`)
+
+</details>
 
 <details><summary>Execution totals 2026-12-15 (Sprint 2 final QA: PR #3 @ `2999f61` + OMX-048 บน live)</summary>
 

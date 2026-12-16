@@ -34,16 +34,22 @@
 | BUG-023 | Medium | OMX-061 AC2 / OMX-027 | Text 200% ที่ 390px **ภาษา EN** ยังมี scroll แนวนอน: Settings 485px, Add (มีคิว 1 รูป) 417px, Transactions 392px, bottom nav "Settings" ล้น 3px ทุกหน้า — TH ผ่านทุกหน้า | **Open → Dev** — OMX-061 AC2 ยังไม่ผ่านสำหรับ EN | Dev |
 | BUG-024 | Low | OMX-064 AC1 (CI guard) | `npm run actions:check` ข้ามบรรทัด `uses:` ที่ comment มีหลายคำ (`@v4 # pin later`) หรือเป็น flow mapping (`- { uses: …@v4 }`) โดยไม่เตือน → tag ลอยผ่าน check ได้ · ไม่ตรวจว่า SHA ตรงกับ `# vX.Y.Z` | **Open → Dev (backlog)** | Dev |
 | BUG-025 | Low | OMX-013/016 (test infra) | e2e `app.spec.ts:96` (mobile) flaky: หลังแก้ยอดเป็น 80 ได้ "−801,000.00" (`fill` ต่อท้ายค่าเดิม) — ล้ม 1/2 รอบของ full run ในเครื่อง, ผ่าน 16/16 เมื่อรันเดี่ยว, CI ผ่าน | **Open → Dev/QA** | Dev |
+| BUG-026 | **High** | OMX-060a AC2/AC3 | แค่ focus แล้วออกจากช่องยอด (Tab / แตะช่องแล้วแตะที่อื่น / กด "แก้ยอด" แล้วไม่พิมพ์) = **ยืนยันยอด + ติ๊กให้** → สลิป 13.00 (จริง 180.00) ถูกบันทึกโดยผู้ใช้ไม่ได้ยืนยัน — `AmountInput` onBlur เรียก `onChange` (จัดรูปแบบ) เสมอ + `updateDraft` นับทุก patch ที่มี `amount` เป็นการยืนยัน | **Open → Dev (block 060a)** | Dev |
+| BUG-027 | Medium | OMX-060a / OMX-061 AC2 | Text 200% (390/320px): ปุ่ม "ยอดตรง"/"แก้ยอด" ล้นกล่องยืนยันยอดและถูก card ตัด (ไม่มี h-scroll จึงไม่ถูกจับใน `reflow.spec.ts`) — `flex: 1 1 8rem` = 256px ที่ 200% | **Open → Dev** | Dev |
+| BUG-028 | Low | OMX-060a AC3 | ลบยอดจนว่าง/พิมพ์ยอดที่ไม่ถูกต้อง → กล่องขึ้น "ยืนยันยอดแล้ว · ยอดที่แก้แล้ว —" และนับใน "ยืนยันยอดแล้ว x จาก n ใบ" (บันทึกยังถูก validation กัน) | **Open → Dev** | Dev |
+| BUG-029 | Low (UX) | OMX-060a AC2 | สถานะ "ติ๊ก" กับ "ยืนยันยอด" สับสน: ใบที่ติ๊กแต่ยังไม่ยืนยัน (ค่าเริ่มต้นของใบ High + "เลือกทั้งหมด") ไม่ถูกบันทึกโดยไม่มีข้อความเฉพาะ · ใบซ้ำที่ยืนยันแล้วนับใน "ยืนยันแล้ว 1 จาก 5" แต่ปุ่มเป็น (0/5) | **Open → PO/Designer** (ข้อเสนอ) | PO/Des |
 
-**Totals (2026-12-16 — Sprint 3 Day 1, `feat/s3-dev-061-064` @ `76a1766`):** 25 bugs · ตาม severity (ปัจจุบัน): **Critical 0 · High 4 · Medium 7 · Low 14**
+**Totals (2026-12-16 — Sprint 3 Day 1, OMX-060a @ `3f044e9`):** 29 bugs · ตาม severity (ปัจจุบัน): **Critical 0 · High 5 · Medium 8 · Low 16**
 
 | Severity | ทั้งหมด | Closed | Fixed in branch (verified locally + CI) — รอ merge/deploy | **ยังเปิด** (รวม Partially fixed) |
 |---|---|---|---|---|
 | Critical | 0 | 0 | 0 | **0** |
-| High | 4 | 1 (002) | 3 (009, 010, 011 — PR #3) | **0** |
-| Medium | 7 | 5 (001, 003, 004, 005, 006) | 1 (013 — PR #3) | **1** — 023 *(ใหม่)* |
-| Low | 14 | 2 (008, 016) | 3 (019, 020, 021 — `feat/s3-dev-061-064`) | **9** — 007, 012, 014*, 015*, 017*, 018*, 022 *(ใหม่)*, 024 *(ใหม่)*, 025 *(ใหม่)* |
-| **รวม** | **25** | **8** | **7** | **10** (* = partially fixed ใน PR #3) |
+| High | 5 | 1 (002) | 3 (009, 010, 011 — PR #3) | **1** — 026 *(ใหม่, 060a)* |
+| Medium | 8 | 5 (001, 003, 004, 005, 006) | 1 (013 — PR #3) | **2** — 023, 027 *(ใหม่)* |
+| Low | 16 | 2 (008, 016) | 3 (019, 020, 021 — `feat/s3-dev-061-064`) | **11** — 007, 012, 014*, 015*, 017*, 018*, 022, 024, 025, 028 *(ใหม่)*, 029 *(ใหม่)* |
+| **รวม** | **29** | **8** | **7** | **14** (* = partially fixed ใน PR #3) |
+
+> *Totals 2026-12-16 เช้า (061/064 @ `76a1766`):* 25 bugs · High 4 · Medium 7 · Low 14 · ยังเปิด 10
 
 > *Totals 2026-12-15 (Sprint 2 final QA, PR #3 @ `2999f61`):* 21 bugs · Critical 0 · High 4 · Medium 6 · Low 11 · Closed 8 · Fixed in PR #3 รอ live 4 · ยังเปิด 9 (Low ทั้งหมด: 007, 012, 014*, 015*, 017*, 018*, 019, 020, 021)
 
@@ -275,6 +281,41 @@
 - **Actual:** `[mobile] app.spec.ts:96` — หลัง `fill('80')` ในฟอร์มแก้ไขรายการ 1,000.00 แถวแสดง "−801,000.00" (คาด "−80.00") · เกิด 1 ใน 2 full run (`npx playwright test` ทุก project, workers ขนานกัน) · รันเดี่ยว `--repeat-each=8` ผ่าน 16/16 · CI run `49699995586` ผ่าน (มี `retries: 1` ใน CI)
 - **Suspect:** ค่าเริ่มต้นของฟอร์มแก้ไขถูกเติมหลัง `fill` (race ตอน hydrate draft) → ค่าเดิมถูกต่อท้าย · ไม่เกี่ยวกับ diff ของ 061 โดยตรง (ฟอร์มเปลี่ยนแค่ห่อ `ActionFooter`) แต่ควรยืนยัน
 - **Suggestion:** ใน test รอ `toHaveValue('1,000.00'|'1000')` ก่อน `fill` · ถ้าเป็น race จริงในแอป (ผู้ใช้พิมพ์เร็วก่อนฟอร์มพร้อม) → เปิดเป็น product bug
+
+## BUG-026 — Focusing and leaving the amount field confirms the amount (OMX-060a)
+- **Severity:** High (ทำให้ข้อมูลผิดแบบเงียบ — ทำลายจุดประสงค์ของ 060a/FB-017 โดยตรง) · **Story:** OMX-060a AC2/AC3 · **Found by:** QA keyboard exploratory (2026-12-16, TC-205) · **Status:** Open → Dev (**block 060a**)
+- **Steps (ข้อมูลสังเคราะห์ FB-017, fake OCR):** อัป 4 สลิป → ตรวจรายการ → ใบ 1 (อ่านได้ 13.00, High) กด "แก้ยอด — รายการ 1" (focus เข้าช่องยอด) → กด **Tab** โดยไม่พิมพ์ → "บันทึกที่ยืนยันแล้ว (1/4)"
+- **Actual:** กล่องเปลี่ยนเป็น "ยืนยันยอดแล้ว · **ยอดที่แก้แล้ว** 13.00", `aria-pressed=true`, ติ๊ก → บันทึกได้ → Home รายจ่าย −258.00 (= seed 245 + **13.00 ที่ผิด**) · ทางอื่นที่เกิดเหมือนกัน: (ก) มือถือ 390 แตะช่องยอดของการ์ดที่เปิดอยู่ (การ์ดแรกที่ต้องตรวจเปิดเอง) แล้วแตะที่อื่น · (ข) ผู้ใช้คีย์บอร์ด/screen reader ที่ Tab ผ่านฟอร์มของการ์ดที่ขยายอยู่ → ใบนั้นถูกยืนยันทั้งที่แค่ผ่าน
+- **Expected:** ยืนยันเฉพาะเมื่อกด "ยอดตรง" หรือ**ค่ายอดเปลี่ยนจริง**
+- **Cause:** `FormControls.tsx` `AmountInput` onBlur → `onChange(formatted)` ทุกครั้งที่ค่าเป็นตัวเลข (แม้ค่าเดิม "13.00" → "13.00") · `queueStore.updateDraft` ถือว่า `'amount' in patch` = ยืนยัน
+- **Suggestion:** ใน `updateDraft` ยืนยันเมื่อ `parseMoneyInput(new).satang !== parseMoneyInput(old).satang` (หรือ AmountInput เรียก onChange ตอน blur เฉพาะเมื่อ formatted ≠ value) · ป้าย "ยอดที่แก้แล้ว" ใช้เงื่อนไขเดียวกัน · เพิ่ม unit test (store: patch amount เท่าเดิม → ไม่ confirm) + e2e (แก้ยอด → Tab → ปุ่ม (0/n))
+
+## BUG-027 — Text 200%: confirm buttons overflow the confirm box and are clipped
+- **Severity:** Medium (เนื้อหา/ปุ่มถูกตัด — WCAG 1.4.4/1.4.10) · **Story:** OMX-060a (+ OMX-061 AC2) · **Found by:** QA visual + bounding box (2026-12-16, TC-215) · **Status:** Open → Dev
+- **Steps:** Pixel 7 390×860 (และ 320), root `font-size: 200%` แบบ `reflow.spec.ts`, 4 สลิปสังเคราะห์ (รวม 1,200,000.00)
+- **Actual (390, light/dark):** กล่องยืนยัน right = 334 แต่ปุ่ม right = **350** (การ์ดที่ยืนยันแล้ว) / **384** (ใบ 1,200,000.00) > ขอบการ์ด 358 → ปุ่ม "ยอดตรง"/"แก้ยอด" และข้อความคำถาม "…ดูยอด" ถูกตัดขวา (card `scrollWidth` 348 > `clientWidth` 322) · 320px: ทุกการ์ดล้น (scrollWidth 265–348 > 252) · หน้าไม่มี h-scroll จึงผ่าน RF AC2
+- **Cause:** `.verifyActions > button { flex: 1 1 8rem }` (8rem = 256px ที่ 200%) + ปุ่ม min-content กว้างกว่ากล่อง
+- **Suggestion:** `flex: 1 1 min(8rem, 100%)` / `min-width: 0` + ให้ข้อความปุ่ม wrap · เพิ่ม assertion "ปุ่มอยู่ในกล่อง" ใน `review-confirm.spec.ts` ที่ 200%
+
+## BUG-028 — Cleared/invalid amount shows "Amount confirmed"
+- **Severity:** Low (บันทึกยังถูก validation กัน แต่ข้อความขัดกัน) · **Story:** OMX-060a AC3 · **Found by:** QA exploratory (2026-12-16, TC-208) · **Status:** Open → Dev
+- **Steps:** ใบ 1.00 กด "แก้ยอด" → ลบยอดจนว่าง
+- **Actual:** กล่อง "ยืนยันยอดแล้ว ✓ · ยอดที่แก้แล้ว — บาท" + ปุ่ม "กรอกยอด", footer "ยืนยันยอดแล้ว 3 จาก 5 ใบ" · ปุ่มบันทึก aria-disabled (needsFixing) ✓
+- **Expected:** ยอดว่าง/ไม่ถูกต้อง = ยังไม่ยืนยัน (คำถาม "อ่านยอดไม่ได้ … กด “กรอกยอด”" และไม่นับ)
+- **Suggestion:** `confirmed = item.amountConfirmed && money.ok` ทั้งใน card และตัวนับ (หรือ store ตั้ง `amountConfirmed` เฉพาะเมื่อ parse ได้)
+
+## BUG-029 — "Ticked" vs "confirmed" is easy to misread (UX proposal)
+- **Severity:** Low (UX — ไม่ทำให้ข้อมูลผิด: ใบที่ไม่ยืนยันไม่ถูกบันทึก) · **Story:** OMX-060a AC2 · **Found by:** QA exploratory (2026-12-16, TC-203/207) · **Status:** Open → **PO/Designer** (ข้อเสนอ, ตัดสินพร้อม 060b)
+- **Observed:** (1) ใบ High (13.00, 1.00, 1.00, 1,200,000.00) **ติ๊กไว้แต่ยังไม่ยืนยัน** — checkbox บอก "เลือก" แต่จะไม่ถูกบันทึก; footer บอกแค่ข้อความรวม "ใบที่ยังไม่ยืนยันยอดจะไม่ถูกบันทึก" · หลัง "เลือกทั้งหมด": ติ๊ก 3/3, ปุ่ม "(0/3)" + "ยืนยันยอดอย่างน้อย 1 ใบก่อนบันทึก" (ชัดพอ) · (2) ใบซ้ำที่กด "ยอดตรง" → ไม่ติ๊ก (ถูกตาม OMX-011) แต่ footer "ยืนยันยอดแล้ว 1 จาก 5 ใบ" ขณะที่ปุ่ม "(0/5)" — ผู้ใช้ไม่รู้ว่าทำไมใบที่ยืนยันแล้วไม่ถูกบันทึก (ใบซ้ำมี badge อยู่แต่ footer ไม่บอก) · (3) ปุ่ม "ยอดตรง" ที่กดแล้วกลายเป็น outline (เบากว่าตอนยังไม่กด) และไม่มีคำบอกว่ากดซ้ำ = ยกเลิก
+- **Proposal:** (ก) ปุ่มบันทึก/สรุปนับจากสิ่งเดียวกัน: "ยืนยันแล้ว x · ติ๊กแต่ยังไม่ยืนยัน y · ใบซ้ำไม่ได้เลือก z" (ตรงกับ 060b AC5 "ยืนยันแล้ว x · ข้าม y") · (ข) ใบที่ยังไม่ยืนยัน**ไม่ต้องติ๊กไว้ก่อน**เลย (ติ๊ก = ผลของการยืนยัน) — ลดสองสถานะเหลือหนึ่ง, tap ต่อสลิปยังเป็น 1 · (ค) ปุ่มที่กดแล้วแสดง "✓ ยอดตรงแล้ว" + aria-pressed (คงไว้)
+
+## QA verification — Sprint 3 Day 1 — OMX-060a (2026-12-16)
+
+> Build: `feat/s3-dev-061-064` @ `3f044e9` (merge เข้า `qa/s3-061-064`) · CI run `49702896037` ✓ ทุก job · local `npm run ci` ✓ (Vitest 476 + 1 skipped) · local e2e ทุก project **128 passed / 28 skipped**, ไม่มี flaky · รายละเอียด [`test-summary-report.md` §15](test-summary-report.md#15-sprint-3-day-1--omx-060a)
+
+| Bug | Evidence | Result |
+|---|---|---|
+| ใหม่ | BUG-026 (**High**), BUG-027 (Medium), BUG-028 (Low), BUG-029 (Low, UX → PO/Designer) | Open |
 
 ## QA verification — Sprint 3 Day 1 (2026-12-16)
 

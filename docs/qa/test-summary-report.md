@@ -11,6 +11,8 @@
 
 > **อัปเดต 2026-12-14 (PR #3 re-test + หมวดที่ผู้ใช้ยืนยัน):** → [§12](#12-pr-3-re-test-และหมวดที่ผู้ใช้ยืนยัน-2026-12-14) (**Pass 136 / Fail 3 / Blocked 8 / Not run 1**, 148 TC) · CI ✅ · 049 ✅ 050b ✅ · **050a ❌ category สลิปจริง 7/14 < 9/14** (BUG-017/018) · BUG-016 Closed → BUG-019 (Low) · หลักฐาน live ก่อน PR #3: ยอดถูก 1/5 (BUG-011)
 
+> **อัปเดต 2026-12-16 (Sprint 3 Day 1 — OMX-060a @ `3f044e9`):** → [§15](#15-sprint-3-day-1--omx-060a) (**Pass 165 / Fail 6 / Blocked 7 / Not run 2**, 180 TC) · CI ✅ · **OMX-060a ❌ ส่งกลับ Dev** — แค่ focus/blur ช่องยอดก็นับว่ายืนยัน → 13.00 (จริง 180) บันทึกได้ (**BUG-026 High**) + 200% ปุ่มถูกตัด (BUG-027 Medium) · BUG-028 Low · BUG-029 UX → PO/Designer · a11y/contrast ✅
+
 > **อัปเดต 2026-12-16 (Sprint 3 Day 1 — OMX-061/064 บน `feat/s3-dev-061-064` @ `76a1766`):** → [§14](#14-sprint-3-day-1--061064) (**Pass 152 / Fail 3 / Blocked 7 / Not run 2**, 164 TC) · CI ✅ ไม่มี annotation Node 20 · **OMX-064 ✅ Pass** (deploy/post-deploy ตรวจหลัง merge) · **OMX-061 ❌ ส่งกลับ Dev** — AC2 ภาษา EN ยังล้น (BUG-023 Medium) + ไทล์ Home ตัดกลางตัวเลข (BUG-022 Low) · BUG-019/020/021 Fixed in branch
 ## 1. Recommendation
 
@@ -649,3 +651,49 @@ UAT readiness จะประเมินใหม่เมื่อ #1, #2, #4 
 
 - **OMX-064:** พร้อม merge จากมุม QA · หลัง merge ดู Deploy + Post-deploy run ว่าไม่มี annotation Node 20 และ live 200 (TC-201)
 - **OMX-061:** ยังไม่พร้อม accept — แก้ BUG-023 (+ BUG-022) แล้ว QA re-test EN 200% ทุก route + ไทล์ Home · ถ้า PO ต้องการ merge 064 ก่อน ต้องแยก commit 061 ออก (อยู่ branch เดียวกัน)
+
+## 15. Sprint 3 Day 1 — OMX-060a
+
+> Owner: QA · 2026-12-16 · `feat/s3-dev-061-064` @ `3f044e9` (merge เข้า `qa/s3-061-064`) — **ยังไม่ merge** · สมมติฐาน **A-DQ1 = ยืนยันยอดทุกใบ** (Sprint 3 Planning §2) · ข้อมูลสังเคราะห์ทั้งหมด (fake OCR แบบ FB-017: 13.00 High · 1.00 · 1.00 · ไม่มียอด + ใบซ้ำ 245.00 + 1,200,000.00) — ไม่ใช้สลิปจริง · `vite preview :4176` + Playwright system Chrome · script/ภาพนอก repo
+
+### 15.1 CI / regression
+
+| Check | ผล |
+|---|---|
+| CI run `49702896037` (push, `3f044e9`) | ✅ Secret scan · Lint·typecheck·unit · Build ×2 · E2E |
+| Local `npm run ci` | ✅ Vitest **476 + 1 skipped** (store +7, ReviewCard +5) · coverage lines 98.72% · initial JS 174.8 KB gz |
+| Local e2e ทุก project | ✅ **128 passed / 28 skipped** (รวม `review-confirm.spec.ts`) · BUG-025 ไม่เกิดรอบนี้ |
+| Regression: เพิ่มเอง / Google Photos (Not configured) / ส่งออก backup | ✅ (TC-216) |
+
+### 15.2 AC
+
+| AC | ผล | หลักฐาน |
+|---|---|---|
+| AC1 ใบ Low/flag ไม่ติ๊ก | ✅ | ไม่มียอด + ใบซ้ำไม่ติ๊ก · ใบ High ติ๊กไว้ (บันทึกไม่ได้จนยืนยัน) — TC-202 |
+| AC2 ปุ่มนับเฉพาะใบที่ยืนยัน (ทุกใบ) | ❌ | การนับถูก (TC-203: บันทึก 1 → เหลือ 5 → ยืนยันต่อ → บันทึก 2) แต่ "ยืนยัน" ถูกตั้งเองเมื่อ blur ช่องยอด → **BUG-026 High** (TC-205) |
+| AC3 แก้ยอด = ยืนยัน + copy TH/EN | ⚠️ | แก้จริง ✓ (TC-204) · blur ไม่แก้ก็นับ (BUG-026) · ลบยอดจนว่างขึ้น "ยืนยันแล้ว" (BUG-028 Low) |
+| AC4 e2e 4 สลิป + axe | ✅ | `review-confirm.spec.ts` ผ่าน CI/local · axe 0 violations 10 ชุด (TC-212, 217) |
+
+### 15.3 a11y + contrast
+
+- **Keyboard:** tab order checkbox → ดูรูป → ยอดตรง → แก้ยอด → ฟอร์ม → ทิ้ง ✓ · Space/Enter toggle ✓ · focus เข้าช่องยอดหลัง "แก้ยอด/กรอกยอด" ✓ · ring 2+2px ✓
+- **Names/state:** group ชื่อ = ข้อความสถานะ · "ยอดตรง — รายการ n" + `aria-pressed` · ไม่พึ่งสี (icon ○/△/✓ + คำ)
+- **aria-live:** `role=status` polite — DOM เปลี่ยนทุกครั้ง (1 → 0 → 1 → 2 จาก 6) ✓ · ประโยคเตือนยาวถูกอ่านซ้ำทุกครั้ง (ข้อสังเกต)
+- **Contrast (computed, light/dark):** คำถาม verify 7.43/9.54 · ขอบ verify-border 4.00/7.83 (≥3) · ยืนยันแล้ว 5.05/8.51 · ยอด 17.35/14.89 · footer status 8.34/12.11 — ผ่านทั้งหมด ตรง audit §4.1
+- **Touch target:** 48px ทุกปุ่ม ✓ · **Layout:** 320/390/1280 × light/dark × TH/EN ✓ · **200% ❌ BUG-027** (ปุ่มล้นกล่องและถูกการ์ดตัด — RF ไม่จับเพราะไม่มี h-scroll)
+- **Reload กลางทาง:** `beforeunload` เตือน → คิวและสถานะยืนยันหายทั้งหมด (ออกแบบ R8 — คิวไม่ persist); รายการที่บันทึกแล้วอยู่ครบ
+
+### 15.4 UX (ความเห็น QA)
+
+- **Tap ต่อสลิป:** ก่อน 0 (ทุกใบติ๊กไว้ กดบันทึกครั้งเดียว) → หลัง **1** ("ยอดตรง" ยืนยัน + ติ๊กให้) · ใบเสี่ยงไม่ต้องติ๊กเพิ่ม · ใบซ้ำ 2 (ยืนยัน + ติ๊กเอง — ตั้งใจ) · แก้ยอด = 1 + พิมพ์
+- **"ติ๊กแต่ไม่ยืนยัน ไม่ถูกบันทึก":** ปุ่ม "(x/n)" + ข้อความ footer ช่วยได้ แต่มีสองสถานะที่หน้าตาคล้ายกัน (checkbox ✓ กับ "ยืนยันแล้ว ✓") และ footer นับใบซ้ำที่ยืนยันแล้วว่า "ยืนยัน" ขณะปุ่มเป็น (0/n) → **เสี่ยงสับสน → BUG-029 (Low) ข้อเสนอให้ PO/Designer:** ไม่ติ๊กใบใดไว้ก่อนเลย (ติ๊ก = ผลของการยืนยัน) หรือสรุป "ยืนยันแล้ว x · ติ๊กแต่ยังไม่ยืนยัน y · ใบซ้ำ z" (สอดคล้อง 060b AC5) · ปุ่มที่กดแล้วเบาลง (outline) — แนะนำป้าย "✓ ยอดตรงแล้ว"
+- **ปัญหาจริงที่ต้องกัน (FB-017):** 180 → 13.00 High, 90/40 → 1.00, 12,000 → ว่าง — ทุกใบบันทึกไม่ได้ถ้าผู้ใช้ไม่แตะ ✓ **ยกเว้น** แตะ/Tab ผ่านช่องยอด (BUG-026) ซึ่งเป็นพฤติกรรมปกติของคนที่ "ดูยอด" → ต้องแก้ก่อน accept
+
+### 15.5 Bugs
+
+29 bugs · **Critical 0 · High 5 · Medium 8 · Low 16** · ใหม่: **BUG-026 (High)**, BUG-027 (Medium), BUG-028 (Low), BUG-029 (Low, UX) · ยังเปิด 14 (High 1) · รายละเอียด [`bug-report.md`](bug-report.md#summary)
+
+### 15.6 Recommendation
+
+- **OMX-060a: ❌ ยังไม่พร้อม accept — ส่งกลับ Dev:** แก้ BUG-026 (ยืนยันเฉพาะเมื่อค่าเปลี่ยนจริง + unit/e2e blur) และ BUG-027 (ปุ่ม wrap ที่ 200% + assertion) · BUG-028 แก้รอบเดียวกันได้ (~เล็ก) · BUG-029 รอ PO/Designer ตัดสิน (อาจรวม 060b)
+- DoD #6 (ไม่มี High เปิด) **ไม่ผ่าน** จนกว่า BUG-026 ปิด · QA re-test: TC-205, 208, 215 + RC ทั้งไฟล์
