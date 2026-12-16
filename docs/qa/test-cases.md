@@ -6,6 +6,7 @@
 > **v1.4 (2026-11-23, Sprint 2 Day 1 ค่ำ — PR #3 verification):** QA ตรวจ PR #3 `feat/s2-parser-fixes` (OMX-051, 049, 053, 050a, 050b, 054) — CI run `45223158558` (pull_request) ✓ ทุก job · local `npm run ci` ✓ (Vitest 414/414) · e2e local ด้วย system Chrome (`PW_CHROMIUM_PATH=/usr/bin/google-chrome`, ไม่แก้ config): mobile + desktop 89 passed / 5 skipped, real-ocr 2 passed · สลิปจริง: OCR ดิบ (มีชื่อจริง, local-only) → `parseSlip` เทียบ `expected.local.json` · OMX-028 AC1 จาก run `45218667703` → TC-137, 138, 163, TC-170…184 · สรุปใน [`test-summary-report.md` §11](test-summary-report.md#11-sprint-2--pr-3-verification-2026-11-23)
 > **v1.5 (2026-12-14 — PR #3 re-test):** Dev แก้ตาม §11 (`37a77e0`, `ca79e2c`, `82094ca`, `b562566`) · ผู้ใช้ยืนยันหมวดสลิปจริงทั้ง 16 ใบ (FB-015) → ground truth ใหม่ · หลักฐาน live ก่อน PR #3 จากผู้ใช้ (S25 Ultra) → TC-008, 163, 175, 176, 180, 185 · สรุป [`test-summary-report.md` §12](test-summary-report.md#12-pr-3-re-test-และหมวดที่ผู้ใช้ยืนยัน-2026-12-14)
 > **v1.6 (2026-12-15 — Sprint 2 final QA):** PR #3 @ `2999f61` (050a re-test `857f356`) + OMX-048 บน live (post-deploy run `49238028553`) → TC-135 (Lighthouse Pages), 139, 163, 180 อัปเดต · ใหม่ TC-186–191 · สรุป [`test-summary-report.md` §13](test-summary-report.md#13-sprint-2--final-qa-15-ธค)
+> **v1.7 (2026-12-16 — Sprint 3 Day 1):** QA ตรวจ `feat/s3-dev-061-064` @ `76a1766` (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586` → TC-191 Fail → **Pass** · ใหม่ TC-192–201 · สรุป [`test-summary-report.md` §14](test-summary-report.md#14-sprint-3-day-1--061064)
 > ครอบคลุม: ทุก **Must** story + **Should** ที่ Dev ทำเสร็จ (002, 009, 011, 015, 019, 020, 022, 023, 029 บางส่วน, 031)
 > Test plan: [`test-plan.md`](test-plan.md) · Bugs: [`bug-report.md`](bug-report.md) · Summary: [`test-summary-report.md`](test-summary-report.md)
 
@@ -238,11 +239,46 @@
 | TC-188 | OMX-048 AC3 · OMX-030 AC1 | HAR upload → real OCR → save บน Pages (สลิปสังเคราะห์) | Pages URL | job `har-live` (`live-har.spec.ts`) | 0 request นอก origin · Tesseract จาก origin เรา · visit 2 ไม่โหลดซ้ำ | P1 | e2e (CI) | `tests/e2e/live-har.spec.ts` | **Pass** — 1 passed · summary: origin `https://jaijimjim.github.io`, 32 requests, `foreign: []` · visit 1 worker / core wasm.js / `tha` / `eng` = 200 จาก `/spendy-project/tesseract/…` · visit 2 `fromCache: true`, `transferBytes: 0` | 2026-12-15 |
 | TC-189 | OMX-050a AC10c (re-test `857f356`) · BUG-015 | memo ไม่มีป้ายของ make by KBank (บรรทัดล่างหลังเลขอ้างอิง) — อ่านถูกและไม่หยิบขยะ | raw + redacted | RS + RAW + probe ชั่วคราว (ต่อท้าย r01 redacted ด้วยบรรทัดขยะ) | memo = ข้อความผู้ใช้เท่านั้น, ขยะการ์ตูน/QR/เลขอ้างอิง → null, payee ≠ ผู้โอน | P1 | unit + local | `categoryGeneric.test.ts`, RS, RAW | **Pass** — make 9 ใบ: memo ถูก **4/4** (r04 ล้างแอร์, r08, r12 ค่ากางเกง, r14 ตรง ground truth) · อีก 5 ใบ memo = null (**ขยะ 0/5**) · K PLUS/Krungthai ไม่ใช้ rule นี้ (ไม่มี "สแกนเพื่อตรวจสอบ") · ชื่อ/token จริงใน memo 0 · payee เป็นชื่อผู้โอน 0/16 · probe: ขยะคอลัมน์ขวา, ละติน (`Zh =a`), `[EE`, บล็อก QR, เลขอ้างอิง, ตัวเดียว, > 3 บรรทัด → null ✓ · *ข้อสังเกต:* บรรทัดขยะที่ดูเป็นคำไทย (`รกบไม้`) ในคอลัมน์ซ้ายหลังเลขอ้างอิงจะถูกอ่านเป็น memo — ไม่พบในสลิปจริง 9 ใบ, ผลแค่ note ที่ผู้ใช้แก้ได้ → เพิ่ม negative fixture ใน S3 (OMX-056) · disclaimer "หมายเหตุ:" ของ K PLUS r10 ยังถูกอ่านเป็น memo (เดิม, BUG-015) | 2026-12-15 |
 | TC-190 | BUG-017 · OMX-050a AC6 | ชื่อห้าง (Central, Siam Paragon, The Mall, Robinson, ห้างสรรพสินค้า) → confidence Medium + highlight; keyword เจาะจงกว่ายังชนะ | — | unit + RS + RAW | r11 ไม่เป็น High เงียบ, Café Amazon ในห้าง = food High, Shopee/Uniqlo High | P2 | unit + local | `categoryGeneric.test.ts`, RS, RAW | **Pass (ส่วน "ผิดแบบเงียบ")** — r11 → `shopping` **Medium**, `field: payee`, `broad: true`, `categoryNeedsCheck = true` (raw = redacted) · negatives Airport Rail Link / แอร์พอร์ต / ซ่อมรถ / เสือ / ค่าแรงแม่บ้าน ไม่ match ✓ · qaGolden + Layer B category 100% ไม่เปลี่ยน · หมวด r11 ยังไม่ตรงที่ผู้ใช้ยืนยัน (`other`) → BUG-017 คงเปิด **Low** | 2026-12-15 |
-| TC-191 | OMX-048 (test infra) | `npm run e2e` (ทุก project) ในเครื่องผ่าน | build local | `PW_CHROMIUM_PATH=/usr/bin/google-chrome npx playwright test` | ทุก project ผ่าน หรือ skip เมื่อไม่ใช่ live | P3 | e2e (local) | `playwright.config.ts` project `live` | **Fail → BUG-021 (Low)** — mobile + desktop + real-ocr **94 passed / 6 skipped** ✓ (benchmark 31 ภาพ = CI) แต่ project `live` บน `vite preview` ล้ม 2 รอบติด: visit 2 โหลด `worker.min.js` + `tesseract-core-…wasm.js` ซ้ำ (200, ไม่ใช่ cache) — CI ใช้ `--project` 3 ตัวจึงไม่เจอ, บน Pages ผ่าน (TC-188) | 2026-12-15 |
+| TC-191 | OMX-048 (test infra) | `npm run e2e` (ทุก project) ในเครื่องผ่าน | build local | `PW_CHROMIUM_PATH=/usr/bin/google-chrome npx playwright test` | ทุก project ผ่าน หรือ skip เมื่อไม่ใช่ live | P3 | e2e (local) | `playwright.config.ts` project `live` | **Pass (re-test 2026-12-16, `feat/s3-dev-061-064`)** — OMX-064 AC2: project `live` มีเฉพาะเมื่อตั้ง `E2E_BASE_URL` (`--list` 0 / 1) · full local run 114 passed / 26 skipped (รอบแรก 1 flaky = BUG-025 ไม่เกี่ยว) · *เดิม 2026-12-15: Fail → BUG-021 —*  — mobile + desktop + real-ocr **94 passed / 6 skipped** ✓ (benchmark 31 ภาพ = CI) แต่ project `live` บน `vite preview` ล้ม 2 รอบติด: visit 2 โหลด `worker.min.js` + `tesseract-core-…wasm.js` ซ้ำ (200, ไม่ใช่ cache) — CI ใช้ `--project` 3 ตัวจึงไม่เจอ, บน Pages ผ่าน (TC-188) | 2026-12-16 |
 
 ---
 
-## Execution totals (2026-12-15 — Sprint 2 final QA: PR #3 @ `2999f61` + OMX-048 บน live)
+## Sprint 3 — OMX-061 (reflow / BUG-019) + OMX-064 (Actions Node 24 / BUG-020, 021)
+
+> Code เพิ่ม: **RF** = [`tests/e2e/reflow.spec.ts`](../../tests/e2e/reflow.spec.ts) (Dev, mobile project, 20 เคส) · **V** = QA visual check: Playwright + system Chrome บน `vite preview` (build ของ branch) เทียบ baseline `sprint-3` — ข้อมูลสังเคราะห์ (`ocr: 'fake'` + seed localStorage), **ไม่ใช้สลิปจริง**, script อยู่นอก repo · 200% = root `font-size: 200%` เหมือน RF
+
+| ID | Story | Title | Preconditions | Steps | Expected | Prio | Type | Automated | Result | Run date |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TC-192 | OMX-061 AC1 · BUG-019 | Review card 320/360/375px ยอด 7 หลัก: คำ "รายจ่าย/Expense" มองเห็นครบ | fake OCR 1,234,567.89 | RF AC1 (12 เคส) + V 320/390/1280 × light/dark × TH/EN | คำบอกประเภทกว้างเต็มคำ, ไม่ล้น, ปุ่ม 44px ไม่ทับยอด | P2 | e2e + visual | RF | **Pass** — คำบอกประเภทขึ้นบรรทัดใต้ยอด (มือถือ), อยู่บรรทัดเดียวกับยอดที่ 1280 · ยอดตัดหลัง comma ที่ 320px ("−1,234,⏎567.89") ตามที่ Dev ออกแบบ · BUG-016 ไม่กลับมา | 2026-12-16 |
+| TC-193 | OMX-061 AC2 (TH) | Text 200% ที่ 390px ไม่มี scroll แนวนอน ทุกหน้า — ภาษาไทย | seed 1,234,567.89 + payee ยาว | RF AC2 (6 เคส) + V/probe: Home, Transactions, ฟอร์ม, Add (+คิว 1 รูป), Settings, Review (ยุบ/ขยาย) | `scrollWidth` ≤ 390, layout viewport ไม่ขยาย | P2 | e2e + visual | RF | **Pass** — ทุก route = 390 (baseline `sprint-3`: Home 557, Add 554, Transactions 410) | 2026-12-16 |
+| TC-194 | OMX-061 AC2 (EN) | Text 200% ที่ 390px ไม่มี scroll แนวนอน ทุกหน้า — ภาษาอังกฤษ | เหมือน TC-193, ภาษา EN | probe ทุก route + ภาพ | เหมือน TC-193 | P2 | visual | — (RF รันแค่ TH) | **Fail → BUG-023 (Medium)** — Settings 485 · Add (มีคิว) 417 · Transactions 392 · bottom nav "Settings" 393 ทุกหน้า · Home/ฟอร์ม = 390 | 2026-12-16 |
+| TC-195 | OMX-061 AC3 | แถวรายการ wrap 2 บรรทัดแทน ellipsis กลางคำไทย | payee ไทยยาว | RF AC3 + V Transactions/Home 320/390/1280 | ชื่อ/บรรทัดรอง ≤ 2 บรรทัด ไม่ตัดกลางคำ, ยอดไม่ล้น | P2 | e2e + visual | RF | **Pass** — ชื่อยาว 2 บรรทัด (clamp + "…" หลังบรรทัด 2), ที่ 320px ยอดย้ายลงใต้ชื่อเมื่อไม่พอ · แถวสูงขึ้นเมื่อ wrap (ยอมรับได้, ไม่มีอะไรทับกัน) | 2026-12-16 |
+| TC-196 | OMX-061 AC4 | Toast ไม่บังปุ่มหลัก: Add, Review (บันทึก 1 ใน 2), ฟอร์ม ("บันทึกและเพิ่มอีก") | fake OCR / seed | RF AC4 (Add 390) + V 320/390 × ปกติ/200% วัด bounding box | toast อยู่เหนือ footer, ไม่ซ้อนปุ่ม | P1 | e2e + visual | RF | **Pass** — Review 320: toast 632–709 / ปุ่ม 740+ · ฟอร์ม 320: toast 632–684 / ปุ่ม 684+ (baseline ซ้อน: toast 687 > ปุ่ม 684) · 200%: toast อยู่เหนือ footer ทุกกรณี · หมายเหตุ: e2e AC4 มีแค่ Add 390 — ยังไม่ครอบ 3 ความกว้างตามข้อความ AC4 | 2026-12-16 |
+| TC-197 | OMX-061 (regression) | หน้าตาที่ขนาดตัวอักษรปกติไม่แย่ลง — Review / Transactions / Home | seed ยอด 7–8 หลัก | V 320/390/1280 × light/dark × TH/EN เทียบ `sprint-3` | ไม่ล้น, ไม่มีอะไรทับกัน, ตัวเลขไม่ถูกตัดกลาง | P2 | visual | — | **Fail → BUG-022 (Low)** — ไทล์รายรับ/รายจ่าย Home ตัดกลางตัวเลข (7 หลักที่ ≤ 360px, 8 หลักที่ ≤ 390px) · อื่น ๆ ✓: ไม่มี h-scroll ทุกภาพ, dark/light ไม่มีปัญหาสี, 1280 ไม่เปลี่ยน · ข้อสังเกต (มีอยู่ก่อนแล้ว): บรรทัดวันที่ใน Review card ที่ 320px ตัดเวลา "· 10:00" ออก | 2026-12-16 |
+| TC-198 | OMX-064 AC1 · BUG-020 | ทุก action ใน `ci.yml`/`deploy.yml`/`post-deploy.yml` เป็นรุ่น Node 24 + pin SHA, run ไม่มี annotation Node 20 | branch pushed | `gh run view 49699995586` + `gh api …/check-runs/<id>/annotations` ทุก job · อ่าน `action.yml` ที่ SHA (gitleaks) | ทุก job ✓, ไม่มี annotation Node 20 | P2 | CI | `actions:check` | **Pass** — 5 job ✓ (Lint/unit, Secret scan, Build ×2, E2E 112 passed / 26 skipped) · annotations มีแค่ Playwright summary · gitleaks v3 `runs.using: node24` · 26 `uses:` pin SHA | 2026-12-16 |
+| TC-199 | OMX-064 AC1 | `npm run actions:check` จับ tag ลอย / รุ่น Node 20 (negative test) | — | แก้ `ci.yml` ชั่วคราว 9 แบบแล้ว revert | exit 1 ทุกแบบที่ไม่ pin | P2 | manual | `scripts/check-actions-pinned.mjs` | **Pass (มีช่องโหว่ → BUG-024 Low)** — `@v4`/`@v7`/quoted/CRLF/SHA v4 + `# v4.4.0`/action ไม่รู้จัก → exit 1 ✓ · comment หลายคำ และ flow mapping → ถูกข้าม (exit 0) · SHA ↔ comment ไม่ตรวจ (by design) | 2026-12-16 |
+| TC-200 | OMX-064 AC1 | Breaking changes ของรุ่นใหม่ + permissions + gitleaks license | — | อ่าน release notes upload-artifact v5–v7, download-artifact v5–v8, README gitleaks ที่ `e0c47f4` · diff `permissions:` | ไม่มีผลกับ workflow ที่ใช้, permissions ไม่กว้างขึ้น, ไม่ต้องใช้ secret ใหม่ | P2 | manual | — | **Pass** — upload v7: `archive` default true (zip เหมือนเดิม) · download v8: `digest-mismatch: error` + ไม่ unzip ไฟล์ที่ไม่ใช่ zip — เราใช้ by name + zip → OK (E2E job โหลด `dist` ได้) · permissions ไม่เปลี่ยน (ci/post-deploy `contents: read`, deploy `pages`/`id-token: write` เดิม) · gitleaks v3 = v2 + Node 24 ("no changes to inputs, outputs, or behavior"), `GITLEAKS_LICENSE` จำเป็นเฉพาะ org — repo user ไม่ต้อง (log: "individual user. No license key is required") | 2026-12-16 |
+| TC-201 | OMX-064 AC1 | `deploy.yml` + `post-deploy.yml` บน Node 24 หลัง merge (configure-pages v6, upload-pages-artifact v5, deploy-pages v5) | merge เข้า `main` | ดู Deploy + Post-deploy run และ annotations | ✓ ทุก job, ไม่มี Node 20, live site 200 | P1 | CI | — | **Not run** — รอ merge (job เหล่านี้รันเฉพาะ `main`) | — |
+
+---
+
+## Execution totals (2026-12-16 — Sprint 3 Day 1: `feat/s3-dev-061-064` @ `76a1766`)
+
+> นับจากแถวในตาราง (convention เดิม)
+
+| Result | Count | Δ จาก 15 ธ.ค. |
+|---|---|---|
+| Pass | **152** | +8 — TC-191 (Fail → Pass) · ใหม่ TC-192, 193, 195, 196, 198, 199, 200 |
+| Fail | **3** — TC-045 (BUG-007 Low) · TC-194 (BUG-023 Medium) · TC-197 (BUG-022 Low) | +1 |
+| Blocked | **7** — เหมือนเดิม | 0 |
+| Not run | **2** — TC-142 · TC-201 (รอ merge) | +1 |
+| **Total** | **164** | +10 (TC-192–201) |
+
+> Automated (2026-12-16): local `npm run ci` ✓ Vitest **463 passed + 1 skipped** (19 files), `actions:check` 26 refs, initial JS 173.4 KB gz ≤ 300 · CI run `49699995586` ✓ ทุก job, E2E 112 passed / 26 skipped · local e2e (system Chrome) ทุก project 114 passed / 26 skipped (รอบแรก 113 + 1 flaky = BUG-025) · benchmark accuracy ไม่เปลี่ยน (ไม่ commit `benchmark-results.json`)
+
+<details><summary>Execution totals 2026-12-15 (Sprint 2 final QA: PR #3 @ `2999f61` + OMX-048 บน live)</summary>
+
+### Execution totals (2026-12-15 — Sprint 2 final QA: PR #3 @ `2999f61` + OMX-048 บน live)
 
 > นับจากแถวในตาราง (สคริปต์นับคอลัมน์ Result ทุกแถว `| TC-…`; "Partial" ที่ยังมีส่วน Blocked นับเป็น Blocked ตาม convention เดิม)
 
@@ -255,6 +291,8 @@
 | **Total** | **154** | +6 (TC-186–191) |
 
 > Automated (2026-12-15): `realSlips.test.ts` 3/3 (รวมเคส raw-only "redaction is neutral") · local `npm run ci` ✓ Vitest **464/464** (19 files), coverage lines 98.72%, initial JS 173.1 KB gz ≤ 300 · CI PR #3 run `49582728678` (pull_request) + `49582719338` (push) @ `2999f61` ✓ ทุก job, E2E 92 passed / 6 skipped · local e2e (system Chrome) mobile + desktop + real-ocr 94 passed / 6 skipped, `live` 1 failed (BUG-021) · benchmark 31 ภาพ type 100 / amount 96.8 / category 100 / date 100 / time 100 · payee 20/31 (64.5%), CER 0.283 = เท่าเดิม
+
+</details>
 
 <details><summary>Execution totals 2026-12-14 (PR #3 re-test + หมวดที่ผู้ใช้ยืนยัน)</summary>
 

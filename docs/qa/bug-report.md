@@ -1,6 +1,6 @@
 # Bug Report — Omnitrix Money MVP_0001 (Sprint 1)
 
-> Owner: QA · อัปเดตล่าสุด **2026-12-15 (Sprint 2 final QA** — PR #3 @ `2999f61` + OMX-048 live run `49238028553`: BUG-014/015/017/018 partially fixed, BUG-017 Medium → Low, เพิ่ม BUG-020/021) · *ก่อนหน้า: 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
+> Owner: QA · อัปเดตล่าสุด **2026-12-16 (Sprint 3 Day 1 — QA ตรวจ `feat/s3-dev-061-064` @ `76a1766`** (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586`: BUG-019/020/021 Fixed in branch, verified locally + CI — รอ deploy · เพิ่ม BUG-022/023/024/025) · *ก่อนหน้า: 2026-12-15 (Sprint 2 final QA — PR #3 @ `2999f61` + OMX-048 live run `49238028553`: BUG-014/015/017/018 partially fixed, BUG-017 Medium → Low, เพิ่ม BUG-020/021)* · *ก่อนหน้า: 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
 > *(ก่อนหน้า: 2026-11-23 Sprint 2 Day 0 — BUG-009/010 จาก FB-011, impediment B3, O6 · Build เดิม local `main` + `vite preview` (Chromium 1243) · CI run `43827185503`)*
 > Severity ตาม grooming §2.3 — **Critical** data loss/leak/XSS · **High** flow หลักใช้ไม่ได้/ยอดรวมผิด · **Medium** extraction ผิดบางรูปแบบ, UI ผิดบางขนาดจอ, AC ไม่ครบแต่มี workaround · **Low** cosmetic
 > Regression: ทุก bug มี automated test — ตัวที่ยัง Open รันเป็น `test.fail()` / `it.fails` (CI เขียว, จะแดงเมื่อแก้แล้ว → ลบ marker)
@@ -27,21 +27,27 @@
 | BUG-016 | Low | OMX-012a / 025 | Review card ที่ 320px: ปุ่ม X (ปิด/ยุบการ์ด) มุมขวาบนทับคำว่า "รายจ่าย" ข้างยอดเงิน | **Closed** — Dev `b562566`, QA re-test 2026-12-14: ปุ่ม 44px ไม่ทับยอด/ข้อความแล้ว (TC-185, `qa.spec.ts` BUG-016) · ผลข้างเคียง: คำบอกประเภทถูกตัดจนหาย → **BUG-019** | Dev |
 | BUG-017 | ~~Medium~~ **Low** | OMX-010 / 050a | ชื่อห้าง "Siam Paragon" → `shopping` แบบ **High** (ไม่ highlight) แต่ผู้ใช้ยืนยันว่า r11 (KSHER_SIAM PARAGON ONLINE, 30 บาท) = `other` | **Partially fixed in PR #3, verified locally + CI (2026-12-15)** — ชื่อห้างเป็น tier `broad` → r11 `shopping` **Medium + highlight** (ไม่ผิดแบบเงียบแล้ว, TC-190) · หมวดยังไม่ตรงที่ผู้ใช้ยืนยัน (`other`) → **Medium → Low**, Open → OMX-035 (จำหมวดจากการแก้ของผู้ใช้, S3) | Dev |
 | BUG-018 | Low | OMX-010 | หมวดที่ผู้ใช้ยืนยันแต่ไม่มี rule: r04 ล้างแอร์ → `housing`, r06 TrueMoney Shop (นัวสะเด็ด) → `food`, r09 มณี SHOP (โจนมุมตึก) → `food` — parser ให้ `other` (Low confidence → highlight ให้แก้) | **Partially fixed in PR #3, verified locally + CI (2026-12-15)** — ✓ r04 → `housing` จาก memo "ล้างแอร์" + คำบริการทั่วไป (ไม่ใช่ชื่อร้าน) · ✗ r06, r09 → `other` Low (highlight) — ชื่อร้านไม่มีคำบอกประเภท → **Open → OMX-035 (S3)** | Dev |
-| BUG-019 | Low | OMX-012a / 025 | Review card: คำบอกประเภท "รายจ่าย/Expense" ถูก ellipsis จนกว้าง 0px ที่ 320px (และ 360/375px เมื่อยอด 7 หลัก) หลังแก้ BUG-016 | **Open → Designer/Dev** | Dev |
-| BUG-020 | Low | OMX-028 / 048 / 031 | Tech debt: GitHub Actions ที่ใช้ target Node.js 20 (deprecated — runner บังคับรันบน Node 24): `actions/checkout`, `setup-node`, `upload-artifact` (pin SHA v4.x ใน `post-deploy.yml`; `@v4` ใน `ci.yml`/`deploy.yml`) + `gitleaks/gitleaks-action@v2` | **Open → Dev (S3)** — ทุก run ยังเขียว (annotation warning เท่านั้น) | Dev |
-| BUG-021 | Low | OMX-048 (test infra) | `npx playwright test` / `npm run e2e` ในเครื่องล้ม: project `live` (`live-har.spec.ts`) รันกับ `vite preview` แล้ว visit 2 โหลด Tesseract worker/core ซ้ำ | **Open → Dev (S3)** — CI/post-deploy ไม่กระทบ (เลือก `--project`), บน Pages ผ่าน | Dev |
+| BUG-019 | Low | OMX-012a / 025 | Review card: คำบอกประเภท "รายจ่าย/Expense" ถูก ellipsis จนกว้าง 0px ที่ 320px (และ 360/375px เมื่อยอด 7 หลัก) หลังแก้ BUG-016 | **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (OMX-061 `0b59c68`) — คำบอกประเภทขึ้นบรรทัดใต้ยอด 320/360/375 TH/EN ✓ (TC-192) | Dev |
+| BUG-020 | Low | OMX-028 / 048 / 031 | Tech debt: GitHub Actions ที่ใช้ target Node.js 20 (deprecated — runner บังคับรันบน Node 24): `actions/checkout`, `setup-node`, `upload-artifact` (pin SHA v4.x ใน `post-deploy.yml`; `@v4` ใน `ci.yml`/`deploy.yml`) + `gitleaks/gitleaks-action@v2` | **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (OMX-064 `4341ee2`) — 8 actions รุ่น Node 24 pin SHA, CI run `49699995586` ไม่มี annotation Node 20 (TC-198) · `deploy.yml`/`post-deploy.yml` รันจริงหลัง merge | Dev |
+| BUG-021 | Low | OMX-048 (test infra) | `npx playwright test` / `npm run e2e` ในเครื่องล้ม: project `live` (`live-har.spec.ts`) รันกับ `vite preview` แล้ว visit 2 โหลด Tesseract worker/core ซ้ำ | **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (OMX-064 `4341ee2`) — ไม่มี `E2E_BASE_URL` → ไม่มี project `live` (TC-191 Pass) | Dev |
+| BUG-022 | Low | OMX-061 / OMX-018 | Home: ยอดในไทล์รายรับ/รายจ่าย 7 หลักขึ้นไปตัดบรรทัด**กลางตัวเลข** ("+4,620,000.⏎00", "−11,235,999.8⏎8") ที่ขนาดตัวอักษรปกติ — ผลข้างเคียงของ OMX-061 (`white-space: normal` + `overflow-wrap: anywhere`) | **Open → Dev** (แนะนำแก้พร้อม BUG-023 — ใช้ `<wbr>` หลัง comma แบบ Review card) | Dev |
+| BUG-023 | Medium | OMX-061 AC2 / OMX-027 | Text 200% ที่ 390px **ภาษา EN** ยังมี scroll แนวนอน: Settings 485px, Add (มีคิว 1 รูป) 417px, Transactions 392px, bottom nav "Settings" ล้น 3px ทุกหน้า — TH ผ่านทุกหน้า | **Open → Dev** — OMX-061 AC2 ยังไม่ผ่านสำหรับ EN | Dev |
+| BUG-024 | Low | OMX-064 AC1 (CI guard) | `npm run actions:check` ข้ามบรรทัด `uses:` ที่ comment มีหลายคำ (`@v4 # pin later`) หรือเป็น flow mapping (`- { uses: …@v4 }`) โดยไม่เตือน → tag ลอยผ่าน check ได้ · ไม่ตรวจว่า SHA ตรงกับ `# vX.Y.Z` | **Open → Dev (backlog)** | Dev |
+| BUG-025 | Low | OMX-013/016 (test infra) | e2e `app.spec.ts:96` (mobile) flaky: หลังแก้ยอดเป็น 80 ได้ "−801,000.00" (`fill` ต่อท้ายค่าเดิม) — ล้ม 1/2 รอบของ full run ในเครื่อง, ผ่าน 16/16 เมื่อรันเดี่ยว, CI ผ่าน | **Open → Dev/QA** | Dev |
 
-**Totals (2026-12-15 — Sprint 2 final QA, PR #3 @ `2999f61`):** 21 bugs · ตาม severity (ปัจจุบัน): **Critical 0 · High 4 · Medium 6 · Low 11**
+**Totals (2026-12-16 — Sprint 3 Day 1, `feat/s3-dev-061-064` @ `76a1766`):** 25 bugs · ตาม severity (ปัจจุบัน): **Critical 0 · High 4 · Medium 7 · Low 14**
 
-| Severity | ทั้งหมด | Closed | Fixed in PR #3 (verified locally + CI) — รอ re-verify บน live | **ยังเปิด** (รวม Partially fixed) |
+| Severity | ทั้งหมด | Closed | Fixed in branch (verified locally + CI) — รอ merge/deploy | **ยังเปิด** (รวม Partially fixed) |
 |---|---|---|---|---|
 | Critical | 0 | 0 | 0 | **0** |
-| High | 4 | 1 (002) | 3 (009, 010, 011) | **0** |
-| Medium | 6 | 5 (001, 003, 004, 005, 006) | 1 (013) | **0** |
-| Low | 11 | 2 (008, 016) | 0 | **9** — 007, 012, 014*, 015*, 017*, 018*, 019, 020 *(ใหม่)*, 021 *(ใหม่)* |
-| **รวม** | **21** | **8** | **4** | **9** (* = partially fixed ใน PR #3) |
+| High | 4 | 1 (002) | 3 (009, 010, 011 — PR #3) | **0** |
+| Medium | 7 | 5 (001, 003, 004, 005, 006) | 1 (013 — PR #3) | **1** — 023 *(ใหม่)* |
+| Low | 14 | 2 (008, 016) | 3 (019, 020, 021 — `feat/s3-dev-061-064`) | **9** — 007, 012, 014*, 015*, 017*, 018*, 022 *(ใหม่)*, 024 *(ใหม่)*, 025 *(ใหม่)* |
+| **รวม** | **25** | **8** | **7** | **10** (* = partially fixed ใน PR #3) |
 
-> แผนแก้ของ bug ที่ยังเปิด (สำหรับ Sprint Report §5.1 — PO ยืนยัน sprint/effort): BUG-007 → OMX-040 (S3, 2) · BUG-012 → OMX-055 (S3) · BUG-014 (r08) → OMX-039 AC5 (S3) · BUG-015 → OMX-056 (S3) · BUG-017 + 018 → OMX-035 จำหมวดจากการแก้ของผู้ใช้ (S3) · BUG-019 → Designer/Dev wrap คำบอกประเภท (S3, ~1) · BUG-020 → Dev อัปเดต actions เป็นรุ่น Node 24 + pin SHA (S3, ~1) · BUG-021 → Dev ให้ project `live` รันเฉพาะเมื่อมี `E2E_BASE_URL` (S3, ~0.5) · **High/Critical ที่ยังเปิด = 0** → DoD #6 ผ่านเมื่อ PR #3 merge + deploy และ re-verify BUG-009/010/011/013 บน live
+> *Totals 2026-12-15 (Sprint 2 final QA, PR #3 @ `2999f61`):* 21 bugs · Critical 0 · High 4 · Medium 6 · Low 11 · Closed 8 · Fixed in PR #3 รอ live 4 · ยังเปิด 9 (Low ทั้งหมด: 007, 012, 014*, 015*, 017*, 018*, 019, 020, 021)
+
+> แผนแก้ของ bug ที่ยังเปิด (สำหรับ Sprint Report §5.1 — PO ยืนยัน sprint/effort): BUG-007 → OMX-040 (S3, 2) · BUG-012 → OMX-055 (S3) · BUG-014 (r08) → OMX-039 AC5 (S3) · BUG-015 → OMX-056 (S3) · BUG-017 + 018 → OMX-035 จำหมวดจากการแก้ของผู้ใช้ (S3) · ~~BUG-019/020/021~~ → แก้แล้วใน OMX-061/064 (รอ merge + deploy) · **BUG-023 (Medium) → Dev แก้ใน OMX-061 ก่อน accept** (AC2 EN) · BUG-022 → Dev พร้อม BUG-023 (~0.5) · BUG-024 → backlog (~0.5) · BUG-025 → Dev/QA รอบถัดไป · **High/Critical ที่ยังเปิด = 0** → DoD #6 ผ่านเมื่อ PR #3 merge + deploy และ re-verify BUG-009/010/011/013 บน live
 
 > *Totals 2026-12-14 (PR #3 re-test):* 19 bugs · Critical 0 · High 4 (BUG-002 Fixed S1 · 009/010/011 Fixed in PR #3, verified locally — re-verify on live) · Medium 7 · Low 8 · **Closed 8** (+BUG-016) · Fixed in PR #3 รอ live 4 (009, 010, 011, 013) · Partially fixed 1 (014) · **Open 6: BUG-017 (Medium) · BUG-007, 012, 015, 018, 019 (Low)** · ⚠️ BUG-017/018 ทำให้ category สลิปจริง (หมวดที่ผู้ใช้ยืนยัน, มีในแอป) = 7/14 < 60% (050a AC10c) · หมวดใหม่ donation/travel = feature (OMX-058) ไม่ใช่ bug
 
@@ -226,22 +232,60 @@
 - **Note:** ชื่อร้านไม่มีคำบอกประเภท — การเพิ่ม keyword ชื่อร้านเฉพาะ = overfit · ทางที่ยั่งยืนกว่า: จำหมวดที่ผู้ใช้แก้ต่อ payee (merchant memory) หรือคำทั่วไป เช่น "แอร์/ล้างแอร์/ซ่อม" → housing · PO ตัดสิน scope (S3)
 
 ## BUG-019 — Review card: type word truncated to nothing at 320px
-- **Severity:** Low (ประเภทยังสื่อด้วยเครื่องหมาย "−" สีแดง + ไอคอนลูกศร และ toggle ประเภทในการ์ดที่ขยาย; ข้อความยังอยู่ใน DOM ให้ screen reader) · **Story:** OMX-012a / OMX-025 (WCAG 1.4.10 Reflow — ข้อมูลที่มองเห็นหายที่ 320px) · **Found by:** QA re-test BUG-016 (2026-12-14) · **Status:** Open → Designer/Dev
+- **Severity:** Low (ประเภทยังสื่อด้วยเครื่องหมาย "−" สีแดง + ไอคอนลูกศร และ toggle ประเภทในการ์ดที่ขยาย; ข้อความยังอยู่ใน DOM ให้ screen reader) · **Story:** OMX-012a / OMX-025 (WCAG 1.4.10 Reflow — ข้อมูลที่มองเห็นหายที่ 320px) · **Found by:** QA re-test BUG-016 (2026-12-14) · **Status:** ~~Open~~ → **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (OMX-061 `0b59c68`; QA 2026-12-16: `.typeWord` ขึ้นบรรทัดใต้ยอด กว้างเต็มคำที่ 320/360/375 TH/EN ทั้งรายจ่าย/รายรับ, ยอด 1,234,567.89 ตัดหลัง comma ที่ 320px, BUG-016 ไม่กลับมา — `reflow.spec.ts` 12 เคส + ภาพ 320/390/1280 light/dark)
 - **Measured:** `.typeWord` กว้าง **0px** (scrollWidth 46) ที่ 320px TH ทั้งยอด 100.00 และ 1,234,567.89 · EN 320px ยอด 100.00 เหลือ 9px · ที่ 360/375px ยอด 7 หลัก = 0px
 - **Suggestion:** ให้คำบอกประเภทขึ้นบรรทัดใหม่ใต้ยอด (wrap) แทน ellipsis หรือย่อเป็น badge สั้น
 
 ## BUG-020 — GitHub Actions on deprecated Node.js 20
-- **Severity:** Low (tech debt — ยังไม่กระทบผล; runner บังคับรันบน Node 24 และขึ้น annotation) · **Story:** OMX-028 / OMX-048 / OMX-031 · **Found by:** QA review post-deploy run `49238028553` + deploy run `49237386459` + CI `49582728678` (2026-12-15) · **Status:** Open → Dev (S3)
+- **Severity:** Low (tech debt — ยังไม่กระทบผล; runner บังคับรันบน Node 24 และขึ้น annotation) · **Story:** OMX-028 / OMX-048 / OMX-031 · **Found by:** QA review post-deploy run `49238028553` + deploy run `49237386459` + CI `49582728678` (2026-12-15) · **Status:** ~~Open~~ → **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (OMX-064 `4341ee2`; CI run `49699995586` ทุก job ✓, annotations ของ 5 job มีแค่ Playwright summary — **ไม่มี Node 20** · `deploy.yml` (configure-pages v6 / upload-pages-artifact v5 / deploy-pages v5) และ `post-deploy.yml` รันเฉพาะ `main` → ต้องดู annotation อีกครั้งหลัง merge)
 - **Evidence:** annotation "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24" — `actions/checkout@11d5960…`, `actions/setup-node@49933ea…`, `actions/upload-artifact@ea165f8…` (`post-deploy.yml`) · `actions/checkout@v4`, `actions/setup-node@v4`, `actions/upload-artifact@v4`, `gitleaks/gitleaks-action@v2` (`ci.yml`, `deploy.yml`)
 - **Risk:** เมื่อ GitHub เลิกรองรับ Node 20 บน runner ทั้งหมด action รุ่นนี้อาจหยุดทำงาน → CI/deploy แดง
 - **Suggestion:** อัปเดตเป็นรุ่นที่ target Node 24 แล้ว pin SHA ทุกไฟล์ (รวม `deploy.yml` ที่ยังใช้ tag) · ตรวจ SHA กับ tag ด้วย `git ls-remote` แบบเดียวกับ §11.6
 
 ## BUG-021 — Local `npm run e2e` fails: `live` project runs against `vite preview`
-- **Severity:** Low (test infra — ไม่กระทบผู้ใช้หรือ CI) · **Story:** OMX-048 · **Found by:** QA local e2e 2026-12-15 (TC-191) · **Status:** Open → Dev (S3)
+- **Severity:** Low (test infra — ไม่กระทบผู้ใช้หรือ CI) · **Story:** OMX-048 · **Found by:** QA local e2e 2026-12-15 (TC-191) · **Status:** ~~Open~~ → **Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy** (OMX-064 `4341ee2`; `npx playwright test --list` ไม่มี `[live]` เมื่อไม่ตั้ง `E2E_BASE_URL`, มีเมื่อตั้ง · full local run 114 passed / 26 skipped — TC-191 Pass)
 - **Steps:** `npm run build` → `PW_CHROMIUM_PATH=/usr/bin/google-chrome npx playwright test` (ทุก project, ไม่ตั้ง `E2E_BASE_URL`)
 - **Actual:** `[live] live-har.spec.ts:164` `expect(downloadedAgain).toEqual([])` ล้ม 2 รอบติด — visit 2 ได้ `GET …/tesseract/worker.min.js` และ `…/tesseract-core-relaxedsimd-lstm.wasm.js` status 200, `fromCache: false` (`vite preview` ไม่ส่ง header cache แบบ GitHub Pages)
 - **Expected:** project `live` ใช้กับ site ที่ deploy แล้ว — ข้ามเมื่อไม่มี `E2E_BASE_URL` หรือผ่านในเครื่อง (comment ใน `playwright.config.ts` บอกว่า "also runs locally")
 - **Note:** CI (`ci.yml`) และ `post-deploy.yml` เลือก `--project` เอง จึงไม่เจอ · บน Pages ผ่าน (TC-188) · **Suggestion:** `testIgnore` project `live` เมื่อไม่มี `E2E_BASE_URL` หรือ skip เฉพาะ assertion visit 2 บน localhost
+
+## BUG-022 — Home tiles: 7-digit amounts break in the middle of the number
+- **Severity:** Low (cosmetic; ตัวเลขยังครบ แต่อ่านผิดได้ เช่น "−11,235,999.8" + "8" บรรทัดใหม่) · **Story:** OMX-061 (ผลข้างเคียง) / OMX-018 · **Found by:** QA visual check OMX-061 (2026-12-16, TC-197) · **Status:** Open → Dev
+- **Steps:** seed รายรับ 4,620,000.00 + รายจ่ายรวม 11,235,999.88 (ข้อมูลสังเคราะห์) → Home ที่ขนาดตัวอักษรปกติ
+- **Actual (วัดความสูงไทล์ `.tileValue`):** 7 หลัก (1,123,599.88) ตัด 2 บรรทัดที่ 320/360px · 8 หลักตัดที่ 320–390px · ตำแหน่งตัดเป็นตัวอักษรใดก็ได้ ("+4,620,000.⏎00", "−11,235,999⏎.88", "−11,235,999.8⏎8") · 6 หลักไม่ตัด · ≥ 412px ไม่ตัด
+- **Before (`sprint-3`):** 1 บรรทัดเสมอ — ที่ 320px ตัวเลขล้นขอบไทล์ (ไม่ล้นจอ), ที่ 390px อยู่ในไทล์พอดี → ที่ 390px + 8 หลัก **แย่ลง**
+- **Cause:** `dashboard.module.css` `.tiles .tileValue { white-space: normal }` + `overflow-wrap: anywhere` เดิม
+- **Suggestion:** ให้ตัดได้เฉพาะหลัง comma (`<wbr>` แบบ `breakAfterCommas` ใน ReviewCard) หรือ `overflow-wrap: normal` + `font-size: clamp(…)` ในไทล์
+
+## BUG-023 — Text 200% at 390px in English still scrolls horizontally
+- **Severity:** Medium (UI ผิดบางขนาด/ภาษา, AC ไม่ครบ — OMX-061 AC2 "ทุกหน้า") · **Story:** OMX-061 AC2 / OMX-027 · **Found by:** QA visual + probe (2026-12-16, TC-194) · **Status:** Open → Dev
+- **Steps:** Pixel 7 emulation 390×844, root `font-size: 200%` (วิธีเดียวกับ `reflow.spec.ts`), ภาษา EN, ข้อมูลสังเคราะห์ → เปิดทุก route
+- **Actual (`scrollWidth` / layout viewport):** `#/settings` **485px** (การ์ด Language — `langRow` + ปุ่ม TH/EN ไม่ wrap) · `#/add` หลังเลือก 1 รูป **417px** (TH 390 ✓) · `#/transactions` **392px** (ปุ่มภาษาในหัวหน้า + bottom nav) · bottom nav item "Settings" right = 393px ทุกหน้า, ป้าย "Home/Transactions/Add/Settings" ชิดกันจนติด · หัวข้อ "Transactions" ถูกตัด
+- **Expected:** ≤ 390px ทุกหน้าเหมือน TH (TH ผ่านครบ 5 route + Review)
+- **Note:** `reflow.spec.ts` AC2 รันเฉพาะ TH → ควรเพิ่ม EN · ก่อนแก้ (`sprint-3`) EN แย่กว่านี้มาก (Home 586, Add 601) — 061 ปรับดีขึ้นแล้วแต่ยังไม่ครบ
+
+## BUG-024 — `actions:check` silently skips some `uses:` forms
+- **Severity:** Low (CI guard — ต้องมีคน review พลาดด้วยจึงหลุด) · **Story:** OMX-064 AC1 · **Found by:** QA code review + negative test (2026-12-16, TC-199) · **Status:** Open → Dev (backlog)
+- **Tested (แก้ `ci.yml` ชั่วคราวแล้ว revert):** `@v4`, `@v7` → fail ✓ · SHA v4.4.0 + `# v4.4.0` → fail "targets Node 20" ✓ · `"…@v4"` (quoted) → fail ✓ · CRLF → fail ✓ · action ไม่รู้จัก → fail ✓ · **`uses: actions/checkout@v4 # pin later` → ผ่าน (นับ 25 แทน 26)** · **`- { uses: actions/checkout@v4 }` → ผ่าน** · SHA เก่า (v4) + comment โกหก `# v7.0.1` → ผ่าน (ตั้งใจ — script ระบุว่าตรวจแค่ format)
+- **Cause:** regex `USES` บังคับให้ comment เป็นคำเดียวถึงท้ายบรรทัด และไม่รองรับ flow mapping — บรรทัดที่ไม่ match ถูกข้ามแทนที่จะ error
+- **Suggestion:** match `uses:` ทุกบรรทัดก่อน (เช่น `/\buses:\s*["']?([^\s"'#}]+)/`) แล้วค่อยแยก comment · บรรทัดที่มี `uses:` แต่ parse ไม่ได้ให้ error · (option) ใน CI ตรวจ SHA ↔ tag ด้วย `git ls-remote`
+
+## BUG-025 — Flaky e2e: edit amount becomes "801,000.00" (OMX-013/016)
+- **Severity:** Low (test infra) · **Story:** OMX-013 / OMX-016 · **Found by:** QA full local e2e (2026-12-16) · **Status:** Open → Dev/QA
+- **Actual:** `[mobile] app.spec.ts:96` — หลัง `fill('80')` ในฟอร์มแก้ไขรายการ 1,000.00 แถวแสดง "−801,000.00" (คาด "−80.00") · เกิด 1 ใน 2 full run (`npx playwright test` ทุก project, workers ขนานกัน) · รันเดี่ยว `--repeat-each=8` ผ่าน 16/16 · CI run `49699995586` ผ่าน (มี `retries: 1` ใน CI)
+- **Suspect:** ค่าเริ่มต้นของฟอร์มแก้ไขถูกเติมหลัง `fill` (race ตอน hydrate draft) → ค่าเดิมถูกต่อท้าย · ไม่เกี่ยวกับ diff ของ 061 โดยตรง (ฟอร์มเปลี่ยนแค่ห่อ `ActionFooter`) แต่ควรยืนยัน
+- **Suggestion:** ใน test รอ `toHaveValue('1,000.00'|'1000')` ก่อน `fill` · ถ้าเป็น race จริงในแอป (ผู้ใช้พิมพ์เร็วก่อนฟอร์มพร้อม) → เปิดเป็น product bug
+
+## QA verification — Sprint 3 Day 1 (2026-12-16)
+
+> Build: `feat/s3-dev-061-064` @ `76a1766` (worktree `qa/s3-061-064`) · CI run `49699995586` (push) ✓ ทุก job · local `npm run ci` ✓ (Vitest 463 + 1 skipped) · local e2e (system Chrome) ทุก project: run 1 113 passed / 1 failed (BUG-025) / 26 skipped, run 2 **114 passed / 26 skipped** · รายละเอียด [`test-summary-report.md` §14](test-summary-report.md#14-sprint-3-day-1--061064)
+
+| Bug | Evidence | Result |
+|---|---|---|
+| BUG-019 | `reflow.spec.ts` AC1 12 เคส ✓ + ภาพ 320/390/1280 × light/dark × TH/EN | **Fixed in branch, verified locally + CI — รอ deploy** |
+| BUG-020 | CI `49699995586` annotations ไม่มี Node 20 · 26 `uses:` pin SHA (`actions:check`) · gitleaks v3 `node24`, log "individual user. No license key is required" | **Fixed in branch, verified locally + CI — รอ deploy** (deploy/post-deploy ตรวจหลัง merge) |
+| BUG-021 | `--list` ไม่มี `[live]` เมื่อไม่มี `E2E_BASE_URL` · full local run ไม่ล้มที่ live | **Fixed in branch, verified locally + CI — รอ deploy** |
+| ใหม่ | BUG-022 (Low), BUG-023 (Medium), BUG-024 (Low), BUG-025 (Low) | Open |
 
 ## QA verification — Sprint 2 final (2026-12-15)
 

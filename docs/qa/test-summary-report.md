@@ -11,6 +11,7 @@
 
 > **อัปเดต 2026-12-14 (PR #3 re-test + หมวดที่ผู้ใช้ยืนยัน):** → [§12](#12-pr-3-re-test-และหมวดที่ผู้ใช้ยืนยัน-2026-12-14) (**Pass 136 / Fail 3 / Blocked 8 / Not run 1**, 148 TC) · CI ✅ · 049 ✅ 050b ✅ · **050a ❌ category สลิปจริง 7/14 < 9/14** (BUG-017/018) · BUG-016 Closed → BUG-019 (Low) · หลักฐาน live ก่อน PR #3: ยอดถูก 1/5 (BUG-011)
 
+> **อัปเดต 2026-12-16 (Sprint 3 Day 1 — OMX-061/064 บน `feat/s3-dev-061-064` @ `76a1766`):** → [§14](#14-sprint-3-day-1--061064) (**Pass 152 / Fail 3 / Blocked 7 / Not run 2**, 164 TC) · CI ✅ ไม่มี annotation Node 20 · **OMX-064 ✅ Pass** (deploy/post-deploy ตรวจหลัง merge) · **OMX-061 ❌ ส่งกลับ Dev** — AC2 ภาษา EN ยังล้น (BUG-023 Medium) + ไทล์ Home ตัดกลางตัวเลข (BUG-022 Low) · BUG-019/020/021 Fixed in branch
 ## 1. Recommendation
 
 ### ✅ GO for UAT — **conditional**
@@ -596,3 +597,55 @@ UAT readiness จะประเมินใหม่เมื่อ #1, #2, #4 
 - **PR #3: ✅ พร้อม merge จากมุม QA** (PO accept + ผู้ใช้อนุมัติ merge) — CI เขียว, สลิปจริงผ่านทุก gate, ไม่มี High/Critical เปิด, privacy ผ่าน
 - หลัง merge + deploy: post-deploy รอบสองต้องเขียว → re-verify BUG-009/010/011/013 บน live → ปิดเป็น Closed · ผู้ใช้ re-test FB-011 3 ใบ + FB-017 5 ใบ (049/050a AC8)
 - **OMX-048: ✅ QA pass** → PO ทำ AC4 (92 pts Sprint 1 → Done + tag `v0.1.0-uat`)
+
+## 14. Sprint 3 Day 1 — 061/064
+
+> Owner: QA · 2026-12-16 · `feat/s3-dev-061-064` @ `76a1766` (OMX-064 `4341ee2`, OMX-061 `0b59c68`) — **ยังไม่ merge** · QA worktree `qa/s3-061-064` · ข้อมูลทดสอบสังเคราะห์ทั้งหมด (fake OCR + seed) — ไม่ใช้สลิปจริง
+
+### 14.1 CI / regression
+
+| Check | ผล |
+|---|---|
+| CI run `49699995586` (push, `76a1766`) | ✅ ทุก job: Lint·typecheck·unit (รวม `actions:check`) · Secret scan · Build without/with-google · E2E **112 passed / 26 skipped** |
+| Annotations (`gh api …/check-runs/<id>/annotations` ทั้ง 5 job) | ✅ **ไม่มี "Node.js 20 is deprecated"** แล้ว — เหลือแค่ Playwright run summary (notice) · gitleaks log: "[jaijimjim] is an individual user. No license key is required." · 3 commits scanned, no leaks |
+| Local `npm run ci` | ✅ typecheck · lint · i18n · `actions:check` (26 refs) · Vitest **463 + 1 skipped** · build · initial JS 173.4 KB gz ≤ 300 |
+| Local e2e ทุก project (system Chrome) | ✅ รอบ 2: **114 passed / 26 skipped** (รวม `reflow.spec.ts` 20/20, ไม่มี project `live`) · รอบ 1: 113 + **1 flaky** `app.spec.ts:96` mobile ("−801,000.00") → รันเดี่ยว 16/16 ผ่าน → **BUG-025 (Low, test infra)** · benchmark accuracy ไม่เปลี่ยน, ไม่ commit `benchmark-results.json` |
+
+### 14.2 OMX-064 — code review
+
+- **Pin:** 8 actions × 26 `uses:` เป็น SHA เต็ม + `# vX.Y.Z` (orchestrator ยืนยัน tag → SHA ด้วย `ls-remote`) · gitleaks `e0c47f4` = v3.0.0 `runs.using: node24` (อ่านจาก repo ที่ SHA นั้น)
+- **`actions:check`:** ตรวจ format (SHA 40 hex + comment เวอร์ชัน) + major ขั้นต่ำที่เป็น Node 24 ต่อ action + action ที่ไม่รู้จัก → **ทำงานจริง** — แก้ `ci.yml` ชั่วคราวเป็น `@v4` → exit 1 แล้ว revert · ช่องโหว่: บรรทัดที่ comment มีหลายคำ / flow mapping ถูกข้ามเงียบ ๆ, ไม่ตรวจ SHA ↔ comment (ออกแบบไว้) → **BUG-024 (Low)**
+- **Permissions:** ไม่เปลี่ยน (`ci`/`post-deploy` = `contents: read`; `deploy` = `contents: read`, `pages: write`, `id-token: write`)
+- **Breaking changes:** upload-artifact v7 เพิ่ม `archive` (default true = zip เหมือนเดิม) · download-artifact v8 `digest-mismatch` default `error` + ไม่ unzip ไฟล์ที่ไม่ใช่ zip — workflow ใช้ by name + zip → ไม่กระทบ (E2E job โหลด `dist` สำเร็จ) · v5 เปลี่ยน path เฉพาะ download by ID (ไม่ได้ใช้) · gitleaks v3: "no changes to inputs, outputs, or behavior" · **`GITLEAKS_LICENSE` ไม่ต้องใช้** สำหรับ repo ของ personal account (README ที่ SHA + log ยืนยัน) — ต้องใช้ถ้าย้าย repo ไป organization
+- **BUG-021:** project `live` มีเฉพาะเมื่อมี `E2E_BASE_URL` (`--list`: 0 → 1) · `post-deploy.yml` ยังตั้ง env + `--project=live` ✓
+- **ยังตรวจไม่ได้:** `deploy.yml` (configure-pages v6, upload-pages-artifact v5, deploy-pages v5) และ `post-deploy.yml` รันเฉพาะ `main` → TC-201 หลัง merge
+
+### 14.3 OMX-061 — ตรวจด้วยตา
+
+วิธี: build branch + `vite preview :4175`, baseline `sprint-3` build แยก `:4176` · Playwright + `/usr/bin/google-chrome` (Pixel 7 emulation, DPR 1) · Review (2 สลิปสังเคราะห์ 1,234,567.89 / 9,876,543.21), Transactions, Home (seed ยอด 7–8 หลัก + payee ยาว), ฟอร์ม, Add, Settings · 320/390/1280 × light/dark × TH/EN + text 200% (390, 320) + toast · ~70 ภาพ (นอก repo) + วัด `scrollWidth` / bounding box
+
+| AC | ผล | หลักฐาน |
+|---|---|---|
+| AC1 คำบอกประเภท 320/360/375 | ✅ | ขึ้นบรรทัดใต้ยอดชัดเจนทั้ง TH/EN/light/dark · ที่ 320 ยอดตัด "−1,234,⏎567.89" หลัง comma (อ่านได้, ตามที่ Dev แจ้ง) · 1280 อยู่บรรทัดเดียวกับยอด |
+| AC2 200% @ 390 ทุกหน้า | ⚠️ **TH ✅ / EN ❌** | TH ทุก route 390 (เดิม Home 557, Add 554) · EN: Settings **485**, Add (มีคิว) **417**, Transactions **392**, bottom nav ล้น 3px + ป้ายติดกัน → **BUG-023 (Medium)** · RF ทดสอบแค่ TH |
+| AC3 แถวรายการ wrap | ✅ | ชื่อไทยยาว 2 บรรทัด ไม่ตัดกลางคำ · แถวสูงขึ้นเมื่อ wrap, ที่ 320 ยอด 7 หลักย้ายลงใต้ชื่อ — ไม่ทับกัน ไม่ล้น |
+| AC4 toast ไม่บังปุ่มหลัก | ✅ | Review (บันทึก 1/2) + ฟอร์ม ("บันทึกและเพิ่มอีก") 320/390 ปกติ/200% — toast อยู่เหนือ footer เสมอ (baseline ฟอร์มซ้อนปุ่ม 3px) · e2e AC4 มีเฉพาะ Add 390 |
+| ขนาดปกติไม่แย่ลง | ⚠️ | ไม่มี h-scroll ทุกภาพ, dark ไม่มีปัญหา, 1280 เหมือนเดิม · **แย่ลง 1 จุด:** ไทล์รายรับ/รายจ่าย Home ตัดกลางตัวเลข ("−11,235,999.8⏎8" ที่ 390, "+4,620,000.⏎00" ที่ 320; 7 หลักตัดที่ ≤ 360px, 8 หลักที่ ≤ 390px) → **BUG-022 (Low)** · หมวดที่ 320 ("ช้อป⏎ปิ้ง") ตัดเหมือน baseline |
+
+ข้อสังเกต (มีอยู่ก่อน, ไม่เปิด bug): Review card ที่ 320px บรรทัดวันที่ถูกตัด "13 พ.ย. 2569 ·" (เวลาไม่แสดง — ดูได้ในฟอร์มที่ขยาย)
+
+### 14.4 ผลต่อ ticket
+
+| Ticket | QA | หมายเหตุ |
+|---|---|---|
+| **OMX-064** | ✅ **Pass** (AC1, AC2) | BUG-020/021 Fixed in branch · TC-201 (deploy/post-deploy annotation) ตรวจหลัง merge · BUG-024 Low → backlog ไม่ block |
+| **OMX-061** | ❌ **Fail — ส่งกลับ Dev** | AC1/AC3/AC4 ✅ · **AC2 EN ไม่ผ่าน (BUG-023 Medium)** · BUG-022 regression Low แนะนำแก้รอบเดียวกัน (`<wbr>` หลัง comma) + เพิ่ม EN ใน RF AC2 · BUG-019 Fixed in branch |
+
+### 14.5 Bugs
+
+25 bugs · **Critical 0 · High 4 · Medium 7 · Low 14** · ใหม่: **BUG-022** (Low), **BUG-023** (Medium), **BUG-024** (Low), **BUG-025** (Low) · BUG-019/020/021 → Fixed in `feat/s3-dev-061-064`, verified locally + CI — รอ deploy · รายละเอียด [`bug-report.md`](bug-report.md#summary)
+
+### 14.6 Recommendation
+
+- **OMX-064:** พร้อม merge จากมุม QA · หลัง merge ดู Deploy + Post-deploy run ว่าไม่มี annotation Node 20 และ live 200 (TC-201)
+- **OMX-061:** ยังไม่พร้อม accept — แก้ BUG-023 (+ BUG-022) แล้ว QA re-test EN 200% ทุก route + ไทล์ Home · ถ้า PO ต้องการ merge 064 ก่อน ต้องแยก commit 061 ออก (อยู่ branch เดียวกัน)
