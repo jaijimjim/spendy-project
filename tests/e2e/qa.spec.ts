@@ -557,12 +557,11 @@ test.describe('QA — OMX-060a re-test (BUG-030/031/032)', () => {
     expect([...hidden]).toEqual([]);
   });
 
-  test('BUG-034 (open): 320px text 200% — the amount to verify is not smaller than body text', async ({
+  test('BUG-034 (fixed): 320px text 200% — the amount to verify is not smaller than body text', async ({
     page,
     isMobile,
   }) => {
     test.skip(!isMobile, 'narrow layout only');
-    test.fail(true, 'BUG-034: .verifyValue min(2xl, 20cqi) → 20.4px while body is 32px');
     await page.setViewportSize({ width: 320, height: 800 });
     await page.addInitScript(() =>
       document.addEventListener('DOMContentLoaded', () => {

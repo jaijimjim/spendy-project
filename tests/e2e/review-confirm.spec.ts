@@ -462,3 +462,39 @@ test.describe('BUG-033 — focused control never overlaps the Review footer (all
       expect(overlaps, 'focused controls overlapping the footer').toEqual([]);
     });
 });
+
+// BUG-034 (WCAG 1.4.4): at 200% text on a narrow screen the amount to verify shrank to 20.4px,
+// smaller than body text (32px). It must stay ≥ body text and inside its box (breaking only
+// after a thousands separator — BUG-032).
+test.describe('BUG-034 — amount to verify is never smaller than body text', () => {
+  for (const width of [320, 390] as const)
+    test(`${width}px text 200%: amount ≥ body text, no overflow`, async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'narrow layout only');
+      await page.setViewportSize({ width, height: 800 });
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.documentElement.style.fontSize = '200%';
+        });
+      });
+      await openFour(page);
+      const values = page.getByTestId('verify-amount-value');
+      await expect(values.first()).toBeVisible();
+      const rows = await values.evaluateAll((els) =>
+        els.map((e) => {
+          const box = e.parentElement!;
+          return {
+            amount: parseFloat(getComputedStyle(e).fontSize),
+            body: parseFloat(getComputedStyle(document.body).fontSize),
+            fits: e.scrollWidth <= e.clientWidth + 1 && box.scrollWidth <= box.clientWidth + 1,
+          };
+        }),
+      );
+      for (const r of rows) {
+        expect(r.amount).toBeGreaterThanOrEqual(r.body);
+        expect(r.fits).toBe(true);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+    });
+});
