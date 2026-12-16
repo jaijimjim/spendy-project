@@ -530,15 +530,11 @@ test.describe('QA — OMX-060a re-test (BUG-030/031/032)', () => {
     }
     expect(hidden).toEqual([]);
   });
-  test('BUG-033 (open): desktop — keyboard focus is never hidden behind the sticky Review footer (WCAG 2.4.11)', async ({
+  test('BUG-033 (fixed): desktop — keyboard focus is never hidden behind the sticky Review footer (WCAG 2.4.11)', async ({
     page,
     isMobile,
   }) => {
     test.skip(isMobile, 'desktop layout (sticky footer)');
-    test.fail(
-      true,
-      'BUG-033: sticky footer (data-omx-footer=inline) is not in scroll-padding / focus nudge',
-    );
     await page.setViewportSize({ width: 1280, height: 900 });
     await open(page);
     await page.locator('h1').first().focus();
@@ -561,12 +557,11 @@ test.describe('QA — OMX-060a re-test (BUG-030/031/032)', () => {
     expect([...hidden]).toEqual([]);
   });
 
-  test('BUG-034 (open): 320px text 200% — the amount to verify is not smaller than body text', async ({
+  test('BUG-034 (fixed): 320px text 200% — the amount to verify is not smaller than body text', async ({
     page,
     isMobile,
   }) => {
     test.skip(!isMobile, 'narrow layout only');
-    test.fail(true, 'BUG-034: .verifyValue min(2xl, 20cqi) → 20.4px while body is 32px');
     await page.setViewportSize({ width: 320, height: 800 });
     await page.addInitScript(() =>
       document.addEventListener('DOMContentLoaded', () => {

@@ -346,14 +346,24 @@
 .verifyAmount {
   container-type: inline-size;
 }
+/* BUG-034: …but never smaller than body text (WCAG 1.4.4 — the number to check is the most
+   important text in the box). On a narrow screen with large text the nested paddings (page +
+   card + box + amount row, 24px each at 200%) left the number 102px, so the paddings of the box
+   and the amount row stop growing past 12px when the screen is narrow (unchanged at 100% and on
+   wide screens) and the number, if it does not fit beside its label, takes its own full line;
+   a long number still breaks only after a thousands separator (BUG-032). */
 .verifyValue {
-  font-size: min(var(--omx-text-2xl), 20cqi);
+  font-size: max(var(--omx-text-md), min(var(--omx-text-2xl), 20cqi));
+}
+.verify,
+.verifyAmount {
+  padding-inline: min(var(--omx-space-3), max(12px, 3vw));
 }
 .verifyCurrency {
   white-space: nowrap;
   margin-left: var(--omx-space-1);
   color: var(--omx-color-text-muted);
-  font-size: var(--omx-text-md);
+  font-size: min(var(--omx-text-md), 1em);
   font-weight: var(--omx-font-weight-regular);
 }
 .verifyActions {

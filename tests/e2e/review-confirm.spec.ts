@@ -403,3 +403,98 @@ test.describe('BUG-030 — Review footer never hides keyboard focus', () => {
         await expect(page.getByTestId('save-confirmed')).toBeInViewport();
       });
 });
+
+// BUG-033 (WCAG 2.4.11 Focus Not Obscured): on desktop the Review footer is `sticky` and covered
+// whole controls (it was not in scroll-padding and the focus nudge ran only while `fixed`). On
+// every screen size, every control reached by Tab must not overlap the footer at all.
+test.describe('BUG-033 — focused control never overlaps the Review footer (all sizes)', () => {
+  const sizes = [
+    ['desktop', 1280, 900, '100%'],
+    ['desktop', 1280, 900, '200%'],
+    ['mobile', 390, 844, '100%'],
+    ['mobile', 390, 844, '200%'],
+    ['mobile', 320, 640, '100%'],
+    ['mobile', 320, 640, '200%'],
+  ] as const;
+  for (const [layout, width, height, scale] of sizes)
+    test(`${width}×${height} text ${scale}: Tab through every card control`, async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(isMobile !== (layout === 'mobile'), `${layout} layout`);
+      await page.setViewportSize({ width, height });
+      if (scale === '200%')
+        await page.addInitScript(() => {
+          document.addEventListener('DOMContentLoaded', () => {
+            document.documentElement.style.fontSize = '200%';
+          });
+        });
+      const cards = await openFour(page);
+      await expect(cards.first()).toBeVisible();
+      await page.locator('h1').first().focus();
+      const seen: string[] = [];
+      const overlaps: string[] = [];
+      for (let i = 0; i < 90; i++) {
+        await page.keyboard.press('Tab');
+        const r = await page.evaluate(() => {
+          const a = document.activeElement as HTMLElement | null;
+          if (!a || a === document.body) return { done: true };
+          const f = document.querySelector<HTMLElement>('[data-omx-footer]')!;
+          const name =
+            a.getAttribute('aria-label') || a.textContent?.trim().slice(0, 30) || a.tagName;
+          if (f.contains(a)) return { done: a.dataset.testid === 'save-confirmed', name };
+          const inCard = !!a.closest('[data-testid=review-card]');
+          const b = a.getBoundingClientRect();
+          const fr = f.getBoundingClientRect();
+          // only what is on screen counts: the footer's visible part
+          const top = Math.max(fr.top, 0);
+          const bottom = Math.min(fr.bottom, window.innerHeight);
+          const overlap =
+            b.bottom > top + 0.5 && b.top < bottom - 0.5 && b.right > fr.left && b.left < fr.right;
+          const offscreen = b.bottom <= 0 || b.top >= window.innerHeight;
+          return { name, inCard, bad: overlap || offscreen };
+        });
+        if (r.inCard) seen.push(r.name!);
+        if (r.bad) overlaps.push(r.name!);
+        if (r.done) break;
+      }
+      expect(seen.length, 'tabbed through the card controls').toBeGreaterThan(20);
+      expect(overlaps, 'focused controls overlapping the footer').toEqual([]);
+    });
+});
+
+// BUG-034 (WCAG 1.4.4): at 200% text on a narrow screen the amount to verify shrank to 20.4px,
+// smaller than body text (32px). It must stay ≥ body text and inside its box (breaking only
+// after a thousands separator — BUG-032).
+test.describe('BUG-034 — amount to verify is never smaller than body text', () => {
+  for (const width of [320, 390] as const)
+    test(`${width}px text 200%: amount ≥ body text, no overflow`, async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'narrow layout only');
+      await page.setViewportSize({ width, height: 800 });
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.documentElement.style.fontSize = '200%';
+        });
+      });
+      await openFour(page);
+      const values = page.getByTestId('verify-amount-value');
+      await expect(values.first()).toBeVisible();
+      const rows = await values.evaluateAll((els) =>
+        els.map((e) => {
+          const box = e.parentElement!;
+          return {
+            amount: parseFloat(getComputedStyle(e).fontSize),
+            body: parseFloat(getComputedStyle(document.body).fontSize),
+            fits: e.scrollWidth <= e.clientWidth + 1 && box.scrollWidth <= box.clientWidth + 1,
+          };
+        }),
+      );
+      for (const r of rows) {
+        expect(r.amount).toBeGreaterThanOrEqual(r.body);
+        expect(r.fits).toBe(true);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+    });
+});
