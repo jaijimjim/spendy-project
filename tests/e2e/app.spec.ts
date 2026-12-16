@@ -27,12 +27,31 @@ test.describe('slip journey', () => {
 
     const cards = page.getByTestId('review-card');
     await expect(cards).toHaveCount(3);
-    // incomplete item blocks saving until fixed (OMX-012a AC5)
+    // OMX-060a: nothing can be saved until amounts are confirmed
+    const save = page.getByRole('button', { name: /บันทึกที่ยืนยันแล้ว/ });
+    await expect(save).toHaveText(/\(0\/3\)/);
+    await expect(save).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.getByText('ยืนยันยอดอย่างน้อย 1 ใบก่อนบันทึก')).toBeVisible();
+    await cards
+      .nth(0)
+      .getByRole('button', { name: /^ยอดตรง/ })
+      .click();
+    await cards
+      .nth(1)
+      .getByRole('button', { name: /^ยอดตรง/ })
+      .click();
+    // incomplete item blocks saving until fixed (OMX-012a AC5) — typing then clearing the amount
+    // confirms + ticks it, so it is part of the save and its error blocks the button
+    const incomplete = cards.nth(2);
+    await expect(incomplete).toContainText('ยังไม่ครบ');
+    await expect(incomplete.getByRole('checkbox')).not.toBeChecked(); // no amount ⇒ unticked (AC1)
+    await incomplete.getByLabel('จำนวนเงิน (บาท)').fill('9');
+    await incomplete.getByLabel('จำนวนเงิน (บาท)').fill('');
     await expect(page.getByText('1 รายการยังไม่ครบ')).toBeVisible();
-    const incomplete = cards.filter({ hasText: 'ยังไม่ครบ' });
+    await expect(save).toHaveAttribute('aria-disabled', 'true');
     await incomplete.getByLabel('จำนวนเงิน (บาท)').fill('99');
     await expect(page.getByText('1 รายการยังไม่ครบ')).toHaveCount(0);
-    await page.getByRole('button', { name: /บันทึกที่เลือก \(3\)/ }).click();
+    await page.getByRole('button', { name: /บันทึกที่ยืนยันแล้ว \(3\/3\)/ }).click();
     await expect(page.getByTestId('toast')).toContainText('บันทึกแล้ว 3 รายการ');
     await expect(page.getByText('ไม่มีรายการให้ตรวจ')).toBeVisible();
 
@@ -66,7 +85,8 @@ test.describe('slip journey', () => {
     await page.goto('./#/add');
     await page.getByTestId('file-input').setInputFiles([png('slip-bill.png', 9)]);
     await page.getByRole('button', { name: /ตรวจรายการ/ }).click();
-    await page.getByRole('button', { name: /บันทึกที่เลือก \(1\)/ }).click();
+    await page.getByRole('button', { name: /^ยอดตรง/ }).click();
+    await page.getByRole('button', { name: /บันทึกที่ยืนยันแล้ว \(1\/1\)/ }).click();
     await page.goto('./#/add');
     await page.getByTestId('file-input').setInputFiles([png('slip-bill.png', 9)]);
     await page.getByRole('button', { name: /ตรวจรายการ/ }).click();
@@ -248,7 +268,8 @@ test.describe('platform', () => {
     await page.goto('./#/add');
     await page.getByTestId('file-input').setInputFiles([png('slip-food.png', 11)]);
     await page.getByRole('button', { name: /ตรวจรายการ/ }).click();
-    await page.getByRole('button', { name: /บันทึกที่เลือก/ }).click();
+    await page.getByRole('button', { name: /^ยอดตรง/ }).click();
+    await page.getByRole('button', { name: /บันทึกที่ยืนยันแล้ว/ }).click();
     await page.goto('./#/');
     expect(foreign).toEqual([]);
   });

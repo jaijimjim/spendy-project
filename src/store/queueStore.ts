@@ -38,6 +38,11 @@ export interface QueueItem {
   parsed: ParsedSlip | null;
   draft: Draft | null;
   selected: boolean;
+  /**
+   * OMX-060a (A-DQ1): every slip's amount must be confirmed — "ยอดตรง" or an edit of the amount —
+   * before it can be saved. OCR can misread with High confidence (180.00 → 13.00, FB-017).
+   */
+  amountConfirmed: boolean;
   duplicate: DuplicateMatch;
 }
 
@@ -58,6 +63,8 @@ interface QueueState {
   retry(id: string): void;
   updateDraft(id: string, patch: Partial<Draft>): void;
   setSelected(id: string, selected: boolean): void;
+  /** OMX-060a: confirm (or un-confirm) the amount read from the slip. Confirming ticks the item. */
+  confirmAmount(id: string, confirmed: boolean): void;
   selectAll(selected: boolean): void;
   discard(id: string): void;
   saveSelected(): { ok: boolean; saved: number };
@@ -79,6 +86,26 @@ export function draftFromParsed(p: ParsedSlip): Draft {
     payee: p.payee ?? '',
     note: p.note ?? '',
   };
+}
+
+/**
+ * OMX-060a AC1: a slip whose amount is missing/unusual/a fallback guess, or whose overall
+ * confidence is not High, starts unticked so it can never be saved without the user seeing it.
+ */
+export function isRiskySlip(p: ParsedSlip): boolean {
+  return (
+    p.confidence !== 'high' || p.flags.noAmount || p.flags.amountUnusual || p.flags.amountFallback
+  );
+}
+
+/** Initial tick state after OCR: not a duplicate (OMX-011) and not risky (OMX-060a AC1). */
+export function initiallySelected(p: ParsedSlip, duplicate: DuplicateMatch): boolean {
+  return !duplicate && !isRiskySlip(p);
+}
+
+/** OMX-060a AC2: only ticked slips whose amount was confirmed are saved. */
+export function isReadyToSave(item: QueueItem): boolean {
+  return item.status === 'done' && item.selected && item.amountConfirmed;
 }
 
 export function isItemValid(item: QueueItem): boolean {
@@ -191,7 +218,8 @@ export const useQueueStore = create<QueueState>((set, get) => {
         parsed,
         draft: draftFromParsed(parsed),
         duplicate,
-        selected: !duplicate,
+        selected: initiallySelected(parsed, duplicate),
+        amountConfirmed: false,
       });
     } catch (e) {
       const cur = get().items.find((i) => i.id === item.id);
@@ -241,6 +269,7 @@ export const useQueueStore = create<QueueState>((set, get) => {
           parsed: null,
           draft: null,
           selected: false,
+          amountConfirmed: false,
           duplicate: null,
         });
       }
@@ -283,15 +312,40 @@ export const useQueueStore = create<QueueState>((set, get) => {
     },
 
     updateDraft(id, p) {
+      // OMX-060a AC3: editing the amount is itself a confirmation (and ticks a non-duplicate).
+      const editsAmount = 'amount' in p;
       set((s) => ({
         items: s.items.map((i) =>
-          i.id === id && i.draft ? { ...i, draft: { ...i.draft, ...p } } : i,
+          i.id === id && i.draft
+            ? {
+                ...i,
+                draft: { ...i.draft, ...p },
+                ...(editsAmount
+                  ? { amountConfirmed: true, selected: i.duplicate ? i.selected : true }
+                  : {}),
+              }
+            : i,
         ),
       }));
     },
 
     setSelected(id, selected) {
       patch(id, { selected });
+    },
+
+    confirmAmount(id, confirmed) {
+      set((s) => ({
+        items: s.items.map((i) =>
+          i.id === id
+            ? {
+                ...i,
+                amountConfirmed: confirmed,
+                // one tap per slip: confirming ticks it — except a duplicate (OMX-011 stays opt-in)
+                selected: confirmed && !i.duplicate ? true : i.selected,
+              }
+            : i,
+        ),
+      }));
     },
 
     selectAll(selected) {
@@ -304,8 +358,9 @@ export const useQueueStore = create<QueueState>((set, get) => {
       set((s) => ({ items: s.items.filter((i) => i.id !== id) }));
     },
 
+    /** Saves ticked slips whose amount was confirmed (OMX-060a AC2); others stay in Review. */
     saveSelected() {
-      const chosen = get().items.filter((i) => i.status === 'done' && i.selected);
+      const chosen = get().items.filter(isReadyToSave);
       if (!chosen.length || chosen.some((i) => !isItemValid(i))) return { ok: false, saved: 0 };
       const now = nowIso();
       const txs = chosen.map((i) => draftToTransaction(i, uid(), now));

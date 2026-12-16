@@ -25,6 +25,7 @@ function itemFrom(text: string): QueueItem {
     parsed,
     draft: draftFromParsed(parsed),
     selected: true,
+    amountConfirmed: false,
     duplicate: null,
   };
 }
@@ -113,5 +114,63 @@ describe('ReviewCard category Medium highlight (OMX-050a AC6 / D2)', () => {
     const trigger = screen.getByRole('button', { name: /Category/ });
     expect(trigger).not.toHaveAttribute('aria-describedby');
     expect(screen.queryByText('Check this field')).toBeNull();
+  });
+});
+
+describe('ReviewCard amount confirmation (OMX-060a)', () => {
+  // FB-017: a 180.00 slip OCR'd as 13.00 still parses as High — only the user can catch it.
+  const MISREAD = 'โอนเงินสำเร็จ\n13 พ.ย. 69 18:20 น.\nไปยัง GrabFood\nจำนวน: 13.00 บาท';
+  const NO_AMOUNT = 'รายการ\nไปยัง ร้านค้า';
+  const item = () => useQueueStore.getState().items[0]!;
+
+  it('shows the read amount large with a question; "Amount matches" confirms (aria-pressed)', () => {
+    renderCard(MISREAD);
+    const box = screen.getByRole('group', { name: /Does the amount we read match the slip/ });
+    expect(box).toHaveTextContent('Amount read');
+    expect(screen.getByTestId('verify-amount-value')).toHaveTextContent('13.00');
+    const ok = screen.getByRole('button', { name: 'Amount matches — item 1' });
+    expect(ok).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(ok);
+    expect(item().amountConfirmed).toBe(true);
+    expect(ok).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('group', { name: 'Amount confirmed' })).toBeInTheDocument();
+    // tap again to undo
+    fireEvent.click(ok);
+    expect(item().amountConfirmed).toBe(false);
+  });
+
+  it('no amount: no "Amount matches", an "Enter amount" action and copy saying what to do', () => {
+    renderCard(NO_AMOUNT);
+    expect(screen.queryByRole('button', { name: /Amount matches/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Enter amount — item 1' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: /Couldn’t read the amount — check the slip image/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('verify-amount-value')).toHaveTextContent('—');
+  });
+
+  it('editing the amount counts as confirmed (AC3) and relabels the value', () => {
+    renderCard(MISREAD);
+    fireEvent.change(screen.getByLabelText(/Amount \(THB\)/), { target: { value: '180' } });
+    expect(item().amountConfirmed).toBe(true);
+    expect(screen.getByRole('group', { name: 'Amount confirmed' })).toHaveTextContent(
+      'Edited amount',
+    );
+    expect(screen.getByTestId('verify-amount-value')).toHaveTextContent('180.00');
+  });
+
+  it('"Edit amount" moves focus to the amount field', async () => {
+    renderCard(MISREAD);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit amount — item 1' }));
+    await act(() => new Promise((r) => requestAnimationFrame(() => r(undefined))));
+    expect(screen.getByLabelText(/Amount \(THB\)/)).toHaveFocus();
+  });
+
+  it('Thai copy from the copy deck', () => {
+    renderCard(MISREAD, 'th');
+    expect(screen.getByRole('button', { name: 'ยอดตรง — รายการ 1' })).toHaveTextContent('ยอดตรง');
+    expect(screen.getByRole('group', { name: /ยอดที่อ่านได้ ตรงกับสลิปไหม/ })).toHaveTextContent(
+      'ยอดที่อ่านได้',
+    );
   });
 });

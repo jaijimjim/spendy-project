@@ -4,17 +4,21 @@ import { useTranslation } from 'react-i18next';
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  Check,
   ChevronDown,
   ChevronUp,
+  Circle,
+  CircleCheck,
   CopyCheck,
   FileText,
   Info,
+  PencilLine,
   Trash2,
   TriangleAlert,
   ZoomIn,
 } from 'lucide-react';
 import type { QueueItem } from '../../store/queueStore';
-import { useQueueStore } from '../../store/queueStore';
+import { isRiskySlip, useQueueStore } from '../../store/queueStore';
 import { useUiStore } from '../../store/uiStore';
 import { validateDraft, type Draft, type DraftErrors } from '../../domain/validation';
 import { parseMoneyInput } from '../../domain/money';
@@ -75,6 +79,7 @@ export function ReviewCard({
   const f = useFormat();
   const updateDraft = useQueueStore((st) => st.updateDraft);
   const setSelected = useQueueStore((st) => st.setSelected);
+  const confirmAmount = useQueueStore((st) => st.confirmAmount);
   const announce = useUiStore((st) => st.announce);
   const [touched, setTouched] = useState<Partial<Record<keyof Draft, boolean>>>({});
   const d = item.draft!;
@@ -122,6 +127,29 @@ export function ReviewCard({
   const Arrow = income ? ArrowDownLeft : ArrowUpRight;
   const titleId = `${idp}-title`;
   const bank = p.bank ? BANK_LABEL[p.bank] : null;
+
+  // OMX-060a: every amount is confirmed by the user ("ยอดตรง" or an edit) before it can be saved.
+  const confirmed = item.amountConfirmed;
+  const verifyId = `${idp}-verify`;
+  const VerifyIcon = confirmed ? CircleCheck : isRiskySlip(p) || !money.ok ? TriangleAlert : Circle;
+  const verifyText = confirmed
+    ? t('review.verifyConfirmed')
+    : !money.ok
+      ? t('review.verifyNoAmount')
+      : p.flags.amountUnusual && !touched.amount
+        ? t('review.verifyUnusual')
+        : isRiskySlip(p) && !touched.amount
+          ? t('review.verifyRisky')
+          : t('review.verifyAsk');
+  const editAmount = () => {
+    if (!expanded) onToggle();
+    // the form body mounts (mobile) on the next frame; then move focus into the amount field
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`${idp}-amount`);
+      el?.focus();
+      el?.scrollIntoView?.({ block: 'center' });
+    });
+  };
 
   return (
     <article
@@ -215,6 +243,49 @@ export function ReviewCard({
             <ChevronDown size={22} aria-hidden="true" />
           )}
         </button>
+      </div>
+
+      <div
+        className={s.verify}
+        data-confirmed={confirmed}
+        role="group"
+        aria-labelledby={`${verifyId}-text`}
+        data-testid="verify-amount"
+      >
+        <div id={`${verifyId}-text`} className={s.verifyHead}>
+          <VerifyIcon size={20} aria-hidden="true" />
+          <span>{verifyText}</span>
+        </div>
+        <div className={s.verifyAmount}>
+          <span className={s.verifyLabel}>
+            {touched.amount ? t('review.amountEdited') : t('review.amountRead')}
+          </span>
+          <span className={cn(s.verifyValue, 'omx-amount')} data-testid="verify-amount-value">
+            {money.ok ? breakAfterCommas(f.money(money.satang)) : '—'}
+            <span className={s.verifyCurrency}>{t('app.currency')}</span>
+          </span>
+        </div>
+        <div className={s.verifyActions}>
+          {money.ok && (
+            <Button
+              variant={confirmed ? 'secondary' : 'primary'}
+              aria-pressed={confirmed}
+              aria-label={t('review.confirmAmountItem', { index })}
+              icon={<Check size={20} aria-hidden="true" />}
+              onClick={() => confirmAmount(item.id, !confirmed)}
+            >
+              {t('review.confirmAmount')}
+            </Button>
+          )}
+          <Button
+            variant={money.ok ? 'secondary' : 'primary'}
+            aria-label={t(money.ok ? 'review.editAmountItem' : 'review.enterAmountItem', { index })}
+            icon={<PencilLine size={20} aria-hidden="true" />}
+            onClick={editAmount}
+          >
+            {t(money.ok ? 'review.editAmount' : 'review.enterAmount')}
+          </Button>
+        </div>
       </div>
 
       <div
