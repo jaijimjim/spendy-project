@@ -30,6 +30,7 @@ import { MINUS } from '../../domain/money';
 import { useFormat } from '../../i18n/format';
 import { ACCEPT_ATTR, filesFromList, useEnqueueFiles } from '../add/useEnqueue';
 import { CategoryBars, TrendChart } from './charts';
+import { AmountText } from '../../components/AmountText';
 import ui from '../../components/ui.module.css';
 import s from './dashboard.module.css';
 import { cn } from '../../components/cn';
@@ -122,7 +123,7 @@ export function DashboardPage() {
                   ฿
                 </span>
                 <span className="omx-amount omx-amount-hero" data-testid="balance">
-                  {balanceText}
+                  <AmountText text={balanceText} />
                 </span>
               </p>
               {negative ? (
@@ -150,7 +151,7 @@ export function DashboardPage() {
                   className={cn(s.tileValue, 'omx-amount', ui.amountIncome)}
                   data-testid="total-income"
                 >
-                  {f.signed(sum.income)}
+                  <AmountText text={f.signed(sum.income)} />
                 </p>
               </section>
               <section
@@ -168,7 +169,7 @@ export function DashboardPage() {
                   className={cn(s.tileValue, 'omx-amount', ui.amountExpense)}
                   data-testid="total-expense"
                 >
-                  {f.signed(-sum.expense)}
+                  <AmountText text={f.signed(-sum.expense)} />
                 </p>
               </section>
             </div>

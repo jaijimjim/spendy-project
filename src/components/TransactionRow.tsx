@@ -5,6 +5,7 @@ import { useFormat } from '../i18n/format';
 import { CategoryChip } from './CategoryIcon';
 import ui from './ui.module.css';
 import s from './blocks.module.css';
+import { AmountText } from './AmountText';
 import { cn } from './cn';
 
 /** Row = button opening the edit form; sign + arrow + SR label, never colour alone (OMX-014 AC3). */
@@ -44,7 +45,9 @@ export function TransactionRow({
         >
           <Arrow size={16} aria-hidden="true" />
           <span className="omx-visually-hidden">{t(income ? 'type.income' : 'type.expense')} </span>
-          {f.txSigned(tx)}
+          <span className={s.rowAmountValue} data-testid="tx-amount">
+            <AmountText text={f.txSigned(tx)} />
+          </span>
         </span>
         <span className={cn(ui.badge, ui.badgeNeutral)}>
           {tx.source === 'slip' ? (

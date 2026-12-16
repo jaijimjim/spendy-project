@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { CategorySlice, TrendPoint } from '../../domain/transactions';
 import { formatCompact } from '../../domain/money';
 import { useFormat } from '../../i18n/format';
+import { AmountText } from '../../components/AmountText';
 import { CategoryChip } from '../../components/CategoryIcon';
 import ui from '../../components/ui.module.css';
 import s from './dashboard.module.css';
@@ -73,7 +74,9 @@ export function CategoryBars({
                 <CategoryChip id={x.categoryId} size="sm" />
                 <span className={s.catName}>{t(`categories.${x.categoryId}`)}</span>
                 <span className={s.catValue}>
-                  <span className="omx-amount">{f.money(x.amount)}</span>
+                  <span className="omx-amount">
+                    <AmountText text={f.money(x.amount)} />
+                  </span>
                   <span className={s.catPct}>{pct(x.percent)}</span>
                 </span>
                 <span className={s.bar} aria-hidden="true">

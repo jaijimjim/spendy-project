@@ -148,3 +148,10 @@
     background: var(--omx-color-primary-subtle);
   }
 }
+
+/* BUG-022: the amount breaks only after a thousands separator (<wbr> from AmountText) */
+.rowAmountValue {
+  min-width: 0;
+  overflow-wrap: normal;
+  text-align: right;
+}

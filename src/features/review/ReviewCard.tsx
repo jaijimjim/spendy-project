@@ -1,5 +1,5 @@
 /** Review card (design-system §6.17, OMX-012a/b, OMX-011): collapsed summary + editable form. */
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowDownLeft,
@@ -35,6 +35,7 @@ import {
   describedBy,
 } from '../../components/FormControls';
 import { CategoryChip } from '../../components/CategoryIcon';
+import { AmountText } from '../../components/AmountText';
 import { Button } from '../../components/Button';
 import { useFormat } from '../../i18n/format';
 import ui from '../../components/ui.module.css';
@@ -184,9 +185,11 @@ export function ReviewCard({
           <p className={cn(s.amount, 'omx-amount', income ? ui.amountIncome : ui.amountExpense)}>
             <Arrow size={18} aria-hidden="true" />
             <span className={s.amountValue}>
-              {money.ok
-                ? breakAfterCommas(f.txSigned({ type: d.type, amountSatang: money.satang }))
-                : '—'}
+              {money.ok ? (
+                <AmountText text={f.txSigned({ type: d.type, amountSatang: money.satang })} />
+              ) : (
+                '—'
+              )}
             </span>
             <span className={s.typeWord}>{t(`type.${d.type}`)}</span>
           </p>
@@ -261,7 +264,7 @@ export function ReviewCard({
             {touched.amount ? t('review.amountEdited') : t('review.amountRead')}
           </span>
           <span className={cn(s.verifyValue, 'omx-amount')} data-testid="verify-amount-value">
-            {money.ok ? breakAfterCommas(f.money(money.satang)) : '—'}
+            {money.ok ? <AmountText text={f.money(money.satang)} /> : '—'}
             <span className={s.verifyCurrency}>{t('app.currency')}</span>
           </span>
         </div>
@@ -430,18 +433,4 @@ export function ReviewCard({
 
 function isDesktop(): boolean {
   return typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 1024px)').matches;
-}
-
-/** "−1,234,567.89" → line-break opportunities after each thousands separator (OMX-061). */
-function breakAfterCommas(text: string) {
-  return text.split(',').map((part, i, all) => (
-    <Fragment key={i}>
-      {part}
-      {i < all.length - 1 && (
-        <>
-          ,<wbr />
-        </>
-      )}
-    </Fragment>
-  ));
 }
