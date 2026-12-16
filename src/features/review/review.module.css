@@ -276,3 +276,93 @@
   min-width: 0;
   overflow: hidden;
 }
+
+/* OMX-060a — amount confirmation box (audit OMX-059 §4.1/§6; full 2px frame, not a side stripe).
+   State = icon shape + words (○/△ ask · ✓ confirmed) + aria-pressed, never colour alone. */
+.verify {
+  display: grid;
+  gap: var(--omx-space-2);
+  margin-top: var(--omx-space-3);
+  padding: var(--omx-space-3);
+  border: 2px solid var(--omx-color-verify-border);
+  border-radius: var(--omx-radius-md);
+  background: var(--omx-color-verify-subtle);
+}
+.verify[data-confirmed='true'] {
+  border-color: var(--omx-color-success);
+  background: var(--omx-color-success-subtle);
+}
+.verifyHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--omx-space-2);
+  color: var(--omx-color-verify);
+  font-weight: var(--omx-font-weight-medium);
+}
+.verify[data-confirmed='true'] .verifyHead {
+  color: var(--omx-color-success);
+}
+.verifyHead svg {
+  flex: none;
+  margin-top: 2px;
+}
+.verifyHead > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.verifyAmount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--omx-space-2);
+  min-height: 56px;
+  padding: var(--omx-space-2) var(--omx-space-3);
+  border: 1px solid var(--omx-color-border-strong);
+  border-radius: var(--omx-radius-sm);
+  background: var(--omx-color-surface);
+}
+.verifyLabel {
+  color: var(--omx-color-text-muted);
+  font-size: var(--omx-text-sm);
+}
+.verifyValue {
+  min-width: 0;
+  margin-left: auto;
+  color: var(--omx-color-text);
+  font-size: var(--omx-text-2xl);
+  font-weight: var(--omx-font-weight-bold);
+  line-height: 1.3;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.verifyCurrency {
+  margin-left: var(--omx-space-1);
+  color: var(--omx-color-text-muted);
+  font-size: var(--omx-text-md);
+  font-weight: var(--omx-font-weight-regular);
+}
+.verifyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--omx-space-2);
+}
+.verifyActions > button {
+  flex: 1 1 8rem;
+  min-height: 48px;
+}
+.confirmStatus {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--omx-space-1);
+  color: var(--omx-color-verify);
+  font-size: var(--omx-text-sm);
+  font-weight: var(--omx-font-weight-medium);
+}
+.confirmStatus svg {
+  flex: none;
+  margin-top: 1px;
+}
+.confirmStatusDone {
+  color: var(--omx-color-success);
+}

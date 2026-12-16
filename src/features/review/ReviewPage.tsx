@@ -9,6 +9,7 @@ import {
   ImageUp,
   PencilLine,
   ScanText,
+  TriangleAlert,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -20,6 +21,7 @@ import { TransactionRow } from '../../components/TransactionRow';
 import { ActionFooter } from '../../components/ActionFooter';
 import {
   isItemValid,
+  isReadyToSave,
   processingCount,
   reviewableItems,
   useQueueStore,
@@ -30,6 +32,7 @@ import { useUiStore } from '../../store/uiStore';
 import { useBeforeUnload } from '../add/useBeforeUnload';
 import { ReviewCard } from './ReviewCard';
 import { categoryNeedsCheck } from '../../domain/slip/needsReview';
+import { cn } from '../../components/cn';
 import ui from '../../components/ui.module.css';
 import s from './review.module.css';
 
@@ -85,8 +88,12 @@ export function ReviewPage() {
     stillProcessing === 0 &&
     items.every((i) => i.status === 'failed' || i.status === 'cancelled');
   const selected = reviewable.filter((i) => i.selected);
-  const invalidSelected = selected.filter((i) => !isItemValid(i)).length;
-  const canSave = selected.length > 0 && invalidSelected === 0;
+  // OMX-060a AC2: only ticked slips whose amount was confirmed are saved.
+  const ready = reviewable.filter(isReadyToSave);
+  const confirmedCount = reviewable.filter((i) => i.amountConfirmed).length;
+  const invalidReady = ready.filter((i) => !isItemValid(i)).length;
+  const canSave = ready.length > 0 && invalidReady === 0;
+  const allConfirmed = reviewable.length > 0 && confirmedCount === reviewable.length;
 
   // First card needing attention starts expanded.
   const firstAttention = useMemo(
@@ -238,12 +245,34 @@ export function ReviewPage() {
           </div>
           <ActionFooter className={s.footer}>
             <div className={s.footerInner}>
+              {/* OMX-060a: confirmed count is announced politely as it changes */}
+              <p
+                className={cn(s.confirmStatus, allConfirmed && s.confirmStatusDone)}
+                role="status"
+                aria-live="polite"
+                data-testid="confirm-status"
+              >
+                {allConfirmed ? (
+                  <CircleCheck size={18} aria-hidden="true" />
+                ) : (
+                  <TriangleAlert size={18} aria-hidden="true" />
+                )}
+                <span>
+                  {t('review.confirmedStatus', {
+                    count: confirmedCount,
+                    total: reviewable.length,
+                  })}
+                  {!allConfirmed && ` · ${t('review.unconfirmedHint')}`}
+                </span>
+              </p>
               {!canSave && (
                 <p id={reasonId} className={s.reason}>
                   <CircleAlert size={16} aria-hidden="true" />
-                  {selected.length === 0
-                    ? t('review.noneSelected')
-                    : t('review.needsFixing', { count: invalidSelected })}
+                  {confirmedCount === 0
+                    ? t('review.noneConfirmed')
+                    : ready.length === 0
+                      ? t('review.noneSelected')
+                      : t('review.needsFixing', { count: invalidReady })}
                 </p>
               )}
               <div className={s.footerRow}>
@@ -260,7 +289,7 @@ export function ReviewPage() {
                   aria-describedby={!canSave ? reasonId : undefined}
                   onClick={save}
                 >
-                  {t('review.saveSelected', { count: selected.length })}
+                  {t('review.saveConfirmed', { count: ready.length, total: reviewable.length })}
                 </Button>
               </div>
             </div>
