@@ -25,7 +25,12 @@
     calc(var(--omx-bottom-nav-h) + var(--omx-safe-bottom) + var(--omx-space-6));
 }
 .mainFocused {
-  padding-bottom: calc(96px + var(--omx-safe-bottom));
+  /* BUG-029: the Review footer (summary + hint + 2 buttons) grows past 96px, a lot at 200% text —
+     follow the height ActionFooter publishes so it never covers the last card's actions */
+  padding-bottom: max(
+    calc(96px + var(--omx-safe-bottom)),
+    calc(var(--omx-action-footer-h, 0px) + var(--omx-space-4))
+  );
 }
 .main:focus {
   outline: none;

@@ -33,51 +33,58 @@ async function openFour(page: Page, lang: 'th' | 'en' = 'th') {
   return cards;
 }
 
-test.describe('OMX-060a — confirm amounts before saving', () => {
-  test('AC1/AC4: risky slip unticked, nothing saves until confirmed (incl. 13.00 High)', async ({
+test.describe('OMX-060a — confirm amounts before saving (single decision model, BUG-029)', () => {
+  const save = (page: Page) => page.getByTestId('save-confirmed');
+  const status = (page: Page) => page.getByTestId('confirm-status');
+
+  test('AC1/AC4/AC5: no checkboxes, nothing saves until confirmed (incl. 13.00 High)', async ({
     page,
   }) => {
     const cards = await openFour(page);
-    // 13.00 High has no warning badge — but it still must be confirmed
+    await expect(page.getByRole('checkbox')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /เลือกทั้งหมด/ })).toHaveCount(0);
+    // 13.00 High has no warning badge — but it is still pending
     await expect(cards.nth(0).getByText('ไม่แน่ใจ')).toHaveCount(0);
+    await expect(cards.nth(0).getByTestId('verify-amount')).toHaveAttribute(
+      'data-decision',
+      'pending',
+    );
     await expect(cards.nth(0).getByTestId('verify-amount-value')).toContainText('13.00');
-    // no amount ⇒ unticked + "enter amount" action instead of "amount matches"
-    await expect(cards.nth(3).getByRole('checkbox')).not.toBeChecked();
+    // no amount ⇒ "enter amount" + "skip", no "amount matches"
     await expect(cards.nth(3).getByRole('button', { name: /^ยอดตรง/ })).toHaveCount(0);
     await expect(cards.nth(3).getByRole('button', { name: 'กรอกยอด — รายการ 4' })).toBeVisible();
+    await expect(cards.nth(3).getByRole('button', { name: 'ข้ามไว้ก่อน — รายการ 4' })).toBeVisible();
 
-    const save = page.getByRole('button', { name: /บันทึกที่ยืนยันแล้ว/ });
-    await expect(save).toHaveText('บันทึกที่ยืนยันแล้ว (0/4)');
-    await expect(save).toHaveAttribute('aria-disabled', 'true');
-    await expect(page.getByTestId('confirm-status')).toHaveText(
-      'ยืนยันยอดแล้ว 0 จาก 4 ใบ · ใบที่ยังไม่ยืนยันยอดจะไม่ถูกบันทึก',
-    );
-    await expect(page.getByTestId('confirm-status')).toHaveAttribute('aria-live', 'polite');
-    await save.click({ force: true }); // aria-disabled stays focusable/clickable — must do nothing
+    await expect(save(page)).toHaveText('บันทึก 0 รายการ');
+    await expect(save(page)).toHaveAttribute('aria-disabled', 'true');
+    await expect(status(page)).toHaveText('ยืนยันแล้ว 0 · ข้าม 0 · ยังไม่ตรวจ 4');
+    await expect(status(page)).toHaveAttribute('aria-live', 'polite');
+    await save(page).click({ force: true }); // aria-disabled stays focusable/clickable — must do nothing
     await expect(cards).toHaveCount(4);
     await expect(page.getByTestId('toast')).toHaveCount(0);
   });
 
-  test('AC2: confirmed → saves only confirmed slips; unconfirmed stay in Review', async ({
-    page,
-  }) => {
+  test('AC2/AC6: saves only confirmed; skipped + pending stay in Review', async ({ page }) => {
     const cards = await openFour(page);
     const ok = cards.nth(1).getByRole('button', { name: 'ยอดตรง — รายการ 2' });
     await ok.click();
-    await expect(ok).toHaveAttribute('aria-pressed', 'true');
+    const pressed = cards.nth(1).getByRole('button', { name: 'ยอดตรงแล้ว — รายการ 2' });
+    await expect(pressed).toHaveAttribute('aria-pressed', 'true');
     await expect(cards.nth(1).getByTestId('verify-amount')).toContainText('ยืนยันยอดแล้ว');
-    await expect(page.getByTestId('confirm-status')).toContainText('ยืนยันยอดแล้ว 1 จาก 4 ใบ');
-    const save = page.getByRole('button', { name: 'บันทึกที่ยืนยันแล้ว (1/4)' });
-    await expect(save).not.toHaveAttribute('aria-disabled', 'true');
-    await save.click();
+    await cards.nth(2).getByRole('button', { name: 'ข้ามไว้ก่อน — รายการ 3' }).click();
+    await expect(cards.nth(2).getByTestId('verify-amount')).toContainText('ข้ามไว้ — ไม่บันทึกรอบนี้');
+    await expect(status(page)).toHaveText('ยืนยันแล้ว 1 · ข้าม 1 · ยังไม่ตรวจ 2');
+    await expect(save(page)).toHaveText('บันทึก 1 รายการ');
+    await save(page).click();
     await expect(page.getByTestId('toast')).toContainText('บันทึกแล้ว 1 รายการ');
     await expect(cards).toHaveCount(3);
-    await expect(page.getByRole('button', { name: 'บันทึกที่ยืนยันแล้ว (0/3)' })).toBeVisible();
+    await expect(status(page)).toHaveText('ยืนยันแล้ว 0 · ข้าม 1 · ยังไม่ตรวจ 2');
+    // the skipped slip can be brought back
+    await page.getByRole('button', { name: /^ตรวจใบนี้/ }).click();
+    await expect(status(page)).toHaveText('ยืนยันแล้ว 0 · ข้าม 0 · ยังไม่ตรวจ 3');
   });
 
-  test('AC3: editing the amount counts as confirmed (and ticks the risky slip)', async ({
-    page,
-  }) => {
+  test('AC3: editing the amount counts as confirmed', async ({ page }) => {
     const cards = await openFour(page);
     const misread = cards.nth(0);
     await misread.getByRole('button', { name: 'แก้ยอด — รายการ 1' }).click();
@@ -90,10 +97,10 @@ test.describe('OMX-060a — confirm amounts before saving', () => {
     const empty = cards.nth(3);
     await empty.getByRole('button', { name: 'กรอกยอด — รายการ 4' }).click();
     await empty.getByLabel('จำนวนเงิน (บาท)').fill('12000');
-    await expect(empty.getByRole('checkbox')).toBeChecked();
+    await expect(empty.getByTestId('verify-amount')).toHaveAttribute('data-decision', 'confirmed');
 
-    await expect(page.getByTestId('confirm-status')).toContainText('ยืนยันยอดแล้ว 2 จาก 4 ใบ');
-    await page.getByRole('button', { name: 'บันทึกที่ยืนยันแล้ว (2/4)' }).click();
+    await expect(status(page)).toHaveText('ยืนยันแล้ว 2 · ข้าม 0 · ยังไม่ตรวจ 2');
+    await page.getByRole('button', { name: 'บันทึก 2 รายการ' }).click();
     await expect(page.getByTestId('toast')).toContainText('บันทึกแล้ว 2 รายการ');
     await page.goto('./#/');
     await expect(page.getByTestId('total-expense')).toHaveText('−12,180.00');
@@ -104,7 +111,7 @@ test.describe('OMX-060a — confirm amounts before saving', () => {
     await cards.nth(0).getByRole('button', { name: 'แก้ยอด — รายการ 1' }).click();
     await expect(cards.nth(0).getByLabel('จำนวนเงิน (บาท)')).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'บันทึกที่ยืนยันแล้ว (0/4)' })).toBeVisible();
+    await expect(save(page)).toHaveText('บันทึก 0 รายการ');
     await expect(cards.nth(0).getByTestId('verify-amount')).toContainText('ยอดที่อ่านได้');
     await expect(cards.nth(0).getByRole('button', { name: /^ยอดตรง/ })).toHaveAttribute(
       'aria-pressed',
@@ -121,8 +128,8 @@ test.describe('OMX-060a — confirm amounts before saving', () => {
     if (await expand.isVisible()) await expand.click();
     await card.getByLabel('จำนวนเงิน (บาท)').click();
     await page.getByRole('heading', { level: 1 }).click();
-    await expect(page.getByRole('button', { name: 'บันทึกที่ยืนยันแล้ว (0/4)' })).toBeVisible();
-    await expect(page.getByTestId('confirm-status')).toContainText('ยืนยันยอดแล้ว 0 จาก 4 ใบ');
+    await expect(save(page)).toHaveText('บันทึก 0 รายการ');
+    await expect(status(page)).toHaveText('ยืนยันแล้ว 0 · ข้าม 0 · ยังไม่ตรวจ 4');
   });
 
   test('BUG-026: keyboard Tab through a whole open card confirms nothing', async ({ page }) => {
@@ -132,22 +139,65 @@ test.describe('OMX-060a — confirm amounts before saving', () => {
     if (await expand.isVisible()) await expand.click();
     await card.getByRole('button', { name: /^ยอดตรง/ }).focus();
     for (let i = 0; i < 12; i++) await page.keyboard.press('Tab');
-    await expect(page.getByTestId('confirm-status')).toContainText('ยืนยันยอดแล้ว 0 จาก 4 ใบ');
-    await page.getByRole('button', { name: /บันทึกที่ยืนยันแล้ว/ }).click({ force: true });
+    await expect(status(page)).toHaveText('ยืนยันแล้ว 0 · ข้าม 0 · ยังไม่ตรวจ 4');
+    await save(page).click({ force: true });
     await expect(cards).toHaveCount(4);
   });
 
-  test('all confirmed: status says so with a check, EN copy', async ({ page }) => {
+  test('"ไปใบที่ยังไม่ตรวจ (z)" moves focus to the next pending card', async ({ page }) => {
+    const cards = await openFour(page);
+    await cards
+      .nth(0)
+      .getByRole('button', { name: /^ยอดตรง/ })
+      .click();
+    await page.getByRole('button', { name: 'ไปใบที่ยังไม่ตรวจ (3)' }).click();
+    await expect(cards.nth(1).getByTestId('verify-amount')).toBeFocused();
+    await page.getByRole('button', { name: 'ไปใบที่ยังไม่ตรวจ (3)' }).click();
+    await expect(cards.nth(2).getByTestId('verify-amount')).toBeFocused();
+  });
+
+  test('AC7: live regions carry only the summary — never the warnings or the hint', async ({
+    page,
+  }) => {
+    const cards = await openFour(page);
+    const LIVE = '[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"]';
+    const liveText = (scope: string) =>
+      page
+        .locator(scope)
+        .locator(LIVE)
+        .evaluateAll((els) => els.map((e) => (e.textContent ?? '').trim()).filter(Boolean));
+    const hint = 'ใบที่ไม่ยืนยันจะไม่ถูกบันทึก';
+    await cards
+      .nth(0)
+      .getByRole('button', { name: /^ยอดตรง/ })
+      .click();
+    await cards
+      .nth(1)
+      .getByRole('button', { name: /^ข้ามไว้ก่อน/ })
+      .click();
+    await expect(status(page)).toHaveText('ยืนยันแล้ว 1 · ข้าม 1 · ยังไม่ตรวจ 2');
+    // Review's own live region is the summary alone…
+    expect(await liveText('#main')).toEqual(['ยืนยันแล้ว 1 · ข้าม 1 · ยังไม่ตรวจ 2']);
+    // …and no live region anywhere (incl. the app announcer / toasts) holds a card warning or the hint
+    const texts = await liveText('body');
+    for (const w of [hint, 'อ่านยอดไม่ได้', 'ไม่แน่ใจ', 'ยืนยันยอดแล้ว', 'ข้ามไว้'])
+      expect(texts.join('\n')).not.toContain(w);
+    // the hint is static text that describes the save button
+    const hintId = await page.getByText(hint, { exact: true }).getAttribute('id');
+    expect(await save(page).getAttribute('aria-describedby')).toContain(hintId!);
+  });
+
+  test('all decided: summary with a check, EN copy', async ({ page }) => {
     const cards = await openFour(page, 'en');
     for (let i = 0; i < 3; i++)
       await cards
         .nth(i)
         .getByRole('button', { name: `Amount matches — item ${i + 1}` })
         .click();
-    await cards.nth(3).getByRole('button', { name: 'Enter amount — item 4' }).click();
-    await cards.nth(3).getByLabel('Amount (THB)').fill('12000');
-    await expect(page.getByTestId('confirm-status')).toHaveText('4 of 4 amounts confirmed');
-    await expect(page.getByRole('button', { name: 'Save confirmed (4/4)' })).toBeVisible();
+    await cards.nth(3).getByRole('button', { name: 'Skip for now — item 4' }).click();
+    await expect(status(page)).toHaveText('3 confirmed · 1 skipped · 0 to check');
+    await expect(save(page)).toHaveText('Save 3');
+    await expect(page.getByRole('button', { name: /Next to check/ })).toHaveCount(0);
   });
 
   test('AC4: axe — no critical/serious violations on Review with the confirm box', async ({
@@ -157,6 +207,10 @@ test.describe('OMX-060a — confirm amounts before saving', () => {
     await cards
       .nth(0)
       .getByRole('button', { name: /^ยอดตรง/ })
+      .click();
+    await cards
+      .nth(1)
+      .getByRole('button', { name: /^ข้ามไว้ก่อน/ })
       .click();
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -184,11 +238,11 @@ test.describe('OMX-060a — confirm amounts before saving', () => {
           const r = (await btn.boundingBox())!;
           expect(r.height).toBeGreaterThanOrEqual(44);
           expect(r.width).toBeGreaterThanOrEqual(44);
-          expect(r.x + r.width).toBeLessThanOrEqual(width + 0.5);
+          expect(r.x + r.width).toBeLessThanOrEqual(b.x + b.width + 0.5);
         }
       }
-      const save = (await page.getByRole('button', { name: /บันทึกที่ยืนยันแล้ว/ }).boundingBox())!;
-      expect(save.height).toBeGreaterThanOrEqual(44);
+      const sv = (await save(page).boundingBox())!;
+      expect(sv.height).toBeGreaterThanOrEqual(44);
       const { sw, vw } = await page.evaluate(() => ({
         sw: document.documentElement.scrollWidth,
         vw: window.innerWidth,
@@ -218,6 +272,25 @@ test.describe('BUG-027 — confirm box at 200% text', () => {
           .nth(1)
           .getByRole('button', { name: lang === 'th' ? /^ยอดตรง/ : /^Amount matches/ })
           .click();
+        await cards
+          .nth(2)
+          .getByRole('button', { name: lang === 'th' ? /^ข้ามไว้ก่อน/ : /^Skip for now/ })
+          .click();
+        // the taller footer (summary + hint + 2 buttons) must never cover the last card's actions
+        await cards
+          .nth(3)
+          .getByRole('button', { name: lang === 'th' ? /^ข้ามไว้ก่อน/ : /^Skip for now/ })
+          .click({ timeout: 5_000 });
+        await expect(cards.nth(3).getByTestId('verify-amount')).toHaveAttribute(
+          'data-decision',
+          'skipped',
+        );
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        const lastBottom = await cards.nth(3).evaluate((el) => el.getBoundingClientRect().bottom);
+        const footerTop = await page
+          .getByTestId('confirm-status')
+          .evaluate((el) => el.closest('[class*="footer"]')!.getBoundingClientRect().top);
+        expect(lastBottom, 'last card ends above the fixed footer').toBeLessThanOrEqual(footerTop);
         for (let i = 0; i < 4; i++) {
           const card = cards.nth(i);
           const box = card.getByTestId('verify-amount');

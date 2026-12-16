@@ -21,6 +21,8 @@ import { sha256Hex } from '../services/hash';
 import { nowIso, today } from '../services/clock';
 import { useAppStore } from './appStore';
 
+export type Decision = 'pending' | 'confirmed' | 'skipped';
+
 export type QueueStatus =
   'waiting' | 'loadingModel' | 'recognizing' | 'done' | 'failed' | 'cancelled';
 
@@ -37,12 +39,12 @@ export interface QueueItem {
   text: string;
   parsed: ParsedSlip | null;
   draft: Draft | null;
-  selected: boolean;
   /**
-   * OMX-060a (A-DQ1): every slip's amount must be confirmed — "ยอดตรง" or an edit of the amount —
-   * before it can be saved. OCR can misread with High confidence (180.00 → 13.00, FB-017).
+   * OMX-060a (A-DQ1) + BUG-029 single decision model: every slip starts `pending` and is saved only
+   * once its amount is confirmed ("ยอดตรง" or an edit of the amount) — OCR can misread with High
+   * confidence (180.00 → 13.00, FB-017). `skipped` = keep it in Review, don't save this time.
    */
-  amountConfirmed: boolean;
+  decision: Decision;
   duplicate: DuplicateMatch;
 }
 
@@ -62,12 +64,10 @@ interface QueueState {
   cancel(): Promise<void>;
   retry(id: string): void;
   updateDraft(id: string, patch: Partial<Draft>): void;
-  setSelected(id: string, selected: boolean): void;
-  /** OMX-060a: confirm (or un-confirm) the amount read from the slip. Confirming ticks the item. */
-  confirmAmount(id: string, confirmed: boolean): void;
-  selectAll(selected: boolean): void;
+  /** OMX-060a / BUG-029: "ยอดตรง" → confirmed, "ข้ามไว้ก่อน" → skipped, tap again → pending. */
+  setDecision(id: string, decision: Decision): void;
   discard(id: string): void;
-  saveSelected(): { ok: boolean; saved: number };
+  saveConfirmed(): { ok: boolean; saved: number };
   clear(): void;
 }
 
@@ -98,11 +98,6 @@ export function isRiskySlip(p: ParsedSlip): boolean {
   );
 }
 
-/** Initial tick state after OCR: not a duplicate (OMX-011) and not risky (OMX-060a AC1). */
-export function initiallySelected(p: ParsedSlip, duplicate: DuplicateMatch): boolean {
-  return !duplicate && !isRiskySlip(p);
-}
-
 function isPositive(amount: string): boolean {
   const m = parseMoneyInput(amount);
   return m.ok && m.satang > 0;
@@ -115,9 +110,13 @@ function amountChanged(before: string, after: string): boolean {
   return a.ok && b.ok ? a.satang !== b.satang : before.trim() !== after.trim();
 }
 
-/** OMX-060a AC2: only ticked slips whose amount was confirmed are saved. */
+/** OMX-060a AC2/AC5: only confirmed slips (with a valid amount) are saved. */
 export function isReadyToSave(item: QueueItem): boolean {
-  return item.status === 'done' && item.selected && item.amountConfirmed;
+  return item.status === 'done' && item.decision === 'confirmed' && hasValidAmount(item);
+}
+
+export function hasValidAmount(item: QueueItem): boolean {
+  return !!item.draft && isPositive(item.draft.amount);
 }
 
 export function isItemValid(item: QueueItem): boolean {
@@ -230,8 +229,7 @@ export const useQueueStore = create<QueueState>((set, get) => {
         parsed,
         draft: draftFromParsed(parsed),
         duplicate,
-        selected: initiallySelected(parsed, duplicate),
-        amountConfirmed: false,
+        decision: 'pending',
       });
     } catch (e) {
       const cur = get().items.find((i) => i.id === item.id);
@@ -280,8 +278,7 @@ export const useQueueStore = create<QueueState>((set, get) => {
           text: '',
           parsed: null,
           draft: null,
-          selected: false,
-          amountConfirmed: false,
+          decision: 'pending',
           duplicate: null,
         });
       }
@@ -327,48 +324,35 @@ export const useQueueStore = create<QueueState>((set, get) => {
       set((s) => ({
         items: s.items.map((i) => {
           if (i.id !== id || !i.draft) return i;
-          // OMX-060a AC3: changing the amount to another valid amount is itself a confirmation
-          // (and ticks a non-duplicate). BUG-026: the same amount re-written — e.g. the blur
-          // reformat "13" → "13.00" when the user only tabbed through — is not.
-          const confirms =
-            p.amount !== undefined &&
-            amountChanged(i.draft.amount, p.amount) &&
-            isPositive(p.amount);
-          // BUG-028: an empty / invalid amount can never count as confirmed
-          const breaks = p.amount !== undefined && !isPositive(p.amount);
-          return {
-            ...i,
-            draft: { ...i.draft, ...p },
-            ...(confirms
-              ? { amountConfirmed: true, selected: i.duplicate ? i.selected : true }
-              : {}),
-            ...(breaks ? { amountConfirmed: false } : {}),
-          };
+          let decision = i.decision;
+          if (p.amount !== undefined) {
+            // OMX-060a AC3: changing the amount to another valid amount is itself a confirmation —
+            // except on a duplicate, which needs the explicit "บันทึกซ้ำ ยอดตรง" (BUG-029).
+            // BUG-026: the same amount re-written (blur reformat "13" → "13.00") is not a change.
+            if (!isPositive(p.amount)) {
+              // BUG-028: an empty / invalid amount can never stay confirmed
+              if (decision === 'confirmed') decision = 'pending';
+            } else if (amountChanged(i.draft.amount, p.amount) && !i.duplicate) {
+              decision = 'confirmed';
+            }
+          }
+          return { ...i, draft: { ...i.draft, ...p }, decision };
         }),
       }));
     },
 
-    setSelected(id, selected) {
-      patch(id, { selected });
-    },
-
-    confirmAmount(id, confirmed) {
+    setDecision(id, decision) {
       set((s) => ({
         items: s.items.map((i) =>
           i.id === id
-            ? {
+            ? // a slip without a valid amount cannot be confirmed (enter the amount instead)
+              {
                 ...i,
-                amountConfirmed: confirmed,
-                // one tap per slip: confirming ticks it — except a duplicate (OMX-011 stays opt-in)
-                selected: confirmed && !i.duplicate ? true : i.selected,
+                decision: decision === 'confirmed' && !hasValidAmount(i) ? 'pending' : decision,
               }
             : i,
         ),
       }));
-    },
-
-    selectAll(selected) {
-      set((s) => ({ items: s.items.map((i) => (i.status === 'done' ? { ...i, selected } : i)) }));
     },
 
     discard(id) {
@@ -377,8 +361,8 @@ export const useQueueStore = create<QueueState>((set, get) => {
       set((s) => ({ items: s.items.filter((i) => i.id !== id) }));
     },
 
-    /** Saves ticked slips whose amount was confirmed (OMX-060a AC2); others stay in Review. */
-    saveSelected() {
+    /** Saves confirmed slips (OMX-060a AC2/AC6); pending and skipped ones stay in Review. */
+    saveConfirmed() {
       const chosen = get().items.filter(isReadyToSave);
       if (!chosen.length || chosen.some((i) => !isItemValid(i))) return { ok: false, saved: 0 };
       const now = nowIso();

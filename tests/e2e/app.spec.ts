@@ -27,9 +27,10 @@ test.describe('slip journey', () => {
 
     const cards = page.getByTestId('review-card');
     await expect(cards).toHaveCount(3);
-    // OMX-060a: nothing can be saved until amounts are confirmed
-    const save = page.getByRole('button', { name: /บันทึกที่ยืนยันแล้ว/ });
-    await expect(save).toHaveText(/\(0\/3\)/);
+    // OMX-060a: nothing can be saved until amounts are confirmed (single decision model, BUG-029)
+    await expect(page.getByRole('checkbox')).toHaveCount(0);
+    const save = page.getByTestId('save-confirmed');
+    await expect(save).toHaveText('บันทึก 0 รายการ');
     await expect(save).toHaveAttribute('aria-disabled', 'true');
     await expect(page.getByText('ยืนยันยอดอย่างน้อย 1 ใบก่อนบันทึก')).toBeVisible();
     await cards
@@ -40,18 +41,21 @@ test.describe('slip journey', () => {
       .nth(1)
       .getByRole('button', { name: /^ยอดตรง/ })
       .click();
-    // incomplete item blocks saving until fixed (OMX-012a AC5) — typing then clearing the amount
-    // confirms + ticks it, so it is part of the save and its error blocks the button
+    // no amount ⇒ no "ยอดตรง"; entering the amount confirms it (AC3)
     const incomplete = cards.nth(2);
     await expect(incomplete).toContainText('ยังไม่ครบ');
-    await expect(incomplete.getByRole('checkbox')).not.toBeChecked(); // no amount ⇒ unticked (AC1)
-    await incomplete.getByLabel('จำนวนเงิน (บาท)').fill('9');
-    await incomplete.getByLabel('จำนวนเงิน (บาท)').fill('');
+    await expect(incomplete.getByRole('button', { name: /^ยอดตรง/ })).toHaveCount(0);
+    await incomplete.getByLabel('จำนวนเงิน (บาท)').fill('99');
+    await expect(save).toHaveText('บันทึก 3 รายการ');
+    // an incomplete confirmed item blocks saving until fixed (OMX-012a AC5)
+    const date = incomplete.getByLabel('วันที่');
+    const dateValue = await date.inputValue();
+    await date.fill('');
     await expect(page.getByText('1 รายการยังไม่ครบ')).toBeVisible();
     await expect(save).toHaveAttribute('aria-disabled', 'true');
-    await incomplete.getByLabel('จำนวนเงิน (บาท)').fill('99');
+    await date.fill(dateValue);
     await expect(page.getByText('1 รายการยังไม่ครบ')).toHaveCount(0);
-    await page.getByRole('button', { name: /บันทึกที่ยืนยันแล้ว \(3\/3\)/ }).click();
+    await save.click();
     await expect(page.getByTestId('toast')).toContainText('บันทึกแล้ว 3 รายการ');
     await expect(page.getByText('ไม่มีรายการให้ตรวจ')).toBeVisible();
 
@@ -86,13 +90,20 @@ test.describe('slip journey', () => {
     await page.getByTestId('file-input').setInputFiles([png('slip-bill.png', 9)]);
     await page.getByRole('button', { name: /ตรวจรายการ/ }).click();
     await page.getByRole('button', { name: /^ยอดตรง/ }).click();
-    await page.getByRole('button', { name: /บันทึกที่ยืนยันแล้ว \(1\/1\)/ }).click();
+    await page.getByRole('button', { name: 'บันทึก 1 รายการ' }).click();
     await page.goto('./#/add');
     await page.getByTestId('file-input').setInputFiles([png('slip-bill.png', 9)]);
     await page.getByRole('button', { name: /ตรวจรายการ/ }).click();
     const card = page.getByTestId('review-card');
     await expect(card.getByText('ซ้ำ', { exact: true })).toBeVisible();
-    await expect(card.getByRole('checkbox')).not.toBeChecked();
+    // OMX-011 + BUG-029: a duplicate is never counted until "บันทึกซ้ำ ยอดตรง"; skip is primary
+    await expect(card.getByTestId('verify-amount')).toContainText('ซ้ำกับรายการที่บันทึกไว้แล้ว');
+    await expect(card.getByRole('button', { name: /^ข้ามไว้ก่อน/ })).toHaveClass(/primary/);
+    await expect(page.getByTestId('save-confirmed')).toHaveText('บันทึก 0 รายการ');
+    await expect(card.getByRole('button', { name: /^แก้ยอด/ })).toHaveCount(0);
+    await card.getByRole('button', { name: /^บันทึกซ้ำ ยอดตรง/ }).click();
+    await expect(page.getByTestId('save-confirmed')).toHaveText('บันทึก 1 รายการ');
+    await expect(page.getByTestId('confirm-status')).toHaveText('ยืนยันแล้ว 1 · ข้าม 0 · ยังไม่ตรวจ 0');
   });
 
   test('OCR text is rendered as plain text — no script execution (OMX-031 AC2)', async ({
@@ -269,7 +280,7 @@ test.describe('platform', () => {
     await page.getByTestId('file-input').setInputFiles([png('slip-food.png', 11)]);
     await page.getByRole('button', { name: /ตรวจรายการ/ }).click();
     await page.getByRole('button', { name: /^ยอดตรง/ }).click();
-    await page.getByRole('button', { name: /บันทึกที่ยืนยันแล้ว/ }).click();
+    await page.getByTestId('save-confirmed').click();
     await page.goto('./#/');
     expect(foreign).toEqual([]);
   });

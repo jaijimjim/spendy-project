@@ -13,8 +13,10 @@ import {
   FileText,
   Info,
   PencilLine,
+  Redo2,
   Trash2,
   TriangleAlert,
+  Undo2,
   ZoomIn,
 } from 'lucide-react';
 import type { QueueItem } from '../../store/queueStore';
@@ -79,8 +81,7 @@ export function ReviewCard({
   const { t } = useTranslation();
   const f = useFormat();
   const updateDraft = useQueueStore((st) => st.updateDraft);
-  const setSelected = useQueueStore((st) => st.setSelected);
-  const confirmAmount = useQueueStore((st) => st.confirmAmount);
+  const setDecision = useQueueStore((st) => st.setDecision);
   const announce = useUiStore((st) => st.announce);
   const [touched, setTouched] = useState<Partial<Record<keyof Draft, boolean>>>({});
   const d = item.draft!;
@@ -129,21 +130,41 @@ export function ReviewCard({
   const titleId = `${idp}-title`;
   const bank = p.bank ? BANK_LABEL[p.bank] : null;
 
-  // OMX-060a: every amount is confirmed by the user ("ยอดตรง" or an edit) before it can be saved.
-  const confirmed = item.amountConfirmed && money.ok && money.satang > 0; // BUG-028
+  // OMX-060a + BUG-029 single decision model: pending → confirmed ("ยอดตรง" / an edit) or skipped.
+  const amountOk = money.ok && money.satang > 0;
+  const decision = item.decision === 'confirmed' && !amountOk ? 'pending' : item.decision; // BUG-028
+  const confirmed = decision === 'confirmed';
+  const skipped = decision === 'skipped';
+  const dup = !!item.duplicate;
   // BUG-026: "edited" means the value differs from what was read — not that the field was visited
   const edited = money.ok && money.satang !== p.amountSatang;
   const verifyId = `${idp}-verify`;
-  const VerifyIcon = confirmed ? CircleCheck : isRiskySlip(p) || !money.ok ? TriangleAlert : Circle;
+  const VerifyIcon = confirmed
+    ? CircleCheck
+    : skipped
+      ? Redo2
+      : dup
+        ? CopyCheck
+        : isRiskySlip(p) || !amountOk
+          ? TriangleAlert
+          : Circle;
   const verifyText = confirmed
     ? t('review.verifyConfirmed')
-    : !money.ok
-      ? t('review.verifyNoAmount')
-      : p.flags.amountUnusual && !touched.amount
-        ? t('review.verifyUnusual')
-        : isRiskySlip(p) && !touched.amount
-          ? t('review.verifyRisky')
-          : t('review.verifyAsk');
+    : skipped
+      ? t('review.verifySkipped')
+      : !amountOk
+        ? t('review.verifyNoAmount')
+        : dup
+          ? t(
+              item.duplicate!.kind === 'exact'
+                ? 'review.verifyDuplicate'
+                : 'review.verifyPossibleDuplicate',
+            )
+          : p.flags.amountUnusual && !touched.amount
+            ? t('review.verifyUnusual')
+            : isRiskySlip(p) && !touched.amount
+              ? t('review.verifyRisky')
+              : t('review.verifyAsk');
   const editAmount = () => {
     if (!expanded) onToggle();
     // the form body mounts (mobile) on the next frame; then move focus into the amount field
@@ -164,14 +185,6 @@ export function ReviewCard({
         {t('review.itemLabel', { index, total })}
       </h2>
       <div className={s.summary}>
-        <label className={s.check}>
-          <input
-            type="checkbox"
-            checked={item.selected}
-            aria-label={t('review.selectItem', { index })}
-            onChange={(e) => setSelected(item.id, e.target.checked)}
-          />
-        </label>
         <button
           type="button"
           className={cn(s.thumbBtn)}
@@ -251,9 +264,11 @@ export function ReviewCard({
       </div>
 
       <div
+        id={verifyId}
         className={s.verify}
-        data-confirmed={confirmed}
+        data-decision={decision}
         role="group"
+        tabIndex={-1}
         aria-labelledby={`${verifyId}-text`}
         data-testid="verify-amount"
       >
@@ -271,25 +286,68 @@ export function ReviewCard({
           </span>
         </div>
         <div className={s.verifyActions}>
-          {money.ok && (
+          {skipped ? (
             <Button
-              variant={confirmed ? 'secondary' : 'primary'}
-              aria-pressed={confirmed}
-              aria-label={t('review.confirmAmountItem', { index })}
-              icon={<Check size={20} aria-hidden="true" />}
-              onClick={() => confirmAmount(item.id, !confirmed)}
+              variant="secondary"
+              aria-label={t('review.unskipItem', { index })}
+              icon={<Undo2 size={20} aria-hidden="true" />}
+              onClick={() => setDecision(item.id, 'pending')}
             >
-              {t('review.confirmAmount')}
+              {t('review.unskip')}
             </Button>
+          ) : (
+            <>
+              {amountOk && (
+                <Button
+                  // confirmed = filled "✓ ยอดตรงแล้ว"; a duplicate's confirm is the secondary action
+                  variant={dup && !confirmed ? 'secondary' : 'primary'}
+                  aria-pressed={confirmed}
+                  aria-label={t(
+                    confirmed
+                      ? 'review.confirmedAmountItem'
+                      : dup
+                        ? 'review.confirmDuplicateItem'
+                        : 'review.confirmAmountItem',
+                    { index },
+                  )}
+                  icon={<Check size={20} aria-hidden="true" />}
+                  onClick={() => setDecision(item.id, confirmed ? 'pending' : 'confirmed')}
+                >
+                  {t(
+                    confirmed
+                      ? 'review.confirmedAmount'
+                      : dup
+                        ? 'review.confirmDuplicate'
+                        : 'review.confirmAmount',
+                  )}
+                </Button>
+              )}
+              {/* spec: a pending duplicate offers only "บันทึกซ้ำ ยอดตรง" · "ข้ามไว้ก่อน" */}
+              {!(dup && amountOk && !confirmed) && (
+                <Button
+                  variant={amountOk ? 'secondary' : 'primary'}
+                  aria-label={t(amountOk ? 'review.editAmountItem' : 'review.enterAmountItem', {
+                    index,
+                  })}
+                  icon={<PencilLine size={20} aria-hidden="true" />}
+                  onClick={editAmount}
+                >
+                  {t(amountOk ? 'review.editAmount' : 'review.enterAmount')}
+                </Button>
+              )}
+              {!confirmed && (
+                <Button
+                  // on a duplicate, skipping is the main action (OMX-011)
+                  variant={dup ? 'primary' : 'ghost'}
+                  aria-label={t('review.skipItem', { index })}
+                  icon={<Redo2 size={20} aria-hidden="true" />}
+                  onClick={() => setDecision(item.id, 'skipped')}
+                >
+                  {t('review.skip')}
+                </Button>
+              )}
+            </>
           )}
-          <Button
-            variant={money.ok ? 'secondary' : 'primary'}
-            aria-label={t(money.ok ? 'review.editAmountItem' : 'review.enterAmountItem', { index })}
-            icon={<PencilLine size={20} aria-hidden="true" />}
-            onClick={editAmount}
-          >
-            {t(money.ok ? 'review.editAmount' : 'review.enterAmount')}
-          </Button>
         </div>
       </div>
 
