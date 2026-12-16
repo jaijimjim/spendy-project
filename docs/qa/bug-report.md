@@ -1,6 +1,6 @@
 # Bug Report — Omnitrix Money MVP_0001 (Sprint 1)
 
-> Owner: QA · อัปเดตล่าสุด **2026-12-16 ดึก (Sprint 3 — final QA before merge บน `feat/s3-dev-061-064` @ `523cece`** + CI run `49864934371`: BUG-023/030/031/032 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-033 (Medium, desktop) / BUG-034 (Low)) · *ก่อนหน้า: 2026-12-16 ค่ำ (Sprint 3 — re-test 061/064/060a บน `feat/s3-dev-061-064` @ `786d22e`** + CI run `49854451658`: BUG-022/024/025/026/027/028/029 Fixed in branch, verified — รอ deploy · BUG-023 Partially fixed → Reopened (Low) · เพิ่ม BUG-030/031/032) · *ก่อนหน้า: 2026-12-16 (Sprint 3 Day 1 — QA ตรวจ `feat/s3-dev-061-064` @ `76a1766`** (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586`: BUG-019/020/021 Fixed in branch, verified locally + CI — รอ deploy · เพิ่ม BUG-022/023/024/025) · *ก่อนหน้า: 2026-12-15 (Sprint 2 final QA — PR #3 @ `2999f61` + OMX-048 live run `49238028553`: BUG-014/015/017/018 partially fixed, BUG-017 Medium → Low, เพิ่ม BUG-020/021)* · *ก่อนหน้า: 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
+> Owner: QA · อัปเดตล่าสุด **2026-12-17 (Sprint 3 — ยืนยัน BUG-033/034 บน `feat/s3-dev-061-064` @ `3af5ff0`** + CI run `49872982282`: BUG-033/034 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-035 (Low, มีอยู่ก่อนแล้วบน `main`)) · *ก่อนหน้า: 2026-12-16 ดึก (Sprint 3 — final QA before merge บน `feat/s3-dev-061-064` @ `523cece`** + CI run `49864934371`: BUG-023/030/031/032 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-033 (Medium, desktop) / BUG-034 (Low)) · *ก่อนหน้า: 2026-12-16 ค่ำ (Sprint 3 — re-test 061/064/060a บน `feat/s3-dev-061-064` @ `786d22e`** + CI run `49854451658`: BUG-022/024/025/026/027/028/029 Fixed in branch, verified — รอ deploy · BUG-023 Partially fixed → Reopened (Low) · เพิ่ม BUG-030/031/032) · *ก่อนหน้า: 2026-12-16 (Sprint 3 Day 1 — QA ตรวจ `feat/s3-dev-061-064` @ `76a1766`** (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586`: BUG-019/020/021 Fixed in branch, verified locally + CI — รอ deploy · เพิ่ม BUG-022/023/024/025) · *ก่อนหน้า: 2026-12-15 (Sprint 2 final QA — PR #3 @ `2999f61` + OMX-048 live run `49238028553`: BUG-014/015/017/018 partially fixed, BUG-017 Medium → Low, เพิ่ม BUG-020/021)* · *ก่อนหน้า: 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
 > *(ก่อนหน้า: 2026-11-23 Sprint 2 Day 0 — BUG-009/010 จาก FB-011, impediment B3, O6 · Build เดิม local `main` + `vite preview` (Chromium 1243) · CI run `43827185503`)*
 > Severity ตาม grooming §2.3 — **Critical** data loss/leak/XSS · **High** flow หลักใช้ไม่ได้/ยอดรวมผิด · **Medium** extraction ผิดบางรูปแบบ, UI ผิดบางขนาดจอ, AC ไม่ครบแต่มี workaround · **Low** cosmetic
 > Regression: ทุก bug มี automated test — ตัวที่ยัง Open รันเป็น `test.fail()` / `it.fails` (CI เขียว, จะแดงเมื่อแก้แล้ว → ลบ marker)
@@ -41,18 +41,21 @@
 | BUG-030 | Medium | OMX-060a / OMX-061 AC2 / OMX-063 | Review: `ActionFooter` (สรุป + คำอธิบาย + เหตุผล + 2 ปุ่ม) กินจอ **49–61%** ที่ 390×844/200%, **94%** ที่ 320×640/200% (เหลือเห็นเนื้อหา 38px) และ focus ของคีย์บอร์ดไปอยู่**ใต้** footer (WCAG 2.4.11) — 390/200% 41/44 tab stops, 390/100% 13/43, 320×568/100% 31/43 | **Fixed in branch (mobile), verified** (`523cece`) — footer > 30% ของจอ → static ต่อท้ายรายการ (Review 200%: 76–104%), ≤ 30% fixed + `scroll-padding-bottom` + focus nudge → focus ถูกบัง 0 ที่ 320/390 × 100/200% · Add/ฟอร์ม/หน้าอื่นไม่ถอยหลัง · desktop sticky footer → **BUG-033** · รอ deploy | Des/Dev |
 | BUG-031 | Medium | OMX-060a (a11y) / OMX-027 | กด "ข้ามไว้ก่อน" หรือ "ตรวจใบนี้" (คีย์บอร์ด/คลิก) → ปุ่มหายแล้ว focus ตกไป `<body>` (WCAG 2.4.3) — screen reader หลุดตำแหน่ง | **Fixed in branch, verified** (`c54ff40`) — ข้าม → focus "ตรวจใบนี้" · ตรวจใบนี้ → "ยอดตรง"/"กรอกยอด" ในการ์ดเดิม · รอ deploy + TalkBack (OMX-043) | Dev |
 | BUG-032 | Low | OMX-060a / OMX-061 (BUG-022 ซ้ำในกล่องยืนยัน) | Text 200%: ยอดในกล่อง "ยอดที่อ่านได้" ตัดกลางตัวเลข — 390px "1,200,⏎000.0⏎0", 320px "1,⏎200⏎,⏎000⏎.00", "13.⏎00", "บ⏎าท" | **Fixed in branch, verified** (`11ebf0c`) — ตัดหลัง comma เท่านั้น ("1,200,⏎000.00⏎บาท") · หน่วย nowrap · ขนาดยอดที่ 320/200% เล็กกว่า body → **BUG-034** · รอ deploy | Dev |
-| BUG-033 | Medium | OMX-060a (a11y) / OMX-027 | **Desktop** (≥ 1024px, 100%): footer ของ Review เป็น `sticky` (`data-omx-footer="inline"`) สูง ~18% ของ 1280×900 แต่ไม่อยู่ใน `scroll-padding-bottom` และ focus nudge ทำงานเฉพาะ `fixed` → Tab ไปช่องประเภท/หมวดหมู่/ดูรูปสลิป/"ข้อความจาก OCR"/"ทิ้ง" แล้ว**ถูก footer บังทั้งตัว** (WCAG 2.4.11) | **Open → Dev** | Dev |
-| BUG-034 | Low | OMX-060a / OMX-061 AC2 (ต่อจาก BUG-032) | 320px + text 200%: ยอดในกล่อง "ยอดที่อ่านได้" ย่อด้วย `min(2xl, 20cqi)` เหลือ **20.4px** — เล็กกว่าข้อความ body (32px), เล็กกว่ายอดที่ 100% (28px) และเล็กกว่าหน่วย "บาท" (32px) · 390px/200% = 34.4px ✓ | **Open → Designer + Dev** | Des/Dev |
+| BUG-033 | Medium | OMX-060a (a11y) / OMX-027 | **Desktop** (≥ 1024px, 100%): footer ของ Review เป็น `sticky` (`data-omx-footer="inline"`) สูง ~18% ของ 1280×900 แต่ไม่อยู่ใน `scroll-padding-bottom` และ focus nudge ทำงานเฉพาะ `fixed` → Tab ไปช่องประเภท/หมวดหมู่/ดูรูปสลิป/"ข้อความจาก OCR"/"ทิ้ง" แล้ว**ถูก footer บังทั้งตัว** (WCAG 2.4.11) | **Fixed in branch, verified** (`49fe89a`) — sticky footer publish `--omx-sticky-footer-h` → `scroll-padding-bottom` + focus nudge สำหรับ fixed/sticky · Tab 70 ครั้งที่ 1280×900 / 390×844 / 320×640 × 100/200% → focus ถูกบัง **0** (แม้บางส่วน) · 1280/200% footer = static · รอ deploy | Dev |
+| BUG-034 | Low | OMX-060a / OMX-061 AC2 (ต่อจาก BUG-032) | 320px + text 200%: ยอดในกล่อง "ยอดที่อ่านได้" ย่อด้วย `min(2xl, 20cqi)` เหลือ **20.4px** — เล็กกว่าข้อความ body (32px), เล็กกว่ายอดที่ 100% (28px) และเล็กกว่าหน่วย "บาท" (32px) · 390px/200% = 34.4px ✓ | **Fixed in branch, verified** (`3af5ff0`) — `max(text-md, min(2xl, 20cqi))` → 320/200% **32px** = body · 390/200% 44px · 100% 28px · 1280/200% 56px · หน่วย ≤ ยอดทุกขนาด · padding กล่องจอแคบ 12px · รอ deploy | Des/Dev |
+| BUG-035 | Low | OMX-027 / OMX-061 AC2 | **Desktop 1280×900 + text 200%:** ปุ่ม "เพิ่มรายการ" ใน sidebar ถูกตัด — sidebar `height: 100dvh` flex column ไม่มี overflow → ปุ่มถูกบีบเหลือ 51px ขณะข้อความ 2 บรรทัดสูง 70px (ข้อความขาวล้นออกนอกปุ่มบน/ล่าง อ่าน "เพิ่ม" ไม่ได้) · **มีอยู่ก่อนแล้ว** (`main` = ตัดด้านขวา nowrap, `523cece` = ตัดบน/ล่าง เหมือน HEAD) — ไม่ได้มาจาก 49fe89a/3af5ff0 | **Open → Dev** | Dev |
 
-**Totals (2026-12-16 ดึก — final QA before merge @ `523cece`):** 34 bugs · ตาม severity (ปัจจุบัน): **Critical 0 · High 5 · Medium 10 · Low 19**
+**Totals (2026-12-17 — ยืนยัน BUG-033/034 @ `3af5ff0`):** 35 bugs · ตาม severity (ปัจจุบัน): **Critical 0 · High 5 · Medium 10 · Low 20**
 
 | Severity | ทั้งหมด | Closed | Fixed in branch (verified locally + CI) — รอ merge/deploy | **ยังเปิด** (รวม Partially fixed) |
 |---|---|---|---|---|
 | Critical | 0 | 0 | 0 | **0** |
 | High | 5 | 1 (002) | 4 (009, 010, 011 — PR #3 · 026 — `feat/s3-dev-061-064`) | **0** |
-| Medium | 10 | 5 (001, 003, 004, 005, 006) | 4 (013 — PR #3 · 027, 030, 031) | **1** — 033 *(ใหม่, desktop)* |
-| Low | 19 | 2 (008, 016) | 10 (019, 020, 021, 022, 023, 024, 025, 028, 029, 032 — `feat/s3-dev-061-064`) | **7** — 007, 012, 014*, 015*, 017*, 018*, 034 *(ใหม่)* |
-| **รวม** | **34** | **8** | **18** | **8** (* = partially fixed ใน PR #3) |
+| Medium | 10 | 5 (001, 003, 004, 005, 006) | 5 (013 — PR #3 · 027, 030, 031, 033) | **0** |
+| Low | 20 | 2 (008, 016) | 11 (019, 020, 021, 022, 023, 024, 025, 028, 029, 032, 034 — `feat/s3-dev-061-064`) | **7** — 007, 012, 014*, 015*, 017*, 018*, 035 *(ใหม่, มีก่อนแล้ว)* |
+| **รวม** | **35** | **8** | **20** | **7** (* = partially fixed ใน PR #3) |
+
+> *Totals 2026-12-16 ดึก (final QA @ `523cece`):* 34 bugs · High 5 · Medium 10 · Low 19 · ยังเปิด 8 (Medium 1: 033)
 
 > *Totals 2026-12-16 ค่ำ (re-test @ `786d22e`):* 32 bugs · High 5 · Medium 9 · Low 18 · ยังเปิด 10 (Medium 2: 030, 031)
 
@@ -340,18 +343,39 @@
 - **Suggestion:** ลบ `overflow-wrap: anywhere` ตัวหลัง + `white-space: nowrap` ที่หน่วยเงิน · ถ้ากลุ่มเลข 3 หลักยังกว้างกว่ากล่องที่ 320/200% ให้ลด `font-size` ด้วย `clamp()` แทนการตัดกลางกลุ่ม · `qa.spec.ts` BUG-032 `test.fail`
 
 ## BUG-033 — Desktop: the sticky Review footer hides keyboard focus
-- **Severity:** Medium (a11y — WCAG 2.4.11 Focus Not Obscured (AA); ผู้ใช้คีย์บอร์ดบน desktop มองไม่เห็นว่า focus อยู่ไหน — เลื่อนเองได้) · **Story:** OMX-060a / OMX-027 · **Found by:** QA final QA (2026-12-16 ดึก, TC-236) · **Status:** Open → Dev
+- **Severity:** Medium (a11y — WCAG 2.4.11 Focus Not Obscured (AA); ผู้ใช้คีย์บอร์ดบน desktop มองไม่เห็นว่า focus อยู่ไหน — เลื่อนเองได้) · **Story:** OMX-060a / OMX-027 · **Found by:** QA final QA (2026-12-16 ดึก, TC-236) · **Status:** ~~Open~~ → **Fixed in branch, verified** (`49fe89a`, 2026-12-17 — TC-236/241)
 - **Steps:** 1280×900, 100%, TH หรือ EN · Review 2–3 สลิปสังเคราะห์ · focus h1 → กด Tab ไปเรื่อย ๆ
 - **Actual:** footer (สรุป + คำอธิบาย + เหตุผล + "ไปใบที่ยังไม่ตรวจ" + "บันทึก 0 รายการ") เป็น `position: sticky` top 737px (สูง ~163px = 18%) · `ActionFooter` ตั้ง `data-omx-footer="inline"` แล้วลบ `--omx-action-footer-h` → `scroll-padding-bottom` desktop = 8px · `onFocusIn` ทำงานเฉพาะ `fixed` → radio ประเภท, ปุ่มหมวดหมู่, "ดูรูปสลิปขนาดใหญ่", `<summary>` "ข้อความจาก OCR", "ทิ้ง" อยู่ใต้ footer ทั้งตัว (elementFromPoint = ปุ่มบันทึก/สรุป/เหตุผล) · ที่ 1280/200% ไม่เกิด (ลำดับ layout ต่างกัน) · Add/ฟอร์มที่ 1280 ไม่เกิด (footer เตี้ย)
 - **Expected:** focus มองเห็นทุกครั้ง เหมือน mobile หลัง BUG-030
 - **Suggestion:** ใน `ActionFooter` ให้ `inline` ที่เป็น sticky publish ความสูงด้วย (หรือ CSS `scroll-padding-bottom` ใน `@media (min-width: 1024px)` = ความสูง footer) และให้ `onFocusIn` ทำงานเมื่อ `position` เป็น `fixed` **หรือ** `sticky` · `qa.spec.ts` BUG-033 `test.fail` (desktop) จะล้มเมื่อแก้
+- **Verification (2026-12-17, `3af5ff0`):** 1280×900/100% footer `sticky` 163px → `--omx-sticky-footer-h: 164px`, `scroll-padding-bottom` 172px · Tab 70 ครั้ง (25 control) ไม่มี control ใดทับ footer แม้บางส่วน (ภาพ: textarea "บันทึกช่วยจำ" focus อยู่เหนือ footer) · เทียบ `523cece` ด้วย harness เดียวกัน: 1280/100% ถูกบัง 20+ ครั้ง, 1280/200% ก็ถูกบัง (เดิมเข้าใจว่า 200% ไม่เกิด) → harness จับ bug ได้จริง · **1280/200%: footer static แล้ว** (305px > 30% ของ 900) ✓ · 390×844/100% fixed 164px ✓ · 390/200%, 320×640 × 100/200% static ✓ · `qa.spec`/`review-confirm.spec` BUG-033 ผ่านไม่มี `test.fail`
 
 ## BUG-034 — 320px / text 200%: the amount to verify is smaller than body text
-- **Severity:** Low (UX/a11y — WCAG 1.4.4 Resize Text: ตัวเลขที่สำคัญที่สุดในกล่องเล็กลงเมื่อผู้ใช้ขยายตัวอักษร · ยังอ่านได้ (bold 20px) และเกิดเฉพาะจอกว้าง ≤ ~340px) · **Story:** OMX-060a / OMX-061 AC2 (ต่อจากการแก้ BUG-032) · **Found by:** QA final QA (TC-237) · **Status:** Open → Designer + Dev
+- **Severity:** Low (UX/a11y — WCAG 1.4.4 Resize Text: ตัวเลขที่สำคัญที่สุดในกล่องเล็กลงเมื่อผู้ใช้ขยายตัวอักษร · ยังอ่านได้ (bold 20px) และเกิดเฉพาะจอกว้าง ≤ ~340px) · **Story:** OMX-060a / OMX-061 AC2 (ต่อจากการแก้ BUG-032) · **Found by:** QA final QA (TC-237) · **Status:** ~~Open~~ → **Fixed in branch, verified** (`3af5ff0`, 2026-12-17 — TC-237/241)
 - **Steps:** 320×800, root `font-size: 200%`, TH/EN · Review สลิป 13.00 และ 1,200,000.00 · อ่าน computed font-size
 - **Actual:** `.verifyValue` = `min(var(--omx-text-2xl), 20cqi)` → **20.4px** (กล่อง value กว้าง 102px) ขณะที่ป้าย "ยอดที่อ่านได้" / body = 32px และหน่วย "บาท" = 32px → ลำดับความสำคัญกลับหัว (ภาพ `/tmp/qa-final/s-320-th-verify.png` นอก repo) · ที่ 100% = 28px, 390/200% = 34.4px ✓
 - **Expected:** ยอด ≥ ขนาด body เสมอ (ข้อเสนอเดิม BUG-032: ลดขนาดเฉพาะเมื่อจำเป็น แต่ไม่ต่ำกว่าข้อความรอบข้าง)
 - **Suggestion:** (Designer) ที่จอแคบ + ตัวใหญ่ ให้ยอดเต็มความกว้างการ์ด (ป้าย "ยอดที่อ่านได้" อยู่บรรทัดบน, ลด padding ของกล่อง) แล้วใช้ `max(1rem, min(2xl, Ncqi))` · หน่วยเงิน ≤ ขนาดยอด (`font-size: min(var(--omx-text-md), 1em)` ใน `.verifyCurrency`) · `qa.spec.ts` BUG-034 `test.fail` (mobile)
+- **Verification (2026-12-17, `3af5ff0`):** computed font-size ยอด / body / หน่วย — 320×640 100%: 28/16/16 · **320 200%: 32/32/32** ✓ · 390 100%: 28/16/16 · 390 200%: 44/32/32 · 1280 100%: 28/16/16 · 1280 200%: 56/32/32 → ยอด ≥ body และหน่วย ≤ ยอดทุกชุด · padding กล่อง (`.verify`/`.verifyAmount`) ที่ 390/200% และ 320/200% = **12px** ✓ (1280/200% = 24px ไม่เปลี่ยน) · ภาพ 320/200% ยอดอ่านง่าย ตัดหลัง comma (BUG-032 ไม่ถอย)
+
+## BUG-035 — Desktop text 200%: "Add transaction" button in the sidebar is clipped
+- **Severity:** Low (UI/a11y — WCAG 1.4.4: ป้ายปุ่มถูกตัดที่ตัวอักษร 200% · ปุ่มยังกดได้, accessible name ครบ, ไอคอน + บรรทัดล่างยังเห็น · desktop เป็น secondary) · **Story:** OMX-027 (app shell) / OMX-061 AC2 · **Found by:** Dev แจ้ง → QA ยืนยัน (2026-12-17, TC-242) · **Status:** Open → Dev
+- **Steps:** 1280×900, root `font-size: 200%`, TH · หน้าใดก็ได้ (Home / Review) · ดูปุ่ม "+ เพิ่มรายการ" ใน sidebar
+- **Actual:** HEAD `3af5ff0` และ `523cece`: ปุ่ม clientHeight 51px แต่ scrollHeight 70px — ข้อความ wrap 2 บรรทัด ("เพิ่ม" / "รายการ") ล้นขอบบน/ล่าง สีขาวบนพื้นขาว → "เพิ่ม" อ่านไม่ได้ · ที่ 150%/175% ปุ่มขยายสูงได้ (82/95px) ไม่ตัด · `main` (ก่อน Sprint 3): ปุ่ม `nowrap` → ตัดด้านขวา ("เพิ่มรายกาs") · **สาเหตุน่าจะเป็น** `.sideNav { height: 100dvh; display: flex; flex-direction: column }` ไม่มี `overflow-y: auto` → เมื่อเนื้อหา sidebar ที่ 200% สูงเกิน 900px ปุ่มถูก flex-shrink บีบต่ำกว่าความสูงข้อความ
+- **ยืนยันว่าเกิดก่อน:** `git checkout 523cece -- src` / `origin/main -- src` + build + วัดค่าเดียวกัน → เกิดทั้งคู่ → **ไม่ได้มาจาก 49fe89a/3af5ff0** (การแก้ BUG-033/034 ไม่แตะ `AppShell`/`shell.module.css`)
+- **Expected:** ป้ายปุ่มแสดงครบที่ 200%
+- **Suggestion:** `.sideNav` ให้ `overflow-y: auto` (หรือ `min-height: 100dvh` แทน `height`) และ `flex-shrink: 0` ให้ปุ่ม/brand · ไม่ block merge (มีมาก่อน, ไม่ใช่ scope 060a)
+
+## QA verification — BUG-033/034 (2026-12-17)
+
+> Build: `feat/s3-dev-061-064` @ `3af5ff0` (merge เข้า `qa/s3-061-064`) · CI run `49872982282` ✓ 5 job · local `npm run ci` ✓ (Vitest 494 + 1 skipped) · local e2e ทุก project **179 passed / 65 skipped / 0 failed** · รายละเอียด [`test-summary-report.md` §18](test-summary-report.md#18-sprint-3--ยืนยัน-bug-033034)
+
+| Bug | Evidence | Result |
+|---|---|---|
+| BUG-033 | TC-236/241 · Tab 70 × 6 ชุด · เทียบ `523cece` | **Fixed in branch, verified** |
+| BUG-034 | TC-237/241 · font-size 6 ชุด · padding 12px | **Fixed in branch, verified** |
+| BUG-022..032 | e2e ทั้งหมดผ่าน (qa/reflow/review-confirm) | คงผล **Fixed in branch, verified** |
+| ใหม่ | BUG-035 (Low, มีก่อนแล้ว) | Open |
 
 ## QA final QA before merge — Sprint 3 — 061/064/060a (2026-12-16 ดึก)
 

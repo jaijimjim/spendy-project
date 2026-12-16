@@ -3,6 +3,8 @@
 > Owner: QA · 2026-11-13 (Sprint 1 Day 4) · **Final — re-test after Dev fixes `a1249eb..8c779d0`** · Build: local `main` (ไม่ได้ push — B1) served by `vite preview`, Chromium 1243, TZ Asia/Bangkok
 > อ้างอิง: [`test-plan.md`](test-plan.md) · [`test-cases.md`](test-cases.md) · [`bug-report.md`](bug-report.md) · UAT criteria: [`grooming/sprint-1-qa.md` §5](../agile/grooming/sprint-1-qa.md)
 
+> **อัปเดต 2026-12-17 (Sprint 3 — ยืนยัน BUG-033/034 @ `3af5ff0`):** → [§18](#18-sprint-3--ยืนยัน-bug-033034) (**Pass 194 / Fail 2 / Blocked 7 / Not run 2**, 205 TC) · CI ✅ · **OMX-060a ✅ พร้อม merge** · 061/064 ✅ คงเดิม · BUG-035 (Low, มีก่อนแล้ว) ไม่ block
+
 > **อัปเดต 2026-11-23 (Sprint 2 Day 0):** re-run 12 TC ที่ Blocked → ดู [§7](#7-sprint-2-day-0--blocked-re-run-2026-11-23) — ตัวเลขล่าสุด **Pass 120 / Fail 2 / Blocked 9 / Not run 1**; recommendation เปลี่ยนเป็น **NOT READY for UAT** (BUG-009/010 High + B3). §1–§6 ด้านล่างคงไว้เป็นผล Sprint 1 (2026-11-13)
 
 > **อัปเดต 2026-11-23 (Sprint 2 Day 1):** live verification บน Pages → [§8](#8-sprint-2-day-1--live-verification-2026-11-23) (**Pass 121 / Fail 2 / Blocked 8 / Not run 1**; OMX-028 ผ่าน AC2–AC5, AC1 รอหลักฐาน failing PR · OMX-048 **ยังไม่ผ่าน** AC1–AC3) · OMX-042 สลิปจริง n = 16 → [§9](#9-omx-042--real-slip-accuracy-n16) (category 0/9 ใบที่หมวดชัดเจน, payee 0/16, BUG-011 … 015) · recommendation ยัง **NOT READY for UAT**
@@ -829,3 +831,39 @@ UAT readiness จะประเมินใหม่เมื่อ #1, #2, #4 
 3. คีย์บอร์ดบนจอเปิด (innerHeight ลด) ขณะพิมพ์ยอด: footer ไม่บังช่องที่พิมพ์, layout ไม่กระโดด
 4. Gesture bar / safe-area ล่าง: ปุ่มบันทึกไม่ถูกบัง · touch target ≥ 48dp
 5. ผู้ใช้ทดสอบสลิปจริงของตัวเองบนเครื่อง (QA ไม่ใช้สลิปจริง)
+
+## 18. Sprint 3 — ยืนยัน BUG-033/034
+
+> Owner: QA · 2026-12-17 · `feat/s3-dev-061-064` @ `3af5ff0` (merge เข้า `qa/s3-061-064`) — **ยังไม่ merge** · commit ที่ตรวจ: `49fe89a` BUG-033 · `3af5ff0` BUG-034 · Playwright + system Chrome, `vite preview :4173` (QA เริ่มเอง — ไม่มี server เดิม), fake OCR สังเคราะห์ — **ไม่ใช้สลิปจริง** · 200% = root `font-size: 200%`
+
+### 18.1 ผลตัดสินต่อ ticket
+
+| Ticket | พร้อม merge? | เหตุผล |
+|---|---|---|
+| **OMX-060a** | ✅ **ใช่** | BUG-033/034 fixed, verified (ตัวกั้นสุดท้าย) · BUG-026..032 ไม่ถอย · ไม่มี bug เปิดของ 060a |
+| **OMX-061** | ✅ **ใช่** (คงเดิม) | e2e reflow/qa ผ่านทั้งหมด · การแก้ 034 เปลี่ยนแค่ `.verify*` · BUG-035 มีมาก่อน (main) ไม่ใช่ regression → follow-up |
+| **OMX-064** | ✅ **ใช่** (คงเดิม) | CI `49872982282` 5 job ✓ · ไม่มีไฟล์ workflow เปลี่ยน |
+
+### 18.2 BUG-033 / BUG-034 (TC-241)
+
+| ขนาด | footer | focus ทับ footer (Tab 70) | ยอด / body / หน่วย (px) | padding กล่อง |
+|---|---|---|---|---|
+| 1280×900 100% | sticky 163px (`--omx-sticky-footer-h` 164) | **0** | 28 / 16 / 16 | 12 |
+| 1280×900 200% | **static** (305px > 30%) ✓ | **0** | 56 / 32 / 32 | 24 |
+| 390×844 100% | fixed 163px | **0** | 28 / 16 / 16 | 12 |
+| 390×844 200% | static | **0** | 44 / 32 / 32 | **12** ✓ |
+| 320×640 100% | static | **0** | 28 / 16 / 16 | 12 |
+| 320×640 200% | static | **0** | **32 / 32 / 32** ✓ | 12 |
+
+- วัด overlap แนวตั้งของ control ที่ focus กับ footer ที่ pinned (นับแม้บางส่วน) + `elementFromPoint` · harness เดียวกันบน `523cece`: 1280/100% และ 1280/200% ถูกบังหลายสิบครั้ง → ยืนยันว่า harness จับ bug ได้ · TH/EN ใน sidebar ถูกนับในแนวตั้งที่ 1280/100% แต่อยู่คอลัมน์ sidebar (ไม่ทับในแนวนอน, `elementFromPoint` ไม่ใช่ footer) = false positive
+- ภาพ (นอก repo `/tmp/qa-s3b/`): 1280/100% textarea focus เหนือ footer · 320/200% ยอดเต็มขนาด ตัดหลัง comma
+
+### 18.3 ปุ่ม "เพิ่มรายการ" ใน sidebar ที่ 1280/200% → BUG-035
+
+ถูกตัดจริง (51 vs 70px) · เปรียบเทียบด้วย `git checkout <rev> -- src` + build: `523cece` เหมือน HEAD, `origin/main` ตัดด้านขวา (nowrap) → **เกิดก่อนการแก้นี้** — Dev พูดถูก · Low, ไม่ block
+
+### 18.4 Automated
+
+- `npm run ci` ✓ — Vitest **494 + 1 skipped**, build, size 176.0 KB gz
+- `PW_CHROMIUM_PATH=/usr/bin/google-chrome npx playwright test` ✓ **179 passed / 65 skipped / 0 failed** (ไม่มี `test.fail` เหลือใน `qa.spec`)
+- GitHub CI run `49872982282` (HEAD `3af5ff0`) ✓ 5 job
