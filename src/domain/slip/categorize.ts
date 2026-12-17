@@ -1,7 +1,12 @@
 /** Rule-based categorization (OMX-010). */
 import type { CategoryId, Confidence, TxType } from '../types';
 import { CATEGORY_RULES, TX_PHRASES } from './categories.rules';
-import { containsKeyword, containsKeywordFuzzy, keywordLength } from './keywords';
+import {
+  containsAnchoredKeyword,
+  containsKeyword,
+  containsKeywordFuzzy,
+  keywordLength,
+} from './keywords';
 import { isCompany, looksLikePerson } from './parties';
 
 export type MatchField = 'payee' | 'payeeExtra' | 'memo' | 'text';
@@ -26,11 +31,31 @@ interface Match {
   broad?: true;
 }
 
-/** Best match inside one field: longest keyword, then rule priority (AC2). */
-export function bestMatch(fieldText: string | null | undefined): Match | null {
+/**
+ * Best match inside one field: longest keyword, then rule priority (AC2).
+ * `anchored` keywords (OMX-058, e.g. "วัด") are tried only on the payee / memo fields: the whole
+ * slip text also holds addresses ("ซอยวัด…"), where a temple word says nothing about the payment.
+ */
+export function bestMatch(
+  fieldText: string | null | undefined,
+  { anchored = true }: { anchored?: boolean } = {},
+): Match | null {
   if (!fieldText) return null;
   let best: Match | null = null;
+  const consider = (m: Match) => {
+    if (!best || m.length > best.length || (m.length === best.length && m.priority > best.priority))
+      best = m;
+  };
   for (const rule of CATEGORY_RULES) {
+    if (anchored)
+      for (const a of rule.anchored ?? [])
+        if (containsAnchoredKeyword(fieldText, a.keyword, a.notBefore))
+          consider({
+            category: rule.category,
+            keyword: a.keyword,
+            length: keywordLength(a.keyword),
+            priority: rule.priority,
+          });
     for (const keyword of rule.keywords) {
       const exact = containsKeyword(fieldText, keyword);
       if (!exact && !(rule.fuzzy?.includes(keyword) && containsKeywordFuzzy(fieldText, keyword)))
@@ -43,12 +68,7 @@ export function bestMatch(fieldText: string | null | undefined): Match | null {
         ...(exact ? {} : { fuzzy: true as const }),
         ...(rule.broad?.includes(keyword) ? { broad: true as const } : {}),
       };
-      if (
-        !best ||
-        m.length > best.length ||
-        (m.length === best.length && m.priority > best.priority)
-      )
-        best = m;
+      consider(m);
     }
   }
   return best;
@@ -110,7 +130,7 @@ export function categorize(input: CategorizeInput): CategoryResult {
   }
 
   // Whole text minus the payee/memo lines already checked.
-  const textMatch = bestMatch(input.text);
+  const textMatch = bestMatch(input.text, { anchored: false });
   if (textMatch)
     return {
       category: textMatch.category,

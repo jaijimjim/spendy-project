@@ -523,7 +523,7 @@ export const QA_FIXTURES: QaFixture[] = [
     today: REAL_TODAY,
     expected: {
       type: 'expense',
-      category: 'other', // user: `donation` — not in the app yet (OMX-058); `other` = in-app fallback
+      category: 'donation', // OMX-058 AC5 (user-confirmed 14 ธ.ค. 69)
       amountSatang: 3000,
       date: '2026-11-12',
       time: '17:06',
@@ -532,7 +532,7 @@ export const QA_FIXTURES: QaFixture[] = [
     knownBug: [],
   },
   // ---- OMX-049 AC11: every other real slip (REDACTED text).
-  //      Categories user-confirmed 14 ธ.ค. 69 (r14 travel = not in app). payee omitted = OCR misreads
+  //      Categories user-confirmed 14 ธ.ค. 69 (r14 travel = in app since OMX-058). payee omitted = OCR misreads
   //      the name (not a parser pick). knownBug = open defect. ----
   {
     id: 'real-redacted-r06',
@@ -641,7 +641,7 @@ export const QA_FIXTURES: QaFixture[] = [
     today: REAL_TODAY,
     expected: {
       type: 'expense',
-      // category: user-confirmed `travel` — not an app category yet (OMX-058) → not asserted
+      category: 'travel', // OMX-058 AC5 (user-confirmed 14 ธ.ค. 69)
       amountSatang: 32100,
       date: '2026-11-03',
       time: '23:04',

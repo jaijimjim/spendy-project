@@ -407,3 +407,201 @@
   color: var(--omx-color-text-muted);
   font-size: var(--omx-text-sm);
 }
+
+/* OMX-060b — phones (<1024px): one slip at a time. Status = icon shape + number/word, never colour
+   alone; the current slip is marked by a thicker frame and an underline as well as aria-current. */
+.strip {
+  display: grid;
+  gap: var(--omx-space-2);
+  margin-bottom: var(--omx-space-3);
+}
+.stripList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--omx-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stripBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--omx-space-1);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--omx-space-2);
+  border: 1px solid var(--omx-color-border-strong);
+  border-radius: var(--omx-radius-sm);
+  background: var(--omx-color-surface);
+  color: var(--omx-color-text);
+  font: inherit;
+  font-weight: var(--omx-font-weight-medium);
+  cursor: pointer;
+}
+.stripBtn svg {
+  flex: none;
+}
+.stripBtn[data-state='confirmed'] svg {
+  color: var(--omx-color-success);
+}
+.stripBtn[data-state='check'] svg {
+  color: var(--omx-color-verify);
+}
+.stripBtn[data-state='skipped'] svg,
+.stripBtn[data-state='pending'] svg {
+  color: var(--omx-color-text-muted);
+}
+.stripBtn[aria-current='step'] {
+  border-width: 2px;
+  border-color: var(--omx-color-primary);
+  box-shadow: inset 0 -3px 0 var(--omx-color-primary);
+  font-weight: var(--omx-font-weight-bold);
+}
+.stripBtn:focus-visible {
+  outline: none;
+  box-shadow: var(--omx-focus-ring);
+}
+.stripNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--omx-space-2);
+}
+.position {
+  color: var(--omx-color-text-muted);
+  font-size: var(--omx-text-sm);
+}
+.position > span:first-child {
+  color: var(--omx-color-text);
+  font-weight: var(--omx-font-weight-medium);
+}
+/* AC2: the slip image fills the width above the amount box (no bounding box to crop to yet) */
+.stepImage {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--omx-color-border);
+  border-radius: var(--omx-radius-md);
+  background: var(--omx-color-surface-2);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.stepImage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 55dvh;
+  object-fit: contain;
+}
+.stepImage .zoomBadge {
+  right: var(--omx-space-2);
+  bottom: var(--omx-space-2);
+  width: 32px;
+  height: 32px;
+}
+.cardStep .summary {
+  margin-top: var(--omx-space-3);
+}
+/* AC3: footer actions full width, ≥ 48px; at large text they stack */
+.stepActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--omx-space-2);
+}
+.stepActions > button {
+  flex: 1 1 min(9rem, 100%);
+  min-width: 0;
+  max-width: 100%;
+  min-height: 48px;
+}
+.summaryCard {
+  display: grid;
+  gap: var(--omx-space-3);
+  margin-bottom: var(--omx-space-3);
+}
+.summaryTitle {
+  font-size: var(--omx-text-lg);
+  font-weight: var(--omx-font-weight-bold);
+}
+.summaryTitle:focus-visible {
+  outline: none;
+  box-shadow: var(--omx-focus-ring);
+}
+.summaryCounts {
+  font-weight: var(--omx-font-weight-medium);
+}
+.sumList {
+  display: grid;
+  gap: var(--omx-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sumRow {
+  display: flex;
+  align-items: center;
+  gap: var(--omx-space-2);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--omx-space-2) var(--omx-space-3);
+  border: 1px solid var(--omx-color-border);
+  border-radius: var(--omx-radius-sm);
+  background: var(--omx-color-surface);
+  color: var(--omx-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sumRow > svg {
+  flex: none;
+}
+.sumRow[data-state='confirmed'] > svg {
+  color: var(--omx-color-success);
+}
+.sumRow[data-state='check'] > svg {
+  color: var(--omx-color-verify);
+}
+.sumRow[data-state='skipped'],
+.sumRow[data-state='pending'] {
+  border-style: dashed;
+}
+.sumRow:focus-visible {
+  outline: none;
+  box-shadow: var(--omx-focus-ring);
+}
+.sumMain,
+.sumEnd {
+  display: grid;
+  min-width: 0;
+}
+.sumMain {
+  flex: 1 1 auto;
+}
+.sumEnd {
+  flex: none;
+  justify-items: end;
+  max-width: 55%;
+  text-align: right;
+}
+.sumNo {
+  font-weight: var(--omx-font-weight-medium);
+}
+.sumPayee,
+.sumState {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--omx-color-text-muted);
+  font-size: var(--omx-text-sm);
+}
+.sumState {
+  white-space: normal;
+}
+.sumAmount {
+  font-weight: var(--omx-font-weight-bold);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

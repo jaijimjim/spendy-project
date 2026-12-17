@@ -29,10 +29,10 @@
 | `surface` | `#FFFFFF` | `#161A2C` | Cards, nav, sheets |
 | `surface-2` | `#EDEFF5` | `#1F2439` | Inset, segmented track, skeleton |
 | `border` | `#DADDE7` | `#2C3250` | Decorative dividers only (not for control boundaries) |
-| `border-strong` | `#7C8297` | `#767E9E` | Input/checkbox/toggle borders (≥ 3:1) |
+| `border-strong` | `#7C8297` | `#8A92B0` *(OMX-062)* | Input/checkbox/toggle borders (≥ 3:1) |
 | `text` | `#151A28` | `#ECEEF7` | Primary text |
-| `text-muted` | `#4F566B` | `#AAB0C6` | Secondary text |
-| `text-subtle` | `#6B7186` | `#8D94AD` | Placeholder, meta (still ≥ 4.5:1) |
+| `text-muted` | `#4F566B` | `#BCC1D4` *(OMX-062)* | Secondary text |
+| `text-subtle` | `#5D6378` | `#9AA1B8` *(OMX-062)* | Placeholder (`::placeholder`), meta (≥ 4.5:1 on bg/surface/surface-2) |
 | `primary` / `on-primary` | `#4433C4` / `#FFF` | `#A9B1FF` / `#14123A` | Primary buttons, links, active nav, chart bars |
 | `primary-subtle` / `primary-text` | `#ECEAFD` / `#3A2BB0` | `#25265A` / `#C3C8FF` | Selected chip/tile, active nav pill |
 | `income` / `income-subtle` | `#03754F` / `#E2F5EC` | `#4ADE9F` / `#0F2E25` | Income amounts, income toggle selected |
@@ -43,7 +43,9 @@
 | `focus` | `#4433C4` | `#A9B1FF` | 2px ring + 2px surface gap |
 | `accent` | `#F5B94A` | `#F5B94A` | Illustration only — **never text** |
 
-Theme switching: tokens follow `prefers-color-scheme`; `<html data-theme="light|dark">` overrides (theme switch UI = not in Sprint 1; dark mode ships as automatic only).
+Theme switching: tokens follow `prefers-color-scheme`; `<html data-theme="light|dark">` overrides. *(OMX-062, absorbs OMX-047)* Settings → Theme offers Automatic (default) / Light / Dark, saved in `settings.theme`; Automatic removes the attribute. Dark keeps less contrast under glare (audit OMX-059 §4.1), so the hint suggests Light outdoors.
+
+*(OMX-062)* Category group tints `cat-{amber,blue,olive,teal,berry,violet,neutral}` + `-subtle` — see §5.1 and audit OMX-059 §4.3.
 
 ### 2.2 Income / expense semantics (never color alone — OMX-014 AC3, OMX-027 AC4)
 | | Income รายรับ | Expense รายจ่าย |
@@ -108,6 +110,8 @@ Theme switching: tokens follow `prefers-color-scheme`; `<html data-theme="light|
 
 All 54 pairs pass. Rule for new pairs: only combine tokens as listed above; QA re-checks with axe (OMX-027 AC6).
 
+*(OMX-062 AC2)* The table above is the Sprint 1 record; since Sprint 3 the source of truth is `npm run contrast:check` (`scripts/check-contrast.mjs`), which computes every pair from `tokens.css` in both themes on every CI run (incl. placeholder, verify box and category tints) and fails if the two dark-theme copies drift.
+
 ---
 
 ## 3. Typography
@@ -162,23 +166,25 @@ Rules: Thai line-height ≥ 1.6 everywhere (สระบน/ล่าง + ว�
 
 Stroke 2px (1.75 at ≥ 24px), sizes 20 (inline), 24 (nav, rows), 32/48 (empty states). Icons next to text are `aria-hidden="true"`; icon-only buttons need `aria-label` from the copy deck.
 
-### 5.1 Category icons (12 categories, `categories.*` in copy deck)
-| ID | TH / EN | lucide icon | Chip style |
+### 5.1 Category icons (14 categories, `categories.*` in copy deck) — *taxonomy v2, OMX-058*
+| ID | TH / EN | lucide icon | Tint group (§4.3 of audit OMX-059) |
 |---|---|---|---|
-| `food` | อาหารและเครื่องดื่ม / Food & Drink | `UtensilsCrossed` | neutral |
-| `transport` | การเดินทาง / Transport | `Bus` | neutral |
-| `shopping` | ช้อปปิ้ง / Shopping | `ShoppingBag` | neutral |
-| `bills` | ค่าบิลและสาธารณูปโภค / Bills & Utilities | `ReceiptText` | neutral |
-| `housing` | ที่อยู่อาศัย/ค่าเช่า / Housing/Rent | `House` | neutral |
-| `health` | สุขภาพ / Health | `HeartPulse` | neutral |
-| `entertainment` | บันเทิง / Entertainment | `Clapperboard` | neutral |
-| `education` | การศึกษา / Education | `GraduationCap` | neutral |
-| `transfer` | โอนให้บุคคล / Transfer to person | `Send` | neutral |
-| `other` | อื่น ๆ / Other | `Shapes` | neutral |
-| `salary` | เงินเดือน / Salary | `BriefcaseBusiness` | income-subtle |
-| `other_income` | รายรับอื่น ๆ / Other income | `PiggyBank` | income-subtle |
+| `food` | อาหารและเครื่องดื่ม / Food & Drink | `Soup` *(was `UtensilsCrossed`)* | amber |
+| `shopping` | ช้อปปิ้ง / Shopping | `ShoppingBag` | amber |
+| `transport` | การเดินทาง / Transport | `Bus` | blue |
+| `travel` | ท่องเที่ยว / Travel *(new)* | `Luggage` | blue |
+| `housing` | ที่อยู่อาศัย/ค่าเช่า / Housing/Rent | `House` | olive |
+| `bills` | ค่าบิลและสาธารณูปโภค / Bills & Utilities | `ReceiptText` | olive |
+| `health` | สุขภาพ / Health | `HeartPulse` | teal |
+| `education` | การศึกษา / Education | `GraduationCap` | teal |
+| `transfer` | โอนให้บุคคล / Transfer to person | `UserRound` *(was `Send`)* | berry |
+| `donation` | บริจาค / Donation *(new)* | `HandHeart` | berry |
+| `entertainment` | บันเทิง / Entertainment | `Clapperboard` | violet |
+| `other` | อื่น ๆ / Other | `CircleEllipsis` *(was `Shapes`)* | neutral |
+| `salary` | เงินเดือน / Salary | `BriefcaseBusiness` | income |
+| `other_income` | รายรับอื่น ๆ / Other income | `PiggyBank` | income |
 
-Category chip = 40×40 circle; expense categories `surface-2` bg + `text` icon; income categories `income-subtle` bg + `income` icon. (Category identity = icon + name, **not** color.)
+Category chip = 40×40 circle; background `--omx-color-cat-<group>-subtle`, icon `--omx-color-cat-<group>` (income: `income-subtle` / `income`). Pairs are verified in both themes by `npm run contrast:check`. Related categories share a tint on purpose: **category identity = icon + name, never colour** — colour only speeds up scanning (DQ5 default: tinted groups; if the user prefers plain grey, set every chip to `neutral`). The Dashboard category bars stay a single colour (`chart-bar`).
 
 ### 5.2 UI icons
 | Purpose | Icon | Purpose | Icon |
@@ -293,6 +299,7 @@ Progress: `role="progressbar"` `aria-valuemin=0 aria-valuemax=100 aria-valuenow`
 **Desktop ≥ 1024:** card becomes 2 columns: slip image 280 wide (sticky, zoomable) left, form right (always expanded).
 States: needs-review fields highlighted (§6.3); invalid → card gets 2px `danger` left bar + "ยังไม่ครบ" badge; duplicate → unchecked, `surface-2` bg and "ซ้ำ" label (not opacity-only, OMX-011 AC1).
 **Sticky footer:** `surface` + `shadow-2`: "เลือกทั้งหมด / ไม่เลือก" ghost + primary "บันทึกที่เลือก (N)"; disabled with reason text above ("2 รายการยังไม่ครบ") (OMX-012a AC5).
+**Phone < 1024 — one slip at a time (OMX-060b, audit OMX-059 §6):** status strip at the top — one 44px button per slip (≤ 8) with a shape icon + number (`CircleCheck` confirmed · `Redo2` skipped · `TriangleAlert` needs a check · `Circle` not checked) and a "สรุป" button; the current one has a 2px `primary` frame, an underline and `aria-current="step"`. Above 8 slips: previous / next + "สรุป". Under it "ใบที่ x จาก n" (the only part in a polite live region) · "ต้องตรวจ y". The card shows the slip image full width (max 55dvh, opens the zoom dialog) **above** the amount box, then the summary lines; the form stays behind "ขยาย" unless the amount is missing/unusual or confidence is Low. The footer holds "ข้ามไว้ก่อน" + "ยอดตรง ไปใบถัดไป" (full width, ≥ 48px; on a duplicate "ข้ามไว้ก่อน" is primary); each decision moves to the next slip still to check, and after the last one to the **summary** ("ยืนยันแล้ว x · ข้าม y", one row per slip that opens it) whose footer has the hint and "บันทึก x รายการ". A decided slip's footer offers "ไปใบถัดไป" / "ดูสรุปก่อนบันทึก". Desktop ≥ 1024 keeps the list with the same decision rules.
 
 ### 6.18 Dialog (confirm)
 `<dialog>`, max-width 400, title 18/600, body 16, actions right-aligned (stacked on mobile, primary on top). **Destructive confirm: initial focus = Cancel** (OMX-016 AC3, OMX-030 AC4). Copy in `dialog.*`.

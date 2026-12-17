@@ -3,7 +3,7 @@
  * Not an assertion suite — run with `npx playwright test --project=screens`.
  */
 import { test } from '@playwright/test';
-import { makePng, seed, setup, SAMPLE } from './helpers';
+import { confirmName, makePng, seed, setup, showSlip, SAMPLE } from './helpers';
 
 const out = (name: string) => `test-results/screens/${name}.png`;
 
@@ -91,7 +91,9 @@ for (const scheme of ['light', 'dark'] as const)
     );
     await page.getByRole('button', { name: /ตรวจรายการ \(3/ }).click();
     await page.getByTestId('review-card').first().waitFor();
-    await page.getByRole('button', { name: 'ยอดตรง — รายการ 2' }).click();
+    await showSlip(page, 1);
+    await page.getByRole('button', { name: confirmName(2) }).click();
+    await showSlip(page, 2);
     await page.getByRole('button', { name: 'ข้ามไว้ก่อน — รายการ 3' }).click();
     await page.waitForTimeout(300);
     await page.screenshot({ path: out(`10-review-confirm-390-${scheme}`) });

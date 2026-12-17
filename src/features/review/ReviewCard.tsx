@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronUp,
   Circle,
+  CircleAlert,
   CircleCheck,
   CopyCheck,
   FileText,
@@ -65,6 +66,13 @@ interface Props {
   onOpenImage: (item: QueueItem) => void;
   onDiscard: (item: QueueItem) => void;
   onViewExisting: (item: QueueItem) => void;
+  /**
+   * OMX-060b: phones (<1024px) show one slip at a time. In `step` mode the slip image is shown
+   * full width above the amount box, "ยอดตรง" / "ข้ามไว้ก่อน" live in the page footer (thumb zone)
+   * and only the current slip (`active`) is visible.
+   */
+  mode?: 'list' | 'step';
+  active?: boolean;
 }
 
 export function ReviewCard({
@@ -77,7 +85,10 @@ export function ReviewCard({
   onOpenImage,
   onDiscard,
   onViewExisting,
+  mode = 'list',
+  active = true,
 }: Props) {
+  const step = mode === 'step';
   const { t } = useTranslation();
   const f = useFormat();
   const updateDraft = useQueueStore((st) => st.updateDraft);
@@ -189,16 +200,9 @@ export function ReviewCard({
     });
   };
 
-  return (
-    <article
-      className={cn(ui.card, s.card, invalid && s.cardInvalid, item.duplicate && s.cardDup)}
-      aria-labelledby={titleId}
-      data-testid="review-card"
-    >
-      <h2 id={titleId} className="omx-visually-hidden">
-        {t('review.itemLabel', { index, total })}
-      </h2>
-      <div className={s.summary}>
+  const summaryRow = (
+    <div className={s.summary}>
+      {!step && (
         <button
           type="button"
           className={cn(s.thumbBtn)}
@@ -210,162 +214,209 @@ export function ReviewCard({
             <ZoomIn size={12} />
           </span>
         </button>
-        <div className={s.meta}>
-          <p className={cn(s.amount, 'omx-amount', income ? ui.amountIncome : ui.amountExpense)}>
-            <Arrow size={18} aria-hidden="true" />
-            <span className={s.amountValue}>
-              {money.ok ? (
-                <AmountText text={f.txSigned({ type: d.type, amountSatang: money.satang })} />
-              ) : (
-                '—'
-              )}
-            </span>
-            <span className={s.typeWord}>{t(`type.${d.type}`)}</span>
-          </p>
-          {d.categoryId && (
-            <p className={s.metaLine}>
-              <CategoryChip id={d.categoryId} size="sm" />
-              {t(`categories.${d.categoryId}`)}
-            </p>
-          )}
-          <p className={s.metaLine}>
-            {p.flags.noDate && !touched.date && <TriangleAlert size={14} aria-hidden="true" />}
-            {d.date ? f.date(d.date) : ''}
-            {d.time ? ` · ${d.time}` : ''}
-            {bank ? ` · ${bank}` : ''}
-          </p>
-          <p className={s.metaLine} data-testid="review-payee-line">
-            {d.payee.trim() ? (
-              <span className={s.payeeName}>{d.payee.trim()}</span>
+      )}
+      <div className={s.meta}>
+        <p className={cn(s.amount, 'omx-amount', income ? ui.amountIncome : ui.amountExpense)}>
+          <Arrow size={18} aria-hidden="true" />
+          <span className={s.amountValue}>
+            {money.ok ? (
+              <AmountText text={f.txSigned({ type: d.type, amountSatang: money.satang })} />
             ) : (
-              <span className={s.payeeEmpty}>{t('transactions.noPayee')}</span>
+              '—'
             )}
+          </span>
+          <span className={s.typeWord}>{t(`type.${d.type}`)}</span>
+        </p>
+        {d.categoryId && (
+          <p className={s.metaLine}>
+            <CategoryChip id={d.categoryId} size="sm" />
+            {t(`categories.${d.categoryId}`)}
           </p>
-          <div className={s.badges}>
-            {p.confidence !== 'high' && (
-              <span className={cn(ui.badge, ui.badgeWarning)}>
-                <TriangleAlert size={12} aria-hidden="true" />
-                {t(`review.confidence.${p.confidence}`)}
-              </span>
-            )}
-            {item.duplicate && (
-              <span className={cn(ui.badge, ui.badgeInfo)}>
-                <CopyCheck size={12} aria-hidden="true" />
-                {t(
-                  item.duplicate.kind === 'exact' ? 'review.duplicate' : 'review.possibleDuplicate',
-                )}
-              </span>
-            )}
-            {invalid && (
-              <span className={cn(ui.badge, ui.badgeDanger)}>{t('review.incomplete')}</span>
-            )}
-          </div>
-        </div>
-        <button
-          type="button"
-          className={cn(ui.iconBtn, s.expandBtn)}
-          aria-expanded={expanded}
-          aria-controls={`${idp}-body`}
-          aria-label={expanded ? t('common.collapse') : t('common.expand')}
-          onClick={onToggle}
-        >
-          {expanded ? (
-            <ChevronUp size={22} aria-hidden="true" />
+        )}
+        <p className={s.metaLine}>
+          {p.flags.noDate && !touched.date && <TriangleAlert size={14} aria-hidden="true" />}
+          {d.date ? f.date(d.date) : ''}
+          {d.time ? ` · ${d.time}` : ''}
+          {bank ? ` · ${bank}` : ''}
+        </p>
+        <p className={s.metaLine} data-testid="review-payee-line">
+          {d.payee.trim() ? (
+            <span className={s.payeeName}>{d.payee.trim()}</span>
           ) : (
-            <ChevronDown size={22} aria-hidden="true" />
+            <span className={s.payeeEmpty}>{t('transactions.noPayee')}</span>
           )}
-        </button>
+        </p>
+        <div className={s.badges}>
+          {p.confidence !== 'high' && (
+            <span className={cn(ui.badge, ui.badgeWarning)}>
+              <TriangleAlert size={12} aria-hidden="true" />
+              {t(`review.confidence.${p.confidence}`)}
+            </span>
+          )}
+          {item.duplicate && (
+            <span className={cn(ui.badge, ui.badgeInfo)}>
+              <CopyCheck size={12} aria-hidden="true" />
+              {t(item.duplicate.kind === 'exact' ? 'review.duplicate' : 'review.possibleDuplicate')}
+            </span>
+          )}
+          {invalid && (
+            <span className={cn(ui.badge, ui.badgeDanger)}>
+              {/* OMX-062 AC4: shape + word, never colour alone */}
+              <CircleAlert size={12} aria-hidden="true" />
+              {t('review.incomplete')}
+            </span>
+          )}
+        </div>
       </div>
-
-      <div
-        id={verifyId}
-        className={s.verify}
-        data-decision={decision}
-        role="group"
-        tabIndex={-1}
-        aria-labelledby={`${verifyId}-text`}
-        data-testid="verify-amount"
+      <button
+        type="button"
+        className={cn(ui.iconBtn, s.expandBtn)}
+        aria-expanded={expanded}
+        aria-controls={`${idp}-body`}
+        aria-label={expanded ? t('common.collapse') : t('common.expand')}
+        onClick={onToggle}
       >
-        <div id={`${verifyId}-text`} className={s.verifyHead}>
-          <VerifyIcon size={20} aria-hidden="true" />
-          <span>{verifyText}</span>
-        </div>
-        <div className={s.verifyAmount}>
-          <span className={s.verifyLabel}>
-            {edited ? t('review.amountEdited') : t('review.amountRead')}
-          </span>
-          <span className={cn(s.verifyValue, 'omx-amount')} data-testid="verify-amount-value">
-            {money.ok ? <AmountText text={f.money(money.satang)} /> : '—'}
-            {/* BUG-032: "00" + "บาท" has no break opportunity of its own — the unit may wrap whole */}
-            <wbr />
-            <span className={s.verifyCurrency}>{t('app.currency')}</span>
-          </span>
-        </div>
-        <div ref={actionsRef} className={s.verifyActions}>
-          {skipped ? (
-            <Button
-              variant="secondary"
-              aria-label={t('review.unskipItem', { index })}
-              icon={<Undo2 size={20} aria-hidden="true" />}
-              onClick={() => decide('pending')}
-            >
-              {t('review.unskip')}
-            </Button>
-          ) : (
-            <>
-              {amountOk && (
-                <Button
-                  // confirmed = filled "✓ ยอดตรงแล้ว"; a duplicate's confirm is the secondary action
-                  variant={dup && !confirmed ? 'secondary' : 'primary'}
-                  aria-pressed={confirmed}
-                  aria-label={t(
-                    confirmed
-                      ? 'review.confirmedAmountItem'
-                      : dup
-                        ? 'review.confirmDuplicateItem'
-                        : 'review.confirmAmountItem',
-                    { index },
-                  )}
-                  icon={<Check size={20} aria-hidden="true" />}
-                  onClick={() => setDecision(item.id, confirmed ? 'pending' : 'confirmed')}
-                >
-                  {t(
-                    confirmed
-                      ? 'review.confirmedAmount'
-                      : dup
-                        ? 'review.confirmDuplicate'
-                        : 'review.confirmAmount',
-                  )}
-                </Button>
-              )}
-              {/* spec: a pending duplicate offers only "บันทึกซ้ำ ยอดตรง" · "ข้ามไว้ก่อน" */}
-              {!(dup && amountOk && !confirmed) && (
-                <Button
-                  variant={amountOk ? 'secondary' : 'primary'}
-                  aria-label={t(amountOk ? 'review.editAmountItem' : 'review.enterAmountItem', {
-                    index,
-                  })}
-                  icon={<PencilLine size={20} aria-hidden="true" />}
-                  onClick={editAmount}
-                >
-                  {t(amountOk ? 'review.editAmount' : 'review.enterAmount')}
-                </Button>
-              )}
-              {!confirmed && (
-                <Button
-                  // on a duplicate, skipping is the main action (OMX-011)
-                  variant={dup ? 'primary' : 'ghost'}
-                  aria-label={t('review.skipItem', { index })}
-                  icon={<Redo2 size={20} aria-hidden="true" />}
-                  onClick={() => decide('skipped')}
-                >
-                  {t('review.skip')}
-                </Button>
-              )}
-            </>
-          )}
-        </div>
+        {expanded ? (
+          <ChevronUp size={22} aria-hidden="true" />
+        ) : (
+          <ChevronDown size={22} aria-hidden="true" />
+        )}
+      </button>
+    </div>
+  );
+  const verifyBox = (
+    <div
+      id={verifyId}
+      className={s.verify}
+      data-decision={decision}
+      role="group"
+      tabIndex={-1}
+      aria-labelledby={`${verifyId}-text`}
+      data-testid="verify-amount"
+    >
+      <div id={`${verifyId}-text`} className={s.verifyHead}>
+        <VerifyIcon size={20} aria-hidden="true" />
+        <span>{verifyText}</span>
       </div>
+      <div className={s.verifyAmount}>
+        <span className={s.verifyLabel}>
+          {edited ? t('review.amountEdited') : t('review.amountRead')}
+        </span>
+        <span className={cn(s.verifyValue, 'omx-amount')} data-testid="verify-amount-value">
+          {money.ok ? <AmountText text={f.money(money.satang)} /> : '—'}
+          {/* BUG-032: "00" + "บาท" has no break opportunity of its own — the unit may wrap whole */}
+          <wbr />
+          <span className={s.verifyCurrency}>{t('app.currency')}</span>
+        </span>
+      </div>
+      <div ref={actionsRef} className={s.verifyActions}>
+        {skipped ? (
+          <Button
+            variant="secondary"
+            aria-label={t('review.unskipItem', { index })}
+            icon={<Undo2 size={20} aria-hidden="true" />}
+            onClick={() => decide('pending')}
+          >
+            {t('review.unskip')}
+          </Button>
+        ) : (
+          <>
+            {amountOk && (!step || confirmed) && (
+              <Button
+                // confirmed = filled "✓ ยอดตรงแล้ว"; a duplicate's confirm is the secondary action
+                variant={dup && !confirmed ? 'secondary' : 'primary'}
+                aria-pressed={confirmed}
+                aria-label={t(
+                  confirmed
+                    ? 'review.confirmedAmountItem'
+                    : dup
+                      ? 'review.confirmDuplicateItem'
+                      : 'review.confirmAmountItem',
+                  { index },
+                )}
+                icon={<Check size={20} aria-hidden="true" />}
+                onClick={() => setDecision(item.id, confirmed ? 'pending' : 'confirmed')}
+              >
+                {t(
+                  confirmed
+                    ? 'review.confirmedAmount'
+                    : dup
+                      ? 'review.confirmDuplicate'
+                      : 'review.confirmAmount',
+                )}
+              </Button>
+            )}
+            {/* spec: a pending duplicate offers only "บันทึกซ้ำ ยอดตรง" · "ข้ามไว้ก่อน" */}
+            {!(dup && amountOk && !confirmed) && (
+              <Button
+                variant={amountOk ? 'secondary' : 'primary'}
+                aria-label={t(amountOk ? 'review.editAmountItem' : 'review.enterAmountItem', {
+                  index,
+                })}
+                icon={<PencilLine size={20} aria-hidden="true" />}
+                onClick={editAmount}
+              >
+                {t(amountOk ? 'review.editAmount' : 'review.enterAmount')}
+              </Button>
+            )}
+            {!confirmed && !step && (
+              <Button
+                // on a duplicate, skipping is the main action (OMX-011)
+                variant={dup ? 'primary' : 'ghost'}
+                aria-label={t('review.skipItem', { index })}
+                icon={<Redo2 size={20} aria-hidden="true" />}
+                onClick={() => decide('skipped')}
+              >
+                {t('review.skip')}
+              </Button>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+  const stepImage = (
+    <button
+      type="button"
+      className={s.stepImage}
+      onClick={() => onOpenImage(item)}
+      aria-label={t('review.openImage')}
+    >
+      <img src={item.url} alt="" />
+      <span className={s.zoomBadge} aria-hidden="true">
+        <ZoomIn size={14} />
+      </span>
+    </button>
+  );
+
+  return (
+    <article
+      className={cn(
+        ui.card,
+        s.card,
+        step && s.cardStep,
+        invalid && s.cardInvalid,
+        item.duplicate && s.cardDup,
+      )}
+      aria-labelledby={titleId}
+      data-testid="review-card"
+      hidden={step && !active}
+    >
+      <h2 id={titleId} className="omx-visually-hidden">
+        {t('review.itemLabel', { index, total })}
+      </h2>
+      {step ? (
+        <>
+          {stepImage}
+          {verifyBox}
+          {summaryRow}
+        </>
+      ) : (
+        <>
+          {summaryRow}
+          {verifyBox}
+        </>
+      )}
 
       <div
         id={`${idp}-body`}

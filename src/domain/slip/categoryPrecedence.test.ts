@@ -137,8 +137,8 @@ describe('AC10: real K PLUS "จ่ายบิล" slips (redacted)', () => {
       expect(real(id).categoryId, id).not.toBe('bills');
   });
 
-  it('r03 (ก๋วยเตียวเรือ…) → food; r10 (temple donation) → other', () => {
+  it('r03 (ก๋วยเตียวเรือ…) → food; r10 (temple donation) → donation (OMX-058 AC5)', () => {
     expect(real('r03').categoryId).toBe('food');
-    expect(real('r10').categoryId).toBe('other');
+    expect(real('r10').categoryId).toBe('donation');
   });
 });

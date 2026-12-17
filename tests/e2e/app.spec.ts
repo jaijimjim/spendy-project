@@ -1,7 +1,7 @@
 /** Critical journeys on the production build with the fake OCR engine (QA test plan, journeys 1–7). */
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { makePng, seed, setup, SAMPLE } from './helpers';
+import { confirmName, makePng, seed, setup, showSlip, SAMPLE } from './helpers';
 
 const png = (name: string, seedN = 1) => ({
   name,
@@ -30,30 +30,35 @@ test.describe('slip journey', () => {
     // OMX-060a: nothing can be saved until amounts are confirmed (single decision model, BUG-029)
     await expect(page.getByRole('checkbox')).toHaveCount(0);
     const save = page.getByTestId('save-confirmed');
+    // OMX-060b: on a phone one slip is on screen at a time; the save button is on the summary
+    await showSlip(page, 'summary');
     await expect(save).toHaveText('บันทึก 0 รายการ');
     await expect(save).toHaveAttribute('aria-disabled', 'true');
     await expect(page.getByText('ยืนยันยอดอย่างน้อย 1 ใบก่อนบันทึก')).toBeVisible();
-    await cards
-      .nth(0)
-      .getByRole('button', { name: /^ยอดตรง/ })
-      .click();
-    await cards
-      .nth(1)
-      .getByRole('button', { name: /^ยอดตรง/ })
-      .click();
+    await showSlip(page, 0);
+    await page.getByRole('button', { name: confirmName(1) }).click();
+    await showSlip(page, 1);
+    await page.getByRole('button', { name: confirmName(2) }).click();
     // no amount ⇒ no "ยอดตรง"; entering the amount confirms it (AC3)
     const incomplete = cards.nth(2);
+    await showSlip(page, 2);
     await expect(incomplete).toContainText('ยังไม่ครบ');
     await expect(incomplete.getByRole('button', { name: /^ยอดตรง/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: confirmName(3) })).toHaveCount(0);
     await incomplete.getByLabel('จำนวนเงิน (บาท)').fill('99');
+    await showSlip(page, 'summary');
     await expect(save).toHaveText('บันทึก 3 รายการ');
     // an incomplete confirmed item blocks saving until fixed (OMX-012a AC5)
+    await showSlip(page, 2);
     const date = incomplete.getByLabel('วันที่');
     const dateValue = await date.inputValue();
     await date.fill('');
+    await showSlip(page, 'summary');
     await expect(page.getByText('1 รายการยังไม่ครบ')).toBeVisible();
     await expect(save).toHaveAttribute('aria-disabled', 'true');
+    await showSlip(page, 2);
     await date.fill(dateValue);
+    await showSlip(page, 'summary');
     await expect(page.getByText('1 รายการยังไม่ครบ')).toHaveCount(0);
     await save.click();
     await expect(page.getByTestId('toast')).toContainText('บันทึกแล้ว 3 รายการ');
@@ -98,10 +103,11 @@ test.describe('slip journey', () => {
     await expect(card.getByText('ซ้ำ', { exact: true })).toBeVisible();
     // OMX-011 + BUG-029: a duplicate is never counted until "บันทึกซ้ำ ยอดตรง"; skip is primary
     await expect(card.getByTestId('verify-amount')).toContainText('ซ้ำกับรายการที่บันทึกไว้แล้ว');
-    await expect(card.getByRole('button', { name: /^ข้ามไว้ก่อน/ })).toHaveClass(/primary/);
-    await expect(page.getByTestId('save-confirmed')).toHaveText('บันทึก 0 รายการ');
+    // (on a phone these two are in the footer — OMX-060b — so they are looked up on the page)
+    await expect(page.getByRole('button', { name: /^ข้ามไว้ก่อน/ })).toHaveClass(/primary/);
+    await expect(page.getByTestId('confirm-status')).toHaveText('ยืนยันแล้ว 0 · ข้าม 0 · ยังไม่ตรวจ 1');
     await expect(card.getByRole('button', { name: /^แก้ยอด/ })).toHaveCount(0);
-    await card.getByRole('button', { name: /^บันทึกซ้ำ ยอดตรง/ }).click();
+    await page.getByRole('button', { name: /^บันทึกซ้ำ ยอดตรง/ }).click();
     await expect(page.getByTestId('save-confirmed')).toHaveText('บันทึก 1 รายการ');
     await expect(page.getByTestId('confirm-status')).toHaveText('ยืนยันแล้ว 1 · ข้าม 0 · ยังไม่ตรวจ 0');
   });

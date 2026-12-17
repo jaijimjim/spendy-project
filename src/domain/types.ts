@@ -15,6 +15,9 @@ export const EXPENSE_CATEGORIES = [
   'entertainment',
   'education',
   'transfer',
+  // OMX-058 AC1 (taxonomy v2, FB-015): before `other`, which stays last as the fallback
+  'donation',
+  'travel',
   'other',
 ] as const;
 export const INCOME_CATEGORIES = ['salary', 'other_income'] as const;
@@ -53,8 +56,14 @@ export interface Transaction {
   updatedAt: string;
 }
 
+/** OMX-062 AC3: `auto` follows the device (prefers-color-scheme); the other two force a theme. */
+export const THEME_PREFS = ['auto', 'light', 'dark'] as const;
+export type ThemePref = (typeof THEME_PREFS)[number];
+
 export interface Settings {
   language: Language;
+  /** Optional so envelopes written before OMX-062 load unchanged; missing = `auto`. */
+  theme?: ThemePref;
 }
 
 export interface StoreEnvelopeV1 {

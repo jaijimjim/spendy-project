@@ -7,6 +7,7 @@ import {
   Download,
   FileUp,
   Languages,
+  SunMoon,
   ShieldCheck,
   Trash2,
   Check,
@@ -27,7 +28,7 @@ import {
 } from '../../domain/schema';
 import { toCsv } from '../../domain/csv';
 import { inMonth } from '../../domain/transactions';
-import type { Transaction } from '../../domain/types';
+import { THEME_PREFS, type ThemePref, type Transaction } from '../../domain/types';
 import { downloadText } from '../../services/download';
 import { nowIso, today } from '../../services/clock';
 import ui from '../../components/ui.module.css';
@@ -247,6 +248,44 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
   );
 }
 
+const THEME_LABEL: Record<ThemePref, string> = {
+  auto: 'settings.themeAuto',
+  light: 'settings.themeLight',
+  dark: 'settings.themeDark',
+};
+
+/** OMX-062 AC3 (absorbs OMX-047): Automatic / Light / Dark, saved with the other settings. */
+function ThemeSection() {
+  const { t } = useTranslation();
+  const theme = useAppStore((st) => st.settings.theme ?? 'auto');
+  const setTheme = useAppStore((st) => st.setTheme);
+  return (
+    <section className={ui.card} aria-labelledby="set-theme">
+      <fieldset className={s.radioGroup} aria-describedby="set-theme-hint">
+        <legend id="set-theme" className={cn(ui.row, s.rowTitle)}>
+          <SunMoon size={20} aria-hidden="true" />
+          {t('settings.theme')}
+        </legend>
+        {THEME_PREFS.map((v) => (
+          <label key={v} className={s.radioCard}>
+            <input
+              type="radio"
+              name="theme"
+              value={v}
+              checked={theme === v}
+              onChange={() => setTheme(v)}
+            />
+            <span>{t(THEME_LABEL[v])}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p id="set-theme-hint" className={s.info}>
+        {t('settings.themeHint')}
+      </p>
+    </section>
+  );
+}
+
 export function SettingsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -277,6 +316,8 @@ export function SettingsPage() {
               <LangSwitch />
             </div>
           </section>
+
+          <ThemeSection />
 
           <section aria-labelledby="set-data">
             <h2 id="set-data" className={s.sectionTitle}>
