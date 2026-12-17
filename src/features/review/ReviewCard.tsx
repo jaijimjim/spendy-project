@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronUp,
   Circle,
+  CircleAlert,
   CircleCheck,
   CopyCheck,
   FileText,
@@ -257,7 +258,11 @@ export function ReviewCard({
               </span>
             )}
             {invalid && (
-              <span className={cn(ui.badge, ui.badgeDanger)}>{t('review.incomplete')}</span>
+              <span className={cn(ui.badge, ui.badgeDanger)}>
+                {/* OMX-062 AC4: shape + word, never colour alone */}
+                <CircleAlert size={12} aria-hidden="true" />
+                {t('review.incomplete')}
+              </span>
             )}
           </div>
         </div>

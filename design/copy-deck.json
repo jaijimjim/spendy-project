@@ -318,6 +318,11 @@
     "settings": {
       "title": "ตั้งค่า",
       "language": "ภาษา",
+      "theme": "ธีม",
+      "themeAuto": "อัตโนมัติ (ตามเครื่อง)",
+      "themeLight": "สว่าง",
+      "themeDark": "มืด",
+      "themeHint": "ถ้าใช้กลางแดดจัด โหมดสว่างอ่านง่ายกว่า",
       "dataSection": "ข้อมูลของคุณ",
       "storageInfo": "ข้อมูลเก็บไว้ในเบราว์เซอร์นี้เท่านั้น และอาจถูกลบได้ถ้าล้างข้อมูลเบราว์เซอร์ (เช่น Safari เมื่อไม่ได้ใช้งานนาน) ควรสำรองข้อมูลเป็นประจำ",
       "transactionCount_one": "มี {{count}} รายการ",
@@ -761,6 +766,11 @@
     "settings": {
       "title": "Settings",
       "language": "Language",
+      "theme": "Theme",
+      "themeAuto": "Automatic (match device)",
+      "themeLight": "Light",
+      "themeDark": "Dark",
+      "themeHint": "In bright sunlight, Light is easier to read",
       "dataSection": "Your data",
       "storageInfo": "Your data is stored only in this browser and may be cleared by the browser (e.g. Safari after inactivity). Back up regularly.",
       "transactionCount_one": "{{count}} transaction stored",

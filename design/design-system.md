@@ -29,10 +29,10 @@
 | `surface` | `#FFFFFF` | `#161A2C` | Cards, nav, sheets |
 | `surface-2` | `#EDEFF5` | `#1F2439` | Inset, segmented track, skeleton |
 | `border` | `#DADDE7` | `#2C3250` | Decorative dividers only (not for control boundaries) |
-| `border-strong` | `#7C8297` | `#767E9E` | Input/checkbox/toggle borders (≥ 3:1) |
+| `border-strong` | `#7C8297` | `#8A92B0` *(OMX-062)* | Input/checkbox/toggle borders (≥ 3:1) |
 | `text` | `#151A28` | `#ECEEF7` | Primary text |
-| `text-muted` | `#4F566B` | `#AAB0C6` | Secondary text |
-| `text-subtle` | `#6B7186` | `#8D94AD` | Placeholder, meta (still ≥ 4.5:1) |
+| `text-muted` | `#4F566B` | `#BCC1D4` *(OMX-062)* | Secondary text |
+| `text-subtle` | `#5D6378` | `#9AA1B8` *(OMX-062)* | Placeholder (`::placeholder`), meta (≥ 4.5:1 on bg/surface/surface-2) |
 | `primary` / `on-primary` | `#4433C4` / `#FFF` | `#A9B1FF` / `#14123A` | Primary buttons, links, active nav, chart bars |
 | `primary-subtle` / `primary-text` | `#ECEAFD` / `#3A2BB0` | `#25265A` / `#C3C8FF` | Selected chip/tile, active nav pill |
 | `income` / `income-subtle` | `#03754F` / `#E2F5EC` | `#4ADE9F` / `#0F2E25` | Income amounts, income toggle selected |
@@ -43,7 +43,9 @@
 | `focus` | `#4433C4` | `#A9B1FF` | 2px ring + 2px surface gap |
 | `accent` | `#F5B94A` | `#F5B94A` | Illustration only — **never text** |
 
-Theme switching: tokens follow `prefers-color-scheme`; `<html data-theme="light|dark">` overrides (theme switch UI = not in Sprint 1; dark mode ships as automatic only).
+Theme switching: tokens follow `prefers-color-scheme`; `<html data-theme="light|dark">` overrides. *(OMX-062, absorbs OMX-047)* Settings → Theme offers Automatic (default) / Light / Dark, saved in `settings.theme`; Automatic removes the attribute. Dark keeps less contrast under glare (audit OMX-059 §4.1), so the hint suggests Light outdoors.
+
+*(OMX-062)* Category group tints `cat-{amber,blue,olive,teal,berry,violet,neutral}` + `-subtle` — see §5.1 and audit OMX-059 §4.3.
 
 ### 2.2 Income / expense semantics (never color alone — OMX-014 AC3, OMX-027 AC4)
 | | Income รายรับ | Expense รายจ่าย |
@@ -107,6 +109,8 @@ Theme switching: tokens follow `prefers-color-scheme`; `<html data-theme="light|
 | dark | chart bar / income / expense on `surface` | 8.55 / 10.05 / 7.78:1 | 3:1 | PASS |
 
 All 54 pairs pass. Rule for new pairs: only combine tokens as listed above; QA re-checks with axe (OMX-027 AC6).
+
+*(OMX-062 AC2)* The table above is the Sprint 1 record; since Sprint 3 the source of truth is `npm run contrast:check` (`scripts/check-contrast.mjs`), which computes every pair from `tokens.css` in both themes on every CI run (incl. placeholder, verify box and category tints) and fails if the two dark-theme copies drift.
 
 ---
 

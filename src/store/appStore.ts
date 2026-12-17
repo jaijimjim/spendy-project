@@ -4,7 +4,7 @@
  * on a failed write the in-memory state is unchanged (rollback) and a banner is shown (OMX-021 AC3).
  */
 import { create } from 'zustand';
-import type { Language, Settings, Transaction } from '../domain/types';
+import type { Language, Settings, ThemePref, Transaction } from '../domain/types';
 import { mergeTransactions } from '../domain/schema';
 import {
   clearAll,
@@ -40,6 +40,7 @@ interface AppState {
   importReplace(txs: Transaction[]): boolean;
   deleteAll(): boolean;
   setLanguage(lang: Language): void;
+  setTheme(theme: ThemePref): void;
   reloadFromStorage(): void;
   dismissBanner(key: keyof Banners): void;
   rawCorruptValue(): string | null;
@@ -141,6 +142,12 @@ export const useAppStore = create<AppState>((set, get) => {
 
     setLanguage(language) {
       const settings = { ...get().settings, language };
+      if (!commit(get().transactions, settings)) set({ settings });
+    },
+
+    setTheme(theme) {
+      const settings = { ...get().settings, theme };
+      // Like the language: a failed write still applies the choice for this session.
       if (!commit(get().transactions, settings)) set({ settings });
     },
 

@@ -53,8 +53,14 @@ export interface Transaction {
   updatedAt: string;
 }
 
+/** OMX-062 AC3: `auto` follows the device (prefers-color-scheme); the other two force a theme. */
+export const THEME_PREFS = ['auto', 'light', 'dark'] as const;
+export type ThemePref = (typeof THEME_PREFS)[number];
+
 export interface Settings {
   language: Language;
+  /** Optional so envelopes written before OMX-062 load unchanged; missing = `auto`. */
+  theme?: ThemePref;
 }
 
 export interface StoreEnvelopeV1 {
