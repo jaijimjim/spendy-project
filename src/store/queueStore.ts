@@ -21,6 +21,8 @@ import { sha256Hex } from '../services/hash';
 import { nowIso, today } from '../services/clock';
 import { useAppStore } from './appStore';
 
+export type Decision = 'pending' | 'confirmed' | 'skipped';
+
 export type QueueStatus =
   'waiting' | 'loadingModel' | 'recognizing' | 'done' | 'failed' | 'cancelled';
 
@@ -37,7 +39,12 @@ export interface QueueItem {
   text: string;
   parsed: ParsedSlip | null;
   draft: Draft | null;
-  selected: boolean;
+  /**
+   * OMX-060a (A-DQ1) + BUG-029 single decision model: every slip starts `pending` and is saved only
+   * once its amount is confirmed ("ยอดตรง" or an edit of the amount) — OCR can misread with High
+   * confidence (180.00 → 13.00, FB-017). `skipped` = keep it in Review, don't save this time.
+   */
+  decision: Decision;
   duplicate: DuplicateMatch;
 }
 
@@ -57,10 +64,10 @@ interface QueueState {
   cancel(): Promise<void>;
   retry(id: string): void;
   updateDraft(id: string, patch: Partial<Draft>): void;
-  setSelected(id: string, selected: boolean): void;
-  selectAll(selected: boolean): void;
+  /** OMX-060a / BUG-029: "ยอดตรง" → confirmed, "ข้ามไว้ก่อน" → skipped, tap again → pending. */
+  setDecision(id: string, decision: Decision): void;
   discard(id: string): void;
-  saveSelected(): { ok: boolean; saved: number };
+  saveConfirmed(): { ok: boolean; saved: number };
   clear(): void;
 }
 
@@ -79,6 +86,37 @@ export function draftFromParsed(p: ParsedSlip): Draft {
     payee: p.payee ?? '',
     note: p.note ?? '',
   };
+}
+
+/**
+ * OMX-060a AC1: a slip whose amount is missing/unusual/a fallback guess, or whose overall
+ * confidence is not High, starts unticked so it can never be saved without the user seeing it.
+ */
+export function isRiskySlip(p: ParsedSlip): boolean {
+  return (
+    p.confidence !== 'high' || p.flags.noAmount || p.flags.amountUnusual || p.flags.amountFallback
+  );
+}
+
+function isPositive(amount: string): boolean {
+  const m = parseMoneyInput(amount);
+  return m.ok && m.satang > 0;
+}
+
+/** Compares amounts by value, not text ("13" = "13.00" = "13.0"). */
+function amountChanged(before: string, after: string): boolean {
+  const a = parseMoneyInput(before);
+  const b = parseMoneyInput(after);
+  return a.ok && b.ok ? a.satang !== b.satang : before.trim() !== after.trim();
+}
+
+/** OMX-060a AC2/AC5: only confirmed slips (with a valid amount) are saved. */
+export function isReadyToSave(item: QueueItem): boolean {
+  return item.status === 'done' && item.decision === 'confirmed' && hasValidAmount(item);
+}
+
+export function hasValidAmount(item: QueueItem): boolean {
+  return !!item.draft && isPositive(item.draft.amount);
 }
 
 export function isItemValid(item: QueueItem): boolean {
@@ -191,7 +229,7 @@ export const useQueueStore = create<QueueState>((set, get) => {
         parsed,
         draft: draftFromParsed(parsed),
         duplicate,
-        selected: !duplicate,
+        decision: 'pending',
       });
     } catch (e) {
       const cur = get().items.find((i) => i.id === item.id);
@@ -240,7 +278,7 @@ export const useQueueStore = create<QueueState>((set, get) => {
           text: '',
           parsed: null,
           draft: null,
-          selected: false,
+          decision: 'pending',
           duplicate: null,
         });
       }
@@ -284,18 +322,37 @@ export const useQueueStore = create<QueueState>((set, get) => {
 
     updateDraft(id, p) {
       set((s) => ({
-        items: s.items.map((i) =>
-          i.id === id && i.draft ? { ...i, draft: { ...i.draft, ...p } } : i,
-        ),
+        items: s.items.map((i) => {
+          if (i.id !== id || !i.draft) return i;
+          let decision = i.decision;
+          if (p.amount !== undefined) {
+            // OMX-060a AC3: changing the amount to another valid amount is itself a confirmation —
+            // except on a duplicate, which needs the explicit "บันทึกซ้ำ ยอดตรง" (BUG-029).
+            // BUG-026: the same amount re-written (blur reformat "13" → "13.00") is not a change.
+            if (!isPositive(p.amount)) {
+              // BUG-028: an empty / invalid amount can never stay confirmed
+              if (decision === 'confirmed') decision = 'pending';
+            } else if (amountChanged(i.draft.amount, p.amount) && !i.duplicate) {
+              decision = 'confirmed';
+            }
+          }
+          return { ...i, draft: { ...i.draft, ...p }, decision };
+        }),
       }));
     },
 
-    setSelected(id, selected) {
-      patch(id, { selected });
-    },
-
-    selectAll(selected) {
-      set((s) => ({ items: s.items.map((i) => (i.status === 'done' ? { ...i, selected } : i)) }));
+    setDecision(id, decision) {
+      set((s) => ({
+        items: s.items.map((i) =>
+          i.id === id
+            ? // a slip without a valid amount cannot be confirmed (enter the amount instead)
+              {
+                ...i,
+                decision: decision === 'confirmed' && !hasValidAmount(i) ? 'pending' : decision,
+              }
+            : i,
+        ),
+      }));
     },
 
     discard(id) {
@@ -304,8 +361,9 @@ export const useQueueStore = create<QueueState>((set, get) => {
       set((s) => ({ items: s.items.filter((i) => i.id !== id) }));
     },
 
-    saveSelected() {
-      const chosen = get().items.filter((i) => i.status === 'done' && i.selected);
+    /** Saves confirmed slips (OMX-060a AC2/AC6); pending and skipped ones stay in Review. */
+    saveConfirmed() {
+      const chosen = get().items.filter(isReadyToSave);
       if (!chosen.length || chosen.some((i) => !isItemValid(i))) return { ok: false, saved: 0 };
       const now = nowIso();
       const txs = chosen.map((i) => draftToTransaction(i, uid(), now));

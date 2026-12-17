@@ -24,7 +24,7 @@ function itemFrom(text: string): QueueItem {
     text,
     parsed,
     draft: draftFromParsed(parsed),
-    selected: true,
+    decision: 'pending',
     duplicate: null,
   };
 }
@@ -46,9 +46,9 @@ function Harness() {
   );
 }
 
-function renderCard(text: string, lang: 'th' | 'en' = 'en') {
+function renderCard(text: string, lang: 'th' | 'en' = 'en', over: Partial<QueueItem> = {}) {
   initI18n(lang);
-  act(() => useQueueStore.setState({ items: [itemFrom(text)] }));
+  act(() => useQueueStore.setState({ items: [{ ...itemFrom(text), ...over }] }));
   return render(<Harness />);
 }
 
@@ -113,5 +113,126 @@ describe('ReviewCard category Medium highlight (OMX-050a AC6 / D2)', () => {
     const trigger = screen.getByRole('button', { name: /Category/ });
     expect(trigger).not.toHaveAttribute('aria-describedby');
     expect(screen.queryByText('Check this field')).toBeNull();
+  });
+});
+
+describe('ReviewCard amount confirmation (OMX-060a, BUG-029 single decision)', () => {
+  // FB-017: a 180.00 slip OCR'd as 13.00 still parses as High — only the user can catch it.
+  const MISREAD = 'โอนเงินสำเร็จ\n13 พ.ย. 69 18:20 น.\nไปยัง GrabFood\nจำนวน: 13.00 บาท';
+  const NO_AMOUNT = 'รายการ\nไปยัง ร้านค้า';
+  const item = () => useQueueStore.getState().items[0]!;
+  const group = (name: RegExp | string) => screen.getByRole('group', { name });
+
+  it('AC5: no checkbox on the card', () => {
+    renderCard(MISREAD);
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('pending: ○ ask copy, big amount, "Amount matches" · "Edit amount" · "Skip for now"', () => {
+    renderCard(MISREAD);
+    expect(group(/Check the amount against the slip/)).toHaveTextContent('Amount read');
+    expect(screen.getByTestId('verify-amount-value')).toHaveTextContent('13.00');
+    expect(screen.getByRole('button', { name: 'Amount matches — item 1' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect(screen.getByRole('button', { name: 'Edit amount — item 1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Skip for now — item 1' })).toBeInTheDocument();
+  });
+
+  it('confirmed: ✓ copy, filled "Amount matches" pressed; tap again → pending', () => {
+    renderCard(MISREAD);
+    fireEvent.click(screen.getByRole('button', { name: 'Amount matches — item 1' }));
+    expect(item().decision).toBe('confirmed');
+    const pressed = screen.getByRole('button', { name: 'Amount matches — item 1' });
+    expect(pressed).toHaveAttribute('aria-pressed', 'true');
+    expect(pressed).toHaveClass('primary');
+    expect(group('Amount confirmed')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Skip for now/ })).toBeNull();
+    fireEvent.click(pressed);
+    expect(item().decision).toBe('pending');
+  });
+
+  it('skipped: ⤼ copy and only "Check this one" (→ pending)', () => {
+    renderCard(MISREAD);
+    fireEvent.click(screen.getByRole('button', { name: 'Skip for now — item 1' }));
+    expect(item().decision).toBe('skipped');
+    expect(group('Skipped — not saved this time')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Amount matches/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Check this one — item 1' }));
+    expect(item().decision).toBe('pending');
+  });
+
+  it('duplicate: "Skip for now" is the primary action, "Save again, amount matches" counts', () => {
+    renderCard(MISREAD, 'en', { duplicate: { kind: 'possible', existingId: 'x' } });
+    expect(group(/May already be saved/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Skip for now — item 1' })).toHaveClass('primary');
+    // spec: a pending duplicate offers only "Save again, amount matches" · "Skip for now"
+    expect(screen.queryByRole('button', { name: /Edit amount/ })).toBeNull();
+    const again = screen.getByRole('button', { name: 'Save again, amount matches — item 1' });
+    expect(again).toHaveClass('secondary');
+    fireEvent.click(again);
+    expect(item().decision).toBe('confirmed');
+    // once confirmed it behaves like any confirmed slip: pressed toggle + "Edit amount"
+    expect(screen.getByRole('button', { name: 'Amount matches — item 1' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Edit amount — item 1' })).toBeInTheDocument();
+  });
+
+  it('no amount: "Enter amount" + "Skip for now", no "Amount matches"', () => {
+    renderCard(NO_AMOUNT);
+    expect(screen.queryByRole('button', { name: /Amount matches/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Enter amount — item 1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Skip for now — item 1' })).toBeInTheDocument();
+    expect(group(/Couldn’t read the amount — check the slip image/)).toBeInTheDocument();
+    expect(screen.getByTestId('verify-amount-value')).toHaveTextContent('—');
+  });
+
+  it('editing the amount counts as confirmed (AC3) and relabels the value', () => {
+    renderCard(MISREAD);
+    fireEvent.change(screen.getByLabelText(/Amount \(THB\)/), { target: { value: '180' } });
+    expect(item().decision).toBe('confirmed');
+    expect(group('Amount confirmed')).toHaveTextContent('Edited amount');
+    expect(screen.getByTestId('verify-amount-value')).toHaveTextContent('180.00');
+  });
+
+  it('BUG-026: focusing the amount and leaving without typing does not confirm', () => {
+    renderCard(MISREAD);
+    const input = screen.getByLabelText(/Amount \(THB\)/);
+    fireEvent.focus(input);
+    fireEvent.blur(input);
+    expect(item().decision).toBe('pending');
+    expect(item().draft!.amount).toBe('13.00');
+    expect(screen.getByTestId('verify-amount')).toHaveTextContent('Amount read');
+  });
+
+  it('BUG-028: clearing a confirmed amount shows "couldn’t read" again, not "confirmed"', () => {
+    renderCard(MISREAD);
+    fireEvent.click(screen.getByRole('button', { name: 'Amount matches — item 1' }));
+    fireEvent.change(screen.getByLabelText(/Amount \(THB\)/), { target: { value: '' } });
+    expect(item().decision).toBe('pending');
+    expect(screen.queryByRole('group', { name: 'Amount confirmed' })).toBeNull();
+    expect(group(/Couldn’t read the amount/)).toBeInTheDocument();
+  });
+
+  it('"Edit amount" moves focus to the amount field', async () => {
+    renderCard(MISREAD);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit amount — item 1' }));
+    await act(() => new Promise((r) => requestAnimationFrame(() => r(undefined))));
+    expect(screen.getByLabelText(/Amount \(THB\)/)).toHaveFocus();
+  });
+
+  it('Thai copy from the copy deck', () => {
+    renderCard(MISREAD, 'th');
+    expect(screen.getByRole('button', { name: 'ยอดตรง — รายการ 1' })).toHaveTextContent('ยอดตรง');
+    expect(screen.getByRole('button', { name: 'ข้ามไว้ก่อน — รายการ 1' })).toBeInTheDocument();
+    expect(group(/ตรวจยอดกับสลิป/)).toHaveTextContent('ยอดที่อ่านได้');
+    fireEvent.click(screen.getByRole('button', { name: 'ยอดตรง — รายการ 1' }));
+    expect(screen.getByRole('button', { name: 'ยอดตรงแล้ว — รายการ 1' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 });

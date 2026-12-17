@@ -121,3 +121,24 @@
 | 040, 045, 046, 055, 056, 057, **058** | 043 (3) · 029 (2) | 048 (3) | 028 · 049 · 050a · 050b · 051 · 053 · 054 | 052 · 042 |
 
 **Burndown:** commit 29 · Done 4 · ใน QA 19 · remaining (ยังไม่ถึง QA) 8 = 048, 043, 029 · Sprint 1: 92 pts รอ 048
+
+---
+
+## Day สุดท้าย — 2026-12-15 (อังคาร) · ปิด Sprint 2
+
+> PR #3 merge เข้า `main` (`f2d6983`, ผู้ใช้อนุมัติ) → CI `49585354094`, `49585339300` ✓ → Deploy `49586718209` ✓ → **Post-deploy verification `49588307837` ✓** (live up · E2E on live 87 passed · HAR 1 passed · Lighthouse mobile ×3 `/` LCP 0.76 s, `#/add` 0.76 s, a11y 100, perf 100) · ปิด sprint คืนนี้ (แผนเดิม 16 ธ.ค.)
+
+| Role | Done | Next | Blockers |
+|---|---|---|---|
+| **PO/PM** | **Accept → Done:** 028, 048, 051, 049, 050a, 050b, 053, 054 (049/050a/053/054 มี follow-up ผู้ใช้ re-test) · Sprint 1 **92 pts → Done** (048 AC4) · tag `v0.1.0-uat` → `f2d6983` (local) · 043/029 → S3 carry-over · OMX-059 = spike Done → add 060a/060b/061/062/063 + 064, 058 3 → 4, 047 → 062 · Sprint Report `06-sprint-report.md`, Review `04`, Retro `05`, S3 grooming agenda · backlog **v10** | ส่ง approval pack + คำถาม DQ1–DQ6/Q7–Q13 ให้ผู้ใช้ · S3 grooming + Planning 17 ธ.ค. | push commit + tag ต้องให้ผู้ใช้อนุมัติ |
+| **QA** | Final QA §13: TC 144 / 2 / 7 / 1 (154) · bug totals Critical 0 · High 4 (เปิด 0) · Medium 6 (เปิด 0) · Low 11 (เปิด 9) | ปิด BUG-009/010/011/013 เมื่อได้ผล re-test ของผู้ใช้ (8 สลิปบน S25 Ultra) | รอผู้ใช้ |
+| **Dev** | Bundle parser อยู่บน live · ไม่มีงานค้างใน S2 | S3: 060a เป็น item แรก (หลัง Planning) · hotfix ถ้า re-test พบยอดผิด | — |
+| **Designer** | OMX-059 audit + mockup (branch `design/omx-059-audit` `d29c092`) | PR เอกสาร audit เข้า `main` · เตรียม spec 060a/060b หลังคำตอบ DQ1/DQ6 | รอคำตอบผู้ใช้ |
+
+### Board snapshot (ปิด Sprint 2)
+
+| Backlog (S3 candidates) | To Do | In Progress | QA | Done (S2) |
+|---|---|---|---|---|
+| 060a (2, High) · 060b (5) · 061 (2) · 062 (2) · 063 (1) · 064 (2) · 058 (4) · 043 (3) · 029 (2) · 040, 045, 046, 055, 056, 057 | — | — | — | 052 · 042 · 028 · 048 · 051 · 049 · 050a · 050b · 053 · 054 (= **24 pts**) · + OMX-059 spike · + Sprint 1 92 pts |
+
+**Burndown (final):** commit 29 · **Done 24 (83%)** · carry-over 5 (043, 029) · Blocked (stretch B2) 4

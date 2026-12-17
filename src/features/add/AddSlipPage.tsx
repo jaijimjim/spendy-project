@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '../../app/PageHeader';
 import { Button, IconButton } from '../../components/Button';
+import { ActionFooter } from '../../components/ActionFooter';
 import { EmptyState, ProgressBar } from '../../components/Feedback';
 import { ConfirmDialog } from '../../components/Modal';
 import {
@@ -304,14 +305,14 @@ export function AddSlipPage() {
       {ready > 0 && (
         <>
           <div className={s.spacer} />
-          <div className={s.footer}>
+          <ActionFooter className={s.footer}>
             <div>
               <Button block onClick={() => navigate('/add/review')}>
                 {t('queue.review', { count: ready })}
                 <ChevronRight size={20} aria-hidden="true" />
               </Button>
             </div>
-          </div>
+          </ActionFooter>
         </>
       )}
       <ConfirmDialog

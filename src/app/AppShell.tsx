@@ -238,7 +238,7 @@ function AddSheet() {
 }
 
 /** Focus the h1 after every route change except the first paint (OMX-027 AC2). */
-function useRouteFocus() {
+export function useRouteFocus() {
   const location = useLocation();
   const first = useRef(true);
   useEffect(() => {
@@ -246,7 +246,17 @@ function useRouteFocus() {
       first.current = false;
       return;
     }
+    // BUG-025: if something on the new page took focus before this frame (the user tapped a field,
+    // or a test's `fill`), leave it there — moving it away would drop the caret/selection.
+    const before = document.activeElement;
     const id = requestAnimationFrame(() => {
+      const now = document.activeElement;
+      const tookFocus =
+        now !== before &&
+        now instanceof HTMLElement &&
+        !!now.closest('main') &&
+        now !== document.body;
+      if (tookFocus) return;
       document.querySelector<HTMLElement>('main [data-page-title]')?.focus();
       window.scrollTo({ top: 0 });
     });
@@ -333,7 +343,7 @@ export function AppShell() {
               <li key={to}>
                 <NavLink to={to} end={end} className={s.navItem}>
                   <Icon size={24} aria-hidden="true" />
-                  {label}
+                  <span className={s.navLabel}>{label}</span>
                 </NavLink>
               </li>
             ))}
@@ -349,13 +359,13 @@ export function AppShell() {
                 <span className={s.fab} aria-hidden="true">
                   <Plus size={28} />
                 </span>
-                {t('nav.add')}
+                <span className={s.navLabel}>{t('nav.add')}</span>
               </button>
             </li>
             <li>
               <NavLink to="/settings" className={s.navItem}>
                 <Settings size={24} aria-hidden="true" />
-                {t('nav.settings')}
+                <span className={s.navLabel}>{t('nav.settings')}</span>
               </NavLink>
             </li>
           </ul>

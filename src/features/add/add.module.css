@@ -88,12 +88,18 @@
 }
 .queueHead {
   display: flex;
+  flex-wrap: wrap; /* BUG-023: "Reading slips 0/1" + "Cancel" is wider than the card at 200% EN */
   align-items: center;
   justify-content: space-between;
   gap: var(--omx-space-2);
   margin-bottom: var(--omx-space-2);
 }
+.queueHead > button {
+  max-width: 100%;
+}
 .queueTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--omx-text-lg);
   font-weight: var(--omx-font-weight-semibold);
 }
@@ -180,10 +186,16 @@
   }
 }
 .spacer {
-  height: 80px;
+  /* room for the fixed footer so the last queue row is reachable (taller at 200% text) */
+  height: max(80px, var(--omx-action-footer-h, 0px) - var(--omx-bottom-nav-h));
 }
 
 .itemSummary {
   color: var(--omx-color-text-muted);
   font-size: var(--omx-text-sm);
+}
+/* OMX-061 AC2: beats the global .omx-amount nowrap so the summary wraps at 200% text */
+.itemMain .itemSummary {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

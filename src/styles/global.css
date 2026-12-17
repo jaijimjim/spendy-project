@@ -8,6 +8,36 @@
 
 html {
   scroll-padding-top: var(--omx-header-h);
+  /* BUG-030 (WCAG 2.4.11): focus and scrollIntoView stop above whatever covers the bottom — the
+     fixed action footer when there is one (ActionFooter publishes its height), else the bottom nav */
+  scroll-padding-bottom: calc(
+    max(
+        var(--omx-action-footer-h, 0px),
+        var(--omx-sticky-footer-h, 0px),
+        var(--omx-bottom-nav-h) + var(--omx-safe-bottom)
+      ) +
+      var(--omx-space-2)
+  );
+}
+/* BUG-033: on desktop there is no bottom nav, but the action footer is `sticky` and covers the
+   content scrolling under it — ActionFooter publishes the height it covers (real, measured) */
+@media (min-width: 1024px) {
+  html {
+    scroll-padding-bottom: calc(
+      max(var(--omx-action-footer-h, 0px), var(--omx-sticky-footer-h, 0px)) + var(--omx-space-2)
+    );
+  }
+}
+
+/* BUG-030: an action footer taller than ~30% of the screen (large text, short screens) is not
+   fixed — it becomes a normal block after the content (ActionFooter sets the attribute). The
+   element selector outranks each page's single-class `.footer { position: fixed }`. */
+div[data-omx-footer='static'] {
+  position: static;
+  margin-top: var(--omx-space-4);
+  border: 1px solid var(--omx-color-border);
+  border-radius: var(--omx-radius-lg);
+  box-shadow: none;
 }
 
 body {

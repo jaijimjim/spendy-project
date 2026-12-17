@@ -50,6 +50,10 @@
   --omx-color-danger-subtle: #FDE8E6;
   --omx-color-info: #1F4FC9;
   --omx-color-info-subtle: #E6EEFE;
+  /* OMX-060a: amount-confirmation box (Designer proposal OMX-059 audit §4.1) */
+  --omx-color-verify: #7A3E00;         /* text on verify-subtle 7.43:1 */
+  --omx-color-verify-subtle: #FFF1CC;  /* box background */
+  --omx-color-verify-border: #B76E00;  /* 2px frame, 4.00:1 on surface (non-text >= 3:1) */
 
   /* ---------- Color: focus & charts ---------- */
   --omx-color-focus: #4433C4;
@@ -180,6 +184,9 @@
     --omx-color-danger-subtle: #3A1C1A;
     --omx-color-info: #94B8FF;
     --omx-color-info-subtle: #18264A;
+    --omx-color-verify: #FFD27A;
+    --omx-color-verify-subtle: #3A2C0C;
+    --omx-color-verify-border: #E0A43A;
     --omx-color-focus: #A9B1FF;
     --omx-color-chart-bar: #A9B1FF;
     --omx-color-chart-income: #4ADE9F;
@@ -226,6 +233,9 @@
   --omx-color-danger-subtle: #3A1C1A;
   --omx-color-info: #94B8FF;
   --omx-color-info-subtle: #18264A;
+  --omx-color-verify: #FFD27A;
+  --omx-color-verify-subtle: #3A2C0C;
+  --omx-color-verify-border: #E0A43A;
   --omx-color-focus: #A9B1FF;
   --omx-color-chart-bar: #A9B1FF;
   --omx-color-chart-income: #4ADE9F;

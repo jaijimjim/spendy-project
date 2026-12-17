@@ -1,20 +1,26 @@
 /** Review card (design-system §6.17, OMX-012a/b, OMX-011): collapsed summary + editable form. */
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  Check,
   ChevronDown,
   ChevronUp,
+  Circle,
+  CircleCheck,
   CopyCheck,
   FileText,
   Info,
+  PencilLine,
+  Redo2,
   Trash2,
   TriangleAlert,
+  Undo2,
   ZoomIn,
 } from 'lucide-react';
 import type { QueueItem } from '../../store/queueStore';
-import { useQueueStore } from '../../store/queueStore';
+import { isRiskySlip, useQueueStore } from '../../store/queueStore';
 import { useUiStore } from '../../store/uiStore';
 import { validateDraft, type Draft, type DraftErrors } from '../../domain/validation';
 import { parseMoneyInput } from '../../domain/money';
@@ -31,6 +37,7 @@ import {
   describedBy,
 } from '../../components/FormControls';
 import { CategoryChip } from '../../components/CategoryIcon';
+import { AmountText } from '../../components/AmountText';
 import { Button } from '../../components/Button';
 import { useFormat } from '../../i18n/format';
 import ui from '../../components/ui.module.css';
@@ -74,7 +81,7 @@ export function ReviewCard({
   const { t } = useTranslation();
   const f = useFormat();
   const updateDraft = useQueueStore((st) => st.updateDraft);
-  const setSelected = useQueueStore((st) => st.setSelected);
+  const setDecision = useQueueStore((st) => st.setDecision);
   const announce = useUiStore((st) => st.announce);
   const [touched, setTouched] = useState<Partial<Record<keyof Draft, boolean>>>({});
   const d = item.draft!;
@@ -123,6 +130,65 @@ export function ReviewCard({
   const titleId = `${idp}-title`;
   const bank = p.bank ? BANK_LABEL[p.bank] : null;
 
+  // OMX-060a + BUG-029 single decision model: pending → confirmed ("ยอดตรง" / an edit) or skipped.
+  const amountOk = money.ok && money.satang > 0;
+  const decision = item.decision === 'confirmed' && !amountOk ? 'pending' : item.decision; // BUG-028
+  const confirmed = decision === 'confirmed';
+  const skipped = decision === 'skipped';
+  const dup = !!item.duplicate;
+  // BUG-026: "edited" means the value differs from what was read — not that the field was visited
+  const edited = money.ok && money.satang !== p.amountSatang;
+  const verifyId = `${idp}-verify`;
+  const VerifyIcon = confirmed
+    ? CircleCheck
+    : skipped
+      ? Redo2
+      : dup
+        ? CopyCheck
+        : isRiskySlip(p) || !amountOk
+          ? TriangleAlert
+          : Circle;
+  const verifyText = confirmed
+    ? t('review.verifyConfirmed')
+    : skipped
+      ? t('review.verifySkipped')
+      : !amountOk
+        ? t('review.verifyNoAmount')
+        : dup
+          ? t(
+              item.duplicate!.kind === 'exact'
+                ? 'review.verifyDuplicate'
+                : 'review.verifyPossibleDuplicate',
+            )
+          : p.flags.amountUnusual && !touched.amount
+            ? t('review.verifyUnusual')
+            : isRiskySlip(p) && !touched.amount
+              ? t('review.verifyRisky')
+              : t('review.verifyAsk');
+  // BUG-031 (WCAG 2.4.3): "ข้ามไว้ก่อน" / "ตรวจใบนี้" unmount the pressed button — move focus to the
+  // first action that replaces it in the same box ("ตรวจใบนี้" after a skip; "ยอดตรง" or "กรอกยอด"
+  // after un-skipping) instead of letting it fall back to <body>.
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const refocus = useRef(false);
+  const decide = (next: 'pending' | 'skipped') => {
+    refocus.current = true;
+    setDecision(item.id, next);
+  };
+  useLayoutEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    actionsRef.current?.querySelector<HTMLElement>('button')?.focus();
+  }, [decision]);
+  const editAmount = () => {
+    if (!expanded) onToggle();
+    // the form body mounts (mobile) on the next frame; then move focus into the amount field
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`${idp}-amount`);
+      el?.focus();
+      el?.scrollIntoView?.({ block: 'center' });
+    });
+  };
+
   return (
     <article
       className={cn(ui.card, s.card, invalid && s.cardInvalid, item.duplicate && s.cardDup)}
@@ -133,14 +199,6 @@ export function ReviewCard({
         {t('review.itemLabel', { index, total })}
       </h2>
       <div className={s.summary}>
-        <label className={s.check}>
-          <input
-            type="checkbox"
-            checked={item.selected}
-            aria-label={t('review.selectItem', { index })}
-            onChange={(e) => setSelected(item.id, e.target.checked)}
-          />
-        </label>
         <button
           type="button"
           className={cn(s.thumbBtn)}
@@ -155,7 +213,13 @@ export function ReviewCard({
         <div className={s.meta}>
           <p className={cn(s.amount, 'omx-amount', income ? ui.amountIncome : ui.amountExpense)}>
             <Arrow size={18} aria-hidden="true" />
-            {money.ok ? f.txSigned({ type: d.type, amountSatang: money.satang }) : '—'}
+            <span className={s.amountValue}>
+              {money.ok ? (
+                <AmountText text={f.txSigned({ type: d.type, amountSatang: money.satang })} />
+              ) : (
+                '—'
+              )}
+            </span>
             <span className={s.typeWord}>{t(`type.${d.type}`)}</span>
           </p>
           {d.categoryId && (
@@ -211,6 +275,96 @@ export function ReviewCard({
             <ChevronDown size={22} aria-hidden="true" />
           )}
         </button>
+      </div>
+
+      <div
+        id={verifyId}
+        className={s.verify}
+        data-decision={decision}
+        role="group"
+        tabIndex={-1}
+        aria-labelledby={`${verifyId}-text`}
+        data-testid="verify-amount"
+      >
+        <div id={`${verifyId}-text`} className={s.verifyHead}>
+          <VerifyIcon size={20} aria-hidden="true" />
+          <span>{verifyText}</span>
+        </div>
+        <div className={s.verifyAmount}>
+          <span className={s.verifyLabel}>
+            {edited ? t('review.amountEdited') : t('review.amountRead')}
+          </span>
+          <span className={cn(s.verifyValue, 'omx-amount')} data-testid="verify-amount-value">
+            {money.ok ? <AmountText text={f.money(money.satang)} /> : '—'}
+            {/* BUG-032: "00" + "บาท" has no break opportunity of its own — the unit may wrap whole */}
+            <wbr />
+            <span className={s.verifyCurrency}>{t('app.currency')}</span>
+          </span>
+        </div>
+        <div ref={actionsRef} className={s.verifyActions}>
+          {skipped ? (
+            <Button
+              variant="secondary"
+              aria-label={t('review.unskipItem', { index })}
+              icon={<Undo2 size={20} aria-hidden="true" />}
+              onClick={() => decide('pending')}
+            >
+              {t('review.unskip')}
+            </Button>
+          ) : (
+            <>
+              {amountOk && (
+                <Button
+                  // confirmed = filled "✓ ยอดตรงแล้ว"; a duplicate's confirm is the secondary action
+                  variant={dup && !confirmed ? 'secondary' : 'primary'}
+                  aria-pressed={confirmed}
+                  aria-label={t(
+                    confirmed
+                      ? 'review.confirmedAmountItem'
+                      : dup
+                        ? 'review.confirmDuplicateItem'
+                        : 'review.confirmAmountItem',
+                    { index },
+                  )}
+                  icon={<Check size={20} aria-hidden="true" />}
+                  onClick={() => setDecision(item.id, confirmed ? 'pending' : 'confirmed')}
+                >
+                  {t(
+                    confirmed
+                      ? 'review.confirmedAmount'
+                      : dup
+                        ? 'review.confirmDuplicate'
+                        : 'review.confirmAmount',
+                  )}
+                </Button>
+              )}
+              {/* spec: a pending duplicate offers only "บันทึกซ้ำ ยอดตรง" · "ข้ามไว้ก่อน" */}
+              {!(dup && amountOk && !confirmed) && (
+                <Button
+                  variant={amountOk ? 'secondary' : 'primary'}
+                  aria-label={t(amountOk ? 'review.editAmountItem' : 'review.enterAmountItem', {
+                    index,
+                  })}
+                  icon={<PencilLine size={20} aria-hidden="true" />}
+                  onClick={editAmount}
+                >
+                  {t(amountOk ? 'review.editAmount' : 'review.enterAmount')}
+                </Button>
+              )}
+              {!confirmed && (
+                <Button
+                  // on a duplicate, skipping is the main action (OMX-011)
+                  variant={dup ? 'primary' : 'ghost'}
+                  aria-label={t('review.skipItem', { index })}
+                  icon={<Redo2 size={20} aria-hidden="true" />}
+                  onClick={() => decide('skipped')}
+                >
+                  {t('review.skip')}
+                </Button>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       <div
