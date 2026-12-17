@@ -1,7 +1,8 @@
 /**
- * OMX-060a AC5–AC7 (BUG-029 single decision model) on the Review page. Synthetic OCR text only.
+ * OMX-060a AC5–AC7 (BUG-029 single decision model) on the Review page, and OMX-060b one slip at a
+ * time on phones. Synthetic OCR text only.
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { initI18n } from '../../i18n';
@@ -35,6 +36,20 @@ function q(id: string, text: string, over: Partial<QueueItem> = {}): QueueItem {
   };
 }
 
+/** jsdom has no matchMedia: stub the ≥1024px desktop query on or off. */
+function setDesktop(desktop: boolean) {
+  window.matchMedia = ((media: string) => ({
+    matches: desktop && media.includes('min-width: 1024px'),
+    media,
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+}
+
 function renderPage() {
   const router = createMemoryRouter([{ path: '/add/review', element: <ReviewPage /> }], {
     initialEntries: ['/add/review'],
@@ -42,26 +57,35 @@ function renderPage() {
   return render(<RouterProvider router={router} />);
 }
 
-describe('ReviewPage decisions (OMX-060a AC5–AC7)', () => {
+function setup() {
+  initI18n('en');
+  useAppStore.setState({
+    ready: true,
+    transactions: [],
+    settings: { language: 'en' },
+    storage: createMemoryStorage(),
+  });
+  act(() =>
+    useQueueStore.setState({
+      items: [
+        q('a', slip('จำนวน: 13.00 บาท', 'GrabFood')),
+        q('b', slip('จำนวน: 1.00 บาท', 'นาย ทดสอบ หนึ่ง'), {
+          duplicate: { kind: 'possible', existingId: 'queue:x' },
+        }),
+        q('c', slip('จำนวน:', 'นาง ทดสอบ สาม')),
+      ],
+    }),
+  );
+}
+
+afterEach(() => {
+  delete (window as { matchMedia?: unknown }).matchMedia;
+});
+
+describe('ReviewPage decisions, desktop list (OMX-060a AC5–AC7)', () => {
   beforeEach(() => {
-    initI18n('en');
-    useAppStore.setState({
-      ready: true,
-      transactions: [],
-      settings: { language: 'en' },
-      storage: createMemoryStorage(),
-    });
-    act(() =>
-      useQueueStore.setState({
-        items: [
-          q('a', slip('จำนวน: 13.00 บาท', 'GrabFood')),
-          q('b', slip('จำนวน: 1.00 บาท', 'นาย ทดสอบ หนึ่ง'), {
-            duplicate: { kind: 'possible', existingId: 'queue:x' },
-          }),
-          q('c', slip('จำนวน:', 'นาง ทดสอบ สาม')),
-        ],
-      }),
-    );
+    setDesktop(true);
+    setup();
   });
 
   const save = () => screen.getByTestId('save-confirmed');
@@ -122,5 +146,130 @@ describe('ReviewPage decisions (OMX-060a AC5–AC7)', () => {
     expect(cards[2]).toHaveFocus();
     press(); // wraps around to the first pending card
     expect(cards[1]).toHaveFocus();
+  });
+});
+
+describe('ReviewPage one slip at a time on a phone (OMX-060b)', () => {
+  beforeEach(() => {
+    setDesktop(false);
+    setup();
+  });
+
+  const visibleCards = () => screen.getAllByTestId('review-card').filter((c) => !c.hidden);
+  const position = () => screen.getByTestId('review-position');
+  const status = () => screen.getByTestId('confirm-status');
+
+  it('AC1/AC4: one slip on screen, a strip of shapes + numbers, "Slip x of n" announced', () => {
+    renderPage();
+    expect(screen.getAllByTestId('review-card')).toHaveLength(3);
+    expect(visibleCards()).toHaveLength(1);
+    expect(within(visibleCards()[0]!).getByRole('heading')).toHaveTextContent('Item 1 of 3');
+    const strip = screen.getByRole('navigation', { name: 'Slips in this batch' });
+    expect(within(strip).getByRole('button', { name: 'Slip 1 — Not checked' })).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
+    // duplicate and no-amount slips are marked "needs a check" by shape + word, not colour
+    expect(within(strip).getByRole('button', { name: 'Slip 2 — Needs a check' })).toBeVisible();
+    expect(within(strip).getByRole('button', { name: 'Slip 3 — Needs a check' })).toBeVisible();
+    expect(position()).toHaveTextContent('Slip 1 of 3');
+    expect(position()).toHaveAttribute('aria-live', 'polite');
+    expect(strip).toHaveTextContent('3 to check');
+  });
+
+  it('AC2/AC3: image above the amount box; "Amount matches, next" in the footer moves on', () => {
+    renderPage();
+    const card = visibleCards()[0]!;
+    const image = within(card).getByRole('button', { name: /slip image/i });
+    const box = within(card).getByTestId('verify-amount');
+    expect(image.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // the amount box keeps "Edit amount"; confirm/skip are the footer's, not repeated in the card
+    expect(within(card).queryByRole('button', { name: /^Amount matches/ })).toBeNull();
+    expect(within(card).getByRole('button', { name: 'Edit amount — item 1' })).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Amount matches, next — item 1' }));
+    expect(position()).toHaveTextContent('Slip 2 of 3');
+    expect(status()).toHaveTextContent('1 confirmed · 0 skipped · 2 to check');
+    expect(within(visibleCards()[0]!).getByRole('heading')).toHaveTextContent('Item 2 of 3');
+    // duplicate: skipping is the main action, "Save again" the secondary one
+    expect(screen.getByRole('button', { name: 'Skip for now — item 2' }).className).toMatch(
+      /primary/,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Save again, amount matches — item 2' }),
+    ).toBeVisible();
+  });
+
+  it('AC5: after the last decision, the summary "x confirmed · y skipped" comes before saving', () => {
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Amount matches, next — item 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Skip for now — item 2' }));
+    // no amount: only "Skip" in the footer; "Enter amount" is in the open card
+    expect(screen.queryByTestId('step-confirm')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Enter amount — item 3' })).toBeVisible();
+    expect(screen.queryByTestId('save-confirmed')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Skip for now — item 3' }));
+
+    expect(visibleCards()).toHaveLength(0);
+    expect(screen.getByRole('heading', { name: 'Summary before saving' })).toHaveFocus();
+    expect(screen.getByTestId('review-summary-counts')).toHaveTextContent(
+      '1 confirmed · 2 skipped',
+    );
+    expect(screen.getByTestId('save-confirmed')).toHaveTextContent('Save 1');
+    fireEvent.click(screen.getByTestId('save-confirmed'));
+    expect(useAppStore.getState().transactions.map((t) => t.amountSatang)).toEqual([1300]);
+    expect(useQueueStore.getState().items.map((i) => [i.id, i.decision])).toEqual([
+      ['b', 'skipped'],
+      ['c', 'skipped'],
+    ]);
+  });
+
+  it('the strip and summary rows jump to any slip; a decided slip offers "Next slip"', () => {
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Slip 3 — Needs a check' }));
+    expect(position()).toHaveTextContent('Slip 3 of 3');
+    fireEvent.click(screen.getByRole('button', { name: 'Summary' }));
+    expect(position()).toHaveTextContent('Summary before saving');
+    expect(screen.getByTestId('review-summary-counts')).toHaveTextContent(
+      '0 confirmed · 0 skipped · 3 to check',
+    );
+    fireEvent.click(
+      within(screen.getByTestId('review-summary')).getByRole('button', { name: /Slip 1/ }),
+    );
+    expect(position()).toHaveTextContent('Slip 1 of 3');
+    fireEvent.click(screen.getByRole('button', { name: 'Amount matches, next — item 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Slip 1 — Confirmed' }));
+    expect(screen.getByTestId('step-next')).toHaveTextContent('Next slip');
+    // the card itself can still take the confirmation back
+    expect(screen.getByRole('button', { name: 'Amount matches — item 1' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('a slip with no amount opens its edit form; one that reads fine stays one tap', () => {
+    renderPage();
+    const bodies = screen
+      .getAllByTestId('review-card')
+      .map((c) => c.querySelector<HTMLElement>('[data-expanded]')!);
+    expect(bodies[0]!.hidden).toBe(true);
+    expect(bodies[2]!.hidden).toBe(false);
+  });
+
+  it('more than 8 slips: previous / next instead of one button per slip', () => {
+    act(() =>
+      useQueueStore.setState({
+        items: Array.from({ length: 9 }, (_, i) =>
+          q(`s${i}`, slip(`จำนวน: ${i + 10}.00 บาท`, `ร้าน ${i}`)),
+        ),
+      }),
+    );
+    renderPage();
+    expect(screen.queryByRole('button', { name: /^Slip 1 —/ })).toBeNull();
+    expect(position()).toHaveTextContent('Slip 1 of 9');
+    fireEvent.click(screen.getByRole('button', { name: 'Next slip' }));
+    expect(position()).toHaveTextContent('Slip 2 of 9');
+    fireEvent.click(screen.getByRole('button', { name: 'Previous slip' }));
+    expect(position()).toHaveTextContent('Slip 1 of 9');
   });
 });

@@ -151,3 +151,23 @@ export const SAMPLE = [
   tx({ type: 'income', categoryId: 'salary', amountSatang: 4500000, date: '2026-06-25' }),
   tx({ categoryId: 'food', amountSatang: 2700000, date: '2026-06-11' }),
 ];
+
+/**
+ * OMX-060b: below 1024px Review shows one slip at a time. Opens slip `i` (0-based) or the summary
+ * through the status strip; does nothing in the desktop list, where every slip is on screen.
+ */
+export async function showSlip(page: Page, i: number | 'summary') {
+  const strip = page.getByTestId('review-strip');
+  if (!(await strip.isVisible())) return;
+  const name = i === 'summary' ? /^(สรุป|Summary)$/ : new RegExp(`^(ใบที่|Slip) ${i + 1} —`);
+  await strip.getByRole('button', { name }).click();
+}
+
+/**
+ * "ยอดตรง" for slip `n` (1-based): "ยอดตรง — รายการ n" in a desktop card, and in the phone footer
+ * "ยอดตรง ไปใบถัดไป — รายการ n" while other slips are still to check (OMX-060b AC3).
+ */
+export const confirmName = (n: number, lang: 'th' | 'en' = 'th') =>
+  lang === 'th'
+    ? new RegExp(`^ยอดตรง( ไปใบถัดไป)? — รายการ ${n}$`)
+    : new RegExp(`^Amount matches(, next)? — item ${n}$`);

@@ -40,6 +40,8 @@ export const PAIRS = [
   ['text', 'verify-subtle', TEXT, 'amount on the confirm box'],
   ['verify-border', 'surface', NON_TEXT, 'confirm-box frame'],
   ['chart-bar', 'surface', NON_TEXT, 'category bars'],
+  ['success', 'surface', NON_TEXT, 'confirmed icon in the Review strip (OMX-060b)'],
+  ['verify', 'surface', NON_TEXT, 'needs-check icon in the Review strip (OMX-060b)'],
 ];
 
 /** Category group tints (OMX-058 AC3/AC8): icon on its tint, and the tint's icon on the card. */

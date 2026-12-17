@@ -1,5 +1,5 @@
 /** Review screen (OMX-012a/b): edit, select, save atomically; image viewer; leave guard. */
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -33,6 +33,9 @@ import { useBeforeUnload } from '../add/useBeforeUnload';
 import { ReviewCard } from './ReviewCard';
 import { categoryNeedsCheck } from '../../domain/slip/needsReview';
 import { cn } from '../../components/cn';
+import { DESKTOP_QUERY, useIsDesktop } from '../../app/useMediaQuery';
+import { StepActions, StepStrip, StepSummary, SUMMARY_TITLE_ID } from './ReviewSteps';
+import { SUMMARY, nextStep, resolveStep } from './stepModel';
 import ui from '../../components/ui.module.css';
 import s from './review.module.css';
 
@@ -74,6 +77,7 @@ export function ReviewPage() {
   const items = useQueueStore((st) => st.items);
   const saveConfirmed = useQueueStore((st) => st.saveConfirmed);
   const discard = useQueueStore((st) => st.discard);
+  const setDecision = useQueueStore((st) => st.setDecision);
   const transactions = useAppStore((st) => st.transactions);
   const showToast = useUiStore((st) => st.showToast);
 
@@ -119,6 +123,35 @@ export function ReviewPage() {
     el.focus({ preventScroll: true });
   };
 
+  // OMX-060b: below 1024px one slip at a time (status strip, image, amount box, footer actions).
+  const stepMode = !useIsDesktop();
+  const [chosen, setChosen] = useState<string | null>(null);
+  const current = stepMode ? resolveStep(reviewable, chosen) : null;
+  const currentItem =
+    current && current !== SUMMARY ? reviewable.find((i) => i.id === current) : undefined;
+  const moved = useRef(false);
+  const goTo = (step: string) => {
+    moved.current = true;
+    setChosen(step);
+  };
+  // A new slip starts at the top of the page; if the button that moved us is gone, focus lands on
+  // the new slip's amount box (or the summary heading) instead of <body> (WCAG 2.4.3).
+  useLayoutEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    (document.scrollingElement ?? document.documentElement).scrollTop = 0;
+    const active = document.activeElement;
+    if (active && active !== document.body && !active.closest('[hidden]')) return;
+    const target = document.getElementById(
+      current === SUMMARY ? SUMMARY_TITLE_ID : `rv-${current}-verify`,
+    );
+    target?.focus({ preventScroll: true });
+  }, [current]);
+  const decideStep = (item: QueueItem, decision: 'confirmed' | 'skipped') => {
+    setDecision(item.id, decision);
+    goTo(nextStep(reviewableItems(useQueueStore.getState().items), item.id));
+  };
+
   // First card needing attention starts expanded.
   const firstAttention = useMemo(
     () =>
@@ -132,8 +165,22 @@ export function ReviewPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
-  const [expanded, setExpanded] = useState<Set<string>>(
-    () => new Set(firstAttention ? [firstAttention] : []),
+  const [expanded, setExpanded] = useState<Set<string>>(() =>
+    // OMX-060b (audit §6): on a phone, a slip with no / an unusual amount or low confidence opens
+    // its edit form; the rest need one tap. Desktop keeps the first card needing attention open.
+    isDesktopNow()
+      ? new Set(firstAttention ? [firstAttention] : [])
+      : new Set(
+          reviewable
+            .filter(
+              (i) =>
+                i.parsed &&
+                (i.parsed.flags.noAmount ||
+                  i.parsed.flags.amountUnusual ||
+                  i.parsed.confidence === 'low'),
+            )
+            .map((i) => i.id),
+        ),
   );
   const [showErrors, setShowErrors] = useState(false);
   const [viewer, setViewer] = useState<QueueItem | null>(null);
@@ -245,10 +292,29 @@ export function ReviewPage() {
               {t('review.stillProcessing', { count: stillProcessing })}
             </p>
           )}
+          {stepMode && current && (
+            <StepStrip
+              items={reviewable}
+              current={current}
+              pendingCount={pending.length}
+              onGo={goTo}
+            />
+          )}
+          {stepMode && current === SUMMARY && (
+            <StepSummary
+              items={reviewable}
+              confirmed={ready.length}
+              skipped={skippedCount}
+              pending={pending.length}
+              onGo={goTo}
+            />
+          )}
           <div className={s.list} onFocus={(e) => trackCard(e.target)}>
             {reviewable.map((item, i) => (
               <ReviewCard
                 key={item.id}
+                mode={stepMode ? 'step' : 'list'}
+                active={item.id === current}
                 item={item}
                 index={i + 1}
                 total={reviewable.length}
@@ -290,32 +356,47 @@ export function ReviewPage() {
                   })}
                 </span>
               </p>
-              <p id={hintId} className={s.hint}>
-                {t('review.unconfirmedHint')}
-              </p>
-              {!canSave && (
-                <p id={reasonId} className={s.reason}>
-                  <CircleAlert size={16} aria-hidden="true" />
-                  {ready.length === 0
-                    ? t('review.noneConfirmed')
-                    : t('review.needsFixing', { count: invalidReady })}
-                </p>
+              {currentItem ? (
+                <StepActions
+                  item={currentItem}
+                  index={reviewable.indexOf(currentItem) + 1}
+                  othersPending={pending.some((i) => i.id !== currentItem.id)}
+                  onDecide={decideStep}
+                  onNext={() => goTo(nextStep(reviewable, currentItem.id))}
+                />
+              ) : (
+                <>
+                  <p id={hintId} className={s.hint}>
+                    {t('review.unconfirmedHint')}
+                  </p>
+                  {!canSave && (
+                    <p id={reasonId} className={s.reason}>
+                      <CircleAlert size={16} aria-hidden="true" />
+                      {ready.length === 0
+                        ? t('review.noneConfirmed')
+                        : t('review.needsFixing', { count: invalidReady })}
+                    </p>
+                  )}
+                  <div className={s.footerRow}>
+                    {pending.length > 0 && (
+                      <Button
+                        variant="ghost"
+                        onClick={stepMode ? () => goTo(pending[0]!.id) : goToNextPending}
+                      >
+                        {t('review.nextToCheck', { count: pending.length })}
+                      </Button>
+                    )}
+                    <Button
+                      disabled={!canSave}
+                      aria-describedby={canSave ? hintId : `${hintId} ${reasonId}`}
+                      onClick={save}
+                      data-testid="save-confirmed"
+                    >
+                      {t('review.saveCount', { count: ready.length })}
+                    </Button>
+                  </div>
+                </>
               )}
-              <div className={s.footerRow}>
-                {pending.length > 0 && (
-                  <Button variant="ghost" onClick={goToNextPending}>
-                    {t('review.nextToCheck', { count: pending.length })}
-                  </Button>
-                )}
-                <Button
-                  disabled={!canSave}
-                  aria-describedby={canSave ? hintId : `${hintId} ${reasonId}`}
-                  onClick={save}
-                  data-testid="save-confirmed"
-                >
-                  {t('review.saveCount', { count: ready.length })}
-                </Button>
-              </div>
             </div>
           </ActionFooter>
         </>
@@ -359,4 +440,8 @@ export function ReviewPage() {
       />
     </>
   );
+}
+
+function isDesktopNow(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.(DESKTOP_QUERY).matches;
 }
