@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { deflateSync } from 'node:zlib';
 
 /** Minimal valid PNG (solid colour) so files pass the signature check; content is irrelevant with fake OCR. */
@@ -157,10 +157,24 @@ export const SAMPLE = [
  * through the status strip; does nothing in the desktop list, where every slip is on screen.
  */
 export async function showSlip(page: Page, i: number | 'summary') {
+  // isVisible() does not wait: let Review render first, or a phone run would skip the strip.
+  await page.getByTestId('review-card').first().waitFor({ state: 'attached' });
   const strip = page.getByTestId('review-strip');
   if (!(await strip.isVisible())) return;
   const name = i === 'summary' ? /^(สรุป|Summary)$/ : new RegExp(`^(ใบที่|Slip) ${i + 1} —`);
   await strip.getByRole('button', { name }).click();
+}
+
+/**
+ * Opens a review card's edit form. On a phone (OMX-060b) only slips with no or an unusual amount
+ * start open; on desktop the form is always shown and the toggle is hidden. Waits for the card
+ * first, because isVisible() does not wait.
+ */
+export async function openCardForm(card: Locator) {
+  await expect(card).toBeVisible();
+  const toggle = card.getByRole('button', { name: /^(ขยาย|ย่อ|Expand|Collapse)$/ });
+  if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) === 'false')
+    await toggle.click();
 }
 
 /**

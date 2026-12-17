@@ -5,7 +5,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { confirmName, makePng, setup, showSlip } from './helpers';
+import { confirmName, makePng, openCardForm, setup, showSlip } from './helpers';
 
 const slip = (amountLine: string, time: string, payee: string) =>
   `โอนเงินสำเร็จ\n13 พ.ย. 69 ${time} น.\nไปยัง\n${payee}\n${amountLine}`;
@@ -139,8 +139,7 @@ test.describe('OMX-060a — confirm amounts before saving (single decision model
     const cards = await openFour(page);
     await showSlip(page, 1);
     const card = cards.nth(1);
-    const expand = card.getByRole('button', { name: 'ขยาย' });
-    if (await expand.isVisible()) await expand.click();
+    await openCardForm(card);
     await card.getByLabel('จำนวนเงิน (บาท)').click();
     await page.getByRole('heading', { level: 1 }).click();
     await expect(status(page)).toHaveText('ยืนยันแล้ว 0 · ข้าม 0 · ยังไม่ตรวจ 4');
@@ -150,8 +149,7 @@ test.describe('OMX-060a — confirm amounts before saving (single decision model
     const cards = await openFour(page);
     await showSlip(page, 2);
     const card = cards.nth(2);
-    const expand = card.getByRole('button', { name: 'ขยาย' });
-    if (await expand.isVisible()) await expand.click();
+    await openCardForm(card);
     await card.getByTestId('verify-amount').focus();
     for (let i = 0; i < 12; i++) await page.keyboard.press('Tab');
     await expect(status(page)).toHaveText('ยืนยันแล้ว 0 · ข้าม 0 · ยังไม่ตรวจ 4');
@@ -463,8 +461,7 @@ test.describe('BUG-033 — focused control never overlaps the Review footer (all
       const cards = await openFour(page);
       await expect(cards.first()).toBeVisible();
       // OMX-060b: a phone shows one slip — open its form so there is a whole card to Tab through
-      const expand = cards.first().getByRole('button', { name: 'ขยาย' });
-      if (await expand.isVisible()) await expand.click();
+      await openCardForm(cards.first());
       await page.locator('h1').first().focus();
       const seen: string[] = [];
       const overlaps: string[] = [];

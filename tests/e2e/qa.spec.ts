@@ -5,7 +5,7 @@
  * will start failing once Dev fixes it — then remove the marker.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { makePng, seed, setup, showSlip, SAMPLE, tx } from './helpers';
+import { makePng, openCardForm, seed, setup, showSlip, SAMPLE, tx } from './helpers';
 
 const png = (name: string, n: number, size = 24) => ({
   name,
@@ -35,6 +35,8 @@ async function addManual(
   await page.getByRole('button', { name: 'Category', exact: true }).click();
   await page.getByRole('radio', { name: category }).click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
+  // The previous save's toast can still be up, so also wait for the form to close (back to the list).
+  await expect(page).toHaveURL(/#\/transactions$/);
   await expect(page.getByTestId('toast')).toContainText('Transaction saved');
 }
 
@@ -160,8 +162,7 @@ test.describe('QA — review (OMX-012a/b)', () => {
     await page.getByTestId('file-input').setInputFiles([png('slip-food.png', 31)]);
     await page.getByRole('button', { name: /Review \(1 ready\)/ }).click();
     const card = page.getByTestId('review-card');
-    const expand = card.getByRole('button', { name: 'Expand' });
-    if (await expand.isVisible()) await expand.click();
+    await openCardForm(card);
     await card.getByRole('radio', { name: /Income/ }).click();
     await expect(card.getByText('Other income').first()).toBeVisible();
   });
