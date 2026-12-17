@@ -166,23 +166,25 @@ Rules: Thai line-height ≥ 1.6 everywhere (สระบน/ล่าง + ว�
 
 Stroke 2px (1.75 at ≥ 24px), sizes 20 (inline), 24 (nav, rows), 32/48 (empty states). Icons next to text are `aria-hidden="true"`; icon-only buttons need `aria-label` from the copy deck.
 
-### 5.1 Category icons (12 categories, `categories.*` in copy deck)
-| ID | TH / EN | lucide icon | Chip style |
+### 5.1 Category icons (14 categories, `categories.*` in copy deck) — *taxonomy v2, OMX-058*
+| ID | TH / EN | lucide icon | Tint group (§4.3 of audit OMX-059) |
 |---|---|---|---|
-| `food` | อาหารและเครื่องดื่ม / Food & Drink | `UtensilsCrossed` | neutral |
-| `transport` | การเดินทาง / Transport | `Bus` | neutral |
-| `shopping` | ช้อปปิ้ง / Shopping | `ShoppingBag` | neutral |
-| `bills` | ค่าบิลและสาธารณูปโภค / Bills & Utilities | `ReceiptText` | neutral |
-| `housing` | ที่อยู่อาศัย/ค่าเช่า / Housing/Rent | `House` | neutral |
-| `health` | สุขภาพ / Health | `HeartPulse` | neutral |
-| `entertainment` | บันเทิง / Entertainment | `Clapperboard` | neutral |
-| `education` | การศึกษา / Education | `GraduationCap` | neutral |
-| `transfer` | โอนให้บุคคล / Transfer to person | `Send` | neutral |
-| `other` | อื่น ๆ / Other | `Shapes` | neutral |
-| `salary` | เงินเดือน / Salary | `BriefcaseBusiness` | income-subtle |
-| `other_income` | รายรับอื่น ๆ / Other income | `PiggyBank` | income-subtle |
+| `food` | อาหารและเครื่องดื่ม / Food & Drink | `Soup` *(was `UtensilsCrossed`)* | amber |
+| `shopping` | ช้อปปิ้ง / Shopping | `ShoppingBag` | amber |
+| `transport` | การเดินทาง / Transport | `Bus` | blue |
+| `travel` | ท่องเที่ยว / Travel *(new)* | `Luggage` | blue |
+| `housing` | ที่อยู่อาศัย/ค่าเช่า / Housing/Rent | `House` | olive |
+| `bills` | ค่าบิลและสาธารณูปโภค / Bills & Utilities | `ReceiptText` | olive |
+| `health` | สุขภาพ / Health | `HeartPulse` | teal |
+| `education` | การศึกษา / Education | `GraduationCap` | teal |
+| `transfer` | โอนให้บุคคล / Transfer to person | `UserRound` *(was `Send`)* | berry |
+| `donation` | บริจาค / Donation *(new)* | `HandHeart` | berry |
+| `entertainment` | บันเทิง / Entertainment | `Clapperboard` | violet |
+| `other` | อื่น ๆ / Other | `CircleEllipsis` *(was `Shapes`)* | neutral |
+| `salary` | เงินเดือน / Salary | `BriefcaseBusiness` | income |
+| `other_income` | รายรับอื่น ๆ / Other income | `PiggyBank` | income |
 
-Category chip = 40×40 circle; expense categories `surface-2` bg + `text` icon; income categories `income-subtle` bg + `income` icon. (Category identity = icon + name, **not** color.)
+Category chip = 40×40 circle; background `--omx-color-cat-<group>-subtle`, icon `--omx-color-cat-<group>` (income: `income-subtle` / `income`). Pairs are verified in both themes by `npm run contrast:check`. Related categories share a tint on purpose: **category identity = icon + name, never colour** — colour only speeds up scanning (DQ5 default: tinted groups; if the user prefers plain grey, set every chip to `neutral`). The Dashboard category bars stay a single colour (`chart-bar`).
 
 ### 5.2 UI icons
 | Purpose | Icon | Purpose | Icon |

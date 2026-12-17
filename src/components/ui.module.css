@@ -331,7 +331,36 @@
   background: var(--omx-color-surface-2);
   color: var(--omx-color-text);
 }
-.catChipIncome {
+/* OMX-058 AC8: tint by category group (tokens + contrast checked by OMX-062's check-contrast) */
+.catChip[data-group='amber'] {
+  background: var(--omx-color-cat-amber-subtle);
+  color: var(--omx-color-cat-amber);
+}
+.catChip[data-group='blue'] {
+  background: var(--omx-color-cat-blue-subtle);
+  color: var(--omx-color-cat-blue);
+}
+.catChip[data-group='olive'] {
+  background: var(--omx-color-cat-olive-subtle);
+  color: var(--omx-color-cat-olive);
+}
+.catChip[data-group='teal'] {
+  background: var(--omx-color-cat-teal-subtle);
+  color: var(--omx-color-cat-teal);
+}
+.catChip[data-group='berry'] {
+  background: var(--omx-color-cat-berry-subtle);
+  color: var(--omx-color-cat-berry);
+}
+.catChip[data-group='violet'] {
+  background: var(--omx-color-cat-violet-subtle);
+  color: var(--omx-color-cat-violet);
+}
+.catChip[data-group='neutral'] {
+  background: var(--omx-color-cat-neutral-subtle);
+  color: var(--omx-color-cat-neutral);
+}
+.catChip[data-group='income'] {
   background: var(--omx-color-income-subtle);
   color: var(--omx-color-income);
 }

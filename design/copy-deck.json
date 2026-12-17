@@ -76,6 +76,8 @@
       "transfer": "โอนให้บุคคล",
       "salary": "เงินเดือน",
       "other_income": "รายรับอื่น ๆ",
+      "donation": "บริจาค",
+      "travel": "ท่องเที่ยว",
       "other": "อื่น ๆ"
     },
     "source": {
@@ -524,6 +526,8 @@
       "transfer": "Transfer to person",
       "salary": "Salary",
       "other_income": "Other income",
+      "donation": "Donation",
+      "travel": "Travel",
       "other": "Other"
     },
     "source": {

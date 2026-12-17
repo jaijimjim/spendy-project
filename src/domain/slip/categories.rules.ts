@@ -25,6 +25,17 @@ export interface CategoryRule {
    * on these is capped at Medium so Review highlights it; a more specific keyword still wins.
    */
   broad?: readonly string[];
+  /**
+   * OMX-058 AC4: short Thai keywords that are also the start of unrelated words, e.g. "วัด"
+   * (temple) vs "วัดผล" (to measure). They match only at the start of a word — field start, after
+   * a space or "(" — and never when followed by one of `notBefore`. Not listed in `keywords`.
+   */
+  anchored?: readonly AnchoredKeyword[];
+}
+
+export interface AnchoredKeyword {
+  keyword: string;
+  notBefore: readonly string[];
 }
 
 export const CATEGORY_RULES: readonly CategoryRule[] = [
@@ -289,6 +300,47 @@ export const CATEGORY_RULES: readonly CategoryRule[] = [
       'SE-ED',
       'กวดวิชา',
     ],
+  },
+  // OMX-058 (FB-015, user 14 ธ.ค. 69): r10 temple donation, r14 community tourism enterprise
+  {
+    category: 'donation',
+    priority: 52,
+    keywords: [
+      'บริจาค',
+      'ทำบุญ',
+      'มูลนิธิ',
+      // K PLUS temple donation biller: "ถุงเงิน เติมบุญ (วัด…)"
+      'ถุงเงิน เติมบุญ',
+      'เติมบุญ',
+      'Donation',
+      'Foundation',
+    ],
+    anchored: [
+      {
+        keyword: 'วัด',
+        // "วัด" + these = to measure / take (a size, a fever, …), not a temple
+        notBefore: ['ผล', 'ขนาด', 'ตัว', 'ค่า', 'ระดับ', 'ความ', 'ไข้', 'สายตา', 'ไฟ', 'น้ำ'],
+      },
+    ],
+    fuzzy: ['บริจาค', 'ทำบุญ', 'มูลนิธิ', 'เติมบุญ'],
+  },
+  {
+    category: 'travel',
+    priority: 42,
+    keywords: [
+      'ท่องเที่ยว',
+      'วิสาหกิจชุมชนท่องเที่ยว',
+      'ทัวร์',
+      'Tour',
+      'โรงแรม',
+      'Hotel',
+      'รีสอร์ท',
+      'Resort',
+      'Agoda',
+      'Booking.com',
+      'ที่พัก',
+    ],
+    fuzzy: ['ท่องเที่ยว', 'วิสาหกิจชุมชนท่องเที่ยว', 'โรงแรม', 'รีสอร์ท'],
   },
 ];
 

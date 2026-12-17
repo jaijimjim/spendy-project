@@ -25,6 +25,21 @@ export function keywordRegex(keyword: string): RegExp {
   return re;
 }
 
+/**
+ * OMX-058 AC4: a short Thai keyword at the start of a word only (field start, after whitespace or
+ * "("), and not followed by any of `notBefore`. Space-insensitive inside the keyword like the rest.
+ */
+export function containsAnchoredKeyword(
+  text: string,
+  keyword: string,
+  notBefore: readonly string[],
+): boolean {
+  const body = [...keyword.replace(/\s+/g, '')].map(escape).join('\\s*');
+  const not = notBefore.map((w) => [...w].map(escape).join('\\s*')).join('|');
+  const re = new RegExp(`(?:^|[\\s(])${body}${not ? `(?!\\s*(?:${not}))` : ''}`, 'u');
+  return re.test(text);
+}
+
 export function containsKeyword(text: string, keyword: string): boolean {
   return keywordRegex(keyword).test(text);
 }

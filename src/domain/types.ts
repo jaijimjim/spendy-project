@@ -15,6 +15,9 @@ export const EXPENSE_CATEGORIES = [
   'entertainment',
   'education',
   'transfer',
+  // OMX-058 AC1 (taxonomy v2, FB-015): before `other`, which stays last as the fallback
+  'donation',
+  'travel',
   'other',
 ] as const;
 export const INCOME_CATEGORIES = ['salary', 'other_income'] as const;
