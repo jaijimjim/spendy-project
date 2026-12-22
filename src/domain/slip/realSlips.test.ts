@@ -59,8 +59,9 @@ const BASELINE = {
   payee: 12,
   /**
    * Category ground truth confirmed by the user 14 ธ.ค. 69 (UQ7/UQ8, FB-015) — every slip is
-   * `clear` now. Counted only on the 14 slips whose category exists in the app; r10 `donation`
-   * and r14 `travel` wait for OMX-058 and are reported separately (never counted as correct).
+   * `clear` now. OMX-058 (Sprint 3) added `donation` and `travel`, so all 16 slips count:
+   * r10 donation (payee "ถุงเงิน เติมบุญ (วัด…)") + r14 travel ("วิสาหกิจชุมชนท่องเที่ยว") = 11/16,
+   * the Sprint 3 target S3 (≥ 11/16). Before OMX-058 (14 in-app slips):
    * Measured on this parser: r01, r02 transfer · r03 food · r04 housing (memo "ล้างแอร์") ·
    * r05, r16 transport · r07, r13 other · r12 shopping (memo "ค่ากางเกง") = 9/14.
    * r04/r12 come from GENERIC rules (make by KBank unlabelled memo + service/clothing words), not
@@ -68,7 +69,7 @@ const BASELINE = {
    * Still open: BUG-017 r11 → shopping (now Medium + highlighted; user: other) · BUG-018 r06/r09
    * food (shop names carry no generic food word) · r08 OMX-039 · r15 re-OCR.
    */
-  categoryInApp: 9,
+  categoryInApp: 11,
 } as const;
 /** 050a AC10c: ≥ 60% of the confirmed in-app set, rounded up — reported, tracked by QA (not a ratchet). */
 const CATEGORY_GATE_PCT = 0.6;
@@ -210,7 +211,7 @@ describe('OMX-042 real slips (Layer C, redacted OCR text, n = 16)', () => {
     expect(fields.date).toBeGreaterThanOrEqual(BASELINE.date);
     expect(fields.time).toBeGreaterThanOrEqual(BASELINE.time);
     expect(fields.payee).toBeGreaterThanOrEqual(BASELINE.payee);
-    expect(inApp).toHaveLength(14);
+    expect(inApp).toHaveLength(16); // OMX-058: every user-confirmed category exists in the app
     expect(fields.categoryInApp).toBeGreaterThanOrEqual(BASELINE.categoryInApp);
     // OMX-049 AC10: the sender's name is never returned as payee.
     expect(rows.filter((x) => x.payeeIsSender).map((x) => x.id)).toEqual([]);

@@ -12,11 +12,14 @@ import './styles/global.css';
 import { detectLanguage, initI18n } from './i18n';
 import { listenForOtherTabs, useAppStore } from './store/appStore';
 import { App } from './app/App';
+import { syncTheme } from './app/theme';
 
 // Load persisted data first so the saved language wins over the browser language (OMX-024 AC3).
 useAppStore.getState().init(detectLanguage());
 initI18n(useAppStore.getState().settings.language);
 listenForOtherTabs();
+// Before the first render, so a forced theme never flashes the device one (OMX-062 AC3).
+syncTheme();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -5,7 +5,7 @@
  * will start failing once Dev fixes it — then remove the marker.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { makePng, seed, setup, SAMPLE, tx } from './helpers';
+import { makePng, openCardForm, seed, setup, showSlip, SAMPLE, tx } from './helpers';
 
 const png = (name: string, n: number, size = 24) => ({
   name,
@@ -35,6 +35,8 @@ async function addManual(
   await page.getByRole('button', { name: 'Category', exact: true }).click();
   await page.getByRole('radio', { name: category }).click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
+  // The previous save's toast can still be up, so also wait for the form to close (back to the list).
+  await expect(page).toHaveURL(/#\/transactions$/);
   await expect(page.getByTestId('toast')).toContainText('Transaction saved');
 }
 
@@ -160,8 +162,7 @@ test.describe('QA — review (OMX-012a/b)', () => {
     await page.getByTestId('file-input').setInputFiles([png('slip-food.png', 31)]);
     await page.getByRole('button', { name: /Review \(1 ready\)/ }).click();
     const card = page.getByTestId('review-card');
-    const expand = card.getByRole('button', { name: 'Expand' });
-    if (await expand.isVisible()) await expand.click();
+    await openCardForm(card);
     await card.getByRole('radio', { name: /Income/ }).click();
     await expect(card.getByText('Other income').first()).toBeVisible();
   });
@@ -453,7 +454,10 @@ test.describe('QA — OMX-060a re-test (BUG-030/031/032)', () => {
 
   test('BUG-031 (fixed): "ข้ามไว้ก่อน" / "ตรวจใบนี้" by keyboard keep focus inside the card', async ({
     page,
+    isMobile,
   }) => {
+    // OMX-060b: on a phone "ข้ามไว้ก่อน" is in the footer and moves on (review-confirm.spec)
+    test.skip(isMobile, 'list layout');
     await open(page);
     await page.getByRole('button', { name: 'ข้ามไว้ก่อน — รายการ 1', exact: true }).focus();
     await page.keyboard.press('Enter');
@@ -473,26 +477,34 @@ test.describe('QA — OMX-060a re-test (BUG-030/031/032)', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page);
     await page.addStyleTag({ content: 'html{font-size:200% !important}' });
-    const lines = await page.getByTestId('verify-amount-value').evaluateAll((els) =>
-      els.map((el) => {
-        const rows = new Map<number, string>();
-        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-        let n: Node | null;
-        while ((n = walker.nextNode())) {
-          const t = n as Text;
-          for (let i = 0; i < t.length; i++) {
-            const r = document.createRange();
-            r.setStart(t, i);
-            r.setEnd(t, i + 1);
-            const rc = r.getClientRects()[0];
-            if (!rc || !t.data[i]!.trim()) continue;
-            const k = Math.round(rc.bottom / 8);
-            rows.set(k, (rows.get(k) ?? '') + t.data[i]);
-          }
-        }
-        return [...rows.values()];
-      }),
-    );
+    const lines: string[][] = [];
+    for (let i = 0; i < 2; i++) {
+      await showSlip(page, i); // OMX-060b: one slip at a time on a phone
+      lines.push(
+        await page
+          .getByTestId('review-card')
+          .nth(i)
+          .getByTestId('verify-amount-value')
+          .evaluate((el) => {
+            const rows = new Map<number, string>();
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            let n: Node | null;
+            while ((n = walker.nextNode())) {
+              const t = n as Text;
+              for (let i = 0; i < t.length; i++) {
+                const r = document.createRange();
+                r.setStart(t, i);
+                r.setEnd(t, i + 1);
+                const rc = r.getClientRects()[0];
+                if (!rc || !t.data[i]!.trim()) continue;
+                const k = Math.round(rc.bottom / 8);
+                rows.set(k, (rows.get(k) ?? '') + t.data[i]);
+              }
+            }
+            return [...rows.values()];
+          }),
+      );
+    }
     // every line but the last (currency) ends at a group boundary: "1,200," / "000.00"
     for (const ls of lines) {
       const digits = ls.filter((l) => /\d/.test(l));
@@ -514,9 +526,7 @@ test.describe('QA — OMX-060a re-test (BUG-030/031/032)', () => {
       await page.keyboard.press('Tab');
       const covered = await page.evaluate(() => {
         const a = document.activeElement as HTMLElement;
-        const footer = document
-          .querySelector('[data-testid=save-confirmed]')!
-          .closest('footer, [class*=footer]')!;
+        const footer = document.querySelector('[data-omx-footer]')!;
         if (footer.contains(a)) return null;
         let f: Element | null = footer;
         while (f && !['fixed', 'sticky'].includes(getComputedStyle(f).position))

@@ -8,7 +8,7 @@
  * Designer audit. Runs in the `mobile` project only (fake OCR, synthetic text — no real slips).
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { makePng, seed, setup, tx } from './helpers';
+import { makePng, seed, setup, showSlip, tx } from './helpers';
 
 const BIG = (type: 'expense' | 'income') =>
   type === 'expense'
@@ -320,7 +320,8 @@ test.describe('BUG-032 — Review confirm amount breaks only after a thousands s
         await expect(values).toHaveCount(2);
         const currency = lang === 'th' ? 'บาท' : 'THB';
         const seen: string[] = [];
-        for (const el of await values.all()) {
+        for (const [i, el] of (await values.all()).entries()) {
+          await showSlip(page, i); // OMX-060b: one slip at a time on a phone
           const lines = await renderedLines(el);
           const all = lines.join('');
           seen.push(all);

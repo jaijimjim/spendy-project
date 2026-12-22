@@ -15,14 +15,14 @@
 - **Money** = integer satang. **Dates** = `YYYY-MM-DD` strings, Asia/Bangkok. Never `new Date('YYYY-MM-DD')`.
 - **Category keywords** only in `src/domain/slip/categories.rules.ts` (+ a test row).
 - **UI strings** only from `design/copy-deck.json` via `t('key')` — no hard-coded text. `npm run i18n:check` must pass. New keys go to both `th` and `en` (coordinate with the Designer).
-- **Styling**: CSS Modules + design tokens (`var(--omx-*)`) only — no raw hex values in components.
+- **Styling**: CSS Modules + design tokens (`var(--omx-*)`) only — no raw hex values in components. A new colour pair goes into `scripts/check-contrast.mjs` (OMX-062).
 - **Accessibility**: labels for every input, errors via `aria-describedby`, native `<dialog>` for modals, never colour-only meaning, touch targets ≥ 44px, `prefers-reduced-motion` respected. axe must report 0 critical/serious.
 - **Security/privacy**: no `dangerouslySetInnerHTML` (ESLint error), validate external data with zod, never log financial data, never send images/OCR text off-device, never commit secrets.
 - **Comments** explain *why* (and link the AC/rule), not *what*.
 
 ## Before pushing
 ```bash
-npm run typecheck && npm run lint && npm run format:check && npm run i18n:check && npm test
+npm run typecheck && npm run lint && npm run format:check && npm run i18n:check && npm run contrast:check && npm test
 npm run build && npm run e2e   # for UI changes
 ```
 

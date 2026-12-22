@@ -76,6 +76,8 @@
       "transfer": "โอนให้บุคคล",
       "salary": "เงินเดือน",
       "other_income": "รายรับอื่น ๆ",
+      "donation": "บริจาค",
+      "travel": "ท่องเที่ยว",
       "other": "อื่น ๆ"
     },
     "source": {
@@ -313,11 +315,35 @@
       "stillProcessing_other": "กำลังอ่านอีก {{count}} รายการ",
       "saveCount": "บันทึก {{count}} รายการ",
       "decisionSummary": "ยืนยันแล้ว {{confirmed}} · ข้าม {{skipped}} · ยังไม่ตรวจ {{pending}}",
-      "nextToCheck": "ไปใบที่ยังไม่ตรวจ ({{count}})"
+      "nextToCheck": "ไปใบที่ยังไม่ตรวจ ({{count}})",
+      "position": "ใบที่ {{index}} จาก {{total}}",
+      "toCheck": "ต้องตรวจ {{count}}",
+      "stripLabel": "สลิปในชุดนี้",
+      "stripItem": "ใบที่ {{index}} — {{state}}",
+      "stripSummary": "สรุป",
+      "prevSlip": "ใบก่อนหน้า",
+      "nextSlip": "ไปใบถัดไป",
+      "toSummary": "ดูสรุปก่อนบันทึก",
+      "confirmAndNext": "ยอดตรง ไปใบถัดไป",
+      "confirmAndNextItem": "ยอดตรง ไปใบถัดไป — รายการ {{index}}",
+      "summaryTitle": "สรุปก่อนบันทึก",
+      "summaryCounts": "ยืนยันแล้ว {{confirmed}} · ข้าม {{skipped}}",
+      "slipNumber": "ใบที่ {{index}}",
+      "state": {
+        "confirmed": "ยืนยันแล้ว",
+        "skipped": "ข้ามไว้",
+        "check": "ต้องตรวจ",
+        "pending": "ยังไม่ตรวจ"
+      }
     },
     "settings": {
       "title": "ตั้งค่า",
       "language": "ภาษา",
+      "theme": "ธีม",
+      "themeAuto": "อัตโนมัติ (ตามเครื่อง)",
+      "themeLight": "สว่าง",
+      "themeDark": "มืด",
+      "themeHint": "ถ้าใช้กลางแดดจัด โหมดสว่างอ่านง่ายกว่า",
       "dataSection": "ข้อมูลของคุณ",
       "storageInfo": "ข้อมูลเก็บไว้ในเบราว์เซอร์นี้เท่านั้น และอาจถูกลบได้ถ้าล้างข้อมูลเบราว์เซอร์ (เช่น Safari เมื่อไม่ได้ใช้งานนาน) ควรสำรองข้อมูลเป็นประจำ",
       "transactionCount_one": "มี {{count}} รายการ",
@@ -519,6 +545,8 @@
       "transfer": "Transfer to person",
       "salary": "Salary",
       "other_income": "Other income",
+      "donation": "Donation",
+      "travel": "Travel",
       "other": "Other"
     },
     "source": {
@@ -756,11 +784,35 @@
       "stillProcessing_other": "{{count}} more still reading",
       "saveCount": "Save {{count}}",
       "decisionSummary": "{{confirmed}} confirmed · {{skipped}} skipped · {{pending}} to check",
-      "nextToCheck": "Next to check ({{count}})"
+      "nextToCheck": "Next to check ({{count}})",
+      "position": "Slip {{index}} of {{total}}",
+      "toCheck": "{{count}} to check",
+      "stripLabel": "Slips in this batch",
+      "stripItem": "Slip {{index}} — {{state}}",
+      "stripSummary": "Summary",
+      "prevSlip": "Previous slip",
+      "nextSlip": "Next slip",
+      "toSummary": "See summary before saving",
+      "confirmAndNext": "Amount matches, next",
+      "confirmAndNextItem": "Amount matches, next — item {{index}}",
+      "summaryTitle": "Summary before saving",
+      "summaryCounts": "{{confirmed}} confirmed · {{skipped}} skipped",
+      "slipNumber": "Slip {{index}}",
+      "state": {
+        "confirmed": "Confirmed",
+        "skipped": "Skipped",
+        "check": "Needs a check",
+        "pending": "Not checked"
+      }
     },
     "settings": {
       "title": "Settings",
       "language": "Language",
+      "theme": "Theme",
+      "themeAuto": "Automatic (match device)",
+      "themeLight": "Light",
+      "themeDark": "Dark",
+      "themeHint": "In bright sunlight, Light is easier to read",
       "dataSection": "Your data",
       "storageInfo": "Your data is stored only in this browser and may be cleared by the browser (e.g. Safari after inactivity). Back up regularly.",
       "transactionCount_one": "{{count}} transaction stored",

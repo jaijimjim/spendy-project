@@ -21,7 +21,7 @@
   --omx-color-border-strong: #7C8297;  /* input/control borders (>= 3:1) */
   --omx-color-text: #151A28;
   --omx-color-text-muted: #4F566B;     /* secondary text (7.3:1) */
-  --omx-color-text-subtle: #6B7186;    /* placeholder/meta, min 4.5:1 on surface */
+  --omx-color-text-subtle: #5D6378;    /* placeholder/meta — OMX-062: 5.96 surface · 5.52 bg · 5.19 surface-2 */
   --omx-color-overlay: rgb(14 17 32 / 0.48); /* scrim behind sheets/dialogs */
 
   /* ---------- Color: brand (Omni Indigo) ---------- */
@@ -54,6 +54,24 @@
   --omx-color-verify: #7A3E00;         /* text on verify-subtle 7.43:1 */
   --omx-color-verify-subtle: #FFF1CC;  /* box background */
   --omx-color-verify-border: #B76E00;  /* 2px frame, 4.00:1 on surface (non-text >= 3:1) */
+
+  /* ---------- Color: category groups (OMX-062 → OMX-058 AC8, audit OMX-059 §4.3) ----------
+     12 categories share 6 colour-blind-aware groups + neutral; identity is ALWAYS icon + name,
+     the tint only helps scanning. Income categories keep --omx-color-income(-subtle). */
+  --omx-color-cat-amber: #B34A00;
+  --omx-color-cat-amber-subtle: #FCEBDD;
+  --omx-color-cat-blue: #1C3A8C;
+  --omx-color-cat-blue-subtle: #E3E9F8;
+  --omx-color-cat-olive: #574400;
+  --omx-color-cat-olive-subtle: #F3EDD3;
+  --omx-color-cat-teal: #086E79;
+  --omx-color-cat-teal-subtle: #DDF2F4;
+  --omx-color-cat-berry: #A3195B;
+  --omx-color-cat-berry-subtle: #FBE3EE;
+  --omx-color-cat-violet: #6E5AAE;
+  --omx-color-cat-violet-subtle: #EEEAFB;
+  --omx-color-cat-neutral: #4F566B;
+  --omx-color-cat-neutral-subtle: #EDEFF5;
 
   /* ---------- Color: focus & charts ---------- */
   --omx-color-focus: #4433C4;
@@ -158,10 +176,10 @@
     --omx-color-surface-2: #1F2439;
     --omx-color-surface-raised: #1C2135;
     --omx-color-border: #2C3250;
-    --omx-color-border-strong: #767E9E;
+    --omx-color-border-strong: #8A92B0; /* OMX-062: 5.60 on surface */
     --omx-color-text: #ECEEF7;
-    --omx-color-text-muted: #AAB0C6;
-    --omx-color-text-subtle: #8D94AD;
+    --omx-color-text-muted: #BCC1D4; /* OMX-062: readable outdoors */
+    --omx-color-text-subtle: #9AA1B8; /* OMX-062: glare headroom */
     --omx-color-overlay: rgb(0 0 0 / 0.6);
     --omx-color-primary: #A9B1FF;
     --omx-color-primary-hover: #C3C8FF;
@@ -187,6 +205,20 @@
     --omx-color-verify: #FFD27A;
     --omx-color-verify-subtle: #3A2C0C;
     --omx-color-verify-border: #E0A43A;
+    --omx-color-cat-amber: #FFA45C;
+    --omx-color-cat-amber-subtle: #3A2412;
+    --omx-color-cat-blue: #5E8EFF;
+    --omx-color-cat-blue-subtle: #16284A;
+    --omx-color-cat-olive: #F0DC6E;
+    --omx-color-cat-olive-subtle: #2F2A10;
+    --omx-color-cat-teal: #A3F0E2;
+    --omx-color-cat-teal-subtle: #0F2F33;
+    --omx-color-cat-berry: #F06AA6;
+    --omx-color-cat-berry-subtle: #3D1628;
+    --omx-color-cat-violet: #B9A3FF;
+    --omx-color-cat-violet-subtle: #272044;
+    --omx-color-cat-neutral: #AAB0C6;
+    --omx-color-cat-neutral-subtle: #1F2439;
     --omx-color-focus: #A9B1FF;
     --omx-color-chart-bar: #A9B1FF;
     --omx-color-chart-income: #4ADE9F;
@@ -207,10 +239,10 @@
   --omx-color-surface-2: #1F2439;
   --omx-color-surface-raised: #1C2135;
   --omx-color-border: #2C3250;
-  --omx-color-border-strong: #767E9E;
+  --omx-color-border-strong: #8A92B0; /* OMX-062: 5.60 on surface */
   --omx-color-text: #ECEEF7;
-  --omx-color-text-muted: #AAB0C6;
-  --omx-color-text-subtle: #8D94AD;
+  --omx-color-text-muted: #BCC1D4; /* OMX-062: readable outdoors */
+  --omx-color-text-subtle: #9AA1B8; /* OMX-062: glare headroom */
   --omx-color-overlay: rgb(0 0 0 / 0.6);
   --omx-color-primary: #A9B1FF;
   --omx-color-primary-hover: #C3C8FF;
@@ -236,6 +268,20 @@
   --omx-color-verify: #FFD27A;
   --omx-color-verify-subtle: #3A2C0C;
   --omx-color-verify-border: #E0A43A;
+  --omx-color-cat-amber: #FFA45C;
+  --omx-color-cat-amber-subtle: #3A2412;
+  --omx-color-cat-blue: #5E8EFF;
+  --omx-color-cat-blue-subtle: #16284A;
+  --omx-color-cat-olive: #F0DC6E;
+  --omx-color-cat-olive-subtle: #2F2A10;
+  --omx-color-cat-teal: #A3F0E2;
+  --omx-color-cat-teal-subtle: #0F2F33;
+  --omx-color-cat-berry: #F06AA6;
+  --omx-color-cat-berry-subtle: #3D1628;
+  --omx-color-cat-violet: #B9A3FF;
+  --omx-color-cat-violet-subtle: #272044;
+  --omx-color-cat-neutral: #AAB0C6;
+  --omx-color-cat-neutral-subtle: #1F2439;
   --omx-color-focus: #A9B1FF;
   --omx-color-chart-bar: #A9B1FF;
   --omx-color-chart-income: #4ADE9F;

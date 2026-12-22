@@ -75,6 +75,21 @@ a {
   color: var(--omx-color-primary);
 }
 
+/* OMX-062 AC1: the browser default placeholder (#757575) fails 4.5:1 on our dark surfaces */
+::placeholder {
+  color: var(--omx-color-text-subtle);
+  opacity: 1;
+}
+
+/* OMX-062 AC4: forced colours (Windows High Contrast) drop box-shadow, which is our focus ring —
+   draw a system-colour outline instead. Programmatic focus targets (tabindex=-1) stay ringless. */
+@media (forced-colors: active) {
+  :focus-visible:not([tabindex='-1']) {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+}
+
 [hidden] {
   display: none !important;
 }

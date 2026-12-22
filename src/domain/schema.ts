@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { ALL_CATEGORIES } from './categories';
 import { isValidTime, isValidYmd } from './date';
-import type { StoreEnvelopeV1, Transaction } from './types';
+import { THEME_PREFS, type StoreEnvelopeV1, type Transaction } from './types';
 
 export const SCHEMA_VERSION = 1;
 
@@ -42,7 +42,11 @@ export const transactionSchema = z
 export const envelopeSchema = z.object({
   version: z.literal(SCHEMA_VERSION),
   transactions: z.array(transactionSchema),
-  settings: z.object({ language: z.enum(['th', 'en']) }),
+  settings: z.object({
+    language: z.enum(['th', 'en']),
+    // OMX-062: optional — older envelopes have no theme; older builds strip the unknown key
+    theme: z.enum(THEME_PREFS).optional(),
+  }),
 });
 
 /** Current backup id. Files written before the Spendy Money rename (Sprint 2) carry the legacy id. */

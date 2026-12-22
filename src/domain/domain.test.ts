@@ -111,7 +111,7 @@ describe('date (Asia/Bangkok)', () => {
 describe('categories', () => {
   it('filters and resets by type', () => {
     expect(categoriesFor('income')).toEqual(['salary', 'other_income']);
-    expect(categoriesFor('expense')).toHaveLength(10);
+    expect(categoriesFor('expense')).toHaveLength(12); // OMX-058: + donation, travel
     expect(isCategoryValidFor('income', 'food')).toBe(false);
     expect(resetCategoryForType('income', 'food')).toBe('other_income');
     expect(resetCategoryForType('expense', 'salary')).toBe('other');
