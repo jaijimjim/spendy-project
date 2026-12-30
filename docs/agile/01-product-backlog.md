@@ -940,7 +940,9 @@
 - **Q3** — ~~แอปบันทึกสลิปไว้ที่โฟลเดอร์ไหน~~ **ตอบแล้ว 30 ธ.ค. (screenshot ผู้ใช้):** ใต้ `Pictures/` — K PLUS 85 · Krungsri 51 · Krungthai NEXT 5 · MAKE by KBank 432 · PaoTang 72 (~645 รูป) · **เหลือพิสูจน์:** picker บน S25 เลือก `Pictures` ทั้งโฟลเดอร์ได้ไหม (Android อาจจำกัดบางโฟลเดอร์) · ถ้าไม่ได้ → fallback เลือกทีละโฟลเดอร์ และสิทธิ์ของหลาย handle อยู่ถาวรไหม
 - **Q3b** — เลือก `Pictures` แล้วแสดงรายชื่อโฟลเดอร์ย่อยให้ติ๊กได้โดย**ไม่อ่านไฟล์**ในโฟลเดอร์ที่ไม่ได้ติ๊กไหม · หมายเหตุ: สิทธิ์ของเบราว์เซอร์ครอบคลุมทั้ง `Pictures` การจำกัดจึงเป็นของแอปเอง → ต้องบอกผู้ใช้ตรง ๆ ใน copy
 - **Q4** — สแกน ~645 รูปจริง (โฟลเดอร์ใหญ่สุด 432) ใช้เวลาเท่าไร (อ่าน `lastModified` ก่อน hash) · กรองรูปไม่ใช่สลิปได้ด้วยอะไร (ขนาด/อัตราส่วน/OCR keyword)
-- **Gate:** Q1 + Q3 ผ่านบน Chrome Android → 066b เข้า S4 · ไม่ผ่าน → PO เสนอทางเลือกให้ผู้ใช้ตัดสิน: (a) คงปุ่มเลือกรูป (b) **แอป Android native** (sync เบื้องหลังจริง — ยังไม่ commit, ต้องประเมินใหม่ทั้ง stack)
+- **Requirement ผู้ใช้ (ย้ำ 30 ธ.ค.):** เปิดแอปผ่าน Chrome แล้วต้องดึงสลิปเอง ไม่กดเลือกโฟลเดอร์/ไม่กดอัปโหลด · ยกเว้นการเลือกโฟลเดอร์ครั้งแรก 1 ครั้ง (ข้อจำกัดของเว็บ — ผู้ใช้รับทราบ)
+- **Gate (ตัดสินด้วย Q1):** บน S25 Ultra ตั้งค่าแล้วปิด Chrome สนิท → เปิดแอปครั้งถัดไป สิทธิ์ยัง `granted` ไหม (ทดสอบซ้ำหลังรีสตาร์ตเครื่องและวันถัดไป)
+- **ผล gate:** Q1 + Q3 ผ่านบน Chrome Android → 066b เข้า S4 · ไม่ผ่าน (ต้องแตะทุกครั้ง หรือเลือกโฟลเดอร์ใหม่) → **กลับไปถามผู้ใช้เรื่องแอป Android อีกครั้ง** ทางเลือก: (a) คงปุ่มเลือกรูป (b) **แอป Android native** (sync เบื้องหลังจริง — ยังไม่ commit, ต้องประเมินใหม่ทั้ง stack)
 - **Process:** Dev ทำ prototype บน Chrome desktop ก่อน → พิสูจน์บนเครื่องผู้ใช้ใน session เดียวกับ OMX-043 (ผู้ใช้กดเอง, ไม่ส่งรูปออกจากเครื่อง — รายงานเป็นผล ใช่/ไม่ใช่ + ชื่อโฟลเดอร์)
 
 #### OMX-066b — Auto-sync new slips from a chosen phone folder *(new v12)*
@@ -951,7 +953,9 @@
 - **AC1c (ขอบเขตการอ่าน)** — Given โฟลเดอร์ที่ไม่ได้ติ๊ก (เช่น LINE, Messenger, KTC Mobile, MWAonMobile), When sync, Then แอป**ไม่เปิดหรืออ่านไฟล์ในนั้นเลย** (unit test ด้วย fake handle ที่ throw เมื่อถูกอ่าน) · copy บอกว่าเบราว์เซอร์ให้สิทธิ์ทั้ง `Pictures` แต่แอปอ่านเฉพาะที่ติ๊ก
 - **AC1d (fallback)** — Given เลือก `Pictures` ไม่ได้, When เชื่อม, Then เลือกทีละโฟลเดอร์และเพิ่มได้หลายโฟลเดอร์
 - **AC1e (แอปที่ยังไม่วัด)** — Given OMX-057 ยังไม่วัด Krungsri / PaoTang, When แสดงรายชื่อโฟลเดอร์, Then 2 โฟลเดอร์นี้ยังเปิด sync ไม่ได้ พร้อมข้อความอธิบาย (ใช้ปุ่มเลือกรูปแทนได้)
-- **AC2** — Given โฟลเดอร์เชื่อมแล้ว, When เปิดแอปครั้งต่อไป, Then สแกน**เฉพาะรูปใหม่** — ไม่ซ้ำกับรายการที่บันทึกแล้วหรือที่ผู้ใช้ข้าม/ลบออกจากคิว (ใช้ SHA-256 เดิมของ OMX-011 + รายการ hash ที่ข้าม) · ถ้าต้องขอสิทธิ์ใหม่ แสดงปุ่ม 1 tap (ไม่ขึ้น prompt เอง)
+- **AC2** — Given โฟลเดอร์เชื่อมแล้ว, When เปิดแอปครั้งต่อไป, Then สแกน**เฉพาะรูปใหม่** — ไม่ซ้ำกับรายการที่บันทึกแล้วหรือที่ผู้ใช้ข้าม/ลบออกจากคิว (ใช้ SHA-256 เดิมของ OMX-011 + รายการ hash ที่ข้าม) 
+- **AC2b (ไม่ต้องแตะ)** — Given ตั้งค่าแล้วและ `queryPermission` = `granted`, When เปิดแอป, Then เริ่มสแกนเองโดย**ไม่ต้องแตะอะไร**
+- **AC2c (แตะครั้งเดียว)** — Given สิทธิ์กลับเป็น `prompt`, When เปิดแอป, Then แสดงปุ่มเดียวที่แตะครั้งเดียวแล้วขอสิทธิ์และสแกนต่อทันที โดยไม่ต้องเลือกโฟลเดอร์ใหม่
 - **AC3** — Given รูปในโฟลเดอร์, When สแกน, Then กรองรูปที่ไม่ใช่สลิปออก (MIME/magic bytes เดิม + เกณฑ์จาก 066a Q4) และแสดงจำนวนที่ข้าม
 - **AC4** — Given sync ครั้งแรก, When เริ่ม, Then จำกัดช่วงวันที่ (ค่าเริ่ม = 30 วันล่าสุดตาม `lastModified`, เลือกได้) เพื่อไม่ดึงรูปเก่าทั้งโฟลเดอร์ (ของผู้ใช้ ~645 รูป) · แสดงจำนวนรูปก่อนเริ่ม · คิวรับได้ครั้งละ 20 ใบ (`MAX_QUEUE`) → แบ่งเป็นชุดและบอกจำนวนที่เหลือ ไม่ทิ้งรูปเงียบ ๆ
 - **AC5** — Given รูปใหม่ถูกดึง, When อ่าน OCR เสร็จ, Then เข้า **Review** ตามกฎ 060a/060b — **ยังต้องยืนยันยอดทุกใบ ห้ามบันทึกเอง**
@@ -972,6 +976,8 @@
 | OMX-036 | Recurring transactions | As a user, I want recurring items (rent, subscriptions) added automatically. | |
 | OMX-037 | Installable PWA / offline mode | As a mobile user, I want to install the app and use it offline. | ได้ประโยชน์จาก self-hosted Tesseract assets |
 | OMX-038 | HEIC/HEIF image support | As an iPhone user, I want to upload HEIC photos directly. | ต้องมี decoder ใน browser (ขนาดใหญ่) |
+
+**Deferred option — แอป Android native** *(v12, FB-019)*: sync ได้โดยไม่ต้องเลือกโฟลเดอร์ · ผู้ใช้เลือกทางเว็บก่อน (30 ธ.ค.) → ทบทวนเมื่อได้ผล gate 066a · ความเสี่ยงที่แจ้งแล้ว: ติดตั้งนอก Play Store (Samsung Auto Blocker, กฎ developer verification ในไทย) · สิทธิ์เห็นรูปทั้งเครื่อง · ข้อมูลหายเมื่อลบแอป · ความเข้ากันได้กับแอปธนาคารยังไม่ทราบ · การเก็บ signing key
 
 **Parked ideas (from grooming, not yet stories):** ~~หมวดบริจาค~~ → OMX-058 (v9), ~~อัปโหลดหลายรูป~~ (FB-016 Closed v9 — ใช้ได้บน S25 Ultra), *(v5)* **D3 quick chip หมวดอันดับ 2 บน Review** (Designer, Sprint 2 grooming — ประเมินใหม่หลังผล OMX-042; ทำคู่กับ amount chips), *(v5)* hint "จัดหมวดจาก…" (explainability — ทำคู่กับ OMX-035 ถ้า revive), *(v5)* search ที่ค้นชื่อหมวดด้วย (Designer Q3), *(v5)* tech debt: อัปเกรด GitHub Actions ที่รันบน Node 20 → major ที่รองรับ Node 24 (Dev, PR แยกหลัง deploy แรกเขียว), amount alternative chips on Review (Designer), "บันทึกและเพิ่มอีก / Save & add another" (Designer), backup nudge after 20 new transactions (Designer), dark mode, staging path separate from production (QA Q10), multi-currency, multiple wallets, receipt line-item parsing, LLM/ML classification, shared household ledger.
 
