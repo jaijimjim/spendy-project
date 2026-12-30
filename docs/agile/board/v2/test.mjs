@@ -4,7 +4,7 @@
 import { createRequire } from 'node:module';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 const dir = dirname(fileURLToPath(import.meta.url));
 let require = createRequire(import.meta.url);
@@ -59,7 +59,7 @@ function mock({ data, mode }) {
   const snap = (id, v) => ({ id, exists: v !== undefined, data: () => (v === undefined ? undefined : Object.freeze(structuredClone(v))), metadata: { fromCache: false } });
   const col = (c) => { const d = read(); return { docs: Object.keys(d).filter((k) => k.startsWith(c + '/') && k.split('/').length === c.split('/').length + 1).map((k) => snap(k.split('/').pop(), d[k])), metadata: { fromCache: false } }; };
   const write = async (path, f) => {
-    await new Promise((r) => setTimeout(r, 15));
+    await new Promise((r) => setTimeout(r, window.__delay || 15));
     if (window.__fail && path.startsWith(window.__fail)) throw new Error('denied');
     const d = read(); f(d); sessionStorage.setItem(KEY, JSON.stringify(d));
     subs.filter((s) => path.startsWith(s.c + '/')).forEach((s) => s.cb(col(s.c)));
@@ -82,6 +82,8 @@ function mock({ data, mode }) {
 }
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+// served over http: Chrome sometimes drops sessionStorage written just before a reload of a file:// page
+const BASE = 'http://board.test/';
 let fail = 0, pass = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('  FAIL', m); } };
 const eq = (a, b, m) => ok(a === b, `${m}: got ${JSON.stringify(a)}, want ${JSON.stringify(b)}`);
@@ -93,10 +95,10 @@ async function open({ hash = '', width = 1280, scheme = 'light', mode = '', data
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(String(e)));
   page.on('dialog', (d) => { page.errors.push('native dialog'); d.dismiss(); });
-  await page.route('**/*', (r) => { const u = r.request().url(); if (u.includes('fonts.googleapis')) return r.fulfill({ contentType: 'text/css', body: fonts }); return u.startsWith(pathToFileURL(dir).href) ? r.continue() : r.abort(); });
+  await page.route('**/*', (r) => { const u = r.request().url(); if (u.includes('fonts.googleapis')) return r.fulfill({ contentType: 'text/css', body: fonts }); return u.split('#')[0] === BASE + 'index.html' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: readFileSync(join(dir, 'index.html')) }) : r.abort(); });
   if (clock) await page.clock.install();
   await page.addInitScript(mock, { data, mode });
-  await page.goto(pathToFileURL(join(dir, 'index.html')).href + hash);
+  await page.goto(BASE + 'index.html' + hash);
   if (!mode) await page.waitForFunction(() => document.getElementById('note').hidden);
   return page;
 }
@@ -141,6 +143,8 @@ await test('open a ticket from every tab', async () => {
     ok(await p.evaluate(() => document.activeElement === document.body || !!document.activeElement.closest('#tk')), hash + ' focus stays in panel');
     await p.evaluate(() => window.__write('tickets/OMX-904', () => {})); // redraw while open
     await p.keyboard.press('Escape');
+    // the dialog's close event, which puts focus back, is delivered after the key press returns
+    await p.waitForFunction(() => document.activeElement.textContent === 'OMX-902', null, { timeout: 3000 }).catch(() => {});
     eq(await p.evaluate(() => document.activeElement.textContent), 'OMX-902', hash + ' focus returns');
     eq(new URL(p.url()).hash, hash, 'stays on tab');
     await closes(p, hash);
@@ -176,6 +180,36 @@ await test('send back to To do: button, undo, drag, failure', async () => {
   await p.getByRole('button', { name: 'ส่ง OMX-901 กลับ To do' }).click(); await p.locator('#bd-m', { hasText: 'ไม่สำเร็จ' }).waitFor();
   eq(await wait(), 'OMX-901', 'stays when saving fails');
   await closes(p, 'move');
+});
+await test('a waiting ticket from outside the sprint stays on the board after sending back', async () => {
+  const p = await open({ hash: '#board' });
+  await p.evaluate(() => window.__write('tickets/OMX-907', (d) => { d['tickets/OMX-907'] = { id: 'OMX-907', title: 'ยังไม่วาง sprint', type: 'story', status: 'wait', owner: 'dev1', pts: 13 }; }));
+  const before = await p.locator('.lane.todo header span').textContent();
+  await p.getByRole('button', { name: 'ส่ง OMX-907 กลับ To do' }).click();
+  await p.locator('#bd-m', { hasText: 'ส่ง OMX-907' }).waitFor();
+  eq(await p.locator('.lane.todo [data-id="OMX-907"]').count(), 1, 'card still visible');
+  eq(await p.locator('.lane.todo header span').textContent(), before, 'its points stay out of the sprint score');
+  await p.locator('[data-id="OMX-907"]').dragTo(p.locator('.lane.wait')); await p.locator('.lane.wait [data-id="OMX-907"]').waitFor({ timeout: 3000 }); ok(true, 'can be dragged back');
+  await closes(p, 'outside sprint');
+});
+await test('text typed while a design note is saving is kept', async () => {
+  const p = await open({ hash: '#assets' });
+  const c = p.locator('#dList .ds').first(), ta = c.locator('textarea');
+  await p.evaluate(() => { window.__delay = 500; });
+  await ta.fill('หนึ่ง'); await c.getByRole('button', { name: 'ขอให้แก้' }).click();
+  await ta.fill('หนึ่ง สอง'); await c.locator('.tag', { hasText: 'ขอให้แก้' }).waitFor();
+  await ta.blur(); await p.evaluate(() => { window.__delay = 0; return window.__write('designs/a', () => {}); });
+  await p.waitForTimeout(100);
+  eq(await ta.inputValue(), 'หนึ่ง สอง', 'typed text');
+  await closes(p, 'design note');
+});
+await test('confirming a restore on one agent does not carry over to another', async () => {
+  const p = await open({ hash: '#agents' });
+  await p.locator('#ag-l [data-k=dev1] > button').click(); await p.fill('#prompt', 'ร่างของ Harry'); await p.click('#pr-d');
+  await p.locator('#ag-l [data-k=qa] > button').click(); await p.fill('#prompt', 'ร่างของ Neville'); await p.click('#pr-d');
+  eq(await p.inputValue('#prompt'), 'ร่างของ Neville', 'first press only asks');
+  await p.click('#pr-d'); eq(await p.inputValue('#prompt'), file('qa'), 'second press replaces');
+  await closes(p, 'restore');
 });
 await test('filter, search, sprint', async () => {
   const p = await open({ hash: '#board' });
@@ -248,9 +282,9 @@ await test('db missing, error, slow, empty', async () => {
   let p = await open({ mode: 'hang', clock: true }); await p.clock.runFor(11000); ok((await p.textContent('#note')).includes('กำลังลองต่อ'), 'slow after 10 s'); await closes(p, 'hang');
   p = await open({ data: { 'x/y': {} }, mode: 'live' }); await p.locator('#note', { hasText: 'ยังไม่มี ticket' }).waitFor({ timeout: 3000 }); await closes(p, 'empty');
 });
-await test('layout, contrast and accessibility at 1280 / 390, light / dark', async () => {
-  for (const width of [1280, 390, 360]) for (const scheme of ['light', 'dark']) for (const tab of ['summary', 'board', 'assets', 'agents']) {
-    if (width === 360 && scheme === 'dark') continue;
+await test('layout, contrast and accessibility at 1280 / 390 / 360 / 320', async () => {
+  for (const width of [1280, 390, 360, 320]) for (const scheme of ['light', 'dark']) for (const tab of ['summary', 'board', 'assets', 'agents']) {
+    if (width < 390 && scheme === 'dark') continue;
     const p = await open({ hash: '#' + tab, width, scheme }), at = `${tab} ${width} ${scheme}`;
     await p.evaluate(() => document.fonts.ready);
     const r = await p.evaluate(() => { const w = document.documentElement.clientWidth, over = [...document.querySelectorAll('main *')].filter((n) => { const b = n.getBoundingClientRect(); return b.width && !n.closest('.scrollx') && (b.right > w + 1 || b.left < -1); }).map((n) => n.className || n.tagName);
@@ -260,8 +294,8 @@ await test('layout, contrast and accessibility at 1280 / 390, light / dark', asy
     await p.evaluate(axe);
     const v = await p.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map((x) => x.id + ': ' + x.nodes.slice(0, 2).map((n) => n.html.slice(0, 90)).join(' / ')));
     ok(!v.length, `${at} axe ${v.join(' | ')}`);
-    if (shots && width !== 360) await p.screenshot({ path: join(shots, `${tab}-${width}-${scheme}.png`), fullPage: true });
-    if (tab === 'board') { await p.locator('.tk .tid', { hasText: 'BUG-901' }).click(); const o = await p.evaluate(() => { const n = document.getElementById('tk'); return n.scrollWidth - n.clientWidth; }); ok(o <= 0, at + ' panel overflow'); if (shots && width !== 360) await p.screenshot({ path: join(shots, `panel-${width}-${scheme}.png`) }); }
+    if (shots && width >= 390) await p.screenshot({ path: join(shots, `${tab}-${width}-${scheme}.png`), fullPage: true });
+    if (tab === 'board') { await p.locator('.tk .tid', { hasText: 'BUG-901' }).click(); const o = await p.evaluate(() => { const n = document.getElementById('tk'); return n.scrollWidth - n.clientWidth; }); ok(o <= 0, at + ' panel overflow'); if (shots && width >= 390) await p.screenshot({ path: join(shots, `panel-${width}-${scheme}.png`) }); }
     await closes(p, at);
   }
 });

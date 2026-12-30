@@ -344,9 +344,9 @@ function ticketCard(t){const wt=t.status==='wait',rt=returned(t),own=rt||wt?t.pr
 function drawBoard(){if(held){dirtyBoard=true;return}drawBar();
  $('bd-p').children.length||$('bd-p').append(...['all',...IDS].map(w=>{const b=el('button','chip',w==='all'?'ทุกคน':name(w));b.type='button';b.dataset.w=w;b.addEventListener('click',()=>{bf.who=w;drawBoard()});return b}));
  [...$('bd-p').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===bf.who));
- const s=shown(),base=[...new Set([...inSprint(s),...(s===cur()?waiting():[])])];
+ const s=shown(),base=[...new Set([...inSprint(s),...(s===cur()?[...waiting(),...tickets().filter(returned)]:[])])];
  const vis=t=>(bf.who==='all'||t.owner===bf.who||(t.status==='wait'&&t.prevOwner===bf.who)||(returned(t)&&(bf.who==='po'||t.prevOwner===bf.who)))&&(!bf.q||(t.id+' '+str(t.title)).toLowerCase().includes(bf.q));
- swap($('lanes'),...LANES.map(k=>{const l=base.filter(t=>phase(t)===k&&vis(t)).sort((a,b)=>returned(b)-returned(a)||ord(a,b)),n=el('section','lane '+k,el('header','',el('h2','',PH[k]),el('span','',k==='wait'?l.length+' ใบ':sum(l)+' pts')),el('div','list',...(l.length?l.map(ticketCard):[p('mut',bf.who!=='all'||bf.q?'ไม่มีงานที่ตรงตัวกรอง':k==='wait'?'ไม่มีเรื่องรอฉัน':'ไม่มีงาน')])));n.dataset.lane=k;n.setAttribute('aria-label',PH[k]);return n}));
+ swap($('lanes'),...LANES.map(k=>{const l=base.filter(t=>phase(t)===k&&vis(t)).sort((a,b)=>returned(b)-returned(a)||ord(a,b)),n=el('section','lane '+k,el('header','',el('h2','',PH[k]),el('span','',k==='wait'?l.length+' ใบ':sum(l.filter(t=>str(t.sprint)===s))+' pts')),el('div','list',...(l.length?l.map(ticketCard):[p('mut',bf.who!=='all'||bf.q?'ไม่มีงานที่ตรงตัวกรอง':k==='wait'?'ไม่มีเรื่องรอฉัน':'ไม่มีงาน')])));n.dataset.lane=k;n.setAttribute('aria-label',PH[k]);return n}));
  drawFlash()}
 function drawFlash(){const last=tickets().filter(returned).sort((a,b)=>ms(b.movedAt)-ms(a.movedAt))[0],m=$('bd-m');$('bd-u').hidden=!last;$('bd-u').dataset.move=last?.id||'';if(last)$('bd-u').setAttribute('aria-label','ย้าย '+last.id+' กลับไปรอฉัน');
  const txt=flash?flash.t:last?'ส่ง '+last.id+' กลับ To do แล้ว '+name('po')+' จะแจกงานคืนเจ้าของ':waiting().length?'ตอบเรื่องที่รอแล้ว กดส่งกลับ To do หรือลากการ์ดไป To do แล้ว '+name('po')+' จะแจกงานคืนเจ้าของ':'';
@@ -402,7 +402,7 @@ function designCard(id){
  const n=el('article','ds panel',shots,el('div','',stt,h,ds,l,f,el('div','acts',...bs,sv)));let dirty=false,last='';ta.addEventListener('input',()=>{dirty=true});
  async function act(s){if(s==='changes'&&!ta.value.trim()){sv.textContent='เขียนสั้นๆ ก่อนว่าอยากให้แก้อะไร';ta.focus();return}
   bs.forEach(b=>b.disabled=true);sv.textContent='กำลังบันทึก…';
-  try{await db.doc('designs/'+id).update({status:s,note:ta.value.trim(),decidedAt:now()});dirty=false;if(sv.textContent==='กำลังบันทึก…')sv.textContent='บันทึกแล้ว'}catch(e){sv.textContent='บันทึกไม่สำเร็จ ลองอีกครั้ง'}
+  const sent=ta.value;try{await db.doc('designs/'+id).update({status:s,note:sent.trim(),decidedAt:now()});if(ta.value===sent)dirty=false;if(sv.textContent==='กำลังบันทึก…')sv.textContent='บันทึกแล้ว'}catch(e){sv.textContent='บันทึกไม่สำเร็จ ลองอีกครั้ง'}
   bs.forEach(b=>b.disabled=false)}
  const set=d=>{const s=Object.hasOwn(STT,d.status)?d.status:'pending';n.classList.toggle('small',s==='shipped');stt.className='tag '+STC[s];stt.textContent=STT[s];
   swap(h,...rich(d.ticket),d.ticket?' ':'',str(d.title));ds.textContent=str(d.desc);
@@ -473,7 +473,7 @@ function drawPrompt(){const id=curA(),a=AD.get(id),d=DR.get(id),ta=$('prompt'),v
  swap($('pr-l'),...(vs.length?vs.map(x=>{const b=el('button','','นำกลับมาใช้');b.type='button';b.setAttribute('aria-label','นำ v'+x.n+' กลับมาใช้');b.addEventListener('click',()=>load(b,x.prompt,'v'+x.n));const r=el('div','ver',el('span','',el('b','','v'+x.n),x.savedAt?' ใช้ถึง '+day(x.savedAt):''),b);r.dataset.k='v'+x.n;return r}):[p('mut','ยังไม่เคยแก้ เมื่อบันทึกครั้งแรก เวอร์ชันเดิมจะเก็บไว้ที่นี่')]))}
 /* old text goes into the editor first; saving it makes a new version, so history is never rewritten */
 function load(b,text,label){const id=curA(),a=AD.get(id);if(!a||saving)return;
- if(lost(id)&&armed!==label){armed=label;prMsg('มีข้อความที่ยังไม่บันทึก กดอีกครั้งเพื่อแทนที่ด้วย '+label);setTimeout(()=>{armed=null},5000);return}
+ if(lost(id)&&armed!==id+label){armed=id+label;prMsg('มีข้อความที่ยังไม่บันทึก กดอีกครั้งเพื่อแทนที่ด้วย '+label);setTimeout(()=>{armed=null},5000);return}
  armed=null;DR.set(id,{text:str(text),base:a.version});prMsg(str(text)===a.prompt?'ข้อความตรงกับที่ใช้อยู่แล้ว':'ใส่ '+label+' แล้ว กดบันทึกเพื่อใช้เป็นเวอร์ชันใหม่');drawAgents()}
 $('prompt').addEventListener('input',e=>{const id=curA(),a=AD.get(id);DR.set(id,{text:e.target.value,base:DR.get(id)?.base??a.version});const was=$('pr-m').textContent;prMsg(lost(id)?'มีข้อความที่ยังไม่ได้บันทึก':'');if((was==='')===lost(id))drawAgents();else drawPrompt()});
 $('pr-u').addEventListener('click',()=>{DR.delete(curA());conflict=null;prMsg('');drawAgents()});
