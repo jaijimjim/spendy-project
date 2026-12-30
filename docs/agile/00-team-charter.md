@@ -93,6 +93,13 @@ Story ถือว่า Done เมื่อ:
 - หลังอัปเดต ผู้ประสานงาน (orchestrator) รัน `board.mjs build` แล้ว publish `docs/agile/board/dist/index.html` ไปที่ artifact "Spendy Sprint 2 Board" เดิม
 - Daily stand-up และ DoD อ้างสถานะจากบอร์ดนี้
 
+### 6.2 ดีไซน์ต้องผ่านการอนุมัติบนบอร์ดก่อนทำ *(กฎจากผู้ใช้ · 30 ธ.ค. 69)*
+
+- หน้าจอใหม่หรือหน้าจอที่เปลี่ยนชัดเจน: Designer ส่งภาพและ mockup ที่กดดูได้ → orchestrator ใส่ในแท็บ **"ดีไซน์รออนุมัติ"** ของ Spendy board (collection `designs`, สถานะ `pending`)
+- **Dev เริ่มได้เมื่อสถานะเป็น `approved`** ซึ่งผู้ใช้กดเองเท่านั้น ทีมไม่กดแทน · `changes` = Designer แก้ตามความเห็นแล้วส่งใหม่ · ขึ้นเว็บจริงแล้ว = `shipped`
+- PO/orchestrator อ่านผลอนุมัติจากบอร์ดก่อน Planning และก่อนเริ่มแต่ละ ticket ที่มี UI แล้วสะท้อนเป็นสถานะ ticket
+- ไฟล์ทดสอบอยู่แท็บ **"ไฟล์ทดสอบ"** (collection `files`) QA ดึงไปใช้ในเครื่องที่ `tests/fixtures/real-slips/images/` · **ห้าม commit สลิปจริง** และห้ามแชร์บอร์ดต่อขณะมีสลิปจริงอยู่
+
 ## 7. Feedback Intake Process
 ช่องทาง: Sprint Review/Demo, GitHub Issues, ข้อความจากลูกค้า/ผู้ใช้, ผลการทดสอบของ QA, ข้อเสนอจากทีม
 
