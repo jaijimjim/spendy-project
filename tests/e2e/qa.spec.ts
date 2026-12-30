@@ -601,8 +601,7 @@ test.describe('BUG-046 — typing a new amount never leaves the slip or saves a 
     ['first slip has no amount', 'จำนวน:', 2],
     ['only slip', 'จำนวน: 13.00 บาท', 1],
   ] as const) {
-    test(`${name}: type "180" → 180`, async ({ page, isMobile }) => {
-      test.fail(isMobile, 'OPEN: the first valid digit confirms the slip and Review moves on');
+    test(`${name}: type "180" → 180`, async ({ page }) => {
       const fakeOcr: Record<string, string> = {
         'k1.png': slip(firstAmount, '18:20', 'ร้านหนึ่ง'),
       };
