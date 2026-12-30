@@ -229,3 +229,51 @@ for (const width of [320, 375, 412])
         if (dir) await page.screenshot({ path: `${dir}/${name}-${width}-${scheme}.png` });
       }
     });
+
+test('BUG-052: a top-up with the amount above the payee is not skipped, but asks for a check', async ({
+  page,
+}) => {
+  const above = {
+    'above.png':
+      'เติมเงินสำเร็จ\nจำนวนเงิน 100.00 บาท\nนาย ทดสอบ หนึ่ง\nXXX-X-XX111-1\nเติมเงิน G-Wallet\n(G-WALLET)\nวันที่ทำรายการ 05 พ.ย. 2569 - 12:41',
+  };
+  await setup(page, { fakeOcr: above });
+  await page.goto('./#/add');
+  await page
+    .getByTestId('file-input')
+    .setInputFiles([{ name: 'above.png', mimeType: 'image/png', buffer: makePng(150, 24) }]);
+  await page.getByRole('button', { name: /ตรวจรายการ \(1/ }).click();
+  await expect(status(page)).toHaveText('ยืนยันแล้ว 0 · ข้าม 0 · ยังไม่ตรวจ 1');
+  await showSlip(page, 0);
+  const box = page.getByTestId('review-card').first().getByTestId('verify-amount');
+  await expect(box).toContainText('ไม่แน่ใจยอดนี้');
+  await expect(box).not.toContainText(REASON); // the warning does not say it is a top-up
+  if (process.env.SHOTS)
+    await page.screenshot({ path: `${process.env.SHOTS}/bug-052-${test.info().project.name}.png` });
+});
+
+test('412px dark EN: top-up card and summary fit and pass axe', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'mobile layout only');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize({ width: 412, height: 915 });
+  await setup(page, { fakeOcr: FAKE }, 'en');
+  await page.goto('./#/add');
+  await page.getByTestId('file-input').setInputFiles(
+    ['top1.png', 'pay.png'].map((name, i) => ({
+      name,
+      mimeType: 'image/png',
+      buffer: makePng(160 + i, 24),
+    })),
+  );
+  await page.getByRole('button', { name: /Review \(2/ }).click();
+  for (const step of [0, 'summary'] as const) {
+    await showSlip(page, step);
+    await expect(page.getByText(/G-Wallet top-up — not an expense/).first()).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    if (process.env.SHOTS)
+      await page.screenshot({ path: `${process.env.SHOTS}/en-dark-412-${step}.png` });
+  }
+});
