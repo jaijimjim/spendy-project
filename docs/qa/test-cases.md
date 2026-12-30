@@ -6,6 +6,9 @@
 > **v1.4 (2026-11-23, Sprint 2 Day 1 ค่ำ — PR #3 verification):** QA ตรวจ PR #3 `feat/s2-parser-fixes` (OMX-051, 049, 053, 050a, 050b, 054) — CI run `45223158558` (pull_request) ✓ ทุก job · local `npm run ci` ✓ (Vitest 414/414) · e2e local ด้วย system Chrome (`PW_CHROMIUM_PATH=/usr/bin/google-chrome`, ไม่แก้ config): mobile + desktop 89 passed / 5 skipped, real-ocr 2 passed · สลิปจริง: OCR ดิบ (มีชื่อจริง, local-only) → `parseSlip` เทียบ `expected.local.json` · OMX-028 AC1 จาก run `45218667703` → TC-137, 138, 163, TC-170…184 · สรุปใน [`test-summary-report.md` §11](test-summary-report.md#11-sprint-2--pr-3-verification-2026-11-23)
 > **v1.5 (2026-12-14 — PR #3 re-test):** Dev แก้ตาม §11 (`37a77e0`, `ca79e2c`, `82094ca`, `b562566`) · ผู้ใช้ยืนยันหมวดสลิปจริงทั้ง 16 ใบ (FB-015) → ground truth ใหม่ · หลักฐาน live ก่อน PR #3 จากผู้ใช้ (S25 Ultra) → TC-008, 163, 175, 176, 180, 185 · สรุป [`test-summary-report.md` §12](test-summary-report.md#12-pr-3-re-test-และหมวดที่ผู้ใช้ยืนยัน-2026-12-14)
 > **v1.6 (2026-12-15 — Sprint 2 final QA):** PR #3 @ `2999f61` (050a re-test `857f356`) + OMX-048 บน live (post-deploy run `49238028553`) → TC-135 (Lighthouse Pages), 139, 163, 180 อัปเดต · ใหม่ TC-186–191 · สรุป [`test-summary-report.md` §13](test-summary-report.md#13-sprint-2--final-qa-15-ธค)
+> **v1.7 (2026-12-16 — Sprint 3 Day 1):** QA ตรวจ `feat/s3-dev-061-064` @ `76a1766` (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586` → TC-191 Fail → **Pass** · ใหม่ TC-192–201 · สรุป [`test-summary-report.md` §14](test-summary-report.md#14-sprint-3-day-1--061064)
+> **v2.0 (2026-12-17 — ยืนยัน BUG-033/034):** `feat/s3-dev-061-064` @ `3af5ff0` (BUG-033 `49fe89a`, BUG-034 `3af5ff0`) + CI run `49872982282` → TC-236, 237 Fail → **Pass** · ใหม่ TC-241 (Pass), TC-242 (→ BUG-035 Low, มีก่อนแล้ว) · สรุป [`test-summary-report.md` §18](test-summary-report.md#18-sprint-3--ยืนยัน-bug-033034)
+> **v1.9 (2026-12-16 ดึก — Sprint 3 final QA before merge):** `feat/s3-dev-061-064` @ `523cece` (BUG-031 `c54ff40`, BUG-032 `11ebf0c`, BUG-023 `81c262b`, BUG-030 `523cece`) + CI run `49864934371` → TC-194, 224, 225, 226 Fail → **Pass** · ใหม่ TC-231–240 (TC-236 → BUG-033, TC-237 → BUG-034) · สรุป [`test-summary-report.md` §17](test-summary-report.md#17-sprint-3--final-qa-before-merge)
 > ครอบคลุม: ทุก **Must** story + **Should** ที่ Dev ทำเสร็จ (002, 009, 011, 015, 019, 020, 022, 023, 029 บางส่วน, 031)
 > Test plan: [`test-plan.md`](test-plan.md) · Bugs: [`bug-report.md`](bug-report.md) · Summary: [`test-summary-report.md`](test-summary-report.md)
 
@@ -238,11 +241,176 @@
 | TC-188 | OMX-048 AC3 · OMX-030 AC1 | HAR upload → real OCR → save บน Pages (สลิปสังเคราะห์) | Pages URL | job `har-live` (`live-har.spec.ts`) | 0 request นอก origin · Tesseract จาก origin เรา · visit 2 ไม่โหลดซ้ำ | P1 | e2e (CI) | `tests/e2e/live-har.spec.ts` | **Pass** — 1 passed · summary: origin `https://jaijimjim.github.io`, 32 requests, `foreign: []` · visit 1 worker / core wasm.js / `tha` / `eng` = 200 จาก `/spendy-project/tesseract/…` · visit 2 `fromCache: true`, `transferBytes: 0` | 2026-12-15 |
 | TC-189 | OMX-050a AC10c (re-test `857f356`) · BUG-015 | memo ไม่มีป้ายของ make by KBank (บรรทัดล่างหลังเลขอ้างอิง) — อ่านถูกและไม่หยิบขยะ | raw + redacted | RS + RAW + probe ชั่วคราว (ต่อท้าย r01 redacted ด้วยบรรทัดขยะ) | memo = ข้อความผู้ใช้เท่านั้น, ขยะการ์ตูน/QR/เลขอ้างอิง → null, payee ≠ ผู้โอน | P1 | unit + local | `categoryGeneric.test.ts`, RS, RAW | **Pass** — make 9 ใบ: memo ถูก **4/4** (r04 ล้างแอร์, r08, r12 ค่ากางเกง, r14 ตรง ground truth) · อีก 5 ใบ memo = null (**ขยะ 0/5**) · K PLUS/Krungthai ไม่ใช้ rule นี้ (ไม่มี "สแกนเพื่อตรวจสอบ") · ชื่อ/token จริงใน memo 0 · payee เป็นชื่อผู้โอน 0/16 · probe: ขยะคอลัมน์ขวา, ละติน (`Zh =a`), `[EE`, บล็อก QR, เลขอ้างอิง, ตัวเดียว, > 3 บรรทัด → null ✓ · *ข้อสังเกต:* บรรทัดขยะที่ดูเป็นคำไทย (`รกบไม้`) ในคอลัมน์ซ้ายหลังเลขอ้างอิงจะถูกอ่านเป็น memo — ไม่พบในสลิปจริง 9 ใบ, ผลแค่ note ที่ผู้ใช้แก้ได้ → เพิ่ม negative fixture ใน S3 (OMX-056) · disclaimer "หมายเหตุ:" ของ K PLUS r10 ยังถูกอ่านเป็น memo (เดิม, BUG-015) | 2026-12-15 |
 | TC-190 | BUG-017 · OMX-050a AC6 | ชื่อห้าง (Central, Siam Paragon, The Mall, Robinson, ห้างสรรพสินค้า) → confidence Medium + highlight; keyword เจาะจงกว่ายังชนะ | — | unit + RS + RAW | r11 ไม่เป็น High เงียบ, Café Amazon ในห้าง = food High, Shopee/Uniqlo High | P2 | unit + local | `categoryGeneric.test.ts`, RS, RAW | **Pass (ส่วน "ผิดแบบเงียบ")** — r11 → `shopping` **Medium**, `field: payee`, `broad: true`, `categoryNeedsCheck = true` (raw = redacted) · negatives Airport Rail Link / แอร์พอร์ต / ซ่อมรถ / เสือ / ค่าแรงแม่บ้าน ไม่ match ✓ · qaGolden + Layer B category 100% ไม่เปลี่ยน · หมวด r11 ยังไม่ตรงที่ผู้ใช้ยืนยัน (`other`) → BUG-017 คงเปิด **Low** | 2026-12-15 |
-| TC-191 | OMX-048 (test infra) | `npm run e2e` (ทุก project) ในเครื่องผ่าน | build local | `PW_CHROMIUM_PATH=/usr/bin/google-chrome npx playwright test` | ทุก project ผ่าน หรือ skip เมื่อไม่ใช่ live | P3 | e2e (local) | `playwright.config.ts` project `live` | **Fail → BUG-021 (Low)** — mobile + desktop + real-ocr **94 passed / 6 skipped** ✓ (benchmark 31 ภาพ = CI) แต่ project `live` บน `vite preview` ล้ม 2 รอบติด: visit 2 โหลด `worker.min.js` + `tesseract-core-…wasm.js` ซ้ำ (200, ไม่ใช่ cache) — CI ใช้ `--project` 3 ตัวจึงไม่เจอ, บน Pages ผ่าน (TC-188) | 2026-12-15 |
+| TC-191 | OMX-048 (test infra) | `npm run e2e` (ทุก project) ในเครื่องผ่าน | build local | `PW_CHROMIUM_PATH=/usr/bin/google-chrome npx playwright test` | ทุก project ผ่าน หรือ skip เมื่อไม่ใช่ live | P3 | e2e (local) | `playwright.config.ts` project `live` | **Pass (re-test 2026-12-16, `feat/s3-dev-061-064`)** — OMX-064 AC2: project `live` มีเฉพาะเมื่อตั้ง `E2E_BASE_URL` (`--list` 0 / 1) · full local run 114 passed / 26 skipped (รอบแรก 1 flaky = BUG-025 ไม่เกี่ยว) · *เดิม 2026-12-15: Fail → BUG-021 —*  — mobile + desktop + real-ocr **94 passed / 6 skipped** ✓ (benchmark 31 ภาพ = CI) แต่ project `live` บน `vite preview` ล้ม 2 รอบติด: visit 2 โหลด `worker.min.js` + `tesseract-core-…wasm.js` ซ้ำ (200, ไม่ใช่ cache) — CI ใช้ `--project` 3 ตัวจึงไม่เจอ, บน Pages ผ่าน (TC-188) | 2026-12-16 |
 
 ---
 
-## Execution totals (2026-12-15 — Sprint 2 final QA: PR #3 @ `2999f61` + OMX-048 บน live)
+## Sprint 3 — OMX-061 (reflow / BUG-019) + OMX-064 (Actions Node 24 / BUG-020, 021)
+
+> Code เพิ่ม: **RF** = [`tests/e2e/reflow.spec.ts`](../../tests/e2e/reflow.spec.ts) (Dev, mobile project, 20 เคส) · **V** = QA visual check: Playwright + system Chrome บน `vite preview` (build ของ branch) เทียบ baseline `sprint-3` — ข้อมูลสังเคราะห์ (`ocr: 'fake'` + seed localStorage), **ไม่ใช้สลิปจริง**, script อยู่นอก repo · 200% = root `font-size: 200%` เหมือน RF
+
+| ID | Story | Title | Preconditions | Steps | Expected | Prio | Type | Automated | Result | Run date |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TC-192 | OMX-061 AC1 · BUG-019 | Review card 320/360/375px ยอด 7 หลัก: คำ "รายจ่าย/Expense" มองเห็นครบ | fake OCR 1,234,567.89 | RF AC1 (12 เคส) + V 320/390/1280 × light/dark × TH/EN | คำบอกประเภทกว้างเต็มคำ, ไม่ล้น, ปุ่ม 44px ไม่ทับยอด | P2 | e2e + visual | RF | **Pass** — คำบอกประเภทขึ้นบรรทัดใต้ยอด (มือถือ), อยู่บรรทัดเดียวกับยอดที่ 1280 · ยอดตัดหลัง comma ที่ 320px ("−1,234,⏎567.89") ตามที่ Dev ออกแบบ · BUG-016 ไม่กลับมา | 2026-12-16 |
+| TC-193 | OMX-061 AC2 (TH) | Text 200% ที่ 390px ไม่มี scroll แนวนอน ทุกหน้า — ภาษาไทย | seed 1,234,567.89 + payee ยาว | RF AC2 (6 เคส) + V/probe: Home, Transactions, ฟอร์ม, Add (+คิว 1 รูป), Settings, Review (ยุบ/ขยาย) | `scrollWidth` ≤ 390, layout viewport ไม่ขยาย | P2 | e2e + visual | RF | **Pass** — ทุก route = 390 (baseline `sprint-3`: Home 557, Add 554, Transactions 410) | 2026-12-16 |
+| TC-194 | OMX-061 AC2 (EN) | Text 200% ที่ 390px ไม่มี scroll แนวนอน ทุกหน้า — ภาษาอังกฤษ | เหมือน TC-193, ภาษา EN | probe ทุก route + ภาพ | เหมือน TC-193 | P2 | visual | — (RF รันแค่ TH) | ~~Fail → BUG-023~~ → **Pass** (final QA 16 ธ.ค. ดึก @ `523cece` / `81c262b`: Add ระหว่างอ่านสลิป EN/TH 200% = 390 ✓ (`reflow.spec` AC2) · matrix 320/390 × TH/EN × 200% ทุก route ไม่มี h-scroll) · re-test ก่อนหน้า: — re-test 16 ธ.ค. ค่ำ @ `786d22e`: ทุก route = 390 ✓ (Settings, Transactions, nav ✓) · Add ระหว่างอ่านสลิป EN = **415** (การ์ด "Reading slips") · เดิม: — Settings 485 · Add (มีคิว) 417 · Transactions 392 · bottom nav "Settings" 393 ทุกหน้า · Home/ฟอร์ม = 390 | 2026-12-16 |
+| TC-195 | OMX-061 AC3 | แถวรายการ wrap 2 บรรทัดแทน ellipsis กลางคำไทย | payee ไทยยาว | RF AC3 + V Transactions/Home 320/390/1280 | ชื่อ/บรรทัดรอง ≤ 2 บรรทัด ไม่ตัดกลางคำ, ยอดไม่ล้น | P2 | e2e + visual | RF | **Pass** — ชื่อยาว 2 บรรทัด (clamp + "…" หลังบรรทัด 2), ที่ 320px ยอดย้ายลงใต้ชื่อเมื่อไม่พอ · แถวสูงขึ้นเมื่อ wrap (ยอมรับได้, ไม่มีอะไรทับกัน) | 2026-12-16 |
+| TC-196 | OMX-061 AC4 | Toast ไม่บังปุ่มหลัก: Add, Review (บันทึก 1 ใน 2), ฟอร์ม ("บันทึกและเพิ่มอีก") | fake OCR / seed | RF AC4 (Add 390) + V 320/390 × ปกติ/200% วัด bounding box | toast อยู่เหนือ footer, ไม่ซ้อนปุ่ม | P1 | e2e + visual | RF | **Pass** — Review 320: toast 632–709 / ปุ่ม 740+ · ฟอร์ม 320: toast 632–684 / ปุ่ม 684+ (baseline ซ้อน: toast 687 > ปุ่ม 684) · 200%: toast อยู่เหนือ footer ทุกกรณี · หมายเหตุ: e2e AC4 มีแค่ Add 390 — ยังไม่ครอบ 3 ความกว้างตามข้อความ AC4 | 2026-12-16 |
+| TC-197 | OMX-061 (regression) | หน้าตาที่ขนาดตัวอักษรปกติไม่แย่ลง — Review / Transactions / Home | seed ยอด 7–8 หลัก | V 320/390/1280 × light/dark × TH/EN เทียบ `sprint-3` | ไม่ล้น, ไม่มีอะไรทับกัน, ตัวเลขไม่ถูกตัดกลาง | P2 | visual | — | ~~Fail → BUG-022~~ → **Pass** (re-test 16 ธ.ค. ค่ำ @ `786d22e` — ไทล์ตัดหลัง comma เท่านั้น 320–412 light/dark) · เดิม: — ไทล์รายรับ/รายจ่าย Home ตัดกลางตัวเลข (7 หลักที่ ≤ 360px, 8 หลักที่ ≤ 390px) · อื่น ๆ ✓: ไม่มี h-scroll ทุกภาพ, dark/light ไม่มีปัญหาสี, 1280 ไม่เปลี่ยน · ข้อสังเกต (มีอยู่ก่อนแล้ว): บรรทัดวันที่ใน Review card ที่ 320px ตัดเวลา "· 10:00" ออก | 2026-12-16 |
+| TC-198 | OMX-064 AC1 · BUG-020 | ทุก action ใน `ci.yml`/`deploy.yml`/`post-deploy.yml` เป็นรุ่น Node 24 + pin SHA, run ไม่มี annotation Node 20 | branch pushed | `gh run view 49699995586` + `gh api …/check-runs/<id>/annotations` ทุก job · อ่าน `action.yml` ที่ SHA (gitleaks) | ทุก job ✓, ไม่มี annotation Node 20 | P2 | CI | `actions:check` | **Pass** — 5 job ✓ (Lint/unit, Secret scan, Build ×2, E2E 112 passed / 26 skipped) · annotations มีแค่ Playwright summary · gitleaks v3 `runs.using: node24` · 26 `uses:` pin SHA | 2026-12-16 |
+| TC-199 | OMX-064 AC1 | `npm run actions:check` จับ tag ลอย / รุ่น Node 20 (negative test) | — | แก้ `ci.yml` ชั่วคราว 9 แบบแล้ว revert | exit 1 ทุกแบบที่ไม่ pin | P2 | manual | `scripts/check-actions-pinned.mjs` | **Pass** (re-test 16 ธ.ค. ค่ำ @ `786d22e`: BUG-024 แก้แล้ว — comment หลายคำ/flow mapping/`@main # x y` → exit 1) · เดิม: Pass (มีช่องโหว่ → BUG-024 Low) — `@v4`/`@v7`/quoted/CRLF/SHA v4 + `# v4.4.0`/action ไม่รู้จัก → exit 1 ✓ · comment หลายคำ และ flow mapping → ถูกข้าม (exit 0) · SHA ↔ comment ไม่ตรวจ (by design) | 2026-12-16 |
+| TC-200 | OMX-064 AC1 | Breaking changes ของรุ่นใหม่ + permissions + gitleaks license | — | อ่าน release notes upload-artifact v5–v7, download-artifact v5–v8, README gitleaks ที่ `e0c47f4` · diff `permissions:` | ไม่มีผลกับ workflow ที่ใช้, permissions ไม่กว้างขึ้น, ไม่ต้องใช้ secret ใหม่ | P2 | manual | — | **Pass** — upload v7: `archive` default true (zip เหมือนเดิม) · download v8: `digest-mismatch: error` + ไม่ unzip ไฟล์ที่ไม่ใช่ zip — เราใช้ by name + zip → OK (E2E job โหลด `dist` ได้) · permissions ไม่เปลี่ยน (ci/post-deploy `contents: read`, deploy `pages`/`id-token: write` เดิม) · gitleaks v3 = v2 + Node 24 ("no changes to inputs, outputs, or behavior"), `GITLEAKS_LICENSE` จำเป็นเฉพาะ org — repo user ไม่ต้อง (log: "individual user. No license key is required") | 2026-12-16 |
+| TC-201 | OMX-064 AC1 | `deploy.yml` + `post-deploy.yml` บน Node 24 หลัง merge (configure-pages v6, upload-pages-artifact v5, deploy-pages v5) | merge เข้า `main` | ดู Deploy + Post-deploy run และ annotations | ✓ ทุก job, ไม่มี Node 20, live site 200 | P1 | CI | — | **Not run** — รอ merge (job เหล่านี้รันเฉพาะ `main`) | — |
+
+
+## Sprint 3 — OMX-060a (ไม่ติ๊กใบเสี่ยงไว้ก่อน + ยืนยันยอดก่อนบันทึก)
+
+> Build `feat/s3-dev-061-064` @ `3f044e9` · **RC** = [`tests/e2e/review-confirm.spec.ts`](../../tests/e2e/review-confirm.spec.ts) (Dev) · **X** = QA exploratory: Playwright + system Chrome บน `vite preview :4176` — fake OCR สังเคราะห์แบบ FB-017 (13.00 High · 1.00 · 1.00 · ไม่มียอด) + 245.00 ซ้ำกับ seed + 1,200,000.00 · **ไม่ใช้สลิปจริง** · script นอก repo · สมมติฐาน **A-DQ1 = ยืนยันทุกใบ**
+
+| ID | Story | Title | Preconditions | Steps | Expected | Prio | Type | Automated | Result | Run date |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TC-202 | OMX-060a AC1 | ใบ Low / `noAmount` / `amountUnusual` / `amountFallback` เริ่มแบบไม่ติ๊ก | 6 สลิปสังเคราะห์ | X: อัป → ตรวจรายการ → อ่าน checkbox ทุกใบ | ใบเสี่ยงไม่ติ๊ก · ใบซ้ำไม่ติ๊ก | P1 | e2e + exploratory | RC AC1 | **Pass** — ไม่มียอด (Low) ไม่ติ๊ก, ใบซ้ำไม่ติ๊ก · ใบ High (13.00, 1.00 ×2, 1,200,000.00 — ไม่ถึงเกณฑ์ unusual 10 ล้าน) ติ๊กไว้แต่บันทึกไม่ได้จนยืนยัน (A-DQ1) · Dev ใช้เกณฑ์เข้มกว่า AC (ไม่ใช่ High = เสี่ยง) *(โมเดลเดิมมี checkbox — ใช้ไม่ได้แล้วหลัง `786d22e`, แทนด้วย TC-218–221)* | 2026-12-16  |
+| TC-203 | OMX-060a AC2 | ปุ่มบันทึกนับเฉพาะใบที่ติ๊ก + ยืนยันแล้ว; ใบที่เหลือยังอยู่ แล้วยืนยันต่อ + บันทึกรอบ 2 | TC-202 | X: ไม่ยืนยันเลย → กดบันทึก · ติ๊กใบเสี่ยงเองโดยไม่ยืนยัน · ยืนยันใบ 2 → บันทึก · แก้ยอด 2 ใบ → บันทึก | (0/n) disabled + เหตุผล · ใบที่ไม่ยืนยันไม่ถูกบันทึก | P1 | e2e + exploratory | RC AC2 | **Pass** — "(0/6)" aria-disabled + "ยืนยันยอดอย่างน้อย 1 ใบก่อนบันทึก" · ติ๊กใบ 3 เอง → ยัง (0/6) · บันทึก 1 → เหลือ 5 การ์ด "(0/5)" · รอบ 2 บันทึก 2 → เหลือ 2 (ไม่มียอด + ใบซ้ำ) · ความสับสนติ๊ก/ยืนยัน → BUG-029 *(โมเดลเดิมมี checkbox — ใช้ไม่ได้แล้วหลัง `786d22e`, แทนด้วย TC-218–221)* | 2026-12-16  |
+| TC-204 | OMX-060a AC3 | แก้ช่องยอด = ยืนยัน + copy ใส่ค่าที่อ่านได้ TH/EN | TC-202 | X/RC: "แก้ยอด" ใบ 13.00 → 180 · "กรอกยอด" ใบไม่มียอด → 12000 · EN | กล่อง "ยืนยันยอดแล้ว · ยอดที่แก้แล้ว 180.00", ติ๊กให้ · copy ตามสถานะ | P1 | e2e + exploratory | RC AC3 | **Pass** — ค่าที่อ่านได้แสดงตัวใหญ่ในกล่อง (ไม่ได้อยู่ในประโยคเตือน แต่ติดกัน) · copy ถาม/ไม่แน่ใจ/ผิดปกติ/อ่านไม่ได้/ยืนยันแล้ว ครบ TH/EN | 2026-12-16 |
+| TC-205 | OMX-060a AC2/AC3 (negative) | Focus ช่องยอดแล้วออกโดยไม่แก้ ต้อง**ไม่**นับว่ายืนยัน | TC-202 | X: "แก้ยอด — รายการ 1" (13.00) → Tab · มือถือ: แตะช่องยอดการ์ดที่เปิดอยู่ → แตะหัวข้อ · Tab ผ่านฟอร์มทั้งหน้า | ยังไม่ยืนยัน, ปุ่ม (0/n) | **P0** | exploratory | — | ~~Fail → BUG-026~~ → **Pass** (re-test 16 ธ.ค. ค่ำ @ `786d22e` — Tab / แตะแล้วออก / พิมพ์ค่าเดิม / Tab ทั้งหน้า 60 ครั้ง → ทุกใบ pending, "บันทึก 0 รายการ") · เดิม: **Fail → BUG-026 — ทุกทางกลายเป็น "ยืนยันยอดแล้ว · ยอดที่แก้แล้ว 13.00" + ติ๊ก → บันทึก 13.00 ได้ (Home −258.00) | 2026-12-16 |
+| TC-206 | OMX-060a | "ยอดตรง" toggle: กดซ้ำ = ยกเลิก (Space/Enter) | TC-202 | X: focus "ยอดตรง — รายการ 2" → Space → Enter → Enter | aria-pressed true/false/true, ตัวนับตาม | P1 | exploratory | unit (store/card) | **Pass** — true → false → true, ตัวนับ 1 → 0 → 1, focus อยู่ที่ปุ่ม · ยกเลิกแล้ว**ยังติ๊กอยู่**แต่ไม่ถูกบันทึก (ปุ่ม (0/n)) — ตามออกแบบ, ดู BUG-029 *(โมเดลเดิมมี checkbox — ใช้ไม่ได้แล้วหลัง `786d22e`, แทนด้วย TC-218–221)* | 2026-12-16  |
+| TC-207 | OMX-060a / OMX-011 | ยืนยันใบซ้ำแล้ว**ไม่**ถูกติ๊ก/บันทึก | seed 245.00 GrabFood 14:35 | X: "ยอดตรง — รายการ 5" (ใบซ้ำ) → บันทึก | ไม่ติ๊ก, ไม่ถูกบันทึก, ติ๊กเองได้ | P1 | exploratory | unit | **Pass** — checkbox ไม่ติ๊ก, ปุ่มไม่นับ, ค้างใน Review · footer นับเป็น "ยืนยันแล้ว" ขณะปุ่ม (0/n) → BUG-029 *(โมเดลเดิมมี checkbox — ใช้ไม่ได้แล้วหลัง `786d22e`, แทนด้วย TC-218–221)* | 2026-12-16  |
+| TC-208 | OMX-060a AC3 (negative) | ลบยอดจนว่างหลังแก้ → ต้องไม่ขึ้น "ยืนยันแล้ว" | TC-202 | X: "แก้ยอด" → Ctrl+A, Backspace | กล่องกลับเป็น "อ่านยอดไม่ได้ … กรอกยอด", ไม่นับ | P2 | exploratory | — | ~~Fail → BUG-028~~ → **Pass** (re-test 16 ธ.ค. ค่ำ @ `786d22e` — ว่าง/0/"1.234" → "อ่านยอดไม่ได้ … กรอกยอด", ไม่นับ) · เดิม: — "ยืนยันยอดแล้ว · ยอดที่แก้แล้ว —", นับ 3/5 · บันทึกถูก validation กัน ✓ | 2026-12-16 |
+| TC-209 | OMX-060a | ทิ้งการ์ด + reload กลางทาง | หลัง TC-203 รอบ 1 | X: "ทิ้ง" → ยืนยัน · reload ระหว่างมีคิว | ตัวนับ/ปุ่มอัปเดต · reload: เตือนก่อนออก | P2 | exploratory | — | **Pass** — ทิ้ง: 5 → 4 การ์ด, "x จาก 4" · reload: `beforeunload` เตือน → คิว + สถานะยืนยัน**หายทั้งหมด** ("ไม่มีรายการให้ตรวจ") ตามการออกแบบ R8 (คิวไม่ persist) · รายการที่บันทึกแล้วอยู่ครบ | 2026-12-16 |
+| TC-210 | OMX-060a (a11y) | Keyboard ล้วน: tab order, Enter/Space, focus หลัง "แก้ยอด/กรอกยอด", accessible name | 1280 | X: Tab 30 ครั้ง · Enter บน "กรอกยอด — รายการ 2" · ariaSnapshot | ลำดับตามสายตา, focus เข้าช่องยอด, focus ring เห็นได้ | P1 | exploratory | RC AC3 (focus) | **Pass** — checkbox → ดูรูป → **ยอดตรง → แก้ยอด** → ฟอร์ม → ทิ้ง → การ์ดถัดไป · focus เข้า `…-amount` ทั้ง แก้ยอด/กรอกยอด · ring 2+2px `#4433C4` · group ชื่อ = ข้อความสถานะ, ปุ่ม "ยอดตรง — รายการ n" `[pressed]` | 2026-12-16 |
+| TC-211 | OMX-060a (a11y) | `aria-live` ประกาศ "ยืนยันยอดแล้ว x จาก n ใบ" เมื่อเปลี่ยน | TC-202 | X: MutationObserver บน `confirm-status` ระหว่าง TC-206/207 | role=status polite, ข้อความเปลี่ยนทุกครั้ง | P2 | exploratory | RC (attr) | **Pass** — 4 mutation ถูกต้อง (1 → 0 → 1 → 2 จาก 6) · ข้อความรวมคำเตือนยาวต่อท้ายทุกครั้ง (ฟังซ้ำ — ข้อสังเกต) | 2026-12-16 |
+| TC-212 | OMX-060a AC4 (a11y) | axe บน Review ที่มีกล่องยืนยันยอด | 4 สลิป, ยืนยัน 1 | X: axe wcag2a/aa + 21 + 22aa ที่ 320/390/1280 × light/dark × TH/EN + 200% (10 ชุด) | 0 critical/serious | P1 | e2e + exploratory | RC AC4 | **Pass** — 0 violations ทุกชุด | 2026-12-16 |
+| TC-213 | OMX-060a (a11y) | Contrast token `verify*` (คำนวณจาก computed style จริง) | TC-212 | X: คำนวณ contrast ข้อความ/ขอบ/สถานะ | ข้อความ ≥ 4.5, ขอบ ≥ 3 | P1 | exploratory | — | **Pass** — light/dark: คำถาม 7.43/9.54 บน verify-subtle · ขอบ 4.00/7.83 บน surface · ยืนยันแล้ว (success) 5.05/8.51, ขอบ 5.74/10.05 · ยอด 17.35/14.89 · ป้าย 7.30/7.99 · ปุ่ม 8.35/8.55–8.85 · footer status 8.34/12.11 · ตรงกับ audit §4.1 · สถานะไม่พึ่งสี (icon ○/△/✓ + คำ + aria-pressed) | 2026-12-16 |
+| TC-214 | OMX-060a (a11y) | Touch target ≥ 44px | TC-212 | X: bounding box ปุ่มในกล่อง + ปุ่มบันทึก | ≥ 44×44 | P2 | e2e + exploratory | RC 320/390 | **Pass** — 48px (EN 2 บรรทัด 56px; 200% 72–111px) กว้าง ≥ 147px | 2026-12-16 |
+| TC-215 | OMX-060a / 061 AC2 | Layout 320/390/1280 light/dark TH/EN + text 200% | TC-212 | X: ภาพเต็มหน้า + วัด scrollWidth ของการ์ด | ไม่ล้น ไม่ถูกตัด | P2 | visual | RC 320/390 | ~~Fail → BUG-027~~ → **Pass** (re-test 16 ธ.ค. ค่ำ @ `786d22e` — ปุ่มอยู่ในกล่องทุกชุด; เหลือป้ายวันที่ในฟอร์ม 320/200% ล้น 13px — นอก AC) · เดิม: — ขนาดปกติ ✓ ทุกชุด, ไม่มี h-scroll · 200% ปุ่มล้นกล่อง/ถูกการ์ดตัด (390: 2 จาก 4 การ์ด, 320: ทุกการ์ด) | 2026-12-16 |
+| TC-216 | regression | เพิ่มเอง / Google Photos (Not configured) / ส่งออก backup ไม่พัง | — | X: ฟอร์ม 55 บาท → บันทึก · Add → ปุ่ม Google Photos · Settings → ส่งออก JSON | ทำงานเหมือนเดิม | P2 | exploratory | app.spec | **Pass** — toast "บันทึกรายการแล้ว" · GP aria-disabled + "ยังไม่ได้ตั้งค่า Google Photos" · ได้ `spendy-money-backup-20261113.json` | 2026-12-16 |
+| TC-217 | OMX-060a AC4 | e2e 4 สลิปสังเคราะห์ (รวม 13.00 High) บันทึกไม่ได้จนยืนยัน + CI | — | `review-confirm.spec.ts` ใน CI + local ทุก project | ✓ | P1 | e2e / CI | RC | **Pass** — CI `49702896037` ✓ · local 128 passed / 28 skipped · ข้อจำกัด: spec ไม่ครอบ blur (BUG-026) และ 200% (BUG-027) | 2026-12-16 |
+
+## Sprint 3 — re-test 061/064/060a (BUG-022..029) @ `786d22e`
+
+> Build `feat/s3-dev-061-064` @ `786d22e` (merge เข้า `qa/s3-061-064`) · **X** = QA exploratory: Playwright + system Chrome บน `vite preview :4176` — fake OCR สังเคราะห์ (`ocr: 'fake'`) + seed localStorage, **ไม่ใช้สลิปจริง** · script/ภาพนอก repo (`/tmp/qa-rt`) · re-test ของ TC เดิมบันทึกในแถวเดิม (TC-194, 197, 199, 205, 208, 215)
+
+| ID | Story | Title | Preconditions | Steps | Expected | Prio | Type | Automated | Result | Run date |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TC-218 | OMX-060a AC5 · BUG-029 | โมเดลสถานะเดียว: ไม่มี checkbox/เลือกทั้งหมด, ทุกใบเริ่ม `pending`, ปุ่ม "บันทึก {n} รายการ" = ยืนยันแล้ว | 7 สลิปสังเคราะห์ (13.00 High, 1.00 ×2, ไม่มียอด, ใบซ้ำ 245.00, 1,200,000.00, ใบซ้ำ refNo ไม่มียอด) | X: อัป → ตรวจรายการ → อ่าน state/ปุ่ม/สรุป | 0 checkbox · "ยืนยันแล้ว 0 · ข้าม 0 · ยังไม่ตรวจ 7" · "บันทึก 0 รายการ" disabled + เหตุผล | P1 | e2e + exploratory | RC AC5 · unit | **Pass** — ใบปกติ: ยอดตรง/แก้ยอด/ข้ามไว้ก่อน · ไม่มียอด: กรอกยอด/ข้ามไว้ก่อน · ใบซ้ำ: "บันทึกซ้ำ ยอดตรง" (secondary) + "ข้ามไว้ก่อน" (primary) · ตัวนับ = สรุปตลอด flow | 2026-12-16 |
+| TC-219 | OMX-060a AC6 | ยืนยันบางใบ → บันทึก → ใบที่ข้าม/ยังไม่ตรวจยังอยู่ → กลับมายืนยัน → บันทึกรอบ 2 | TC-218 | X: ยืนยัน 4 (ยอดตรง, แก้ยอด 90, กรอกยอด 12000, บันทึกซ้ำ) · ข้าม 1 → บันทึก · ยืนยัน 13.00 → บันทึก | บันทึกเฉพาะ confirmed · ที่เหลือคงสถานะ | P1 | e2e + exploratory | RC AC6 · unit | **Pass** — "บันทึกแล้ว 4 รายการ" 7 → 3 การ์ด (pending 13.00, skipped 1.2M, ใบซ้ำไม่มียอด) · รอบ 2 "บันทึกแล้ว 1 รายการ" · localStorage: 90, 1, 12000, 245 (ซ้ำ), 13 — **ไม่มี** 1.2M และใบซ้ำ 500 | 2026-12-16 |
+| TC-220 | OMX-060a | ยกเลิกยืนยัน (toggle) / ข้าม / "ตรวจใบนี้" / แก้ยอดใบที่ยืนยันแล้ว | TC-218 | X: Space/Enter/Enter บน "ยอดตรง — รายการ 3" · ข้าม → ตรวจใบนี้ → ข้าม · ใบ confirmed พิมพ์ "13" ซ้ำ | aria-pressed true/false/true · skipped ⇄ pending · ยังยืนยัน | P1 | exploratory | unit | **Pass** — toggle ถูก, focus อยู่ที่ปุ่ม · skipped: กรอบประ + "ข้ามไว้ — ไม่บันทึกรอบนี้" + "ตรวจใบนี้" · confirmed ไม่มีปุ่มข้าม (ต้องยกเลิกก่อน — ยอมรับได้) · focus หลังข้าม → BUG-031 | 2026-12-16 |
+| TC-221 | OMX-060a / OMX-011 | ใบซ้ำ: แก้ยอดไม่ถือเป็นยืนยัน · ใบซ้ำไม่มียอด กรอกยอดแล้วต้องกด "บันทึกซ้ำ ยอดตรง" อีกครั้ง | seed 245.00 GrabFood 14:35 + seed refNo `QAREF778899` | X: ใบ 5 แก้ 246 → 245 → "บันทึกซ้ำ ยอดตรง" · ใบ 7 "กรอกยอด" → 500 → Tab | แก้ยอด = ยัง pending · กด "บันทึกซ้ำ" = confirmed + นับ | P1 | exploratory | RC (dup) · unit | **Pass** — แก้ยอดใบซ้ำไม่ยืนยัน ✓ · ใบ 7 หลังกรอก: ข้อความเปลี่ยนจาก "อ่านยอดไม่ได้" เป็น "อาจซ้ำ … ข้ามไว้ก่อน หรือกด “บันทึกซ้ำ ยอดตรง”" + ปุ่มนั้นปรากฏ → ชัดพอ (ตามที่ Dev ตั้งใจ) · นับในสรุปเป็น "ยังไม่ตรวจ" | 2026-12-16 |
+| TC-222 | OMX-060a | "ไปใบที่ยังไม่ตรวจ (z)": ลำดับ + focus | pending ใบ 1 และ 7, focus ล่าสุดใบ 2 | X: กดปุ่ม 4 ครั้ง (คลิก) + Enter · Tab ต่อ | ไปใบ pending ถัดจากใบล่าสุด วนกลับต้น · focus อยู่ในการ์ดและมองเห็น | P2 | exploratory | unit | **Pass** — ใบ 7 → 1 → 7 → 1 (วน) · focus กล่อง `-verify` (`tabIndex=-1`, group ชื่อ = ข้อความสถานะ) → Tab ถัดไป = ปุ่มแรกของกล่อง · อยู่ใน viewport เหนือ footer (top 354, footer 800) · ตัวเลข (z) ตรงกับสรุป | 2026-12-16 |
+| TC-223 | OMX-060a AC7 (a11y) | aria-live อ่านแค่สรุป · คำอธิบายผูก `aria-describedby` | TC-218 | X: MutationObserver ทุก live region ระหว่าง TC-219–221 · อ่าน describedby ทั้ง TH/EN | มีแค่ `confirm-status` ที่เปลี่ยน · hint/เหตุผลไม่ live | P1 | e2e + exploratory | RC AC7 · unit | **Pass** — mutation เฉพาะ "ยืนยันแล้ว x · ข้าม y · ยังไม่ตรวจ z" (+ toast หลังบันทึก) · ไม่มีคำเตือนยาวต่อท้ายแล้ว · describedby: "ใบที่ไม่ยืนยันจะไม่ถูกบันทึก" (+ "ยืนยันยอดอย่างน้อย 1 ใบก่อนบันทึก" เมื่อกดไม่ได้) · EN "1 confirmed · 0 skipped · 2 to check" · ข้อสังเกต: EN ปุ่มยืนยันแล้วยังชื่อ "Amount matches" (สถานะมาจาก aria-pressed — OK), ปุ่มบันทึก EN "Save 1" สั้นกว่า TH | 2026-12-16 |
+| TC-224 | OMX-060a (a11y) | Focus หลัง "ข้ามไว้ก่อน" / "ตรวจใบนี้" (คีย์บอร์ด) | 3 สลิป | X: focus ปุ่ม → Enter → อ่าน activeElement | focus อยู่ในการ์ดเดิม | P1 | exploratory | `qa.spec.ts` BUG-031 (test.fail) | ~~Fail → BUG-031~~ → **Pass** (final QA @ `c54ff40`: ข้าม → focus "ตรวจใบนี้ — รายการ n" · ตรวจใบนี้ → "ยอดตรง"/"กรอกยอด" ในการ์ดเดิม · `qa.spec` BUG-031 ไม่มี test.fail แล้ว) · เดิม: — `<body>` ทั้ง 2 ปุ่ม (ยอดตรง/บันทึกซ้ำ คง focus ✓) | 2026-12-16 |
+| TC-225 | OMX-060a / 061 AC2 / 063 | Footer Review ไม่กินจอ + focus ไม่ถูก footer บัง | 5 สลิป | X: วัด footer/viewport 320/360/390 × 100/200% · Tab 45 ครั้งเทียบกับ footer top | footer พอดี · focus มองเห็นทุกครั้ง (WCAG 2.4.11) | P1 | exploratory | `qa.spec.ts` BUG-030 (test.fail) | ~~Fail → BUG-030~~ → **Pass (mobile)** (final QA @ `523cece`: footer > 30% → `static` ต่อท้ายรายการ · ≤ 30% fixed + scroll-padding + focus nudge → Tab 60 ครั้งไม่มี focus ใต้ footer ที่ 320/390 × 100/200% TH/EN · desktop sticky → **BUG-033** (TC-236)) · เดิม: — 390×844: 16–19% (100%), 49–61% (200%) · 320×640/200%: **94%** · focus ใต้ footer 13/43 (390, 100%) ถึง 41/44 (200%) · ใบสุดท้ายเลื่อนพ้น footer ได้ ✓ | 2026-12-16 |
+| TC-226 | OMX-060a / 061 | ยอดในกล่องยืนยันที่ 200% ตัดเฉพาะหลัง comma | 1,200,000.00 + 13.00 | X: แยกบรรทัดด้วย Range rects 320/390 × TH/EN × 100/200% | ไม่ตัดกลางกลุ่มเลข/ทศนิยม/หน่วย | P2 | visual | `qa.spec.ts` BUG-032 (test.fail) | ~~Fail → BUG-032~~ → **Pass** (final QA @ `11ebf0c`: ตัดหลัง comma เท่านั้น "1,200,⏎000.00⏎THB" 320/390 × TH/EN · หน่วย nowrap · ขนาดยอดที่ 320/200% เล็กลง → **BUG-034** (TC-237)) · เดิม: — 390/200% "1,200,⏎000.0⏎0" · 320/200% "13.⏎00", "บ⏎าท" · 100% ✓ · ยอดบนหัวการ์ด ✓ | 2026-12-16 |
+| TC-227 | OMX-060a AC4 / 061 AC2 | axe + layout matrix 320/390/1280 × light/dark × TH/EN + 200% (20 ชุด) | 5 สลิป, ยืนยัน 1 ข้าม 1 | X: axe wcag2a/aa/21/22aa · scrollWidth การ์ด · ปุ่ม ≥ 44 · ภาพ | 0 violations · ไม่ล้น | P1 | e2e + exploratory | RC · RF | **Pass** — axe 0 ทุกชุด · h-scroll 0 · ปุ่ม ≥ 48px · ล้นเหลือเฉพาะป้ายวันที่ 320/200% (BUG-027 note) · ภาพ 1280/390 สถานะ 3 แบบแยกได้ด้วย icon + คำ + กรอบ (ทึบ/ประ) | 2026-12-16 |
+| TC-228 | OMX-060a | Reload กลางทาง + ข้อมูลที่บันทึก | หลัง TC-219 | X: reload → beforeunload · อ่าน localStorage | เตือนก่อนออก · บันทึกเฉพาะ confirmed | P2 | exploratory | — | **Pass** — dialog `beforeunload` · คิวหาย ("ไม่มีรายการให้ตรวจ") ตาม R8 · ธุรกรรม 7 รายการถูกต้อง | 2026-12-16 |
+| TC-229 | OMX-013/016 · BUG-025 | e2e edit amount ไม่ flaky ภายใต้โหลดขนาน | — | `app.spec.ts` mobile+desktop `--repeat-each=10` | ไม่มี "−801,000.00" | P2 | e2e | app.spec · useRouteFocus.test | **Pass** — edit/delete 20/20 · 438/440 ผ่าน (2 ล้มเพราะ QA รัน spec อื่นพร้อมกันจน `test-results/` ถูกล้าง — ENOENT trace, ไม่ใช่แอป) | 2026-12-16 |
+| TC-230 | OMX-061/064/060a | CI @ `786d22e` + local ทั้งหมด | branch pushed | `gh run view 49854451658` + annotations · `npm run ci` · `npx playwright test` | ✓ ทุก job, ไม่มี Node 20 | P1 | CI | ทั้งหมด | **Pass** — 5 job ✓ (E2E 146 passed / 40 skipped) · annotations มีแค่ Playwright summary · local Vitest 494 + 1 skipped, coverage 98.72%, JS 175.7 KB gz · local e2e 150 passed / 40 skipped · run `49844975492` (@`8797dcd`) แดง — แก้ใน `786d22e` | 2026-12-16 |
+
+
+## Sprint 3 — final QA before merge (061/064/060a) @ `523cece`
+
+> Build `feat/s3-dev-061-064` @ `523cece` (merge เข้า `qa/s3-061-064`) · **X** = QA exploratory: Playwright + system Chrome (`PW_CHROMIUM_PATH=/usr/bin/google-chrome`) บน `vite preview :4173` (QA เริ่มเอง) — fake OCR สังเคราะห์ + seed localStorage, **ไม่ใช้สลิปจริง** · spec/ภาพชั่วคราวนอก repo (`/tmp/qa-final`, ลบ spec แล้ว) · 200% = root `font-size: 200%` (แบบ `reflow.spec.ts`) · re-test ของ TC เดิมบันทึกในแถวเดิม (TC-194, 224, 225, 226)
+
+| ID | Story | Title | Preconditions | Steps | Expected | Prio | Type | Automated | Result | Run date |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TC-231 | OMX-060a AC1–AC7 · BUG-026/028/029 | Regression โมเดลยืนยันยอดทั้ง flow: ยืนยัน/ยกเลิก (toggle)/ข้าม/ตรวจใบนี้/แก้ยอด/Tab-แตะช่องยอดแล้วออก/ใบซ้ำ/อ่านยอดไม่ได้/บันทึกแล้วใบที่เหลือยังอยู่ | 2–4 สลิปสังเคราะห์ (13.00 High, 1.00, ไม่มียอด, 1,200,000.00) | `review-confirm.spec.ts` + `qa.spec.ts` (mobile + desktop) | ทุก test ผ่าน | P1 | e2e | RC · qa.spec | **Pass** — 15 test ของ RC ทั้ง 2 project ✓ (รวม BUG-026 Tab/แตะ/Tab ทั้งการ์ด = ไม่นับ, ใบซ้ำ, ไม่มียอด → "กรอกยอด", บันทึก 1 → เหลือ 3 ใบ) | 2026-12-16 |
+| TC-232 | OMX-060a · BUG-030 | กฎ footer 30% บน Review | 3 สลิป (13.00, 1.2M, ไม่มียอด) | X: วัด `data-omx-footer` + สูง/innerHeight ที่ 320/390 × TH/EN × light/dark × 100/200% (800px สูง) · เลื่อนไปปุ่มบันทึก | 100% fixed · footer > 30% → static ต่อท้าย · ปุ่มบันทึกไปถึงได้ | P1 | exploratory | RC footer 30% | **Pass** — 100%: fixed 20–27% · 200%: static (footer สูง 76–104% ของจอ ถ้า fixed ใช้งานไม่ได้) · ปุ่มบันทึก in-view + elementFromPoint ตรงปุ่มทุกชุด · ไม่มี h-scroll | 2026-12-16 |
+| TC-233 | OMX-061 AC4 · BUG-030 | กฎ footer 30% บน Add (มีคิว) และฟอร์มเพิ่มเอง + Tab ไม่ถูกบัง | 2 สลิปในคิว | X: 320×640, 390×844, 1280×900 × 100/200% · Tab 40 ครั้ง + elementFromPoint | ขนาดปกติ fixed เหมือนเดิม · focus มองเห็นทุกครั้ง | P1 | exploratory | — | **Pass** — 320×640: 100% fixed (Add 11%, ฟอร์ม 20%) / 200% static (37%, 45%) · 390×844: 100% fixed (9%, 15%) / **200% ยัง fixed** (19%, 25%) · 1280: inline sticky · focus ถูกบัง 0 ทุกชุด · 200% → 100% กลับเป็น fixed ✓ · landscape 844×390 100% ฟอร์ม = 33% → static (ยอมรับได้) | 2026-12-16 |
+| TC-234 | OMX-061 · regression | หน้าอื่นไม่ถอยหลังจากกฎ footer (Home, Transactions, Settings) | seed 2 รายการ (1,234,567.89) | X: 320/390/1280 × TH/EN × light/dark × 100/200% · วัด bottom nav/h-scroll · axe | bottom nav fixed เหมือนเดิม · ไม่มี h-scroll · axe 0 | P1 | exploratory | RF AC2 | **Pass** — ไม่มี `ActionFooter` ในหน้าเหล่านี้ (ไม่ถูกกฎ 30%) · bottom nav fixed · scroll-padding-bottom = nav · h-scroll 0 · axe 0 ทุกชุด | 2026-12-16 |
+| TC-235 | OMX-060a (a11y) · BUG-031 | Screen reader semantics หลังแก้ | 2–3 สลิป | X + RC/qa.spec: focus หลังข้าม/ตรวจใบนี้, live region, ลำดับ DOM เมื่อ footer static, accessible text ของยอด | focus ในการ์ด + ชื่อปุ่มถูก · live = สรุปอย่างเดียว · ลำดับอ่านไม่เปลี่ยน | P1 | e2e + exploratory | RC AC7 · qa.spec BUG-031 | **Pass** — focus "ตรวจใบนี้ — รายการ n" / "ยอดตรง — รายการ n" · `confirm-status` polite เท่านั้น · footer static อยู่ตำแหน่งเดิมใน DOM (หลังรายการ) → TalkBack อ่านลำดับเดิม · `<wbr>` ไม่เข้า accessible text · ต้องยืนยันบน TalkBack จริง (OMX-043) | 2026-12-16 |
+| TC-236 | OMX-060a (a11y) | Desktop: focus ไม่ถูก sticky footer ของ Review บัง (WCAG 2.4.11) | 2–3 สลิป, 1280×900, 100% | X: Tab 40–60 ครั้ง + elementFromPoint | focus ไม่อยู่ใต้ footer | P1 | exploratory | `qa.spec.ts` BUG-033 (test.fail) | ~~Fail → BUG-033 (Medium)~~ → **Pass** (2026-12-17, `49fe89a`) — focus ถูกบัง 0 · *เดิม:* footer sticky top 737/900 (18%) · ช่องประเภท (radio), หมวดหมู่, ดูรูปสลิป, "ข้อความจาก OCR" (summary), "ทิ้ง" ถูกบังทั้งตัว · ที่ 200% ไม่เกิด | 2026-12-16 |
+| TC-237 | OMX-060a / 061 · BUG-032 | ขนาดยอดในกล่องยืนยันที่ 200% ≥ ข้อความ body | 1,200,000.00 + 13.00 | X: computed font-size `verify-amount-value` vs body · 320/390 × TH/EN | ยอด ≥ body (ตัวเลขสำคัญสุดในกล่อง) | P2 | exploratory | `qa.spec.ts` BUG-034 (test.fail) | ~~Fail → BUG-034 (Low)~~ → **Pass** (2026-12-17, `3af5ff0`) — 320/200% ยอด 32px = body · *เดิม:* 320/200%: ยอด **20.4px** < body 32px และ < ยอดที่ 100% (28px) · หน่วย "บาท" 32px ใหญ่กว่ายอด · 390/200%: 34.4px ≥ 32 ✓ · 100% 28px ✓ | 2026-12-16 |
+| TC-241 | OMX-060a · BUG-033/034 | Matrix Review: focus ไม่ทับ footer + ยอด ≥ body | 2 สลิปสังเคราะห์ (13.00, 1,200,000.00) | X: 1280×900, 390×844, 320×640 × 100/200% · Tab 70 ครั้ง วัด overlap กับ footer (fixed/sticky) + elementFromPoint · computed font-size ยอด/body/หน่วย · padding กล่อง | overlap 0 · ยอด ≥ body · หน่วย ≤ ยอด | P1 | exploratory | `qa.spec` BUG-033/034 (fixed) | **Pass** — overlap 0 ทุกชุด · footer: 1280/100 sticky, 1280/200 static, 390/100 fixed, 390/200 + 320 static · ยอด 28/32/28/44/28/56px · padding 12px ที่ 390/320 × 200% · `523cece` ด้วย harness เดียวกัน = Fail | 2026-12-17 |
+| TC-242 | OMX-027 / 061 AC2 | Sidebar desktop ที่ text 200% | — | X: 1280×900 × 100/150/175/200% · clientHeight vs scrollHeight ของปุ่ม "เพิ่มรายการ" · เทียบ `main`/`523cece` | ป้ายปุ่มไม่ถูกตัด | P3 | exploratory | — | **Fail → BUG-035 (Low)** — 200%: 51 vs 70px (ตัดบน/ล่าง) · มีก่อนแล้วบน `523cece` และ `main` (ตัดขวา) | 2026-12-17 |
+| TC-238 | OMX-060a AC4 / 061 AC2 | axe + layout matrix 6 หน้า × 24 ชุด | seed + 3 สลิป | X: Home, Transactions, Settings, ฟอร์ม, Add, Review × 320/390/1280 × TH/EN × light/dark × 100/200% | 0 critical/serious · ไม่มี h-scroll | P1 | exploratory | RC · RF | **Pass** — axe 0 ทั้ง 144 หน้า · h-scroll 0 · ภาพ 320/390 200% ตรวจแล้ว (กล่องยืนยัน, footer static, Add, ฟอร์ม) | 2026-12-16 |
+| TC-239 | BUG-030/031/032 | เอา `test.fail` ของ QA ออก | — | `qa.spec.ts` BUG-030/031/032 ไม่มี marker | ผ่านจริง | P1 | e2e | qa.spec | **Pass** — ผ่านทั้ง mobile/desktop (030/032 mobile only) · `--repeat-each=5` เสถียร | 2026-12-16 |
+| TC-240 | OMX-061/064/060a | CI @ `523cece` + local ทั้งหมด | branch pushed | `gh run view 49864934371` + annotations · `npm run ci` · `npx playwright test` | ✓ ทุก job, ไม่มี Node 20 | P1 | CI | ทั้งหมด | **Pass** — 5 job ✓ (E2E 161 passed / 53 skipped) · annotation มีแค่ Playwright summary · local Vitest 494 + 1 skipped · local e2e ทุก project **169 passed / 55 skipped** (ก่อนเพิ่ม BUG-033/034) | 2026-12-16 |
+
+---
+
+## Execution totals (2026-12-17 — ยืนยัน BUG-033/034 @ `3af5ff0`)
+
+| Result | Count | Δ จาก 16 ธ.ค. ดึก (`523cece`) |
+|---|---|---|
+| Pass | **194** | +3 — Fail → Pass: TC-236, 237 · ใหม่ TC-241 |
+| Fail | **2** — TC-045 (BUG-007 Low) · TC-242 (BUG-035 Low, มีก่อนแล้ว) | −1 |
+| Blocked | **7** — เหมือนเดิม | 0 |
+| Not run | **2** — TC-142 · TC-201 (รอ merge) | 0 |
+| **Total** | **205** | +2 (TC-241–242) |
+
+> Automated (2026-12-17, `3af5ff0`): local `npm run ci` ✓ Vitest **494 passed + 1 skipped** · CI run `49872982282` ✓ 5 job · local e2e ทุก project **179 passed / 65 skipped / 0 failed**
+
+### Execution totals (2026-12-16 ดึก — final QA before merge @ `523cece`)
+
+> นับจากแถวในตาราง (convention เดิม)
+
+| Result | Count | Δ จาก 16 ธ.ค. ค่ำ (`786d22e`) |
+|---|---|---|
+| Pass | **191** | +12 — Fail → Pass: TC-194, 224, 225, 226 · ใหม่ TC-231–235, 238–240 |
+| Fail | **3** — TC-045 (BUG-007 Low) · TC-236 (BUG-033 Medium) · TC-237 (BUG-034 Low) | −2 |
+| Blocked | **7** — เหมือนเดิม | 0 |
+| Not run | **2** — TC-142 · TC-201 (รอ merge) | 0 |
+| **Total** | **203** | +10 (TC-231–240) |
+
+> Automated (2026-12-16 ดึก, `523cece`): local `npm run ci` ✓ Vitest **494 passed + 1 skipped** · CI run `49864934371` ✓ ทุก job · local e2e ทุก project **169 passed / 55 skipped** · `qa.spec.ts`: ลบ `test.fail` BUG-030/031/032 · เพิ่ม `test.fail` BUG-033 (desktop) / BUG-034 (mobile)
+
+<details><summary>Execution totals 2026-12-16 ค่ำ (`786d22e`)</summary>
+
+### Execution totals (2026-12-16 ค่ำ — re-test 061/064/060a @ `786d22e`)
+
+> นับจากแถวในตาราง (convention เดิม)
+
+| Result | Count | Δ จาก 16 ธ.ค. (060a @ `3f044e9`) |
+|---|---|---|
+| Pass | **179** | +14 — Fail → Pass: TC-197, 205, 208, 215 · ใหม่ TC-218–223, 227–230 |
+| Fail | **5** — TC-045 (BUG-007 Low) · TC-194 (BUG-023 Low, reopened) · TC-224 (BUG-031 Medium) · TC-225 (BUG-030 Medium) · TC-226 (BUG-032 Low) | −1 |
+| Blocked | **7** — เหมือนเดิม | 0 |
+| Not run | **2** — TC-142 · TC-201 (รอ merge) | 0 |
+| **Total** | **193** | +13 (TC-218–230) |
+
+> Automated (2026-12-16 ค่ำ, `786d22e`): local `npm run ci` ✓ Vitest **494 passed + 1 skipped** (22 files), coverage lines 98.72%, initial JS 175.7 KB gz · CI run `49854451658` ✓ ทุก job · local e2e ทุก project **150 passed / 40 skipped** · `qa.spec.ts` +3 `test.fail` (BUG-030/031/032)
+
+</details>
+
+<details><summary>Execution totals 2026-12-16 (OMX-060a @ `3f044e9`)</summary>
+
+### Execution totals (2026-12-16 — Sprint 3 Day 1: OMX-060a @ `3f044e9`)
+
+> นับจากแถวในตาราง (convention เดิม)
+
+| Result | Count | Δ จาก 16 ธ.ค. เช้า (061/064) |
+|---|---|---|
+| Pass | **165** | +13 — TC-202, 203, 204, 206, 207, 209, 210, 211, 212, 213, 214, 216, 217 |
+| Fail | **6** — TC-045 (BUG-007 Low) · TC-194 (BUG-023 Medium) · TC-197 (BUG-022 Low) · **TC-205 (BUG-026 High)** · TC-208 (BUG-028 Low) · TC-215 (BUG-027 Medium) | +3 |
+| Blocked | **7** — เหมือนเดิม | 0 |
+| Not run | **2** — TC-142 · TC-201 (รอ merge) | 0 |
+| **Total** | **180** | +16 (TC-202–217) |
+
+> Automated (2026-12-16, `3f044e9`): local `npm run ci` ✓ Vitest **476 passed + 1 skipped** (19 files), coverage lines 98.72%, initial JS 174.8 KB gz ≤ 300 · CI run `49702896037` ✓ ทุก job · local e2e (system Chrome) ทุก project **128 passed / 28 skipped** (ไม่มี flaky รอบนี้)
+
+</details>
+
+<details><summary>Execution totals 2026-12-16 เช้า (061/064 @ `76a1766`)</summary>
+
+### Execution totals (2026-12-16 — 061/064 @ `76a1766`)
+
+> นับจากแถวในตาราง (convention เดิม)
+
+| Result | Count | Δ จาก 15 ธ.ค. |
+|---|---|---|
+| Pass | **152** | +8 — TC-191 (Fail → Pass) · ใหม่ TC-192, 193, 195, 196, 198, 199, 200 |
+| Fail | **3** — TC-045 (BUG-007 Low) · TC-194 (BUG-023 Medium) · TC-197 (BUG-022 Low) | +1 |
+| Blocked | **7** — เหมือนเดิม | 0 |
+| Not run | **2** — TC-142 · TC-201 (รอ merge) | +1 |
+| **Total** | **164** | +10 (TC-192–201) |
+
+> Automated (2026-12-16): local `npm run ci` ✓ Vitest **463 passed + 1 skipped** (19 files), `actions:check` 26 refs, initial JS 173.4 KB gz ≤ 300 · CI run `49699995586` ✓ ทุก job, E2E 112 passed / 26 skipped · local e2e (system Chrome) ทุก project 114 passed / 26 skipped (รอบแรก 113 + 1 flaky = BUG-025) · benchmark accuracy ไม่เปลี่ยน (ไม่ commit `benchmark-results.json`)
+
+</details>
+
+<details><summary>Execution totals 2026-12-15 (Sprint 2 final QA: PR #3 @ `2999f61` + OMX-048 บน live)</summary>
+
+### Execution totals (2026-12-15 — Sprint 2 final QA: PR #3 @ `2999f61` + OMX-048 บน live)
 
 > นับจากแถวในตาราง (สคริปต์นับคอลัมน์ Result ทุกแถว `| TC-…`; "Partial" ที่ยังมีส่วน Blocked นับเป็น Blocked ตาม convention เดิม)
 
@@ -255,6 +423,8 @@
 | **Total** | **154** | +6 (TC-186–191) |
 
 > Automated (2026-12-15): `realSlips.test.ts` 3/3 (รวมเคส raw-only "redaction is neutral") · local `npm run ci` ✓ Vitest **464/464** (19 files), coverage lines 98.72%, initial JS 173.1 KB gz ≤ 300 · CI PR #3 run `49582728678` (pull_request) + `49582719338` (push) @ `2999f61` ✓ ทุก job, E2E 92 passed / 6 skipped · local e2e (system Chrome) mobile + desktop + real-ocr 94 passed / 6 skipped, `live` 1 failed (BUG-021) · benchmark 31 ภาพ type 100 / amount 96.8 / category 100 / date 100 / time 100 · payee 20/31 (64.5%), CER 0.283 = เท่าเดิม
+
+</details>
 
 <details><summary>Execution totals 2026-12-14 (PR #3 re-test + หมวดที่ผู้ใช้ยืนยัน)</summary>
 
