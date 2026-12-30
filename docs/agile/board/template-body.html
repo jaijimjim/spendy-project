@@ -3,11 +3,11 @@
   <h1>Spendy Money · Sprint 3 board</h1>
   <div class="toprow">
     <p class="goal"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="#F5B94A" stroke-width="2.4"/><circle cx="9" cy="9" r="3.2" fill="#F5B94A"/></svg>
-      <span><b>Sprint goal:</b> บันทึกสลิปหลายใบได้โดยยอดไม่ผิดแบบเงียบ — ยืนยันยอดก่อนบันทึก (060a/060b) · UI อ่านง่ายบนมือถือจริง (BUG-019, ตัวอักษร 200%, token สี/ธีม) · หมวดบริจาค/ท่องเที่ยว · เก็บ bug CI → ผู้ใช้ re-test 8 สลิป + ตรวจบน S25 Ultra + TalkBack เพื่อเข้า UAT <small>(ใช้สมมติฐานแทนคำตอบผู้ใช้ — planning §2)</small></span></p>
+      <span><b>Sprint goal:</b> บันทึกสลิปหลายใบได้โดยยอดไม่ผิดแบบเงียบ — ยืนยันยอดก่อนบันทึก (060a/060b) · UI อ่านง่ายบนมือถือจริง (BUG-019, ตัวอักษร 200%, token สี/ธีม) · หมวดบริจาค/ท่องเที่ยว · เก็บ bug CI → ผู้ใช้ re-test 8 สลิป + ตรวจบน S25 Ultra + TalkBack เพื่อเข้า UAT · <b>scope change 30 ธ.ค.:</b> เลิก Google Photos → ถอดออก (065) · spike sync สลิปจากโฟลเดอร์ในเครื่อง (066a) <small>(Sprint ยาวเกินแผน — เสนอปิด ส. 2 ม.ค. 70 · ดู daily 30 ธ.ค.)</small></span></p>
     <div class="cap" aria-label="ความคืบหน้าของ commitment">
       <div class="capt"><span>Commitment Sprint 3</span><span><b id="capDone">0</b> / <span id="capAll">0</span> pts เสร็จ</span></div>
       <div class="meter"><span class="m-act" id="mAct"></span><span class="m-done" id="mDone"></span><span class="mline" style="left:83.33%" title="Commit line 20 pts"></span></div>
-      <div class="leg"><span><i style="background:#F5B94A"></i>Done</span><span><i style="background:color-mix(in srgb,#F5B94A 55%,#fff)"></i>กำลังทำ / QA</span><span>เส้นขาว = commit line 20 · สเกล = velocity S2 จริง 24 (buffer hotfix ~4)</span></div>
+      <div class="leg"><span><i style="background:#F5B94A"></i>Done</span><span><i style="background:color-mix(in srgb,#F5B94A 55%,#fff)"></i>กำลังทำ / QA</span><span>เส้นขาว = commit line 20 · commit จริง 24 (+065 +066a ใช้ buffer hotfix ~4 หมด) · สเกล = velocity S2 จริง 24</span></div>
     </div>
   </div>
 </header>
@@ -19,7 +19,7 @@
   <button class="ghost" id="reset" type="button">รีเซ็ตบอร์ด</button>
 </div>
 <main class="board" id="board" aria-label="Scrum board"></main>
-<p class="foot">ข้อมูลจาก <code>docs/agile/01-product-backlog.md</code> v11 และ <code>sprints/sprint-3/02-sprint-planning.md</code> · อัปเดตล่าสุด __UPDATED__ · ลากการ์ดหรือใช้เมนู "ย้ายไป" เพื่อเปลี่ยนคอลัมน์ สถานะจริงมาจาก <code>docs/agile/board/data.json</code> ที่ทีมอัปเดตทุกครั้งที่ ticket เปลี่ยนสถานะ · การลากบนหน้านี้จำไว้ในเบราว์เซอร์นี้เท่านั้น · ขอบลายเหลือง = ติด blocker · ขอบแดง = bug High</p>
+<p class="foot">ข้อมูลจาก <code>docs/agile/01-product-backlog.md</code> v12 และ <code>sprints/sprint-3/02-sprint-planning.md</code> · อัปเดตล่าสุด __UPDATED__ · ลากการ์ดหรือใช้เมนู "ย้ายไป" เพื่อเปลี่ยนคอลัมน์ สถานะจริงมาจาก <code>docs/agile/board/data.json</code> ที่ทีมอัปเดตทุกครั้งที่ ticket เปลี่ยนสถานะ · การลากบนหน้านี้จำไว้ในเบราว์เซอร์นี้เท่านั้น · ขอบลายเหลือง = ติด blocker · ขอบแดง = bug High</p>
 <script>
 const DATA = __DATA__;
 </script>
@@ -39,7 +39,7 @@ let moved={};
 try{moved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){moved={}}
 const st={role:'ทั้งหมด',q:'',ep:'',only:false};
 const colOf=x=>moved[x.id]||x.c;
-const ORDER=['OMX-061','OMX-064','OMX-060a','OMX-062','OMX-058','OMX-060b','OMX-043','OMX-063','OMX-029','OMX-046','OMX-040'];
+const ORDER=['OMX-065','OMX-066a','OMX-061','OMX-064','OMX-060a','OMX-062','OMX-058','OMX-060b','OMX-043','OMX-063','OMX-029','OMX-046','OMX-040'];
 const rank=x=>{const i=ORDER.indexOf(x.id);return i<0?99:i};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(moved))}catch(e){}};

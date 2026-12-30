@@ -237,3 +237,42 @@ Day 5 (อา. 20) 060b → QA ─► deploy #3 ─► Review/Demo (ผู้ใ
 | **20 pts committed** | **4** | **0** | **0** |
 
 > สถานะจริง: `docs/agile/board/data.json` (`board.mjs`) · หัวบอร์ด = Sprint 3, commit line 20, สเกล velocity 24 · daily: `03-daily-standup.md`
+
+## 9. Scope change — 30 ธ.ค. 2569 (FB-019: เลิก Google Photos + sync จากเครื่อง)
+
+> Owner: PO/PM · ทำตาม charter §8 (re-plan เมื่อผู้ใช้เปลี่ยน scope) · backlog → **v12** · board อัปเดตใน commit เดียวกัน
+
+### 9.1 การตัดสินใจของผู้ใช้
+
+1. **"ไม่เอา Google Photos แล้ว แต่จะให้อ่านจากในโทรศัพท์เลย"** → เลิก Google Photos Picker ทั้งหมด · **UQ3 / B2 ปิด** (ไม่ต้องใช้ Google Client ID) · A-U4 ใน §2 = ไม่ใช้อีก
+2. ความหมายของ "อ่านจากในโทรศัพท์" — คำตอบสุดท้าย: **"ไม่เลือก แต่ sync รูปเองเลย"** (คำตอบแรก "เลือกรูปจากแกลเลอรีในหน้า Add แบบที่ใช้อยู่" ถูกเปลี่ยนทันที) → ให้แอปดึงสลิปจากเครื่องเอง · ปุ่มเลือกรูปเดิมคงไว้เป็นทางสำรอง
+3. ข้อจำกัดที่ PO แจ้ง: เว็บอ่านแกลเลอรีทั้งเครื่องเองไม่ได้ และทำงานเบื้องหลังตอนปิดแอปไม่ได้ → ทางที่เป็นไปได้ = เลือกโฟลเดอร์สลิปครั้งเดียว (`showDirectoryPicker`) แล้วสแกนรูปใหม่ทุกครั้งที่เปิดแอป · ต้องพิสูจน์บน S25 Ultra ก่อน (OMX-066a) · ทางสำรอง = แอป Android native (ผู้ใช้ตัดสิน — ยังไม่ commit)
+
+### 9.2 Scope change
+
+| เปลี่ยน | ID | Pts | เหตุผล |
+|---|---|---|---|
+| **+ commit** | **OMX-065** ถอด Google Photos (UI, services, CSP, env/CI, docs) | 2 | Must · Dev เริ่มแล้ว 30 ธ.ค. · ลดพื้นผิว privacy (OMX-030) + bundle |
+| **+ commit** | **OMX-066a** Spike sync โฟลเดอร์ในเครื่อง — พิสูจน์บน S25 | 2 (timebox) | Must · gate ของ 066b · device check ทำใน session เดียวกับ 043 |
+| − stretch | OMX-003a / 003b / 041 | (4) | → **Won't (removed by user decision)** |
+| → S4 | **OMX-066b** ฟีเจอร์ sync | 5 (PO est.) | ขึ้นกับผล 066a · ไม่ commit ใน S3 เพราะ sprint เลยแผนแล้ว |
+
+### 9.3 Capacity
+
+| | Pts |
+|---|---|
+| Commit เดิม | 20 (commit line 20 = velocity S2 24 − buffer hotfix ~4) |
+| + 065 + 066a | **+4** → ใช้ buffer hotfix ~4 ซึ่งไม่ถูกใช้ (ผู้ใช้ยังไม่ re-test 8 สลิป → ยังไม่มี hotfix) |
+| **Commit ใหม่** | **24** = velocity S2 พอดี · **buffer = 0** |
+| ถ้า re-test พบยอดผิดเงียบ (bug High) | hotfix แซงคิว → **cut order ใหม่:** **066a → S4** ก่อน → 060b (ถ้า QA ไม่ผ่าน ลดเหลือ AC1–AC3) → 058 tint · **ห้ามตัด 043, 065** (065 เริ่มแล้วและ Must) |
+| Stretch | 063, 029, 046, 040 — ดึงไม่ได้ใน S3 (buffer 0) → ทบทวนตอนปิด sprint |
+
+### 9.4 สถานะ ณ 30 ธ.ค. (sync กับความจริง — board)
+
+| Item | Pts | สถานะ | หลักฐาน |
+|---|---|---|---|
+| 060a · 061 · 064 | 6 | **Done** | QA pass ก่อน merge (`docs/qa/test-summary-report.md` §17–§18, CI `49872982282`) · PR #4 merge 17 ธ.ค. (`d301fc5`) → Deploy `50090502343` ✓ → post-deploy `50092267414` ✓ · PO accept 30 ธ.ค. (demo ใน Review) |
+| 062 · 058 · 060b | 11 | **QA** | PR #5 merge 22 ธ.ค. (`68af4a5`, ทำใน session อื่น — CI ✓ แต่ไม่ผ่าน QA ของทีม, ไม่มี screenshot) → Deploy `50947880917` ✓ → post-deploy `50949019990` ✓ · QA ตรวจบน live 30 ธ.ค. |
+| 065 | 2 | **In Progress** | Dev worktree แยก |
+| 043 · 066a | 5 | **To Do** | ต้องใช้ผู้ใช้ (S25 Ultra + TalkBack) |
+| **รวม** | **24** | Done 6 (25%) · QA 11 · Progress 2 · To Do 5 | |

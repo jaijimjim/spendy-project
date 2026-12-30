@@ -1,6 +1,7 @@
 # 01 — Product Backlog: Spendy Money (MVP_0001) — เดิมชื่อ Omnitrix Money
 
-> Owner: PO/PM · Last updated: 2026-12-16 (Sprint 3 Planning) · Version: **v11**
+> Owner: PO/PM · Last updated: 2026-12-30 (Sprint 3 — sync สถานะ + scope change) · Version: **v12**
+> **v12 (2026-12-30, Sprint 3 scope change — FB-019):** ผู้ใช้**เลิก Google Photos** และต้องการ "ไม่เลือก แต่ sync รูปเองเลย" → **OMX-003a/003b/041 → Won't (removed by user decision)** (ออกจาก stretch, UQ3/B2 ปิด) · OMX-004 superseded · ใหม่ **OMX-065** ถอด Google Photos (Must, 2, **S3**, In Progress) · **OMX-066a** spike sync โฟลเดอร์ในเครื่อง (`showDirectoryPicker`, Must, 2, **S3**, gate) · **OMX-066b** ฟีเจอร์ sync (Must, PO est. 5, **S4 candidate #1**) · **sync สถานะจริง:** 060a/061/064 **Done** (QA pass + PR #4 merge 17 ธ.ค. + deploy `50090502343` + post-deploy `50092267414` ✓) · 062/058/060b **In QA** (PR #5 merge + deploy 22 ธ.ค. `50947880917` / post-deploy `50949019990` ✓ แต่ยังไม่ผ่าน QA ของทีม) · 043 To Do (Delay — session ผู้ใช้ไม่เกิด) · **commit S3 20 → 24** (+065 +066a ใช้ buffer hotfix ~4 ที่ไม่ได้ใช้) · Done 6/24
 > **v11 (2026-12-16, Sprint 3 Planning):** commit `S3` = **20 pts** (= velocity S2 24 − buffer hotfix ~4): 061 2 · 064 2 (Dev เริ่ม 16 ธ.ค. — In Progress) · 060a 2 · 062 2 · 058 4 · 060b 5 · 043 3 · stretch `S3-stretch` = 063, 029, 046, 040 (+ 003a/b, 041 เมื่อ B2 ปิด) · 045/055/056/057/039 → **S4 candidate** · **ผู้ใช้ยังไม่ตอบ U1–U7/DQ1–DQ6 → ใช้สมมติฐาน** (ยืนยันยอดทุกใบ, ปุ่มธีม, icon + tint 6 กลุ่มตาม audit, มือเดียว, Google Photos = "Not configured" ใน UAT, re-test + push approval = session ~21:00 คืน 16 ธ.ค., 043 = session ~21:00 Day 4) — ดู `sprints/sprint-3/02-sprint-planning.md` §2
 > **v10 (2026-12-15, ปิด Sprint 2):** PR #3 merge (`f2d6983`) → Deploy `49586718209` ✓ → post-deploy `49588307837` ✓ · **PO accept → Done:** 028, 048, 051, 049, 050a, 050b, 053, 054 (049/050a/053/054 มี follow-up: ผู้ใช้ re-test FB-011/FB-017 บน live → ปิด BUG-009/010/011/013) · **Sprint 1 92 pts → Done** (048 AC4) + tag `v0.1.0-uat` · Sprint 2 velocity **24/29** · **043 (3), 029 (2) → S3 carry-over** · **OMX-059 = spike Done** → แตกเป็น **OMX-060a** (2, Must High) · **060b** (5) · **061** (2, BUG-019) · **062** (2, รวม OMX-047) · **063** (1) · **OMX-058 3 → 4** (+icon/สีกลุ่ม) · ใหม่ **OMX-064** (2, BUG-020/021) · Sprint 3 = ข้อเสนอใน `sprints/sprint-3/00-grooming-agenda.md` (ยังไม่ commit) · Sprint Report `sprints/sprint-2/06-sprint-report.md`
 > **v9 (2026-12-14):** ผู้ใช้ตอบ UQ7/UQ8 (FB-015 Closed) → หมวดใหม่ "บริจาค / Donation" (r10) + "ท่องเที่ยว / Travel" (r14) = **OMX-058** (3, Should, **S3 candidate** — Sprint 2 เต็ม 29) · gate category Sprint 2 ขยายเป็น **≥ 9/14** ใบที่หมวดชัด (050a AC10c) · r08 payee ว่าง = ผู้ใช้ยืนยัน (049 AC10) · FB-016 Closed (S25 Ultra อัปโหลดหลายรูปได้) · FB-017 (live ยอดผิด 4/5 สลิป make) → merge เข้า 053/050a/050b ใน PR #3
@@ -97,9 +98,9 @@
 |---|---|---|---|---|---|---|
 | OMX-001 | E1 | Upload slip images (multi-file picker) | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
 | OMX-002 | E1 | Drag & drop upload | Should | 2 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1-stretch #1 |
-| OMX-003a | E1 | Google Photos: sign-in & open Picker | Must | 5 | Blocked (B2, UQ3) — carry-over, remaining ≈ 1 | S2-stretch #1 |
-| OMX-003b | E1 | Google Photos: poll, download & queue | Must | 3 | Blocked (B2, UQ3) — carry-over, remaining ≈ 1 | S2-stretch #1 |
-| OMX-004 | E1 | Google Photos "not configured" & auth error states | Must | 2 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-003a | E1 | Google Photos: sign-in & open Picker | Won't | ~~5~~ | *(v12)* **Won't — removed by user decision 30 ธ.ค. (FB-019)** · โค้ดที่ทำแล้วถอดใน OMX-065 | — |
+| OMX-003b | E1 | Google Photos: poll, download & queue | Won't | ~~3~~ | *(v12)* **Won't — removed by user decision 30 ธ.ค. (FB-019)** | — |
+| OMX-004 | E1 | Google Photos "not configured" & auth error states | Must | 2 | Done (15 ธ.ค. 69) · *(v12)* **Superseded** — ถอดใน OMX-065 (FB-019) | S1 |
 | OMX-005 | E2 | In-browser OCR with progress (queue) | Must | 5 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
 | OMX-006 | E2 | Auto-detect transaction type (income / expense) | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
 | OMX-007 | E2 | Extract amount | Must | 5 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
@@ -137,9 +138,9 @@
 | OMX-038 | E9 | HEIC/HEIF image support | Won't | — | Deferred | — |
 | OMX-039 | E2 | Detect received transfers via owner name/account (Settings) | Could | 3 | New — deferred (needs Designer spec M + 049/050b) · *(v8)* + own-account transfer (BUG-014 r08) | S4 candidate |
 | OMX-040 | E2 | Robust Thai-digit amount extraction (BUG-007) | Could | 2 | Ready — *(v8)* moved out of Sprint 2 (scope change) | S3-stretch #4 |
-| OMX-041 | E1 | Google Photos per-item Failed row + Retry (K1) | Must | 2 | Blocked (B2 acceptance) — Dev may start on stub | S2-stretch #2 |
+| OMX-041 | E1 | Google Photos per-item Failed row + Retry (K1) | Won't | ~~2~~ | *(v12)* **Won't — removed by user decision 30 ธ.ค. (FB-019)** | — |
 | OMX-042 | E2 | Real-slip accuracy measurement (Layer C + UAT) | Must | 3 | **Done** (v8, n = 16; AC4 + bank mix → OMX-057) | S2 |
-| OMX-043 | E8 | Real-device & assistive-tech verification (Tier 1) | Must | 3 | Ready (conditional — อุปกรณ์ผู้ใช้) — *(v11)* session U-2 ~21:00 Day 4 (เสนอ 19 ธ.ค.) · iOS = known gap ถ้าไม่มีเครื่อง | **S3** (carry-over) |
+| OMX-043 | E8 | Real-device & assistive-tech verification (Tier 1) | Must | 3 | To Do — **Delay** *(v12)*: session U-2 (19 ธ.ค.) ไม่เกิด → นัดใหม่หลัง QA 062/058/060b ผ่าน (เสนอ ศ. 1 / ส. 2 ม.ค. 70 ~21:00) · รวม 066a device check | **S3** (carry-over) |
 | OMX-044 | E4 | Transaction list virtualization (large months) | Should | 3 | New — conditional (only if 029 AC5 fails) | S2-conditional |
 | OMX-045 | E2 | Salary slip date rule when pay-period end is in the future (O2) | Could | 1 | Ready — PO decided option A · *(v8)* moved out of Sprint 2 | S4 candidate |
 | OMX-046 | E7 | Search placeholder fits at 320px (O5) | Could | 1 | Ready (copy G3) · *(v8)* moved out of Sprint 2 | S3-stretch #3 |
@@ -156,14 +157,17 @@
 | OMX-055 | E2 | Spike: re-OCR amount crop when the amount is split across lines (BUG-012) *(new v8)* | Could | 2 | New | S4 candidate |
 | OMX-056 | E2 | Secondary fields on real slips: make memo, bank disclaimer, bank id, "เติมเงิน" type rule (BUG-015, BUG-014 r12) *(new v8)* | Should | 3 | New | S4 candidate |
 | OMX-057 | E2 | Real-slip measurement round 2: bank mix + UAT correction rate (split from 042) *(new v8)* | Should | 2 | New (needs UQ10 slips) | S4 candidate |
-| OMX-058 | E2 | New expense categories: บริจาค / Donation + ท่องเที่ยว / Travel (taxonomy v2) *(new v9, FB-015)* + *(v10)* icon/สีกลุ่มหมวด (OMX-059) | Should | **4** *(v10: 3 → 4)* | Ready *(v11, สมมติฐาน DQ4/DQ5 = icon + tint ตาม audit)* | **S3** |
+| OMX-058 | E2 | New expense categories: บริจาค / Donation + ท่องเที่ยว / Travel (taxonomy v2) *(new v9, FB-015)* + *(v10)* icon/สีกลุ่มหมวด (OMX-059) | Should | **4** *(v10: 3 → 4)* | **In QA** *(v12)* — PR #5 merge + deploy 22 ธ.ค. (post-deploy `50949019990` ✓) แต่**ยังไม่ผ่าน QA ของทีม** (QA ตรวจ 30 ธ.ค.) | **S3** |
 | OMX-059 | E7 | Spike: UI/UX audit ด้วย Impeccable *(คำขอผู้ใช้ 14 ธ.ค., FB-018)* | Should | (5) | **Done — spike** (v10, 15 ธ.ค.) · ไม่นับ velocity · แตกเป็น 060a/060b/061/062/063 + 058+ | — |
-| OMX-060a | E3 | Review: don't pre-select risky slips + confirm amount before save *(new v10)* | Must (High) | 2 | Ready *(v11, สมมติฐาน DQ1 = ยืนยันทุกใบ)* — Dev เริ่ม Day 2 | **S3** |
-| OMX-060b | E3 | One-slip-at-a-time Review on mobile with the slip image beside the amount *(new v10)* | Should | 5 | Ready *(v11, สมมติฐาน DQ1/DQ6 — ถ้า "เฉพาะใบเสี่ยง" → 3)* | **S3** |
-| OMX-061 | E7 | BUG-019 type word truncated + reflow at 200% text *(new v10)* | Should | 2 | **In Progress** (Dev 16 ธ.ค.) | **S3** |
-| OMX-062 | E7 | Colour tokens + placeholder contrast + in-app theme choice (absorbs OMX-047) *(new v10)* | Should | 2 | Ready *(v11, สมมติฐาน DQ2 = ปุ่มธีม)* | **S3** |
+| OMX-060a | E3 | Review: don't pre-select risky slips + confirm amount before save *(new v10)* | Must (High) | 2 | **Done** *(v12, 30 ธ.ค.)* — QA pass ก่อน merge (QA §17–§18) · PR #4 → deploy `50090502343` + post-deploy `50092267414` ✓ · ผู้ใช้ re-test / TalkBack อยู่ใน 043 | **S3** |
+| OMX-060b | E3 | One-slip-at-a-time Review on mobile with the slip image beside the amount *(new v10)* | Should | 5 | **In QA** *(v12)* — PR #5 merge + deploy 22 ธ.ค. (post-deploy `50949019990` ✓) แต่**ยังไม่ผ่าน QA ของทีม** (QA ตรวจ 30 ธ.ค.) | **S3** |
+| OMX-061 | E7 | BUG-019 type word truncated + reflow at 200% text *(new v10)* | Should | 2 | **Done** *(v12, 30 ธ.ค.)* — QA pass ก่อน merge (QA §17–§18) · PR #4 → deploy `50090502343` + post-deploy `50092267414` ✓ · ผู้ใช้ re-test / TalkBack อยู่ใน 043 | **S3** |
+| OMX-062 | E7 | Colour tokens + placeholder contrast + in-app theme choice (absorbs OMX-047) *(new v10)* | Should | 2 | **In QA** *(v12)* — PR #5 merge + deploy 22 ธ.ค. (post-deploy `50949019990` ✓) แต่**ยังไม่ผ่าน QA ของทีม** (QA ตรวจ 30 ธ.ค.) | **S3** |
 | OMX-063 | E7 | Touch targets 44 px + primary actions in thumb zone *(new v10)* | Could | 1 | Ready | S3-stretch #1 |
-| OMX-064 | E8 | Tech debt: GitHub Actions on Node 24 + e2e `live` project only with `E2E_BASE_URL` (BUG-020, BUG-021) *(new v10)* | Should | 2 | **In Progress** (Dev 16 ธ.ค.) | **S3** |
+| OMX-064 | E8 | Tech debt: GitHub Actions on Node 24 + e2e `live` project only with `E2E_BASE_URL` (BUG-020, BUG-021) *(new v10)* | Should | 2 | **Done** *(v12, 30 ธ.ค.)* — QA pass ก่อน merge (QA §17–§18) · PR #4 → deploy `50090502343` + post-deploy `50092267414` ✓ · ผู้ใช้ re-test / TalkBack อยู่ใน 043 | **S3** |
+| OMX-065 | E1 | Remove Google Photos from the app (UI, services, CSP, env/CI) *(new v12, FB-019)* | Must | 2 | **In Progress** (Dev 30 ธ.ค.) | **S3** (scope change) |
+| OMX-066a | E1 | Spike: auto-sync slips from a phone folder (`showDirectoryPicker`) — prove on S25 Ultra *(new v12, FB-019)* | Must | 2 | Ready — timebox 2 · gate ของ 066b | **S3** (scope change) |
+| OMX-066b | E1 | Auto-sync new slips from a chosen phone folder on every app open *(new v12, FB-019)* | Must | 5 (PO est.) | New — รอผล 066a (re-estimate) | S4 candidate #1 |
 
 ¹ ต้องมี Google OAuth Client ID + consent screen test users (action A3, owner PO) ก่อนทดสอบกับ Google จริง; dev ทำงานกับ wrapper ที่ mock ได้ระหว่างรอ
 ² ต้องได้ push access + เปิด Pages source = GitHub Actions จาก repo owner (action A4) · *(v4)* push/CI ผ่านแล้ว (CI เขียวบน GitHub) เหลือ **B3** = เปิด Pages ซึ่ง repo private บน GitHub Free ทำไม่ได้ → ต้องเปลี่ยน repo เป็น public หรือใช้ plan ที่รองรับ Pages สำหรับ private repo (FB-012) · *(v7)* **B3 ปิดแล้ว 23 พ.ย. 69** — repo public `spendy-project`, deploy run `45208481550` เขียว
@@ -177,6 +181,7 @@
 **v9:** + OMX-058 (3, S3 candidate) · Sprint 2 commit คง 29
 **v10 (ปิด Sprint 2):** Sprint 2 Done **24/29** (052 1 · 042 3 · 028 1 · 048 3 · 051 2 · 049 5 · 050a 3 · 050b 3 · 053 2 · 054 1) · carry-over 043 (3) + 029 (2) → S3 · Sprint 1 92 pts → Done · ใหม่ 060a 2 + 060b 5 + 061 2 + 062 2 + 063 1 + 064 2 = **14 pts** · 058 +1 · 047 merged → 062 · S3 candidates บน board = 34 pts · ข้อเสนอ commit S3 ≈ 20 (`sprints/sprint-3/00-grooming-agenda.md`)
 **v11 (Sprint 3 Planning):** committed `S3` = **20 pts** (Must 5 · Should 15 · Could 0) = 061 2 · 064 2 · 060a 2 · 062 2 · 058 4 · 060b 5 · 043 3 · `S3-stretch` = 063 1 · 029 2 · 046 1 · 040 2 (+ B2: 003a/b 2, 041 2) · buffer ~4 (hotfix หลัง re-test) · planning `sprints/sprint-3/02-sprint-planning.md`
+**v12 (Sprint 3 scope change 30 ธ.ค.):** committed `S3` = **24 pts** (20 + 065 2 + 066a 2; buffer hotfix ~4 → 0 เพราะ re-test ยังไม่มา) · Done 6 (060a, 061, 064) · In QA 11 (062, 058, 060b) · In Progress 2 (065) · To Do 5 (043, 066a) · stretch `S3-stretch` เหลือ 063, 029, 046, 040 (003a/b, 041 → Won't) · 066b 5 → S4
 **v8 (Sprint 2 Day 1 scope change):** committed `S2` = **29 pts** (Must 26 · Should 3 · Could 0) = 052 1 · 028 1 · 048 3 · 051 2 · 049 5 · 050a 3 · 050b 3 · 053 2 · 054 1 · 043 3 · 042 3 · 029 2 · Done = 4 (052, 042) · new backlog 055/056/057 = 7 pts (S3 candidate) · 040/045/046 (4) → S3 candidate · planning §9
 
 ---
@@ -213,7 +218,7 @@
 - **AC5** — Given viewport < 768px, When the screen renders, Then the "drag files" hint is hidden. *(v2)*
 
 #### OMX-003a — Google Photos: sign-in & open Picker *(split from OMX-003 in v2)*
-**Priority:** Must · **Pts:** 5 · **Status:** Blocked (B2, UQ3) — carry-over · **Sprint:** S2-stretch *(v7)*
+**Priority:** ~~Must~~ Won't *(v12)* · **Pts:** 5 · **Status:** **Won't — removed by user decision 30 ธ.ค. 69 (FB-019)** · ~~Blocked (B2, UQ3)~~ · **Sprint:** —
 **Story:** As a user who keeps slips in Google Photos, I want to sign in with Google and open the Google Photos Picker so that I can choose slip photos without downloading them first.
 
 **Acceptance Criteria**
@@ -225,7 +230,7 @@
 - **AC6** — Given Google APIs, When called, Then they are accessed through a single wrapper module that can be stubbed in e2e tests.
 
 #### OMX-003b — Google Photos: poll, download & queue *(split from OMX-003 in v2)*
-**Priority:** Must · **Pts:** 3 · **Status:** Blocked (B2, UQ3) — carry-over · **Sprint:** S2-stretch *(v7)*
+**Priority:** ~~Must~~ Won't *(v12)* · **Pts:** 3 · **Status:** **Won't — removed by user decision 30 ธ.ค. 69 (FB-019)** · ~~Blocked (B2, UQ3)~~ · **Sprint:** —
 **Story:** As a user, I want the photos I picked in Google Photos to be added to the processing queue automatically so that they are read like uploaded slips.
 
 **Acceptance Criteria**
@@ -237,7 +242,7 @@
 - **AC6** — Given the import flow, When network traffic is checked, Then image data only flows between the browser and Google domains on the OMX-030 allowlist.
 
 #### OMX-004 — Google Photos "not configured" & auth error states
-**Priority:** Must · **Pts:** 2 · **Status:** Accepted (pending deploy) · **Sprint:** S1
+**Priority:** Must · **Pts:** 2 · **Status:** Done (15 ธ.ค. 69) · *(v12)* **Superseded — ถอดใน OMX-065 (FB-019)** · **Sprint:** S1
 **Story:** As a user, I want a clear message when Google Photos is unavailable so that I know to use file upload instead.
 
 **Acceptance Criteria**
@@ -630,7 +635,7 @@
 - **AC3** — Given existing Layer A fixtures, When unit tests run, Then all still pass.
 
 #### OMX-041 — Google Photos per-item Failed row + Retry (K1)
-**Priority:** Must · **Pts:** 2 · **Status:** Blocked (B2 acceptance) · **Sprint:** S2-stretch *(v7)* · **Source:** Dev K1, closes OMX-003b AC5
+**Priority:** ~~Must~~ Won't *(v12)* · **Pts:** 2 · **Status:** **Won't — removed by user decision 30 ธ.ค. 69 (FB-019)** · **Sprint:** — · **Source:** Dev K1, closes OMX-003b AC5
 **Story:** As a user importing from Google Photos, I want each photo that fails to download to show its own Retry so that I don't lose photos when the network flickers.
 
 **Acceptance Criteria**
@@ -907,6 +912,48 @@
 #### OMX-058 — เพิ่ม AC (v10, จาก OMX-059 §4.3/§5)
 - **AC8 (icon/สีกลุ่ม)** — mapping icon: อาหาร `Soup`, โอนให้คน `UserRound`, บริจาค `HandHeart`, ท่องเที่ยว `Luggage`, อื่น ๆ `CircleEllipsis` (lucide-react เดิม) · chip ใช้ tint 6 กลุ่มทั้ง 2 ธีม (ตามคำตอบ DQ5) · ชื่อหมวดคู่ icon ทุกที่ · bundle เพิ่ม ≤ 1 KB gz
 
+### New items from FB-019 — เลิก Google Photos + sync จากเครื่อง (v12, 30 ธ.ค.)
+
+> ที่มา: `feedback-log.md` FB-019 · ผู้ใช้: "ไม่เอา Google Photos แล้ว แต่จะให้อ่านจากในโทรศัพท์เลย" → "ไม่เลือก แต่ sync รูปเองเลย" · แอปยัง**ไม่เป็น PWA** (ไม่มี `manifest`/service worker — OMX-037 Won't) · OMX-003a/003b/041 → Won't
+
+#### OMX-065 — Remove Google Photos from the app *(new v12)*
+**Priority:** Must · **Pts:** 2 (PO est.) · **Owner:** Dev / QA (HAR, e2e) / Designer (copy) · **Status:** In Progress (Dev 30 ธ.ค., worktree แยก) · **Sprint:** S3 (scope change)
+**Story:** As the product owner who no longer wants Google Photos, I want every Google Photos path removed so that the app only reads slips from my phone and never talks to Google.
+**Scope:** ถอด Google Photos **อย่างเดียว** — ปุ่มเลือกรูปหลายรูปเดิม (OMX-001, FB-016) **คงไว้** และเป็นทางสำรองของ OMX-066
+- **AC1** — Given UI ทุกหน้า TH และ EN (Add, action sheet ของ FAB, Settings/Privacy, empty states), When ตรวจ, Then ไม่มีปุ่ม แผง หรือข้อความที่อ้าง Google Photos (รวม state "ยังไม่ได้ตั้งค่า" ของ OMX-004) · key i18n ที่ไม่ใช้ถูกลบ (`i18n:check` ผ่าน) · `design/copy-deck.json` อัปเดต
+- **AC2** — Given โค้ด, When ตรวจ, Then `src/services/google/**`, `GooglePhotosPanel.tsx` และ test hook `googlePhotos` ใน `testHooks.ts` ถูกลบ · ไม่มี import ค้าง · e2e/unit ที่ทดสอบ Google Photos ถูกลบหรือเปลี่ยนเป็น "ไม่มีปุ่ม Google Photos"
+- **AC3** — Given production build, When อ่าน CSP `<meta>`, Then ไม่อนุญาต `accounts.google.com/gsi`, `oauth2.googleapis.com`, `photospicker.googleapis.com`, `*.googleusercontent.com` หรือ Google API ใด ๆ อีก (`script-src`/`style-src`/`img-src`/`connect-src`/`frame-src`)
+- **AC4** — Given config/CI, When ตรวจ, Then `VITE_GOOGLE_CLIENT_ID` ถูกลบจาก `vite.config.ts`, `src/vite-env.d.ts`, `.env.example`, `ci.yml` (build matrix `with-google`/`without-google` → build เดียว), `deploy.yml` · `--grep-invert "Google Photos"` ใน `post-deploy.yml`/README ไม่จำเป็นอีก
+- **AC5** — Given e2e + HAR (upload → OCR → review → save), When รันบน build และบน live หลัง deploy, Then **ไม่มี request ไป `*.google.com` / `*.googleapis.com` / `*.googleusercontent.com`** (OMX-030 AC1 allowlist = self เท่านั้น)
+- **AC6** — Given `size:check`, When เทียบกับ `main` `68af4a5` (179.6 KB gz), Then initial JS **เล็กลงหรือเท่าเดิม**
+- **AC7** — Given ข้อมูลเดิมใน `omx.v1` และ JSON backup เก่า (รวม `omnitrix-money`), When เปิด/นำเข้า, Then โหลดได้ไม่เปลี่ยน (ไม่ bump schema) · รายการที่เคยมาจาก Google Photos (ถ้ามี) แสดงปกติ
+- **AC8** — Given เอกสาร, When ตรวจ, Then README (features, diagram, setup env, §Google Photos setup, privacy/CSP), CONTRIBUTING ไม่อ้าง Google Photos · **ADR ใหม่ `docs/adr/0004-remove-google-photos.md`** บันทึกการเลิก (เหตุผล FB-019, ผลต่อ CSP/OMX-030/OMX-031 AC4) + amendment สั้นใน ADR-0001 (บรรทัด "plus Google during Photos import") · charter DoD #7 วงเล็บ "ยกเว้นเรียก Google API" → PO แก้หลัง merge · QA ปรับ TC-015/016/017 เป็น Obsolete
+- **AC9** — Given OMX-030 AC1/AC2 และ OMX-031 AC4, When อ่าน backlog, Then ข้อความอ้าง Google ถูกแก้เป็น "self only" (PO ทำหลัง merge)
+
+#### OMX-066a — Spike: auto-sync slips from a phone folder — prove on S25 Ultra *(new v12)*
+**Priority:** Must · **Pts:** 2 (timebox) · **Owner:** Dev / Designer · ผู้ใช้ (S25 Ultra) · **Status:** Ready · **Sprint:** S3 (scope change) · **Gate ของ:** OMX-066b
+**ข้อเท็จจริงทางเทคนิค:** เว็บแอปอ่านแกลเลอรีทั้งเครื่องเองไม่ได้ และทำงานเบื้องหลังตอนปิดแอปไม่ได้ · ที่ทำได้ = File System Access API `showDirectoryPicker({ mode: 'read' })` (Chrome Android ≥ 132): เลือกโฟลเดอร์ครั้งเดียว → เก็บ `FileSystemDirectoryHandle` ใน IndexedDB → สแกนรูปใหม่เมื่อเปิดแอป
+**คำถามที่ spike ต้องตอบ (ผลเป็นเอกสาร + prototype branch, ไม่ merge):**
+- **Q1** — สิทธิ์ถาวร ("Allow on every visit" / `queryPermission` = `granted` หลังปิด-เปิดแอป) ใช้บน Chrome Android ของ S25 Ultra ได้ไหม หรือต้องกดอนุญาตทุกครั้ง (1 tap ต่อการเปิดแอป = ยังรับได้ไหม → ถามผู้ใช้)
+- **Q2** — Samsung Internet รองรับไหม (ถ้าไม่ → ใช้ Chrome เท่านั้น / fallback ปุ่มเลือกรูป)
+- **Q3** — แอป make / K PLUS / Krungthai บันทึกสลิปไว้ที่โฟลเดอร์ไหนบน S25 Ultra (เช่น `Pictures/…`, `DCIM/…`) และ picker เลือกโฟลเดอร์นั้นได้ไหม (Android จำกัดบางโฟลเดอร์ เช่น root/Download)
+- **Q4** — สแกนโฟลเดอร์ที่มีรูป ~500 รูป ใช้เวลาเท่าไร (อ่าน `lastModified` ก่อน hash) · กรองรูปไม่ใช่สลิปได้ด้วยอะไร (ขนาด/อัตราส่วน/OCR keyword)
+- **Gate:** Q1 + Q3 ผ่านบน Chrome Android → 066b เข้า S4 · ไม่ผ่าน → PO เสนอทางเลือกให้ผู้ใช้ตัดสิน: (a) คงปุ่มเลือกรูป (b) **แอป Android native** (sync เบื้องหลังจริง — ยังไม่ commit, ต้องประเมินใหม่ทั้ง stack)
+- **Process:** Dev ทำ prototype บน Chrome desktop ก่อน → พิสูจน์บนเครื่องผู้ใช้ใน session เดียวกับ OMX-043 (ผู้ใช้กดเอง, ไม่ส่งรูปออกจากเครื่อง — รายงานเป็นผล ใช่/ไม่ใช่ + ชื่อโฟลเดอร์)
+
+#### OMX-066b — Auto-sync new slips from a chosen phone folder *(new v12)*
+**Priority:** Must · **Pts:** 5 (PO est. — re-estimate หลัง 066a) · **Owner:** Dev / Designer (flow + copy) / QA · **Status:** New (รอ gate 066a) · **Sprint:** S4 candidate #1
+**Story:** As a user who doesn't want to pick slips every time, I want the app to pick up new slip images from my slip folder by itself whenever I open it, so that I only confirm amounts.
+- **AC1** — Given เบราว์เซอร์รองรับ `showDirectoryPicker`, When ผู้ใช้กด "เชื่อมโฟลเดอร์สลิป" **ครั้งเดียว**, Then handle ถูกเก็บใน IndexedDB และขอสิทธิ์แบบ**อ่านอย่างเดียว** (`mode: 'read'`) — แอปไม่เขียน/ลบไฟล์
+- **AC2** — Given โฟลเดอร์เชื่อมแล้ว, When เปิดแอปครั้งต่อไป, Then สแกน**เฉพาะรูปใหม่** — ไม่ซ้ำกับรายการที่บันทึกแล้วหรือที่ผู้ใช้ข้าม/ลบออกจากคิว (ใช้ SHA-256 เดิมของ OMX-011 + รายการ hash ที่ข้าม) · ถ้าต้องขอสิทธิ์ใหม่ แสดงปุ่ม 1 tap (ไม่ขึ้น prompt เอง)
+- **AC3** — Given รูปในโฟลเดอร์, When สแกน, Then กรองรูปที่ไม่ใช่สลิปออก (MIME/magic bytes เดิม + เกณฑ์จาก 066a Q4) และแสดงจำนวนที่ข้าม
+- **AC4** — Given sync ครั้งแรก, When เริ่ม, Then จำกัดช่วงวันที่ (ค่าเริ่ม = 30 วันล่าสุดตาม `lastModified`, เลือกได้) เพื่อไม่ดึงรูปเก่าทั้งโฟลเดอร์
+- **AC5** — Given รูปใหม่ถูกดึง, When อ่าน OCR เสร็จ, Then เข้า **Review** ตามกฎ 060a/060b — **ยังต้องยืนยันยอดทุกใบ ห้ามบันทึกเอง**
+- **AC6** — Given Settings, When ผู้ใช้ต้องการ, Then หยุด sync / เปลี่ยนโฟลเดอร์ / ล้างประวัติ sync ได้ · "ลบข้อมูลทั้งหมด" (OMX-030 AC4) ลบ handle ด้วย
+- **AC7** — Given เบราว์เซอร์ไม่รองรับ (Samsung Internet?, iOS, Firefox), When เปิดหน้า Add, Then ไม่มีปุ่ม sync หรือมีคำอธิบาย และ**ใช้ปุ่มเลือกรูปเดิม** (OMX-001) ได้ตามปกติ
+- **AC8** — Given HAR, When sync, Then รูปไม่ออกจากเครื่อง (ไม่มี request นอก self — OMX-030) · TH/EN ครบ · a11y (สถานะ sync ประกาศผ่าน `aria-live`)
+- **Out of scope:** sync เบื้องหลังตอนปิดแอป (เว็บทำไม่ได้ → แอป Android native = การตัดสินใจของผู้ใช้)
+
 #### Won't (this release)
 
 | ID | Title | Story (summary) | Notes |
@@ -978,3 +1025,5 @@ Status ณ grooming: QA re-run Pass 120 / Fail 2 / Blocked 9 / Not run 1 · **NO
 ข้อเสนอ PO (รอผู้ใช้ยืนยัน): goal = ยืนยันยอดก่อนบันทึก + UI refresh ที่เข้าถึงได้ + หมวดใหม่ + bug Low ด้าน CI แล้วตรวจบน S25 Ultra · velocity S2 = 24 → **commit ≈ 20** + buffer ~4 · commit ที่เสนอ: 060a 2 · 061 2 · 062 2 · 058 4 · 060b 5 · 043 3 · 064 2 · stretch: 063, 029, 046, 040 · รายละเอียด + คำถามผู้ใช้: `sprints/sprint-3/00-grooming-agenda.md`
 
 *(v11, Sprint 3 Planning 16 ธ.ค.)* **Commit 20 pts ตามข้อเสนอ** (ผู้ใช้ยังไม่ตอบ → ใช้สมมติฐาน planning §2) · ลำดับ Dev: 061 + 064 (เริ่มแล้ว) → 060a → 062 → 058 → 060b · stretch 063 → 029 → 046 → 040 · cut order: 060b AC1–AC3 → 058 tint → 062 AC3 → 064 · ห้ามตัด 060a, 043 · S4 candidate: 039, 045, 055, 056, 057 (+ 035 ถ้าผู้ใช้เปิด)
+
+*(v12, 30 ธ.ค. — scope change FB-019)* **Commit 20 → 24:** + OMX-065 (2, In Progress) + OMX-066a (2, spike) — ใช้ buffer hotfix ~4 ที่ไม่ถูกใช้ (ผู้ใช้ยังไม่ re-test) · − OMX-003a/003b/041 ออกจาก stretch → Won't · **S4 candidate #1 = OMX-066b** (5, ขึ้นกับ gate 066a) · รายละเอียด `sprints/sprint-3/02-sprint-planning.md` §9
