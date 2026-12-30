@@ -104,6 +104,9 @@ async function open({ hash = '', width = 1280, scheme = 'light', mode = '', data
 }
 const lane = (p, k) => p.locator(`.lane.${k} .tk`).evaluateAll((l) => l.map((n) => n.dataset.id).join());
 const closes = async (p, where) => { ok(p.errors.length === 0, `${where}: ${p.errors}`); ok(!(await p.evaluate(() => window.__pwn)), where + ': injected HTML ran'); await p.context().close(); };
+// open bugs from QA (docs/agile/sprints/sprint-3/qa-board-v2.md): printed, never counted as pass or fail.
+// f returns true when the page behaves correctly; then move the case into a normal test.
+const known = async (id, name, f) => { let good; try { good = await f(); } catch (e) { good = String(e).split('\n')[0]; } console.log(good === true ? `  FIXED? ${id} ${name}: move it to a normal test` : `  KNOWN BUG ${id} ${name}${good ? ': ' + good : ''}`); };
 const test = async (name, f) => { console.log(name); try { await f(); } catch (e) { fail++; console.log('  FAIL', String(e).split('\n').slice(0, 3).join(' ')); } };
 
 await test('source rules', async () => {
@@ -281,6 +284,81 @@ await test('db missing, error, slow, empty', async () => {
   for (const [mode, text] of [['null', 'บัญชีเจ้าของ'], ['error', 'ไม่สำเร็จ']]) { const p = await open({ mode }); await p.locator('#note', { hasText: text }).waitFor({ timeout: 3000 }); ok(await p.isHidden('#sum'), mode + ' shows no numbers'); await closes(p, mode); }
   let p = await open({ mode: 'hang', clock: true }); await p.clock.runFor(11000); ok((await p.textContent('#note')).includes('กำลังลองต่อ'), 'slow after 10 s'); await closes(p, 'hang');
   p = await open({ data: { 'x/y': {} }, mode: 'live' }); await p.locator('#note', { hasText: 'ยังไม่มี ticket' }).waitFor({ timeout: 3000 }); await closes(p, 'empty');
+});
+await test('real tickets: summary, board and tickets.json agree in every sprint', async () => {
+  const LANES = ['wait', 'todo', 'progress', 'qa', 'done'], ph = (t) => (LANES.includes(t.status) ? t.status : 'todo');
+  const of = (s) => tickets.filter((t) => (t.sprint || '') === s), pt = (l) => l.reduce((a, t) => a + (!t.out && typeof t.pts === 'number' ? t.pts : 0), 0);
+  const sprints = [...new Set(tickets.map((t) => t.sprint || ''))], waits = tickets.filter((t) => t.status === 'wait');
+  for (const s of sprints) {
+    const data = Object.fromEntries(tickets.map((t) => ['tickets/' + t.id, t]));
+    data['config/sprint'] = { id: s || sprints.find(Boolean) };
+    const p = await open({ data }), l = of(s);
+    if (s) {
+      eq(await p.textContent('#sum-h'), `Sprint ${s.slice(1)} เสร็จ ${pt(l.filter((t) => ph(t) === 'done'))} จาก ${pt(l)} pts`, s + ' headline');
+      eq((await p.locator('#sum-leg > span').allTextContents()).map((x) => x.match(/\d+$/)[0]).join(), ['done', 'qa', 'progress', 'wait', 'todo'].map((k) => pt(l.filter((t) => ph(t) === k))).join(), s + ' legend');
+      eq(await p.locator('#tbl tr').count(), l.filter((t) => t.type !== 'bug').length, s + ' rows');
+    }
+    await p.goto(p.url().split('#')[0] + '#board');
+    await p.selectOption('#bd-s', s);
+    for (const k of LANES) {
+      const want = l.filter((t) => ph(t) === k), cards = s && k === 'wait' ? waits : want; // the current sprint also shows every waiting ticket
+      eq((await lane(p, k)).split(',').filter(Boolean).sort().join(), cards.map((t) => t.id).sort().join(), `${s || 'no sprint'} ${k} cards`);
+      eq(await p.locator(`.lane.${k} header span`).textContent(), k === 'wait' ? cards.length + ' ใบ' : pt(want) + ' pts', `${s || 'no sprint'} ${k} total`);
+    }
+    await closes(p, 'real ' + s);
+  }
+});
+await test('phone, keyboard only: four tabs, search and prompt typed key by key', async () => {
+  const p = await open({ width: 390 });
+  const to = async (f, max = 90) => { for (let i = 0; i < max; i++) { if (await p.evaluate(f)) return true; await p.keyboard.press('Tab'); } return false; };
+  for (const v of ['board', 'assets', 'agents', 'summary', 'board']) {
+    await p.evaluate(() => document.activeElement.blur());
+    ok(await to(`document.activeElement.dataset.v === '${v}'`), v + ' reached'); await p.keyboard.press('Enter');
+    await p.locator('#v-' + v).waitFor(); eq(await p.locator('.tabs [aria-current]').getAttribute('data-v'), v, 'tab');
+  }
+  ok(await to(() => document.activeElement.id === 'bd-q'), 'search reached');
+  for (const c of 'bug-901') { await p.keyboard.type(c); await p.evaluate(() => window.__write('tickets/OMX-904', () => {})); }
+  eq(await p.inputValue('#bd-q'), 'bug-901', 'search text survives redraws'); eq(await lane(p, 'qa'), 'BUG-901', 'result');
+  await p.goto(p.url().replace('#board', '#agents'));
+  ok(await to(() => document.activeElement.id === 'prompt'), 'prompt reached'); await p.keyboard.press('Control+Home');
+  for (const c of 'น้ำใจ ผู้ที่') { await p.keyboard.type(c); await p.evaluate(() => window.__write('agents/po', () => {})); }
+  eq(await p.inputValue('#prompt'), 'น้ำใจ ผู้ที่' + file('qa'), 'typed at the start, caret does not jump');
+  await closes(p, 'keyboard');
+});
+await test('known bugs (reported, not counted)', async () => {
+  const card = (p) => p.locator('#dList .ds').first();
+  let p = await open({ hash: '#assets' });
+  await known('B1', 'design note from another window is overwritten without warning', async () => {
+    await card(p).locator('textarea').focus();
+    await p.evaluate(() => window.__write('designs/a', (d) => { d['designs/a'] = { ...d['designs/a'], status: 'changes', note: 'จากอีกหน้าต่าง' }; }));
+    await card(p).locator('.tag', { hasText: 'ขอให้แก้' }).waitFor();
+    await card(p).getByRole('button', { name: 'อนุมัติให้ทำ' }).click(); await p.waitForTimeout(200);
+    return p.evaluate(() => window.__read()['designs/a'].note === 'จากอีกหน้าต่าง');
+  });
+  await known('B4', 'upload failure message disappears', async () => {
+    await p.evaluate(() => { window.__fail = 'files/'; });
+    await p.setInputFiles('#upI', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('x') }); await p.click('#upB');
+    await p.locator('#fMsg', { hasText: 'ไม่สำเร็จ' }).waitFor(); await p.evaluate(() => { window.__fail = null; return window.__write('files/f', () => {}); }); await p.waitForTimeout(100);
+    return (await p.textContent('#fMsg')).includes('ไม่สำเร็จ');
+  });
+  await p.context().close();
+  p = await open({ hash: '#agents' });
+  await known('B2', 'two windows save a prompt at the same moment', async () => {
+    await p.evaluate(() => { window.__delay = 200; }); await p.fill('#prompt', 'ของฉัน'); await p.click('#pr-s');
+    // the other window's v2 lands after this window has checked the version, while it archives v1
+    await p.waitForTimeout(80); await p.evaluate(() => { const k = '__db', d = window.__read(); d['agents/qa'] = { ...d['agents/qa'], prompt: 'ของอีกหน้าต่าง', version: 2 }; sessionStorage.setItem(k, JSON.stringify(d)); });
+    await p.waitForFunction(() => !document.querySelector('#pr-m').textContent.includes('กำลังบันทึก'));
+    return p.evaluate(() => JSON.stringify(window.__read()).includes('ของอีกหน้าต่าง'));
+  });
+  await known('B3', 'unsaved text is lost on reload without warning', async () => {
+    await p.evaluate(() => { window.__delay = 0; }); await p.click('#prompt'); await p.keyboard.type('ยังไม่บันทึก'); const n = p.errors.length; await p.reload({ timeout: 5000 }).catch(() => {}); await p.waitForFunction(() => document.getElementById('prompt').value);
+    return p.errors.length > n || (await p.inputValue('#prompt')).includes('ยังไม่บันทึก');
+  });
+  await p.context().close();
+  p = await open({ hash: '#agents', width: 320 });
+  await known('B5', 'the current tab is outside the screen at 320 px', async () => { await p.evaluate(() => document.fonts.ready); const r = await p.locator('.tabs [aria-current]').evaluate((n) => [n.getBoundingClientRect(), n.parentNode.getBoundingClientRect()].map((b) => Math.round(b.right))); return r[0] <= r[1] + 1 || r.join(' > '); });
+  await known('B6', 'keyboard focus is lost after saving a prompt', async () => { await p.fill('#prompt', 'x'); await p.focus('#pr-s'); await p.keyboard.press('Enter'); await p.locator('#pr-m', { hasText: 'v2' }).waitFor(); return p.evaluate(() => document.activeElement !== document.body); });
+  await p.context().close();
 });
 await test('layout, contrast and accessibility at 1280 / 390 / 360 / 320', async () => {
   for (const width of [1280, 390, 360, 320]) for (const scheme of ['light', 'dark']) for (const tab of ['summary', 'board', 'assets', 'agents']) {
