@@ -46,6 +46,7 @@ export interface QueueItem {
    * OMX-060a (A-DQ1) + BUG-029 single decision model: every slip starts `pending` and is saved only
    * once its amount is confirmed ("ยอดตรง"; editing the amount never confirms it — BUG-046) — OCR can misread with High
    * confidence (180.00 → 13.00, FB-017). `skipped` = keep it in Review, don't save this time.
+   * BUG-044: only a G-Wallet top-up starts `skipped`, until the user counts it as an expense.
    */
   decision: Decision;
   duplicate: DuplicateMatch;
@@ -120,6 +121,11 @@ export function isReadyToSave(item: QueueItem): boolean {
 
 export function hasValidAmount(item: QueueItem): boolean {
   return !!item.draft && isPositive(item.draft.amount);
+}
+
+/** BUG-044: a G-Wallet top-up that is not counted as an expense. */
+export function isSkippedTopUp(item: QueueItem): boolean {
+  return item.decision === 'skipped' && !!item.parsed?.flags.walletTopUp;
 }
 
 export function isItemValid(item: QueueItem): boolean {
@@ -234,7 +240,7 @@ export const useQueueStore = create<QueueState>((set, get) => {
         parsed,
         draft: draftFromParsed(parsed),
         duplicate,
-        decision: 'pending',
+        decision: parsed.flags.walletTopUp ? 'skipped' : 'pending',
       });
     } catch (e) {
       const cur = get().items.find((i) => i.id === item.id);
@@ -351,7 +357,12 @@ export const useQueueStore = create<QueueState>((set, get) => {
           // BUG-046: a new amount always waits for an explicit "ยอดตรง" — while "180" is being typed
           // it reads 1, then 18, and neither may count as confirmed. BUG-026: the same amount
           // re-written (blur reformat "13" → "13.00") is not a change.
-          if (p.amount !== undefined && amountChanged(i.draft.amount, p.amount))
+          // BUG-044: a skipped G-Wallet top-up stays skipped; only "นับเป็นรายจ่าย" brings it back.
+          if (
+            p.amount !== undefined &&
+            amountChanged(i.draft.amount, p.amount) &&
+            !isSkippedTopUp(i)
+          )
             decision = 'pending';
           return { ...i, draft: { ...i.draft, ...p }, decision };
         }),

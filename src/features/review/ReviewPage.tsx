@@ -132,8 +132,10 @@ export function ReviewPage() {
   const moved = useRef(false);
   // BUG-046: the slip on screen changes only when the user moves on (or it is saved / discarded).
   // Without this, "first slip still to check" is worked out again on every edit and can jump away.
+  // BUG-044: a summary nobody asked for (only skipped top-ups read so far) is not kept, so the next
+  // slip that finishes reading and needs a check is shown.
   useEffect(() => {
-    if (current) setChosen(current);
+    if (current) setChosen((prev) => (prev === null && current === SUMMARY ? null : current));
   }, [current]);
   const goTo = (step: string) => {
     moved.current = true;

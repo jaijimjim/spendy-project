@@ -235,3 +235,32 @@ describe('ReviewCard amount confirmation (OMX-060a, BUG-029 single decision)', (
     );
   });
 });
+
+describe('BUG-044 — G-Wallet top-up on the card', () => {
+  const TOP_UP =
+    'เติมเงินสำเร็จ\nXXX-X-XX111-1\nเติมเงิน G-Wallet\n(G-WALLET)\nจำนวนเงิน 100.00 บาท\nวันที่ทำรายการ 05 พ.ย. 2569 - 12:41';
+  const item = () => useQueueStore.getState().items[0]!;
+
+  it('says why it is skipped, shows the amount, and "Count as expense" brings it back', () => {
+    renderCard(TOP_UP, 'en', { decision: 'skipped' });
+    const box = screen.getByRole('group', { name: /^G-Wallet top-up — not an expense/ });
+    expect(box).toHaveTextContent('100.00');
+    expect(screen.queryByRole('button', { name: /Check this one|Amount matches/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Count as expense — item 1' }));
+    expect(item().decision).toBe('pending');
+    // BUG-031: focus goes to the button that replaces it
+    expect(screen.getByRole('button', { name: 'Amount matches — item 1' })).toHaveFocus();
+    // skipping again gives the same reason and the same way back
+    fireEvent.click(screen.getByRole('button', { name: 'Skip for now — item 1' }));
+    expect(item().decision).toBe('skipped');
+    expect(screen.getByRole('button', { name: 'Count as expense — item 1' })).toHaveFocus();
+  });
+
+  it('Thai copy', () => {
+    renderCard(TOP_UP, 'th', { decision: 'skipped' });
+    expect(screen.getByTestId('verify-amount')).toHaveTextContent(
+      'เติม G-Wallet ไม่นับเป็นรายจ่าย จะนับตอนจ่ายผ่าน PaoTang (อย่าลืมเพิ่มสลิป PaoTang)',
+    );
+    expect(screen.getByRole('button', { name: 'นับเป็นรายจ่าย — รายการ 1' })).toBeInTheDocument();
+  });
+});
