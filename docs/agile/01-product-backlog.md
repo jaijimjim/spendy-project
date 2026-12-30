@@ -1,6 +1,7 @@
 # 01 — Product Backlog: Spendy Money (MVP_0001) — เดิมชื่อ Omnitrix Money
 
-> Owner: PO/PM · Last updated: 2026-12-30 (Spendy board v2 grooming) · Version: **v13**
+> Owner: PO/PM · Last updated: 2026-12-30 (ผล QA PR #5 + แบบบอร์ดรอบ 2) · Version: **v14**
+> **v14 (2026-12-30):** ผล QA PR #5 — 062 รับ AC ครบแต่ DoD #1/#3 ยังขาด · 058 ยังไม่รับ (AC4, BUG-039) · 060b ไม่ผ่าน (BUG-036 High) · แผน BUG-037/038/039 ใน `sprints/sprint-3/02-sprint-planning.md` §10 · แบบ **066b อนุมัติแล้ว** → แก้ AC1b/1d/2 · OMX-067–074 ตามแบบรอบ 2 (รออนุมัติ) · 070 2 → 3 pts รวมบอร์ด v2 = 21 pts
 > **v13 (2026-12-30, FB-020):** epic **E10 Team tools** + **OMX-067–074** (20 pts) board 4 แท็บ + แก้ prompt ของ sub-agent · ทั้งหมด `backlog` รออนุมัติดีไซน์ · เสนอ S4 = 067–070, 073 (12) และ S5 = 071, 072, 074 (8) · 066b ยังเป็นอันดับ 1 ของ S4 · S3 ไม่เปลี่ยน
 > **v12 (2026-12-30, Sprint 3 scope change — FB-019):** ผู้ใช้**เลิก Google Photos** และต้องการ "ไม่เลือก แต่ sync รูปเองเลย" → **OMX-003a/003b/041 → Won't (removed by user decision)** (ออกจาก stretch, UQ3/B2 ปิด) · OMX-004 superseded · ใหม่ **OMX-065** ถอด Google Photos (Must, 2, **S3**, In Progress) · **OMX-066a** spike sync โฟลเดอร์ในเครื่อง (`showDirectoryPicker`, Must, 2, **S3**, gate) · **OMX-066b** ฟีเจอร์ sync (Must, PO est. 5, **S4 candidate #1**) · **sync สถานะจริง:** 060a/061/064 **Done** (QA pass + PR #4 merge 17 ธ.ค. + deploy `50090502343` + post-deploy `50092267414` ✓) · 062/058/060b **In QA** (PR #5 merge + deploy 22 ธ.ค. `50947880917` / post-deploy `50949019990` ✓ แต่ยังไม่ผ่าน QA ของทีม) · 043 To Do (Delay — session ผู้ใช้ไม่เกิด) · **commit S3 20 → 24** (+065 +066a ใช้ buffer hotfix ~4 ที่ไม่ได้ใช้) · Done 6/24
 > **v11 (2026-12-16, Sprint 3 Planning):** commit `S3` = **20 pts** (= velocity S2 24 − buffer hotfix ~4): 061 2 · 064 2 (Dev เริ่ม 16 ธ.ค. — In Progress) · 060a 2 · 062 2 · 058 4 · 060b 5 · 043 3 · stretch `S3-stretch` = 063, 029, 046, 040 (+ 003a/b, 041 เมื่อ B2 ปิด) · 045/055/056/057/039 → **S4 candidate** · **ผู้ใช้ยังไม่ตอบ U1–U7/DQ1–DQ6 → ใช้สมมติฐาน** (ยืนยันยอดทุกใบ, ปุ่มธีม, icon + tint 6 กลุ่มตาม audit, มือเดียว, Google Photos = "Not configured" ใน UAT, re-test + push approval = session ~21:00 คืน 16 ธ.ค., 043 = session ~21:00 Day 4) — ดู `sprints/sprint-3/02-sprint-planning.md` §2
@@ -159,24 +160,24 @@
 | OMX-055 | E2 | Spike: re-OCR amount crop when the amount is split across lines (BUG-012) *(new v8)* | Could | 2 | New | S4 candidate |
 | OMX-056 | E2 | Secondary fields on real slips: make memo, bank disclaimer, bank id, "เติมเงิน" type rule (BUG-015, BUG-014 r12) *(new v8)* | Should | 3 | New | S4 candidate |
 | OMX-057 | E2 | Real-slip measurement round 2: bank mix + UAT correction rate (split from 042) *(new v8)* | Should | 2 | New — *(v12)* + Krungsri/PaoTang (AC1b) ก่อนเปิด 066b ให้ 2 โฟลเดอร์นี้ · รอสลิปแอปละ 3–5 ใบ | S4 candidate (AC1b ก่อน 066b) |
-| OMX-058 | E2 | New expense categories: บริจาค / Donation + ท่องเที่ยว / Travel (taxonomy v2) *(new v9, FB-015)* + *(v10)* icon/สีกลุ่มหมวด (OMX-059) | Should | **4** *(v10: 3 → 4)* | **In QA** *(v12)* — PR #5 merge + deploy 22 ธ.ค. (post-deploy `50949019990` ✓) แต่**ยังไม่ผ่าน QA ของทีม** (QA ตรวจ 30 ธ.ค.) | **S3** |
+| OMX-058 | E2 | New expense categories: บริจาค / Donation + ท่องเที่ยว / Travel (taxonomy v2) *(new v9, FB-015)* + *(v10)* icon/สีกลุ่มหมวด (OMX-059) | Should | **4** *(v10: 3 → 4)* | **ยังไม่รับ** *(v14, 30 ธ.ค.)* — AC4 ยังไม่ครบ (BUG-039) · AC7 รอ design QA · AC อื่นผ่าน · ขาด DoD #1, #3 | **S3** |
 | OMX-059 | E7 | Spike: UI/UX audit ด้วย Impeccable *(คำขอผู้ใช้ 14 ธ.ค., FB-018)* | Should | (5) | **Done — spike** (v10, 15 ธ.ค.) · ไม่นับ velocity · แตกเป็น 060a/060b/061/062/063 + 058+ | — |
 | OMX-060a | E3 | Review: don't pre-select risky slips + confirm amount before save *(new v10)* | Must (High) | 2 | **Done** *(v12, 30 ธ.ค.)* — QA pass ก่อน merge (QA §17–§18) · PR #4 → deploy `50090502343` + post-deploy `50092267414` ✓ · ผู้ใช้ re-test / TalkBack อยู่ใน 043 | **S3** |
-| OMX-060b | E3 | One-slip-at-a-time Review on mobile with the slip image beside the amount *(new v10)* | Should | 5 | **In QA** *(v12)* — PR #5 merge + deploy 22 ธ.ค. (post-deploy `50949019990` ✓) แต่**ยังไม่ผ่าน QA ของทีม** (QA ตรวจ 30 ธ.ค.) | **S3** |
+| OMX-060b | E3 | One-slip-at-a-time Review on mobile with the slip image beside the amount *(new v10)* | Should | 5 | **In Progress — QA ไม่ผ่าน** *(v14, 30 ธ.ค.)* — AC2: BUG-036 (High) อยู่บนเว็บจริง · Dev 2 แก้ พร้อม BUG-037 | **S3** |
 | OMX-061 | E7 | BUG-019 type word truncated + reflow at 200% text *(new v10)* | Should | 2 | **Done** *(v12, 30 ธ.ค.)* — QA pass ก่อน merge (QA §17–§18) · PR #4 → deploy `50090502343` + post-deploy `50092267414` ✓ · ผู้ใช้ re-test / TalkBack อยู่ใน 043 | **S3** |
-| OMX-062 | E7 | Colour tokens + placeholder contrast + in-app theme choice (absorbs OMX-047) *(new v10)* | Should | 2 | **In QA** *(v12)* — PR #5 merge + deploy 22 ธ.ค. (post-deploy `50949019990` ✓) แต่**ยังไม่ผ่าน QA ของทีม** (QA ตรวจ 30 ธ.ค.) | **S3** |
+| OMX-062 | E7 | Colour tokens + placeholder contrast + in-app theme choice (absorbs OMX-047) *(new v10)* | Should | 2 | **In QA — PO รับ AC ครบ** *(v14, 30 ธ.ค.)* · ยังไม่ Done: ขาด DoD #1 (ไม่มี review ใน PR #5) และ #3 (ยังไม่ตรวจธีมบนเว็บจริง) | **S3** |
 | OMX-063 | E7 | Touch targets 44 px + primary actions in thumb zone *(new v10)* | Could | 1 | Ready | S3-stretch #1 |
 | OMX-064 | E8 | Tech debt: GitHub Actions on Node 24 + e2e `live` project only with `E2E_BASE_URL` (BUG-020, BUG-021) *(new v10)* | Should | 2 | **Done** *(v12, 30 ธ.ค.)* — QA pass ก่อน merge (QA §17–§18) · PR #4 → deploy `50090502343` + post-deploy `50092267414` ✓ · ผู้ใช้ re-test / TalkBack อยู่ใน 043 | **S3** |
 | OMX-065 | E1 | Remove Google Photos from the app (UI, services, CSP, env/CI) *(new v12, FB-019)* | Must | 2 | **In Progress** (Dev 30 ธ.ค.) | **S3** (scope change) |
 | OMX-066a | E1 | Spike: auto-sync slips from a phone folder (`showDirectoryPicker`) — prove on S25 Ultra *(new v12, FB-019)* | Must | 2 | Ready — timebox 2 · gate ของ 066b | **S3** (scope change) |
-| OMX-066b | E1 | Auto-sync new slips from a chosen phone folder on every app open *(new v12, FB-019)* | Must | 5 (PO est.) | New — รอผล 066a (re-estimate) | S4 candidate #1 |
+| OMX-066b | E1 | Auto-sync new slips from a chosen phone folder on every app open *(new v12, FB-019)* | Must | 5 (PO est.) | New — แบบอนุมัติแล้ว 30 ธ.ค. · รอผล 066a (re-estimate) · Dev 1 | S4 candidate #1 |
 | OMX-067 | E10 | Design: board 4 แท็บ *(new v13, FB-020)* | Should | 2 | New — รออนุมัติดีไซน์ · Designer · dep — | เสนอ S4 |
-| OMX-068 | E10 | โครง 4 แท็บ + Assets *(new v13, FB-020)* | Should | 3 | New — รออนุมัติดีไซน์ · Dev 1 · dep 067 | เสนอ S4 |
-| OMX-069 | E10 | Prompt ตั้งต้น 5 ตัว + ขั้นตอน orchestrator *(new v13, FB-020)* | Should | 2 | New — รออนุมัติดีไซน์ · Dev 1 / PO · dep 067 | เสนอ S4 |
-| OMX-070 | E10 | แท็บ Sub agents: ใครทำอะไรอยู่ *(new v13, FB-020)* | Should | 2 | New — รออนุมัติดีไซน์ · Dev 2 · dep 068, 069 | เสนอ S4 |
+| OMX-068 | E10 | โครง 4 แท็บ + Assets *(new v13, FB-020)* | Should | 3 | New — รออนุมัติดีไซน์ · Dev 2 · dep 067 | เสนอ S4 |
+| OMX-069 | E10 | Prompt ตั้งต้น 5 ตัว + ขั้นตอน orchestrator *(new v13, FB-020)* | Should | 2 | New — รออนุมัติดีไซน์ · Dev 2 / PO · dep 067 | เสนอ S4 |
+| OMX-070 | E10 | แท็บ Sub agents: ใครทำอะไรอยู่ + ตั้งรอบรายงานทีม *(new v13, FB-020/021)* | Should | 3 *(v14: 2 → 3)* | New — รออนุมัติดีไซน์ · Dev 2 · dep 068, 069 | เสนอ S4 |
 | OMX-071 | E10 | แท็บ Summary *(new v13, FB-020)* | Should | 3 | New — รออนุมัติดีไซน์ · Dev 2 · dep 068, 069 | เสนอ S5 |
 | OMX-072 | E10 | Sprint board: ชื่อ agent, รายละเอียด, เลือก sprint *(new v13, FB-020)* | Should | 3 | New — รออนุมัติดีไซน์ · Dev 2 · dep 068 | เสนอ S5 |
-| OMX-073 | E10 | แก้ system prompt ของแต่ละ agent *(new v13, FB-020)* | Should | 3 | New — รออนุมัติดีไซน์ · Dev 1 · dep 068, 069 | เสนอ S4 |
+| OMX-073 | E10 | แก้ system prompt ของแต่ละ agent *(new v13, FB-020)* | Should | 3 | New — รออนุมัติดีไซน์ · Dev 2 · dep 068, 069 | เสนอ S4 |
 | OMX-074 | E10 | ชุดทดสอบบอร์ดแบบรันซ้ำได้ *(new v13, FB-020)* | Should | 2 | New — รออนุมัติดีไซน์ · QA · dep 068–073 | เสนอ S5 |
 
 ¹ ต้องมี Google OAuth Client ID + consent screen test users (action A3, owner PO) ก่อนทดสอบกับ Google จริง; dev ทำงานกับ wrapper ที่ mock ได้ระหว่างรอ
@@ -957,22 +958,24 @@
 
 #### OMX-066b — Auto-sync new slips from a chosen phone folder *(new v12)*
 **Priority:** Must · **Pts:** 5 (PO est. — re-estimate หลัง 066a) · **Owner:** Dev / Designer (flow + copy) / QA · **Status:** New (รอ gate 066a) · **Sprint:** S4 candidate #1
+**Design:** อนุมัติแล้วโดยผู้ใช้ 30 ธ.ค. 69 — `docs/design/omx-066-sync/` · **เสนอ owner:** Dev 1 (ต่อจาก 066a) · **ยังต้องผ่าน gate 066a ก่อนเริ่ม**
 **Story:** As a user who doesn't want to pick slips every time, I want the app to pick up new slip images from my slip folder by itself whenever I open it, so that I only confirm amounts.
 - **AC1** — Given เบราว์เซอร์รองรับ `showDirectoryPicker`, When ผู้ใช้กด "เชื่อมโฟลเดอร์สลิป" **ครั้งเดียว**, Then handle ถูกเก็บใน IndexedDB และขอสิทธิ์แบบ**อ่านอย่างเดียว** (`mode: 'read'`) — แอปไม่เขียน/ลบไฟล์
-- **AC1b (โฟลเดอร์ย่อย)** — Given ผู้ใช้เลือก `Pictures` ครั้งเดียว, When เชื่อมสำเร็จ, Then แสดงรายชื่อโฟลเดอร์ย่อยให้ติ๊ก (ค่าเริ่ม = ไม่ติ๊ก) และ sync เฉพาะที่ติ๊ก
+- **AC1b (โฟลเดอร์ย่อย)** *(v14 ตามแบบที่อนุมัติ)* — Given ผู้ใช้เลือก `Pictures` ครั้งเดียว, When เชื่อมสำเร็จ, Then **MAKE by KBank, K PLUS, Krungthai NEXT ติ๊กให้แล้ว** (เอาออกได้) · **PaoTang และ Krungsri ล็อก** ป้าย "กำลังทดสอบ" จนกว่า OMX-057 วัดผลและ PO ปลด · โฟลเดอร์อื่นไม่ติ๊ก · เริ่มอ่านเมื่อผู้ใช้กด "เริ่มดึง"
 - **AC1c (ขอบเขตการอ่าน)** — Given โฟลเดอร์ที่ไม่ได้ติ๊ก (เช่น LINE, Messenger, KTC Mobile, MWAonMobile), When sync, Then แอป**ไม่เปิดหรืออ่านไฟล์ในนั้นเลย** (unit test ด้วย fake handle ที่ throw เมื่อถูกอ่าน) · copy บอกว่าเบราว์เซอร์ให้สิทธิ์ทั้ง `Pictures` แต่แอปอ่านเฉพาะที่ติ๊ก
-- **AC1d (fallback)** — Given เลือก `Pictures` ไม่ได้, When เชื่อม, Then เลือกทีละโฟลเดอร์และเพิ่มได้หลายโฟลเดอร์
-- **AC1e (แอปที่ยังไม่วัด)** — Given OMX-057 ยังไม่วัด Krungsri / PaoTang, When แสดงรายชื่อโฟลเดอร์, Then 2 โฟลเดอร์นี้ยังเปิด sync ไม่ได้ พร้อมข้อความอธิบาย (ใช้ปุ่มเลือกรูปแทนได้)
+- **AC1d (เลือก `Pictures` ไม่ได้)** *(v14)* — Given Android ไม่ให้เลือก `Pictures` หรือผู้ใช้กดยกเลิก, When กลับมาที่แอป, Then บอกว่ายังไม่ได้เชื่อม และมีปุ่ม "เพิ่มโฟลเดอร์" ให้เลือกทีละโฟลเดอร์ได้หลายโฟลเดอร์ (กฎล็อก AC1b ใช้เหมือนเดิม) · ปุ่มเลือกรูปเดิมยังใช้ได้ · *Designer ยังไม่ได้วาดหน้านี้ ต้องมีก่อน Dev เริ่ม*
+- **AC1e (นับรูป)** *(v14)* — Given โฟลเดอร์ที่ไม่ติ๊กหรือล็อก, When แสดงรายชื่อ, Then ไม่แสดงจำนวนรูป เพราะการนับต้องเปิดโฟลเดอร์ (AC1c)
 - **AC2** — Given โฟลเดอร์เชื่อมแล้ว, When เปิดแอปครั้งต่อไป, Then สแกน**เฉพาะรูปใหม่** — ไม่ซ้ำกับรายการที่บันทึกแล้วหรือที่ผู้ใช้ข้าม/ลบออกจากคิว (ใช้ SHA-256 เดิมของ OMX-011 + รายการ hash ที่ข้าม) 
 - **AC2b (ไม่ต้องแตะ)** — Given ตั้งค่าแล้วและ `queryPermission` = `granted`, When เปิดแอป, Then เริ่มสแกนเองโดย**ไม่ต้องแตะอะไร**
 - **AC2c (แตะครั้งเดียว)** — Given สิทธิ์กลับเป็น `prompt`, When เปิดแอป, Then แสดงปุ่มเดียวที่แตะครั้งเดียวแล้วขอสิทธิ์และสแกนต่อทันที โดยไม่ต้องเลือกโฟลเดอร์ใหม่
+- **AC2d (สลับกลับมาที่แท็บ)** *(v14)* — Given แอปเปิดค้างใน Chrome และสิทธิ์ยัง `granted`, When ผู้ใช้จ่ายในแอปธนาคารแล้วสลับกลับมา (`visibilitychange`), Then สแกนรูปใหม่เองเหมือนตอนเปิดแอป · ไม่สแกนซ้อนกัน · ไม่รบกวนใบที่กำลังตรวจหรือฟอร์มที่กรอกค้าง
 - **AC3** — Given รูปในโฟลเดอร์, When สแกน, Then กรองรูปที่ไม่ใช่สลิปออก (MIME/magic bytes เดิม + เกณฑ์จาก 066a Q4) และแสดงจำนวนที่ข้าม
 - **AC4** — Given sync ครั้งแรก, When เริ่ม, Then จำกัดช่วงวันที่ (ค่าเริ่ม = 30 วันล่าสุดตาม `lastModified`, เลือกได้) เพื่อไม่ดึงรูปเก่าทั้งโฟลเดอร์ (ของผู้ใช้ ~645 รูป) · แสดงจำนวนรูปก่อนเริ่ม · คิวรับได้ครั้งละ 20 ใบ (`MAX_QUEUE`) → แบ่งเป็นชุดและบอกจำนวนที่เหลือ ไม่ทิ้งรูปเงียบ ๆ
 - **AC5** — Given รูปใหม่ถูกดึง, When อ่าน OCR เสร็จ, Then เข้า **Review** ตามกฎ 060a/060b — **ยังต้องยืนยันยอดทุกใบ ห้ามบันทึกเอง**
 - **AC6** — Given Settings, When ผู้ใช้ต้องการ, Then หยุด sync / เปลี่ยนโฟลเดอร์ / ล้างประวัติ sync ได้ · "ลบข้อมูลทั้งหมด" (OMX-030 AC4) ลบ handle ด้วย
 - **AC7** — Given เบราว์เซอร์ไม่รองรับ (Samsung Internet?, iOS, Firefox), When เปิดหน้า Add, Then ไม่มีปุ่ม sync หรือมีคำอธิบาย และ**ใช้ปุ่มเลือกรูปเดิม** (OMX-001) ได้ตามปกติ
 - **AC8** — Given HAR, When sync, Then รูปไม่ออกจากเครื่อง (ไม่มี request นอก self — OMX-030) · TH/EN ครบ · a11y (สถานะ sync ประกาศผ่าน `aria-live`)
-- **Risk:** sync ดึงสลิป Krungsri/PaoTang มาเองทั้งที่ยังไม่รู้ว่าอ่านถูกแค่ไหน (และ Krungthai NEXT วัดแค่ 1 ใบ) → AC1e + ยืนยันยอดทุกใบ (AC5)
+- **Risk:** sync ดึงสลิป Krungsri/PaoTang มาเองทั้งที่ยังไม่รู้ว่าอ่านถูกแค่ไหน (และ Krungthai NEXT วัดแค่ 1 ใบ) → ล็อก 2 โฟลเดอร์นี้ (AC1b) + ยืนยันยอดทุกใบ (AC5)
 - **Out of scope:** sync เบื้องหลังตอนปิดแอป (เว็บทำไม่ได้ → แอป Android native = การตัดสินใจของผู้ใช้)
 
 ### Spendy board v2 — 4 แท็บ + ทีม 5 agent (v13, FB-020, 30 ธ.ค.)
@@ -980,44 +983,50 @@
 > **ยังไม่เริ่ม implement** — ผู้ใช้ขอดูดีไซน์ก่อน (charter §6.2) · ทุก story เป็น `backlog` จนกว่าดีไซน์ `approved` และผ่าน Planning · เป็นเครื่องมือของทีม ไม่กระทบแอป Spendy Money บน Pages
 > **ข้อจำกัดที่บอร์ดต้องเขียนตรง ๆ:** (1) prompt ใหม่มีผลเมื่อ agent เริ่มงานรอบถัดไป (2) บอร์ดสั่งเริ่ม/หยุด agent เองไม่ได้ — orchestrator อ่านแล้ว spawn (3) สถานะอัปเดตเมื่อ agent รายงาน ไม่ใช่ real time
 
+> **แบบรอบ 2 (30 ธ.ค.) ยังรอผู้ใช้อนุมัติ** — เพิ่มชื่อ + รูปประจำตัว (Hermione · PO, Harry · Dev 1, Ron · Dev 2, Luna · Designer, Neville · QA), % ต่อ ticket, สถานะ "ต้องการความช่วยเหลือ" และการตั้งรอบรายงาน · Harry ทำฟีเจอร์แอป, Ron ทำ bug และบอร์ด → งาน Dev ของบอร์ดเป็นของ Dev 2 ทั้งหมด
+
 **แต่ละแท็บมีอะไร**
 
 | แท็บ | เนื้อหา | แหล่งข้อมูล | Story |
 |---|---|---|---|
-| Summary | รอคุณตัดสินใจ · ความคืบหน้า sprint · bug ค้างตาม severity + แผน · ใครทำอะไรอยู่ (ย่อ) · เพิ่งเปลี่ยนอะไร + ลิงก์เว็บจริง | `data.json`, `bug-report.md`, db `designs`/`agentStatus` | 071 |
+| Summary | รอคุณตัดสินใจ · ความคืบหน้า sprint · bug ค้างตาม severity + แผน · ทีมตอนนี้ + % ต่อ ticket · เพิ่งเปลี่ยนอะไร + ลิงก์เว็บจริง | `data.json`, `bug-report.md`, db `designs`/`agentStatus` | 071 |
 | Sprint board | บอร์ดเดิม + ชื่อ agent, สถานะดีไซน์, รายละเอียด/AC, เลือก sprint | `data.json`, backlog, db `designs` | 072 |
 | Assets | ดีไซน์ (อนุมัติ/ขอแก้) · ไฟล์ทดสอบแยกธนาคาร · เอกสาร | db `designs`/`files`, ลิงก์เอกสาร | 068 |
-| Sub agents | 5 ตัว: สถานะ, ticket, ความคืบหน้าล่าสุด + เวลา, งานถัดไป · แก้ system prompt + เวอร์ชัน | db `agents`, `agents/<id>/versions`, `agentStatus` | 069, 070, 073 |
+| Sub agents | 5 ตัว: สถานะ, ticket, ความคืบหน้าล่าสุด + เวลา, งานถัดไป, สิ่งที่ต้องการให้ช่วย · แก้ system prompt + เวอร์ชัน · ตั้งรอบรายงานทีม | db `agents`, `agents/<id>/versions`, `agentStatus` | 069, 070, 073 |
 
 #### OMX-067 — Design: board 4 แท็บ *(new v13)*
 **Priority:** Should · **Pts:** 2 · **Owner:** Designer · **Dep:** — (mockup ของ orchestrator เป็นจุดเริ่ม) · **เสนอ:** S4
 **Story:** As the product owner, I want to see and approve the 4-tab design first so that the team builds what I expect.
 - **AC1** — Given mockup กดดูได้ที่ 390 px และ desktop ทั้ง light/dark, When ผู้ใช้เปิด, Then เห็นครบ 4 แท็บ + หน้าแก้ prompt และกดอนุมัติ/ขอแก้ได้ในแท็บดีไซน์เดิม
 - **AC2** — Given state ว่าง, โหลดไม่ได้, ข้อมูลเก่า, บันทึกไม่สำเร็จ และแก้ค้างไว้ยังไม่บันทึก, When ตรวจ spec, Then มีหน้าตาและข้อความครบ รวมข้อจำกัด 3 ข้อด้านบน
-- **AC3** — Given สถานะ agent 4 แบบ (กำลังทำ/ว่าง/รอคุณ/ติดปัญหา), When แสดง, Then แยกได้โดยไม่ใช้สีอย่างเดียว และ contrast ผ่าน AA
+- **AC3** *(v14)* — Given สถานะ 3 แบบ (กำลังทำ/ว่าง/ต้องการความช่วยเหลือ) และรูปประจำตัว 5 ตัว, When แสดง, Then แยกได้โดยไม่ใช้สีอย่างเดียว และ contrast ผ่าน AA
+- **ยังขาดในแบบรอบ 2:** ปุ่มคืนค่าเริ่มต้นของ prompt · หน้าตาเมื่อบันทึกไม่สำเร็จ, โหลดไม่ได้, ข้อมูลเก่า และมีคนแก้ซ้อน
 
 #### OMX-068 — โครง 4 แท็บ + Assets *(new v13)*
-**Priority:** Should · **Pts:** 3 · **Owner:** Dev 1 · **Dep:** 067 approved · **เสนอ:** S4
+**Priority:** Should · **Pts:** 3 · **Owner:** Dev 2 · **Dep:** 067 approved · **เสนอ:** S4
 **Story:** As the product owner, I want four clear tabs with designs, test files and documents together in Assets so that I find everything in one place.
 - **AC1** — Given บอร์ด, When เปิด, Then มี 4 แท็บ Summary / Sprint board / Assets / Sub agents · ลิงก์ hash เดิม (`#designs`, `#test-files`) ยังพาไปส่วนที่ถูกใน Assets
 - **AC2** — Given ข้อมูลเดิมใน `designs/*` และ `files/*`, When เปิด Assets, Then เห็นครบ ไม่ migrate ไม่หาย · อนุมัติ/ขอแก้/อัปโหลด/ลบ ทำได้เหมือนเดิม · ไฟล์แยกตามธนาคาร
 - **AC3** — Given ส่วนเอกสาร, When เปิด, Then มีลิงก์ Sprint Report และ audit ที่ใช้ได้จริง
-- **AC4 (ให้ Dev 2 คนทำพร้อมกันได้)** — Given `template-body.html` เป็นไฟล์เดียว, When เสร็จ, Then แยกเป็นไฟล์ต่อแท็บ และ `board.mjs build` รวมเป็นหน้าเดียวเหมือนเดิม · เพิ่ม epic E10 ในป้ายและตัวกรอง
+- **AC4 (แก้แยกแท็บได้)** — Given `template-body.html` เป็นไฟล์เดียว, When เสร็จ, Then แยกเป็นไฟล์ต่อแท็บ และ `board.mjs build` รวมเป็นหน้าเดียวเหมือนเดิม · เพิ่ม epic E10 ในป้ายและตัวกรอง
 
 #### OMX-069 — Prompt ตั้งต้น 5 ตัว + ขั้นตอนของ orchestrator *(new v13)*
-**Priority:** Should · **Pts:** 2 · **Owner:** Dev 1 / PO (เนื้อหา prompt) · **Dep:** 067 approved · **เสนอ:** S4
+**Priority:** Should · **Pts:** 2 · **Owner:** Dev 2 / PO (เนื้อหา prompt) · **Dep:** 067 approved · **เสนอ:** S4
 **Story:** As the product owner, I want each agent's prompt stored in one known place so that my edits are what the agent really runs with.
 - **AC1** — Given repo, When ตรวจ, Then มี `docs/agile/agents/{po,dev-1,dev-2,designer,qa}.md` และกฎล็อกในไฟล์แยก `locked-rules.md`
 - **AC2 (กฎล็อก)** — Given prompt ใด ๆ จาก db, When orchestrator spawn, Then ต่อกฎล็อก**จาก repo** ท้าย prompt เสมอ: ไม่ merge/push `main` โดยไม่ได้รับอนุมัติ · ไม่ commit สลิปจริง · ไม่ใส่ secret — แก้ใน db แล้วกฎไม่หาย
 - **AC3** — Given spawn ทุกครั้ง, When เริ่ม, Then orchestrator อ่าน `agents/<id>` ก่อน · อ่านไม่ได้หรือว่าง → ใช้ไฟล์ตั้งต้นและแจ้งในรายงาน · บันทึกเลขเวอร์ชันที่ใช้ใน `agentStatus/<id>`
-- **AC4** — Given agent เริ่ม/ส่งต่อ/ติด/จบงาน, When รายงาน, Then orchestrator เขียน `agentStatus/<id>` (สถานะ, ticket, ข้อความล่าสุด, งานถัดไป, เวลา) · ขั้นตอนอยู่ใน charter §6
+- **AC4** — Given agent เริ่ม/ส่งต่อ/ติด/จบงาน, When รายงาน, Then orchestrator เขียน `agentStatus/<id>` (สถานะ, รายการ ticket พร้อม % ของแต่ละใบ, ข้อความล่าสุด, งานถัดไป, สิ่งที่ต้องการให้ช่วย, เวลา) · ขั้นตอนอยู่ใน charter §6
 
-#### OMX-070 — แท็บ Sub agents: ใครทำอะไรอยู่ *(new v13)*
-**Priority:** Should · **Pts:** 2 · **Owner:** Dev 2 · **Dep:** 068, 069 · **เสนอ:** S4
-**Story:** As the product owner, I want to see all five agents and what each is doing so that I know who is busy, free or waiting for me.
-- **AC1** — Given 5 ตัว (PO, Dev 1, Dev 2, Designer, QA), When เปิดแท็บ, Then แต่ละตัวแสดงสถานะ, ticket (กดไปที่การ์ด), ความคืบหน้าล่าสุด + เวลา, งานถัดไป
-- **AC2** — Given "กำลังทำ" แต่ไม่มีรายงานเกิน 2 ชั่วโมง, When แสดง, Then มีป้าย "ข้อมูลอาจเก่า" แทนการบอกว่ากำลังทำอยู่แน่นอน
-- **AC3** — Given ไม่มี `agentStatus`, When เปิด, Then แสดง "ยังไม่มีรายงาน" ไม่เดาสถานะ · มีข้อความว่าไม่ใช่ real time และบอร์ดสั่งเริ่ม/หยุดไม่ได้
+#### OMX-070 — แท็บ Sub agents: ใครทำอะไรอยู่ + ตั้งรอบรายงาน *(new v13, แก้ v14)*
+**Priority:** Should · **Pts:** 3 *(2 → 3: ความช่วยเหลือ + รอบรายงาน)* · **Owner:** Dev 2 · **Dep:** 068, 069 · **เสนอ:** S4
+**Story:** As the product owner, I want to see all five agents, what each is doing and who needs my help, and choose how often I get a report.
+- **AC1** — Given 5 ตัว, When เปิดแท็บ, Then แต่ละตัวมีชื่อ, รูปประจำตัว, หน้าที่, สถานะ, ticket ทุกใบพร้อม % ของแต่ละใบ, ล่าสุด + เวลา, งานถัดไป · เขียนว่า % เป็นค่าประมาณ
+- **AC2 (ต้องการความช่วยเหลือ)** — Given agent รายงานว่าติด, When แสดง, Then ขึ้นว่า**ต้องการอะไรจากใคร** พร้อมปุ่มไปทำสิ่งนั้น (เช่น อัปโหลดสลิป) และเรื่องเดียวกันขึ้นใน Summary
+- **AC3** — Given ไม่มีรายงานเกิน 2 ชั่วโมง, When แสดง, Then มีป้าย "ข้อมูลอาจเก่า" · ไม่เคยมีรายงาน → "ยังไม่มีรายงาน" ไม่เดาสถานะ
+- **AC4 (รอบรายงาน, FB-021)** — Given ปิด / 5 / 10 / 15 / 30 / 60 นาที (ค่าเริ่ม 5), When เลือก, Then ค่าถูกเก็บและคงอยู่หลังเปิดใหม่ · orchestrator ใช้ค่าใหม่ในรอบถัดไป · บอกว่ารายงานส่งเฉพาะตอนทีมทำงาน
+- **AC5** — Given ถึงรอบ, When ส่งรายงานในแชต, Then ตามรูปแบบที่ผู้ใช้กำหนด: Status + ลิงก์บอร์ด, ลิงก์แอปจริง, จำนวน ticket กำลังทำ/เสร็จ/ทั้งหมด, แต่ละคนทำอะไรกี่ % · ตัวเลขตรงกับบอร์ด
+- **หมายเหตุ:** บอร์ดปัจจุบันมีแท็บรายงานทีมและตั้งรอบแล้ว (`69c69af`) → ย้ายมาใช้ต่อ ไม่ทำใหม่
 
 #### OMX-071 — แท็บ Summary *(new v13)*
 **Priority:** Should · **Pts:** 3 · **Owner:** Dev 2 · **Dep:** 068, 069 · **เสนอ:** S5
@@ -1025,17 +1034,18 @@
 - **AC1** — Given มีดีไซน์ `pending`, PR รอ merge, ไฟล์ที่ทีมขอ หรือนัดที่รอยืนยัน, When เปิด, Then อยู่บนสุดใน "รอคุณตัดสินใจ" พร้อมปุ่มไปจุดนั้น · ไม่มี = บอกว่าไม่มี
 - **AC2** — Given `data.json`, When แสดง sprint, Then pts Done/ทั้งหมดตรงกับแท็บ Sprint board และ ticket แยก On track / Delay / Done (Delay มีเหตุผล)
 - **AC3** — Given `docs/qa/bug-report.md`, When build, Then จำนวน bug ค้าง Critical/High/Medium/Low ตรงกับไฟล์ พร้อมแผนแก้ · อ่านรูปแบบไม่ได้ → build ล้ม ไม่แสดงเลขผิด
-- **AC4** — Given Summary, When เลื่อนดู, Then มีใครทำอะไรอยู่แบบย่อ, สิ่งที่เพิ่งเปลี่ยน + วันที่ และลิงก์เว็บจริง
+- **AC4** — Given Summary, When เลื่อนดู, Then มีทีม 5 คนพร้อมชื่อ รูป สถานะ และ % ต่อ ticket, สิ่งที่เพิ่งเปลี่ยน + วันที่ และลิงก์เว็บจริง
+- **AC5** *(v14)* — Given agent ต้องการความช่วยเหลือจากผู้ใช้, When เปิด, Then อยู่ใน "รอคุณ" พร้อมชื่อคนขอ, เหตุผล และปุ่มไปทำ
 
 #### OMX-072 — Sprint board: ชื่อ agent, รายละเอียด, เลือก sprint *(new v13)*
 **Priority:** Should · **Pts:** 3 · **Owner:** Dev 2 · **Dep:** 068 · **เสนอ:** S5
 **Story:** As the product owner, I want to open a card and see who owns it and its acceptance criteria so that I can judge progress myself.
-- **AC1** — Given การ์ด, When แสดง, Then มีชื่อ agent (Dev 1/Dev 2) และสถานะดีไซน์ · ตัวกรอง role "Dev" ยังรวมทั้งสองคน
+- **AC1** — Given การ์ด, When แสดง, Then มีชื่อและรูป agent, % ของ ticket ที่กำลังทำ, ป้าย Delay และสถานะดีไซน์ · กรองทีละคนได้
 - **AC2** — Given กดการ์ด (เมาส์หรือคีย์บอร์ด), When เปิด, Then เห็นรายละเอียดและ AC จาก backlog · ปิดแล้ว focus กลับที่การ์ด · ลากการ์ดยังใช้ได้
 - **AC3** — Given ตัวเลือก sprint, When เลือก S1–S5, Then การ์ดและยอด pts ตรงกับ sprint นั้น · การ์ดเก่าที่ field sprint ว่างถูกเติมก่อน · ยอด S2 = 24/29 ตาม Sprint Report
 
 #### OMX-073 — แก้ system prompt ของแต่ละ agent *(new v13)*
-**Priority:** Should · **Pts:** 3 · **Owner:** Dev 1 · **Dep:** 068, 069 (แยกไฟล์จาก 070 ทำขนานได้) · **เสนอ:** S4
+**Priority:** Should · **Pts:** 3 · **Owner:** Dev 2 · **Dep:** 068, 069 · **เสนอ:** S4
 **Story:** As the product owner, I want to edit an agent's prompt, see old versions and go back so that I can tune the team safely.
 - **AC1** — Given หน้าแก้ prompt, When บันทึก, Then `agents/<id>` อัปเดตและเวอร์ชันเดิมอยู่ใน `agents/<id>/versions/*` พร้อมเวลา · แสดง "มีผลเมื่อ agent เริ่มงานรอบถัดไป"
 - **AC2** — Given เวอร์ชันเก่า, When กดย้อนกลับหรือคืนค่าเริ่มต้น, Then สร้างเป็นเวอร์ชันใหม่ ประวัติไม่หาย
@@ -1050,17 +1060,18 @@
 - **AC2** — Given 4 แท็บ, When ทดสอบ, Then ครอบคลุม อนุมัติ/ขอแก้, อัปโหลด/ลบ, แก้/ย้อน/คืนค่า prompt, กฎล็อก, db ใช้ไม่ได้, 390 px, คีย์บอร์ด และ axe
 - **หมายเหตุ:** story 068–073 ต้องมี test ของตัวเองก่อนส่ง QA — 074 คือชุด regression รวม
 
-**ลำดับที่เสนอ (ยังไม่ commit):** ใช้ commit line ~20 เหมือน S3 (= velocity 24 − buffer 4)
+**ลำดับที่เสนอ (ยังไม่ commit, แก้ v14):** commit line ~20 เหมือน S3
 
 | Sprint | งาน | Pts |
 |---|---|---|
-| **S4** | **066b (5) ยังเป็นอันดับ 1** · 057 (2) · 067 (2) → 068 (3) + 069 (2) → 070 (2) + 073 (3) | **19** |
-| **S5** | 072 (3) · 071 (3) · 074 (2) | **8** |
+| ก่อน S4 | 067 (Designer แก้แบบอยู่แล้ว 30 ธ.ค.) — นอก commit S3 | (2) |
+| **S4** | Dev 1: **066b (5) อันดับ 1** · Dev 2: 068 (3) → 069 (2) → 070 (3) → 073 (3), BUG-038 (1) · QA: 057 ส่วนที่เหลือ (2) | **19** |
+| **S5** | 071 (3) · 072 (3) · 074 (2) | **8** |
 
-- **ผลต่อ 066b:** ไม่ถูกเลื่อน · เสนอให้ Dev 2 ทำ 066b ก่อน แล้วต่อ 070 ส่วน Dev 1 ทำ 068/069/073 → งานบอร์ดไม่แย่งคนกัน
-- **ถ้า 043 (3) ยกจาก S3 หรือ 066b โตเกิน 5 หลัง spike** → เกิน 20 → เลื่อน 073 ไป S5 ก่อน (069/070 ใช้ได้โดยแก้ prompt ในไฟล์ไปก่อน)
-- **ถ้า gate 066a ไม่ผ่าน** → 066b ไม่เข้า S4 → ดึง 071 ขึ้นมาแทน
-- มี Dev 2 คนไม่ได้แปลว่า velocity เพิ่มเท่าตัว → ใช้ 24 จนกว่าจะวัดได้จริงใน S4
+- **ผลต่อ 066b:** ไม่ถูกเลื่อน · Dev 1 ทำต่อจาก 066a โดยไม่แตะไฟล์บอร์ด
+- **Dev 2 มี 12 pts ต่อกันในไฟล์ชุดเดียว** → ถ้าไม่ทัน เลื่อน 073 ไป S5 ก่อน · เลื่อนแบบเดียวกันถ้า 043 (3) ยกมา หรือ 066b โตเกิน 5
+- **ถ้า gate 066a ไม่ผ่าน** → 066b ไม่เข้า S4 → Dev 1 รับ 071 แทน
+- ใช้ velocity 24 จนกว่าจะวัดของทีม 5 คนได้จริงใน S4
 
 #### Won't (this release)
 
