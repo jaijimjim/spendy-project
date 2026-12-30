@@ -29,7 +29,7 @@
   "type": "bug",
   "severity": "High",
   "sprint": "S4",
-  "status": "progress",
+  "status": "qa",
   "owner": "dev1",
   "prevOwner": "po",
   "waitFor": null,
@@ -45,7 +45,7 @@
    "บันทึกสลิปที่จ่ายจาก G-Wallet ใน PaoTang",
    "ทั้งสองใบถูกนับเป็นรายจ่าย"
   ],
-  "last": "เริ่มแก้ 31 ธ.ค. ทำก่อน Sprint 4 บน branch แยก",
+  "last": "แก้เสร็จ 31 ธ.ค. สลิปจริง 33 ใบ จับใบเติมถูก 6 จาก 6 ไม่จับผิดใบ QA กำลังตรวจ",
   "related": [
    "OMX-057",
    "OMX-066b"
