@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { categorize, type CategorizeInput } from './categorize';
 import { containsAnchoredKeyword } from './keywords';
+import { parseSlip } from './parseSlip';
 import { CATEGORY_RULES } from './categories.rules';
 import { FUZZY_MIN_LENGTH, fold, keywordLength } from './keywords';
 
@@ -81,6 +82,54 @@ describe('OMX-058 AC4 — negatives (no false donation / travel)', () => {
   it('the temple word is ignored in the whole slip text (addresses), only payee/memo', () => {
     const text = 'โอนเงินสำเร็จ\nที่อยู่ 12 ซ. วัดดอน\nจำนวน 50.00 บาท';
     expect(categorize(expense({ text })).category).not.toBe('donation');
+  });
+});
+
+describe('BUG-039 — High-confidence false positives (synthetic slips)', () => {
+  const slip = (payee: string, memo = '') =>
+    parseSlip(
+      `โอนเงินสำเร็จ\n13 พ.ย. 69 10:00 น.\nไปยัง\n${payee}\nจำนวน: 120.00 บาท${memo && `\nบันทึกช่วยจำ: ${memo}`}`,
+      '2026-11-13',
+    );
+
+  it.each([
+    // a person whose name or surname starts with "วัด"
+    ['นาง สมศรี วัดแก้ว', 'transfer'],
+    ['น.ส. ทดสอบ วัดทอง', 'transfer'],
+    ['นาย วัดทดสอบ ทดสอบ', 'transfer'],
+    ['นางสาวทดสอบ วัดเงิน', 'transfer'],
+    // "ทัวร์" / "ที่พัก" inside a longer word
+    ['ค่าสมัครทัวร์นาเมนต์ ROV', 'other'],
+    ['ทัวร์นาเมนต์เกม', 'entertainment'],
+    ['ร้านที่พักใจ', 'other'],
+    ['สวนที่พักผ่อน', 'other'],
+    // a hotel's dining room is food
+    ['ห้องอาหาร โรงแรมทดสอบ', 'food'],
+  ])('payee "%s" → %s', (payee, category) => {
+    expect(slip(payee).categoryId).toBe(category);
+  });
+
+  it.each([
+    ['ค่าที่พักใจ', 'other'],
+    ['ทัวร์ นาเมนต์', 'other'],
+  ])('memo "%s" → %s', (memo, category) => {
+    expect(categorize(expense({ memo })).category).toBe(category);
+  });
+
+  it.each([
+    ['payee', 'วัดนางชี', 'donation'],
+    ['payee', 'วัดทอง', 'donation'],
+    ['payee', 'ทัวร์นาวาไทย', 'travel'],
+    ['memo', 'ที่พักใจกลางเมือง', 'travel'],
+    ['memo', 'ที่พัก ทัวร์นาเมนต์', 'travel'],
+    ['payee', 'โรงแรมทดสอบ', 'travel'],
+  ] as const)('still matches: %s "%s" → %s', (field, value, category) => {
+    expect(categorize(expense({ [field]: value })).category).toBe(category);
+  });
+
+  it('a donation memo still decides when the payee is a person', () => {
+    const r = categorize(expense({ payee: 'นาง สมศรี วัดแก้ว', memo: 'ทำบุญ' }));
+    expect(r.category).toBe('donation');
   });
 });
 

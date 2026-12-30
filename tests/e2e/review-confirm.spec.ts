@@ -571,7 +571,7 @@ test.describe('OMX-060b — one slip at a time below 1024px', () => {
     expect(img.width).toBeGreaterThanOrEqual(box.width - 1);
     // AC3: "ข้ามไว้ก่อน" + "ยอดตรง ไปใบถัดไป" in the footer, ≥ 48px, at the bottom of the screen
     const vh = page.viewportSize()!.height;
-    const confirm = page.getByRole('button', { name: 'ยอดตรง ไปใบถัดไป — รายการ 1' });
+    const confirm = page.getByRole('button', { name: 'ยอดตรง ไปใบถัดไป 13.00 บาท — รายการ 1' });
     const skipBtn = page.getByRole('button', { name: 'ข้ามไว้ก่อน — รายการ 1', exact: true });
     for (const btn of [confirm, skipBtn]) {
       const r = (await btn.boundingBox())!;
@@ -591,7 +591,7 @@ test.describe('OMX-060b — one slip at a time below 1024px', () => {
   }) => {
     test.skip(!isMobile, 'phone layout');
     await openFour(page);
-    await page.getByRole('button', { name: 'ยอดตรง ไปใบถัดไป — รายการ 1' }).focus();
+    await page.getByRole('button', { name: 'ยอดตรง ไปใบถัดไป 13.00 บาท — รายการ 1' }).focus();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('review-position')).toHaveText('ใบที่ 2 จาก 4');
     for (const n of [2, 3, 4]) {

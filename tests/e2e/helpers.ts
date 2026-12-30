@@ -179,9 +179,10 @@ export async function openCardForm(card: Locator) {
 
 /**
  * "ยอดตรง" for slip `n` (1-based): "ยอดตรง — รายการ n" in a desktop card, and in the phone footer
- * "ยอดตรง ไปใบถัดไป — รายการ n" while other slips are still to check (OMX-060b AC3).
+ * "ยอดตรง ไปใบถัดไป 13.00 บาท — รายการ n" while other slips are still to check (OMX-060b AC3); the
+ * footer button carries the amount it saves (BUG-036).
  */
 export const confirmName = (n: number, lang: 'th' | 'en' = 'th') =>
   lang === 'th'
-    ? new RegExp(`^ยอดตรง( ไปใบถัดไป)? — รายการ ${n}$`)
-    : new RegExp(`^Amount matches(, next)? — item ${n}$`);
+    ? new RegExp(`^ยอดตรง( ไปใบถัดไป)?( [\\d,.]+ บาท)? — รายการ ${n}$`)
+    : new RegExp(`^Amount matches(, next)?( [\\d,.]+ THB)? — item ${n}$`);

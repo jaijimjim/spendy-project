@@ -411,16 +411,19 @@
 /* OMX-060b — phones (<1024px): one slip at a time. Status = icon shape + number/word, never colour
    alone; the current slip is marked by a thicker frame and an underline as well as aria-current. */
 .strip {
-  display: grid;
-  gap: var(--omx-space-2);
-  margin-bottom: var(--omx-space-3);
-}
-.stripList {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--omx-space-1);
-  margin: 0;
-  padding: 0;
+  align-items: center;
+  gap: var(--omx-space-1) var(--omx-space-2);
+  margin-bottom: var(--omx-space-3);
+}
+/* BUG-036: list and position share one wrapping row, so "ใบที่ x จาก n" fills the space beside a
+   wrapped "สรุป" instead of taking a line of its own */
+.stripList {
+  display: contents;
+}
+.stripList > li {
+  display: flex;
   list-style: none;
 }
 .stripBtn {
@@ -492,7 +495,7 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 55dvh;
+  max-height: min(55dvh, var(--fit-h, 55dvh)); /* BUG-036: useFitSlipImage */
   object-fit: contain;
 }
 .stepImage .zoomBadge {
@@ -500,6 +503,10 @@
   bottom: var(--omx-space-2);
   width: 32px;
   height: 32px;
+}
+.cardStep .verify {
+  margin-top: var(--omx-space-2);
+  padding-block: var(--omx-space-2);
 }
 .cardStep .summary {
   margin-top: var(--omx-space-3);
@@ -511,10 +518,23 @@
   gap: var(--omx-space-2);
 }
 .stepActions > button {
-  flex: 1 1 min(9rem, 100%);
+  flex: 1 1 min(8rem, 100%); /* side by side from 320px (BUG-036: keeps the footer low) */
   min-width: 0;
   max-width: 100%;
   min-height: 48px;
+  padding-inline: var(--omx-space-2);
+}
+/* BUG-036: the confirm button carries the amount it saves, on its own line */
+.confirmLabel {
+  display: grid;
+  min-width: 0;
+}
+.confirmAmount {
+  font-weight: var(--omx-font-weight-bold);
+  white-space: normal; /* breaks only after a thousands separator */
+}
+.confirmUnit {
+  white-space: nowrap;
 }
 .summaryCard {
   display: grid;
