@@ -170,6 +170,8 @@ function cancellation(): { promise: Promise<never>; dispose: () => void } {
 }
 
 export const useQueueStore = create<QueueState>((set, get) => {
+  /** Raised by clear(): an enqueue still reading files then drops them ("delete all data"). */
+  let epoch = 0;
   const patch = (id: string, p: Partial<QueueItem>) =>
     set((s) => ({ items: s.items.map((it) => (it.id === id ? { ...it, ...p } : it)) }));
 
@@ -248,6 +250,7 @@ export const useQueueStore = create<QueueState>((set, get) => {
     running: false,
 
     async enqueue(files) {
+      const startedIn = epoch;
       const reasons: SkipReason[] = [];
       const accepted: QueueItem[] = [];
       const existing = get().items.filter((i) => i.status !== 'cancelled');
@@ -286,12 +289,28 @@ export const useQueueStore = create<QueueState>((set, get) => {
           duplicate: null,
         });
       }
-      if (accepted.length) {
-        set((s) => ({ items: [...s.items, ...accepted] }));
+      // Reading files takes time: folder sync, a second pick or clear() may have changed the queue
+      // since the checks above. Check again and add in one synchronous step.
+      const now = get().items.filter((i) => i.status !== 'cancelled');
+      const nowHashes = new Set(now.map((i) => i.hash));
+      const added: QueueItem[] = [];
+      for (const it of accepted) {
+        if (epoch === startedIn) {
+          if (it.hash && nowHashes.has(it.hash)) reasons.push('duplicateInBatch');
+          else if (now.length + added.length >= MAX_QUEUE) reasons.push('limit');
+          else {
+            added.push(it);
+            continue;
+          }
+        }
+        URL.revokeObjectURL(it.url);
+      }
+      if (added.length) {
+        set((s) => ({ items: [...s.items, ...added] }));
         void pump();
       }
       return {
-        added: accepted.length,
+        added: added.length,
         skipped: summarizeSkips(reasons),
         skippedCount: reasons.length,
       };
@@ -380,6 +399,7 @@ export const useQueueStore = create<QueueState>((set, get) => {
     },
 
     clear() {
+      epoch++;
       void get().cancel();
       for (const i of get().items) URL.revokeObjectURL(i.url);
       set({ items: [] });

@@ -121,7 +121,8 @@ const setSetUp = (on: boolean): void => {
 
 const isAbort = (e: unknown) => (e as { name?: string } | null)?.name === 'AbortError';
 
-let running = false;
+/** The sync in progress; reset() drops it, so its late results are ignored. */
+let running: object | null = null;
 let state: SyncState = EMPTY_STATE;
 const saveState = (next: SyncState): Promise<void> => {
   state = next;
@@ -149,7 +150,9 @@ export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
     try {
       if (!isSetUp()) return set({ phase: 'notSetUp' });
       const config = (await kv().get<SyncConfig>(CONFIG_KEY)) ?? null;
-      state = (await kv().get<SyncState>(STATE_KEY)) ?? EMPTY_STATE;
+      const saved = (await kv().get<SyncState>(STATE_KEY)) ?? EMPTY_STATE;
+      if (!isSetUp()) return set({ phase: 'notSetUp' }); // cleared while loading
+      state = saved;
       set({ config, phase: config ? 'idle' : 'notSetUp' });
     } catch (e) {
       set({ phase: 'error', errorText: String(e) });
@@ -159,12 +162,15 @@ export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
   async sync(trigger) {
     const { config } = get();
     if (!config || running) return;
-    running = true;
+    const run = {};
+    running = run;
+    const cleared = () => running !== run;
     try {
       const interactive = trigger === 'tap';
       const perm = await checkPermission(config, interactive, (b, a) =>
         set((s) => ({ requests: [...s.requests, `${b}→${a}`].slice(-5) })),
       );
+      if (cleared()) return;
       set((s) => ({ permNow: perm, permAtOpen: s.permAtOpen ?? perm }));
       if (perm !== 'granted') return set({ phase: perm === 'denied' ? 'denied' : 'needsGesture' });
       const queue = useQueueStore.getState();
@@ -185,17 +191,17 @@ export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
         queuedHashes: new Set(queue.items.map((i) => i.hash)),
         hash: sha256Hex,
       });
-      if (get().config !== config) {
-        // set-up changed or cleared while scanning: drop this round
-        if (get().config) set({ phase: 'idle' });
-        return;
-      }
+      if (cleared()) return;
+      // folders changed while scanning: drop this round
+      if (get().config !== config) return set({ phase: 'idle' });
       // keep what was saved or discarded in Review while we were scanning
       await saveState({
         since: r.state.since,
         done: [...new Set([...r.state.done, ...state.done])],
         hashes: [...new Set([...r.state.hashes, ...state.hashes])],
       });
+      if (cleared()) return;
+      let queued = 0;
       if (r.batch.length) {
         const res = await queue.enqueue(
           r.batch.map((b) => ({
@@ -205,10 +211,13 @@ export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
             syncKey: b.key,
           })),
         );
+        if (cleared()) return;
+        queued = res.added;
         if (!res.skipped.limit) {
-          // refused by the queue (not an image, > 10 MB): don't offer it again on every open
-          const inQueue = new Set(useQueueStore.getState().items.map((i) => i.syncKey));
-          const refused = r.batch.filter((b) => !inQueue.has(b.key));
+          // Refused by the queue (not an image, > 10 MB): don't offer it again on every open.
+          // A copy the user picked by hand meanwhile is not finished until that one is.
+          const inQueue = new Set(useQueueStore.getState().items.map((i) => i.hash));
+          const refused = r.batch.filter((b) => !inQueue.has(b.hash));
           if (refused.length) await saveState(markDone(state, refused));
         }
       }
@@ -219,19 +228,20 @@ export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
           trigger,
           seen: r.folders.reduce((n, f) => n + f.images, 0),
           candidates: r.folders.reduce((n, f) => n + f.candidates, 0),
-          queued: r.batch.length,
+          queued,
           remaining: r.remaining,
           duplicates: r.duplicates,
           folders: r.folders,
         },
       });
     } catch (e) {
+      if (cleared()) return;
       set({
         phase: 'error',
         errorText: e instanceof Error ? `${e.name}: ${e.message}` : String(e),
       });
     } finally {
-      running = false;
+      if (!cleared()) running = null;
     }
   },
 
@@ -302,6 +312,7 @@ export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
     // synchronous part first: "delete all data" clears the queue right after this call
     set({ config: null, phase: 'notSetUp', last: null, pendingRoot: null, permNow: null });
     state = EMPTY_STATE;
+    running = null;
     if (!isSetUp()) return;
     setSetUp(false);
     await kv().del(CONFIG_KEY);
