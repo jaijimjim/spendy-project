@@ -353,7 +353,29 @@
 | TC-258 | OMX-012a / 061 AC3 | การ์ด Review ไม่ตัดข้อความที่ 200% | 5 สลิป | X: `scrollWidth > clientWidth` ของ `.metaLine` × 320/360/390/1280 × 100/200% × TH/EN | ไม่มีบรรทัดถูกตัด | P3 | exploratory | — | **Fail → BUG-038 (Low)** — 200% ที่ 320–390: หมวด + วันที่·เวลา ถูกตัดแข็ง (เวลาหาย) · 100% และ 1280 ผ่าน · น่าจะมีก่อน PR #5 | 2026-12-30 |
 | TC-259 | OMX-062/058/060b | CI + local ทั้งหมด @ `68af4a5` | — | `npm run ci` · `PW_CHROMIUM_PATH=/usr/bin/google-chrome npx playwright test` (config ชั่วคราว port 4179 แล้วลบ) | ✓ | P1 | CI | ทั้งหมด | **Pass** — `npm run ci` ✓ (Vitest 570 + 1 skipped, contrast 80 คู่, size 179.6 KB gz) · e2e ทุก project **180 passed / 72 skipped / 0 failed** (11.3 นาที, รวม real-ocr + screens) · หมายเหตุ: e2e ไม่จับ BUG-036 (ไม่มี assertion ว่ายอดมองเห็นเมื่อเปิดใบ) | 2026-12-30 |
 
-## Execution totals (2026-12-30 — QA ของ PR #5 @ `68af4a5`)
+## OMX-057 AC1b — สลิปจริงรอบ 2 (n = 17) @ `68af4a5`
+
+> รูป, OCR ดิบ และ ground truth อยู่ในเครื่องเท่านั้น (git-ignored) · OCR ด้วย engine + preprocess ของแอปใน Chrome แล้วเข้า `parseSlip` · ไม่ผ่าน UI
+
+| ID | Story | Title | Expected | Prio | Type | Result | Run date |
+|---|---|---|---|---|---|---|---|
+| TC-260 | OMX-057 AC1b | Krungthai NEXT 5 ใบ (เติม G-Wallet ทั้งหมด) | ยอดผิด 0 · field ถูก | P1 | real slip | **Pass** — type/amount/date/time/payee/category 5/5 ทุก field | 2026-12-30 |
+| TC-261 | OMX-057 AC1b | PaoTang 9 ใบ (ร้านค้า 8, สลาก 1) | ยอดผิด 0 · field ถูก | P1 | real slip | **Fail → BUG-040/042/043** — amount 8/9 (ผิด 1), date 4/9, time 6/9, payee 0/9, category 9/9 | 2026-12-30 |
+| TC-262 | OMX-057 AC1b | Krungsri 3 ใบ (โอน) | ยอดผิด 0 · field ถูก | P1 | real slip | **Fail → BUG-041/045** — amount 3/3, date 0/3, payee 3/3, category 1/3 | 2026-12-30 |
+| TC-263 | OMX-057 / 066 | เติมเงินแล้วจ่ายข้ามแอปไม่ถูกนับซ้ำ | นับเป็นรายจ่ายครั้งเดียว | P1 | วิเคราะห์จากผล parse | **Fail → BUG-044** | 2026-12-30 |
+| TC-264 | OMX-057 | Control: OCR ใหม่จากรูป r01–r16 ด้วย harness เดียวกัน | เท่ากับ BASELINE | P1 | real slip | **Pass** — amount 15/16, ยอดผิด 0, date 16/16 | 2026-12-30 |
+
+## Execution totals (2026-12-30 — หลัง OMX-057 AC1b)
+
+| Result | Count | Δ จาก QA ของ PR #5 |
+|---|---|---|
+| Pass | **209** | +2 — TC-260, 264 |
+| Fail | **9** | +3 — TC-261, 262, 263 |
+| Blocked | **7** | 0 |
+| Not run | **2** | 0 |
+| **Total** | **227** | +5 |
+
+### Execution totals (2026-12-30 — QA ของ PR #5 @ `68af4a5`)
 
 | Result | Count | Δ จาก 17 ธ.ค. (`3af5ff0`) |
 |---|---|---|
