@@ -4,14 +4,12 @@ import { useTranslation } from 'react-i18next';
 import {
   ChevronRight,
   House,
-  Images,
   ImageUp,
   ListOrdered,
   LockKeyhole,
   PencilLine,
   Plus,
   Settings,
-  TriangleAlert,
 } from 'lucide-react';
 import { LangSwitch } from '../components/LangSwitch';
 import { Banner, LiveRegion, ToastHost } from '../components/Feedback';
@@ -19,7 +17,6 @@ import { Modal } from '../components/Modal';
 import { Button } from '../components/Button';
 import { useAppStore } from '../store/appStore';
 import { useUiStore } from '../store/uiStore';
-import { googlePhotos } from '../services/google';
 import { useOnline } from './useOnline';
 import { downloadText } from '../services/download';
 import { today } from '../services/clock';
@@ -131,7 +128,7 @@ function AppBanners() {
   return <div className={s.banners}>{items}</div>;
 }
 
-/** Add action sheet (screens.md §1): Upload · Google Photos · Manual. */
+/** Add action sheet (screens.md §1): Upload · Manual (Google Photos removed — OMX-065). */
 function AddSheet() {
   const { t } = useTranslation();
   const open = useUiStore((st) => st.addSheetOpen);
@@ -139,7 +136,6 @@ function AddSheet() {
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const enqueueFiles = useEnqueueFiles();
-  const gpConfigured = googlePhotos().isConfigured();
 
   return (
     <>
@@ -178,34 +174,6 @@ function AddSheet() {
                 <span className={s.sheetHint}>{t('addSheet.uploadHint')}</span>
               </span>
               <ChevronRight size={20} aria-hidden="true" />
-            </button>
-          </li>
-          <li>
-            <button
-              type="button"
-              className={s.sheetRow}
-              aria-disabled={!gpConfigured || undefined}
-              onClick={() => {
-                if (!gpConfigured) return;
-                setOpen(false);
-                navigate('/add', { state: { startGoogle: true } });
-              }}
-            >
-              <span className={s.sheetIcon} aria-hidden="true">
-                <Images size={22} />
-              </span>
-              <span className={s.sheetText}>
-                <span className={s.sheetTitle}>{t('addSheet.googlePhotos')}</span>
-                {gpConfigured ? (
-                  <span className={s.sheetHint}>{t('addSheet.googlePhotosHint')}</span>
-                ) : (
-                  <span className={s.sheetWarn}>
-                    <TriangleAlert size={16} aria-hidden="true" />
-                    {t('googlePhotos.notConfigured')}
-                  </span>
-                )}
-              </span>
-              {gpConfigured && <ChevronRight size={20} aria-hidden="true" />}
             </button>
           </li>
           <li>

@@ -190,7 +190,7 @@ Category chip = 40×40 circle; background `--omx-color-cat-<group>-subtle`, icon
 | Purpose | Icon | Purpose | Icon |
 |---|---|---|---|
 | Nav Home | `House` | Upload slip | `ImageUp` |
-| Nav Transactions | `ListOrdered` | Google Photos | `Images` |
+| Nav Transactions | `ListOrdered` | ~~Google Photos~~ (removed, OMX-065) | — |
 | Nav Add | `Plus` | Manual entry | `PencilLine` |
 | Nav Settings | `Settings` | Trust / privacy | `LockKeyhole` |
 | Income / Expense | `ArrowDownLeft` / `ArrowUpRight` | Source: slip / manual | `ScanText` / `PencilLine` |

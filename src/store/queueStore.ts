@@ -32,7 +32,6 @@ export interface QueueItem {
   blob: Blob;
   url: string;
   hash: string;
-  origin: 'upload' | 'google';
   status: QueueStatus;
   progress: number;
   failReason?: OcrErrorReason;
@@ -57,9 +56,7 @@ export interface EnqueueResult {
 interface QueueState {
   items: QueueItem[];
   running: boolean;
-  enqueue(
-    files: { blob: Blob; name: string; origin?: QueueItem['origin'] }[],
-  ): Promise<EnqueueResult>;
+  enqueue(files: { blob: Blob; name: string }[]): Promise<EnqueueResult>;
   remove(id: string): void;
   cancel(): Promise<void>;
   retry(id: string): void;
@@ -272,7 +269,6 @@ export const useQueueStore = create<QueueState>((set, get) => {
           blob: f.blob,
           url: URL.createObjectURL(f.blob),
           hash,
-          origin: f.origin ?? 'upload',
           status: 'waiting',
           progress: 0,
           text: '',

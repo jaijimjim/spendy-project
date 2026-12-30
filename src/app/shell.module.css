@@ -288,12 +288,6 @@
   color: var(--omx-color-text-muted);
   font-size: var(--omx-text-sm);
 }
-.sheetWarn {
-  display: flex;
-  gap: var(--omx-space-1);
-  color: var(--omx-color-warning);
-  font-size: var(--omx-text-sm);
-}
 .trust {
   display: flex;
   align-items: center;

@@ -18,7 +18,6 @@ function itemFrom(text: string): QueueItem {
     blob: new Blob(),
     url: '',
     hash: '',
-    origin: 'upload',
     status: 'done',
     progress: 1,
     text,

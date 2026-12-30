@@ -284,6 +284,26 @@ describe('schema / backup (OMX-021, 022, 031)', () => {
     });
     expect(parseBackup(bad, bad.length)).toEqual({ ok: false, error: 'errorSchema' });
   });
+  it('still loads data written while Google Photos import existed (OMX-065 AC2)', () => {
+    // Builds before OMX-065 queued images with origin 'google'; any such leftover field
+    // (top level or inside slip) must not make stored data or a backup unreadable.
+    const legacyTx = { ...t, origin: 'google', slip: { confidence: 'high', origin: 'google' } };
+    const env = parseEnvelope({
+      version: 1,
+      transactions: [legacyTx],
+      settings: { language: 'en' },
+    });
+    expect(env?.transactions).toEqual([{ ...t, slip: { confidence: 'high' } }]);
+    const file = JSON.stringify({
+      ...buildBackup([t], 'x'),
+      transactions: [legacyTx],
+      source: 'google',
+    });
+    expect(parseBackup(file, file.length)).toEqual({
+      ok: true,
+      transactions: [{ ...t, slip: { confidence: 'high' } }],
+    });
+  });
   it('merges by id', () => {
     const r = mergeTransactions([t], [t, tx({ id: 'x2' })]);
     expect(r.added).toBe(1);

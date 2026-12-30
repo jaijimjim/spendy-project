@@ -3,7 +3,7 @@
 - Status: Accepted (Sprint 1, 2026-11-13) · Stories: OMX-005, OMX-028, OMX-030
 
 ## Context
-Tesseract.js by default downloads its worker, WASM core and `*.traineddata` from jsDelivr. OMX-030 requires that only our origin (plus Google during Photos import) is contacted, and OMX-028 AC4 requires assets copied from pinned npm packages at build time. GitHub Pages limits: 1 GB site, 100 MB per file, ~100 GB/month soft bandwidth.
+Tesseract.js by default downloads its worker, WASM core and `*.traineddata` from jsDelivr. OMX-030 requires that only our origin (plus Google during Photos import — removed in Sprint 3, see ADR-0004) is contacted, and OMX-028 AC4 requires assets copied from pinned npm packages at build time. GitHub Pages limits: 1 GB site, 100 MB per file, ~100 GB/month soft bandwidth.
 
 ## Decision
 - Pin `tesseract.js@7.0.0`, `tesseract.js-core@7.0.0`, `@tesseract.js-data/tha@1.0.0`, `@tesseract.js-data/eng@1.0.0` (exact versions).
