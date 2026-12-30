@@ -22,6 +22,7 @@ import { downloadText } from '../services/download';
 import { today } from '../services/clock';
 import { ACCEPT_ATTR, filesFromList, useEnqueueFiles } from '../features/add/useEnqueue';
 import { ErrorBoundary } from './ErrorBoundary';
+import { useFolderAutoSync } from '../features/sync/useFolderAutoSync';
 import s from './shell.module.css';
 import { cn } from '../components/cn';
 
@@ -238,6 +239,7 @@ export function AppShell() {
   const addOpen = useUiStore((st) => st.addSheetOpen);
   const setAddOpen = useUiStore((st) => st.setAddSheetOpen);
   useRouteFocus();
+  useFolderAutoSync();
   const focusedFlow =
     location.pathname === '/add/review' || location.pathname.startsWith('/transactions/');
   const isAdd = location.pathname.startsWith('/add');

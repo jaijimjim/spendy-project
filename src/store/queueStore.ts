@@ -32,6 +32,8 @@ export interface QueueItem {
   blob: Blob;
   url: string;
   hash: string;
+  /** OMX-066a: source folder when pulled by folder sync — a bank hint, not used by the parser yet. */
+  folder?: string;
   status: QueueStatus;
   progress: number;
   failReason?: OcrErrorReason;
@@ -56,7 +58,7 @@ export interface EnqueueResult {
 interface QueueState {
   items: QueueItem[];
   running: boolean;
-  enqueue(files: { blob: Blob; name: string }[]): Promise<EnqueueResult>;
+  enqueue(files: { blob: Blob; name: string; folder?: string }[]): Promise<EnqueueResult>;
   remove(id: string): void;
   cancel(): Promise<void>;
   retry(id: string): void;
@@ -269,6 +271,7 @@ export const useQueueStore = create<QueueState>((set, get) => {
           blob: f.blob,
           url: URL.createObjectURL(f.blob),
           hash,
+          ...(f.folder ? { folder: f.folder } : {}),
           status: 'waiting',
           progress: 0,
           text: '',

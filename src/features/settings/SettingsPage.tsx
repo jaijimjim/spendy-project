@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import {
   ChevronRight,
   Download,
+  FolderSync,
   FileUp,
   Languages,
   SunMoon,
@@ -347,6 +348,16 @@ export function SettingsPage() {
                 <span className={s.rowText}>
                   <span className={s.rowTitle}>{t('settings.import')}</span>
                   <span className={s.rowHint}>{t('settings.importHint')}</span>
+                </span>
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+              <button type="button" className={s.rowBtn} onClick={() => navigate('/sync')}>
+                <span className={s.rowIcon} aria-hidden="true">
+                  <FolderSync size={20} />
+                </span>
+                <span className={s.rowText}>
+                  <span className={s.rowTitle}>{t('folderSync.title')}</span>
+                  <span className={s.rowHint}>{t('folderSync.setupCard')}</span>
                 </span>
                 <ChevronRight size={20} aria-hidden="true" />
               </button>

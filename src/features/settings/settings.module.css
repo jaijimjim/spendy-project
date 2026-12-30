@@ -54,6 +54,9 @@
 .rowText {
   flex: 1;
   display: grid;
+  /* long words ("(experimental)") at 200% text must wrap, not widen the column (OMX-061) */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .rowTitle {
   font-weight: var(--omx-font-weight-semibold);
