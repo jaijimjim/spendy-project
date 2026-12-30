@@ -220,6 +220,7 @@ function onReport(s){const g=Object.fromEntries(s.docs.map(x=>[x.id,x.data()||{}
  $('rHead').textContent=(l.status||'')+' · ทำอยู่ '+l.working+' · เสร็จ '+l.done+' · ทั้งหมด '+l.total+' ticket · รายงานเมื่อ '+day(l.at)+' · เปอร์เซ็นต์เป็นค่าประมาณ';
  $('rList').replaceChildren(...(Array.isArray(l.team)?l.team:[]).map(t=>{const n=el('div','rp'),h=el('div','h');const has=typeof t.pct==='number';
   h.append(el('b','',t.name),el('span','',t.doing||''),el('span','',(RST[t.state]||'')+(has?' '+t.pct+'%':'')));n.append(h);
+  const md=((g.models||{}).team||{})[t.name];if(md&&md.now)n.append(el('div','saved','Model: '+md.now+(md.next&&md.next!==md.now?' · งานถัดไปใช้ '+md.next:'')));
   if(t.needs)n.append(el('div','n','ต้องการ: '+t.needs));
   if(has){const p=el('progress');p.max=100;p.value=t.pct;p.setAttribute('aria-label','ความคืบหน้า '+t.name);n.append(p)}return n}))}
 (async()=>{
