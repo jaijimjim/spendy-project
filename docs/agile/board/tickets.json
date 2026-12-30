@@ -616,7 +616,7 @@
   "title": "โครงบอร์ด 4 แท็บและ Assets",
   "type": "story",
   "sprint": "S3",
-  "status": "progress",
+  "status": "done",
   "owner": "dev2",
   "pts": 3,
   "plan": "On track",
@@ -627,21 +627,22 @@
    "ดีไซน์และไฟล์ทดสอบเดิมอยู่ครบ",
    "เปิดรายงาน sprint ได้จาก Assets"
   ],
-  "last": "QA ไม่ผ่าน 31 ธ.ค.: ความเห็นดีไซน์จากสองหน้าต่างทับกัน (High) กำลังแก้",
+  "last": "QA ผ่านรอบสอง 31 ธ.ค. อัปเดตบอร์ดแล้ว",
   "related": [
    "OMX-067",
    "OMX-072"
   ],
   "order": 1,
   "out": true,
-  "prevOwner": "des"
+  "prevOwner": "des",
+  "waitFor": null
  },
  {
   "id": "OMX-069",
   "title": "Prompt ตั้งต้นของ 5 คน",
   "type": "story",
   "sprint": "S3",
-  "status": "qa",
+  "status": "done",
   "owner": "des",
   "pts": 2,
   "plan": "On track",
@@ -651,20 +652,21 @@
    "กฎที่ทุกคนต้องทำตามใส่ให้เสมอ",
    "เริ่มงานรอบใหม่ใช้ prompt ล่าสุด"
   ],
-  "last": "Dev 2 รีวิวแล้ว 31 ธ.ค. QA กำลังทดสอบ",
+  "last": "QA ผ่าน 31 ธ.ค. อัปเดตบอร์ดแล้ว",
   "related": [
    "OMX-073",
    "OMX-070"
   ],
   "order": 2,
-  "out": true
+  "out": true,
+  "waitFor": null
  },
  {
   "id": "OMX-072",
   "title": "Sprint board และ lane รอฉัน",
   "type": "story",
   "sprint": "S3",
-  "status": "qa",
+  "status": "done",
   "owner": "des",
   "pts": 3,
   "plan": "On track",
@@ -675,20 +677,21 @@
    "การ์ดบอกคนทำและความคืบหน้า",
    "เลือกดู sprint และดูทีละคนได้"
   ],
-  "last": "QA ผ่าน 31 ธ.ค. รอชุดแก้ของบอร์ดก่อนอัปเดตของจริง",
+  "last": "QA ผ่าน 31 ธ.ค. อัปเดตบอร์ดแล้ว",
   "related": [
    "OMX-068",
    "OMX-071"
   ],
   "order": 3,
-  "out": true
+  "out": true,
+  "waitFor": null
  },
  {
   "id": "OMX-071",
   "title": "แท็บ Summary",
   "type": "story",
   "sprint": "S3",
-  "status": "progress",
+  "status": "done",
   "owner": "dev2",
   "pts": 3,
   "plan": "On track",
@@ -699,21 +702,22 @@
    "เห็นงานตอนนี้และงานถัดไปของแต่ละคน",
    "จำนวน bug ที่เปิดอยู่ตรงกับรายงาน QA"
   ],
-  "last": "QA ไม่ผ่าน 31 ธ.ค.: จำนวน bug ไม่ตรงรายงาน เติมข้อมูลแล้ว รอตรวจซ้ำ",
+  "last": "QA ผ่านรอบสอง 31 ธ.ค. อัปเดตบอร์ดแล้ว",
   "related": [
    "OMX-072",
    "OMX-070"
   ],
   "order": 4,
   "out": true,
-  "prevOwner": "des"
+  "prevOwner": "des",
+  "waitFor": null
  },
  {
   "id": "OMX-070",
   "title": "แท็บ Sub agents และรอบรายงานทีม",
   "type": "story",
   "sprint": "S3",
-  "status": "qa",
+  "status": "done",
   "owner": "des",
   "pts": 3,
   "plan": "On track",
@@ -723,20 +727,21 @@
    "บอกชัดว่าใครต้องการความช่วยเหลือเรื่องอะไร",
    "ตั้งรอบรายงานได้ตั้งแต่ปิดถึง 60 นาที"
   ],
-  "last": "QA ผ่าน 31 ธ.ค. รอชุดแก้ของบอร์ดก่อนอัปเดตของจริง",
+  "last": "QA ผ่าน 31 ธ.ค. อัปเดตบอร์ดแล้ว",
   "related": [
    "OMX-069",
    "OMX-073"
   ],
   "order": 5,
-  "out": true
+  "out": true,
+  "waitFor": null
  },
  {
   "id": "OMX-073",
   "title": "แก้ system prompt ของแต่ละคน",
   "type": "story",
   "sprint": "S3",
-  "status": "progress",
+  "status": "wait",
   "owner": "dev2",
   "pts": 3,
   "plan": "On track",
@@ -747,21 +752,22 @@
    "เจ้าของบอร์ดเท่านั้นที่แก้ได้",
    "บันทึกไม่สำเร็จแล้วข้อความไม่หาย"
   ],
-  "last": "QA ไม่ผ่าน 31 ธ.ค.: แก้ prompt สองหน้าต่างพร้อมกันแล้วข้อความหาย กำลังแก้",
+  "last": "QA ผ่านรอบสอง 31 ธ.ค. รอลองบันทึก prompt บนบอร์ดจริง",
   "related": [
    "OMX-069",
    "OMX-070"
   ],
   "order": 6,
   "out": true,
-  "prevOwner": "des"
+  "prevOwner": "dev2",
+  "waitFor": "กดอนุมัติดีไซน์และบันทึก prompt อย่างละครั้ง แล้วบอกว่าผ่านไหม"
  },
  {
   "id": "OMX-074",
   "title": "ชุดทดสอบบอร์ดที่รันซ้ำได้",
   "type": "story",
   "sprint": "S3",
-  "status": "progress",
+  "status": "done",
   "owner": "qa",
   "pts": 2,
   "plan": "On track",
@@ -771,13 +777,14 @@
    "ไม่แตะข้อมูลจริงของบอร์ด",
    "ครอบคลุม 4 แท็บบนมือถือและคีย์บอร์ด"
   ],
-  "last": "QA เริ่มตรวจ 31 ธ.ค. ชุดทดสอบ 336 ข้อ",
+  "last": "QA ผ่าน 31 ธ.ค. อัปเดตบอร์ดแล้ว",
   "related": [
    "OMX-068",
    "OMX-073"
   ],
   "order": 1,
-  "out": true
+  "out": true,
+  "waitFor": null
  },
  {
   "id": "BUG-046",

@@ -299,7 +299,8 @@ const within=w=>{let t;return Promise.race([w,new Promise((_,no)=>{t=setTimeout(
 const ME=Math.random().toString(36).slice(2)+Date.now().toString(36),OPS=new Map();
 async function guarded(path,same,before,patch,late){const ref=db.doc(path),n=(OPS.get(path)||0)+1;OPS.set(path,n);let dead=false,mine=false;
  const free=()=>{if(mine&&OPS.get(path)===n)ref.acquire({holder:ME,ttlMs:1000}).catch(()=>{})};
- const prep=(async()=>{const l=await ref.acquire({holder:ME,ttlMs:25000});if(!l?.acquired)return{st:'busy'};mine=true;if(dead)throw SLOW;
+ const prep=(async()=>{/* no lease at all (the call itself failed): still compare with the latest copy below, only the overlap guard is lost */
+  const l=await ref.acquire({holder:ME,ttlMs:25000}).catch(()=>null);if(l&&!l.acquired)return{st:'busy'};mine=!!l;if(dead)throw SLOW;
   const s=await ref.get();if(!s.exists||s.metadata?.fromCache)throw new Error('no fresh copy');const d=s.data();if(!same(d))return{st:'diff',d};
   if(dead)throw SLOW;await before?.(d);return{st:'go',d}})();
  let r;try{r=await within(prep)}catch(e){dead=true;prep.then(free,free);throw e}

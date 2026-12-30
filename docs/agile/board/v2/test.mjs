@@ -78,7 +78,7 @@ function mock({ data, mode }) {
       onSnapshot: (cb, err) => { window.__subs[c] = (window.__subs[c] || 0) + 1; if (mode === 'error') { setTimeout(() => err(new Error('no')), 5); return; } if (mode === 'hang') return; subs.push({ c, cb }); setTimeout(() => cb(col(c)), 5); },
     }),
     doc: (p) => ({
-      acquire: async ({ holder, ttlMs }) => { if (window.__hangLease) return never; return window.__lease(p, holder, ttlMs); },
+      acquire: async ({ holder, ttlMs }) => { if (window.__hangLease) return never; if (window.__noLease) throw { code: 'unavailable', message: 'no lease' }; return window.__lease(p, holder, ttlMs); },
       get: async () => { await new Promise((r) => setTimeout(r, 15)); return snap(p.split('/').pop(), read()[p]); },
       set: (v) => write(p, (d) => { d[p] = v; }),
       update: (v) => write(p, (d) => { if (!d[p]) throw new Error('not found'); d[p] = { ...d[p], ...v }; }),
@@ -432,6 +432,9 @@ await test('B3 no answer in 10 s: unconfirmed, never written again by itself', a
   let p = await open({ hash: '#agents', clock: true });
   await p.evaluate(() => { window.__hangLease = true; }); await p.fill('#prompt', 'ไม่ตอบ'); await p.click('#pr-s'); await p.clock.runFor(10500);
   await p.locator('#pr-m', { hasText: 'ไม่สำเร็จ' }).waitFor(); eq((await p.evaluate(() => window.__writes)).length, 0, 'no lease, no write'); await closes(p, 'slow lease');
+  p = await open({ hash: '#agents' });
+  await p.evaluate(() => { window.__noLease = true; }); await p.fill('#prompt', 'ไม่มี lease'); await p.click('#pr-s');
+  await p.locator('#pr-m', { hasText: 'บันทึกเป็น v' }).waitFor(); ok(true, 'a failing lease call does not block saving'); await closes(p, 'no lease');
   p = await open({ hash: '#assets', clock: true });
   await p.evaluate(() => { window.__hang = 'designs/'; window.__lands = true; }); await dsg(p).locator('textarea').fill('เน็ตช้า'); await press(p, 'ขอให้แก้');
   await p.waitForFunction(() => window.__writes.length === 1); await p.clock.runFor(10500); await dsg(p).locator('[role=status]', { hasText: 'ยังไม่ยืนยัน' }).waitFor();
