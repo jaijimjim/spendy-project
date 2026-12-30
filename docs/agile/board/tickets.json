@@ -28,28 +28,30 @@
   "title": "เติม G-Wallet แล้วจ่าย ถูกนับเป็นรายจ่ายสองครั้ง",
   "type": "bug",
   "severity": "High",
-  "sprint": "S3",
-  "status": "wait",
-  "owner": "po",
+  "sprint": "S4",
+  "status": "backlog",
+  "owner": "dev1",
   "prevOwner": "po",
-  "waitFor": "ใบเติมเงิน G-Wallet ให้นับเป็นรายจ่าย หรือข้ามเพราะเป็นการย้ายเงิน",
+  "waitFor": null,
   "plan": "-",
   "design": "ไม่ต้องใช้",
   "ac": [
-   "มีกติกาว่าใบเติมเงิน G-Wallet นับอย่างไร",
-   "เปิดดึงสลิปทั้งสองแอปแล้วยอดรวมไม่ซ้ำ"
+   "ใบเติม G-Wallet เริ่มเป็น \"ข้าม\" พร้อมเหตุผล และไม่รวมในยอดรายจ่าย",
+   "ผู้ใช้กดนับเป็นรายจ่ายเองได้",
+   "รายการที่บันทึกไว้แล้วไม่ถูกแก้เอง"
   ],
   "steps": [
    "บันทึกสลิปเติม G-Wallet จาก Krungthai NEXT",
    "บันทึกสลิปที่จ่ายจาก G-Wallet ใน PaoTang",
    "ทั้งสองใบถูกนับเป็นรายจ่าย"
   ],
-  "last": "QA พบเมื่อวัดสลิป Krungthai NEXT กับ PaoTang ต้องมีคำตอบก่อนเปิดสองโฟลเดอร์นี้พร้อมกัน",
+  "last": "ตัดสินแล้ว 31 ธ.ค.: เติม G-Wallet ไม่นับเป็นรายจ่าย วางแผนแก้เป็นอันดับแรกใน Sprint 4",
   "related": [
    "OMX-057",
    "OMX-066b"
   ],
-  "order": 1
+  "order": 1,
+  "pts": 3
  },
  {
   "id": "OMX-066a",
@@ -405,14 +407,14 @@
    "OMX-057",
    "BUG-044"
   ],
-  "order": 1
+  "order": 2
  },
  {
   "id": "BUG-042",
   "title": "PaoTang วันที่หายหรือเป็นวันงวดสลาก",
   "type": "bug",
   "severity": "Medium",
-  "sprint": null,
+  "sprint": "S4",
   "status": "backlog",
   "owner": "dev1",
   "plan": "-",
@@ -431,14 +433,15 @@
    "OMX-057",
    "OMX-066b"
   ],
-  "order": 2
+  "order": 3,
+  "pts": 3
  },
  {
   "id": "BUG-041",
   "title": "Krungsri อ่านวันที่ไม่ถูก",
   "type": "bug",
   "severity": "Medium",
-  "sprint": null,
+  "sprint": "S4",
   "status": "backlog",
   "owner": "dev1",
   "plan": "-",
@@ -456,14 +459,15 @@
    "OMX-057",
    "OMX-066b"
   ],
-  "order": 3
+  "order": 5,
+  "pts": 2
  },
  {
   "id": "BUG-043",
   "title": "PaoTang ไม่ขึ้นชื่อร้าน",
   "type": "bug",
   "severity": "Medium",
-  "sprint": null,
+  "sprint": "S4",
   "status": "backlog",
   "owner": "dev1",
   "plan": "-",
@@ -480,14 +484,15 @@
   "related": [
    "OMX-057"
   ],
-  "order": 4
+  "order": 4,
+  "pts": 2
  },
  {
   "id": "BUG-045",
   "title": "Krungsri โอนให้คนแล้วเป็นหมวดอื่น ๆ",
   "type": "bug",
   "severity": "Low",
-  "sprint": null,
+  "sprint": "S4",
   "status": "backlog",
   "owner": "dev1",
   "plan": "-",
@@ -503,7 +508,8 @@
   "related": [
    "OMX-057"
   ],
-  "order": 5
+  "order": 6,
+  "pts": 1
  },
  {
   "id": "BUG-012",
@@ -527,7 +533,7 @@
   "related": [
    "BUG-007"
   ],
-  "order": 6
+  "order": 7
  },
  {
   "id": "BUG-007",
@@ -551,7 +557,7 @@
   "related": [
    "BUG-012"
   ],
-  "order": 7
+  "order": 8
  },
  {
   "id": "BUG-038",
