@@ -862,6 +862,10 @@
 **Story:** As the PO, I want accuracy measured on the banks and slip types we have not seen yet, and the correction rate from UAT, so that the MVP metrics hold beyond the first user's three apps.
 - **AC1** — Given additional redacted slips (≥ 2 SCB EASY, ≥ 1 more Krungthai NEXT, salary slips in 3 formats, ≥ 2 received-transfer slips), When added to `tests/fixtures/real-slips` under the same privacy rules, Then `realSlips.test.ts` reports per app/format and gaps are logged as FB/bugs.
 - **AC1b** *(v12, FB-019)* — Given 3–5 real slips each from **Krungsri** and **PaoTang** (never in the real-slip set; r13 is a G-Wallet top-up made in Krungthai NEXT, not a PaoTang slip), When measured under the same privacy rules (images local-only, redacted text committed), Then type/amount/date/payee/category are reported per app, silent wrong amounts = 0, and gaps become bugs. **ลำดับที่เสนอ:** AC1b ต้องเสร็จ**ก่อนเปิด 066b ให้ 2 โฟลเดอร์นี้** (066b เริ่มกับ K PLUS / MAKE / Krungthai NEXT ก่อนได้) · รอสลิปตัวอย่างจากผู้ใช้
+- **AC1c** *(FB-022, 31 ธ.ค.)* — ยอดหลังหักสิทธิและหมวดสลาก · Dev 1 ทำพร้อม BUG-043 (ตัวอ่าน PaoTang) · fixture สังเคราะห์เท่านั้น
+  - Given สลิป PaoTang ที่มีราคาเต็ม สิทธิรัฐ และ "จำนวนเงินที่ชำระ" (เช่น 100.00 / 60.00 / 40.00 สมมติ), When อ่าน, Then ยอด = **40.00** (ยอดจ่ายจริงหลังหักสิทธิ) แม้ป้ายราคาเต็ม เช่น "ยอดชำระ" อยู่บรรทัดก่อน · *ตอนนี้ `extractAmount` รับป้ายแรกจากบนลงล่าง จึงต้องมี test ลำดับนี้*
+  - Given อ่านป้ายยอดจ่ายจริงไม่ได้แต่พบราคาเต็มหรือสิทธิ, Then highlight ช่องยอด ห้ามใส่ราคาเต็มแบบเงียบ
+  - Given สลิปซื้อสลาก (มีคำว่า "สลาก"), When อ่าน, Then หมวด = **อื่น ๆ** แม้ชื่อร้านมี keyword ของหมวดอื่น · ผู้ใช้แก้หมวดเองได้
 - **AC2** — = OMX-042 AC4: UAT participants report correction counts (fields edited on Review) from their own devices; no data leaves the device.
 
 #### OMX-058 — New expense categories: บริจาค / Donation + ท่องเที่ยว / Travel (taxonomy v2) *(new v9, FB-015)*
@@ -1070,6 +1074,41 @@
 - **ไม่กระทบแอป:** Dev 1 ทำ 066a → 066b ต่อ · แก้เฉพาะ `docs/agile/board/` และ `docs/agile/agents/`
 - **Dev 2 รับบอร์ด 17 pts คนเดียว** → bug ใหม่ของแอปทำให้บอร์ดเลื่อน ไม่ใช่กลับกัน
 - **S4 ของแอป:** 066b (5) อันดับ 1 · BUG-038 (1) · 057 ส่วนที่เหลือ · BUG-041/042/043 ก่อนปลดล็อก Krungsri และ PaoTang
+
+#### BUG-044 — เติม G-Wallet ไม่นับเป็นรายจ่าย *(v16, FB-022, 31 ธ.ค.)*
+**Priority:** Must (High) · **Pts:** 3 · **Owner:** Dev 1 (ตรวจจับ + ค่าเริ่มต้นใน queue + ข้อความบนการ์ด) · review: Dev 2 · QA · **Sprint:** S4 อันดับ 1
+**วิธีที่เลือก:** ใบเติม G-Wallet เข้า Review ด้วยสถานะ **"ข้าม" (`skipped`) ที่มีอยู่แล้ว** พร้อมเหตุผล · **เหตุผล:** ไม่เปลี่ยน `Transaction`/storage/CSV/backup และไม่ต้อง migrate (flag อยู่ในหน่วยความจำของ queue) · ไม่เพิ่มประเภท "ย้ายเงิน" (ต้องแก้ Dashboard, filter, export ทั้งชุด)
+**ดีไซน์:** ไม่มีหน้าจอใหม่ เปลี่ยนเฉพาะข้อความและป้ายปุ่มบนการ์ดสถานะ "ข้าม" เดิม → ไม่เข้าเกณฑ์ §6.2 (Designer ตรวจ copy) · ถ้าจะเปลี่ยน layout หรือเพิ่มหน้าจอ ต้องให้ผู้ใช้อนุมัติดีไซน์ก่อน
+
+- **AC1 (ตรวจจับ)** — Given สลิปเติมเงินที่ผู้รับคือ G-Wallet ("เติมเงิน G-Wallet" / "(G-WALLET)" ทน OCR เรื่องตัวพิมพ์ ขีด ช่องว่าง) จากธนาคารใดก็ได้, When อ่านเสร็จ, Then ถูกระบุเป็นใบเติม G-Wallet · ตัวอย่างที่มีตอนนี้คือ **Krungthai NEXT เท่านั้น** (r13 + ชุดวัด 5 ใบในเครื่อง ต้องเจอ 5/5) ธนาคารอื่นยังไม่ยืนยัน
+- **AC1b (ไม่จับผิด)** — Given สลิป PaoTang ที่จ่ายจาก G-Wallet (มี "G-Wallet ID" ของผู้จ่าย) หรือสลิป "เติมเงินสำเร็จ" ปลายทางอื่น (เช่น บัตร Rabbit), Then ไม่ถูกข้าม
+- **AC2 (Review)** — Given ใบเติม G-Wallet, When แสดงใน Review (มือถือและ desktop), Then สถานะเริ่มเป็น "ข้าม" มีข้อความเหตุผล (AC5) เห็นยอดและรูปสลิปตามปกติ นับในตัวเลข "ข้าม" และไม่ถูกบันทึกเมื่อกดบันทึก · การแก้ช่องใด ๆ (รวมยอด) ไม่ยกเลิกสถานะข้ามเอง
+- **AC3 (ไม่รวมยอด)** — Given บันทึกชุดที่มีใบเติมและใบจ่าย PaoTang, Then ยอดรายจ่าย, Dashboard, ยอดรายหมวด, รายการ, CSV และ backup มีเฉพาะใบจ่าย
+- **AC4 (เปลี่ยนเป็นรายจ่ายเอง)** — Given ใบเติมที่ถูกข้าม, When กด "นับเป็นรายจ่าย", Then กลับเป็น "ยังไม่ตรวจ" และต้องยืนยันยอดเหมือนใบอื่น · เมื่อบันทึกเป็นรายจ่ายปกติ (หมวดเริ่มต้น อื่น ๆ แก้ได้) และรวมในยอด/CSV/backup · กด "ข้ามไว้ก่อน" ได้อีก · กฎใบซ้ำยังใช้ · focus ตาม BUG-031
+- **AC5 (ข้อความ)**
+
+| key | TH | EN |
+|---|---|---|
+| `review.verifyWalletTopUp` | เติม G-Wallet ไม่นับเป็นรายจ่าย จะนับตอนจ่ายผ่าน PaoTang (อย่าลืมเพิ่มสลิป PaoTang) | G-Wallet top-up — not an expense. It counts when you pay with PaoTang (remember to add those slips) |
+| `review.countAsExpense` | นับเป็นรายจ่าย | Count as expense |
+| `review.countAsExpenseItem` | นับเป็นรายจ่าย — รายการ {{index}} | Count as expense — item {{index}} |
+
+- **AC6 (รายการเก่า)** — Given รายการเติม G-Wallet ที่บันทึกเป็นรายจ่ายไว้แล้ว (ในเครื่องหรือจาก backup ที่นำเข้า), When อัปเดตแอปหรือนำเข้า, Then **ไม่แก้ ไม่ลบ ไม่ย้ายหมวด** · ผู้ใช้ลบเองได้ที่หน้ารายการ · ไม่มี migration หรือหน้าจอใหม่
+- **AC7 (sync, ใช้กับ OMX-066b)** — Given ใบเติมถูกข้ามอัตโนมัติ, When sync รอบถัดไป, Then ถือเป็น "ใบที่ข้าม" ตาม 066b AC2 ไม่ดึงซ้ำ
+- **ข้อจำกัดที่รับไว้:** ถ้าไม่ได้นำเข้าสลิป PaoTang ยอดรายจ่ายจะต่ำกว่าจริง (ข้อความ AC5 เตือนไว้)
+
+##### แผน bug ของตัวอ่านสลิป (S4)
+
+| ลำดับ | ID | Pts | Owner | หมายเหตุ |
+|---|---|---|---|---|
+| 1 | BUG-044 | 3 | Dev 1 | แก้ `ReviewCard` ให้รวมงาน BUG-037 ของ Dev 2 ก่อนเริ่ม |
+| 2 | OMX-066b | 5 | Dev 1 | หลังผ่าน gate 066a |
+| 3 | BUG-042 | 3 | Dev 1 | วันที่ PaoTang |
+| 4 | BUG-043 | 2 | Dev 1 | ชื่อร้าน PaoTang + OMX-057 AC1c |
+| 5 | BUG-041 | 2 | Dev 1 | วันที่ Krungsri |
+| 6 | BUG-045 | 1 | Dev 1 | stretch |
+
+ไม่ดันเข้า S3 (ปิด ส. 2 ม.ค.) · S4: commit 15 pts (ลำดับ 1–5) + stretch 1 · Dev 2 ทำ UI/บอร์ดต่อ และ review งานนี้
 
 #### Won't (this release)
 

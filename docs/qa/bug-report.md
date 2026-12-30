@@ -52,7 +52,7 @@
 | BUG-041 | Medium | OMX-057 AC1b / OMX-008 | Krungsri: วันที่ถูก 0/3 — 2 ใบไม่พบวันที่ (ตกเป็นวันนี้ + highlight), 1 ใบ**ผิดแบบเงียบ** (วันที่ 30 → 5) | **Open → Dev (block sync Krungsri)** | Dev |
 | BUG-042 | Medium | OMX-057 AC1b / OMX-008 | PaoTang: วันที่ถูก 4/9 — "ต.ค." OCR เป็นละติน 4 ใบ (ตกเป็นวันนี้), สลิปสลากได้**วันงวด**แทนวันทำรายการแบบเงียบ 1 ใบ · เวลาหาย 3 ใบ | **Open → Dev (block sync PaoTang)** | Dev |
 | BUG-043 | Medium | OMX-057 AC1b / OMX-009 | PaoTang: ชื่อร้านว่างทุกใบ (0/9) — layout ไม่มีป้าย "ไปยัง" และลูกศรไม่ถูก OCR | **Open → Dev** | Dev |
-| BUG-044 | **High** | OMX-057 / OMX-066 (sync) | **นับรายจ่ายซ้ำข้ามแอป:** เติม G-Wallet ใน Krungthai NEXT = รายจ่าย และการใช้จ่ายจาก G-Wallet ใน PaoTang = รายจ่ายอีกครั้ง | **Open → PO ตัดสินกติกา (block เปิด 2 โฟลเดอร์พร้อมกัน)** | PO / Dev |
+| BUG-044 | **High** | OMX-057 / OMX-066 (sync) | **นับรายจ่ายซ้ำข้ามแอป:** เติม G-Wallet ใน Krungthai NEXT = รายจ่าย และการใช้จ่ายจาก G-Wallet ใน PaoTang = รายจ่ายอีกครั้ง | **Open → Dev 1 (S4)** — ตัดสินแล้ว 31 ธ.ค. (FB-022): ไม่นับเป็นรายจ่าย · AC ใน backlog · ยัง block เปิด 2 โฟลเดอร์พร้อมกันจนกว่าแก้ | Dev |
 | BUG-045 | Low | OMX-057 / OMX-010 | Krungsri: โอนให้บุคคลชื่อละตินไม่มีคำนำหน้า และโอนเข้าบัญชีตัวเอง → "อื่น ๆ" (Low, highlight) แทน "โอนให้บุคคล" · ไม่รู้จักธนาคาร | **Open → Dev** (บัญชีตัวเอง = OMX-039) | Dev |
 
 **Totals (2026-12-30 — หลัง OMX-057 AC1b):** 45 bugs · ตาม severity (ปัจจุบัน): **Critical 0 · High 8 · Medium 14 · Low 23** · *หมายเหตุ:* bug ที่เคยเป็น "Fixed in branch — รอ merge/deploy" ของ `feat/s3-dev-061-064` merge + deploy แล้วก่อน PR #5 (ไม่ได้ re-verify บน live ในรอบนี้ — คงสถานะเดิมในตาราง)
