@@ -38,6 +38,9 @@
 .uploadBtn {
   min-height: 56px;
 }
+.pickHint {
+  font-size: var(--omx-text-sm);
+}
 .rules {
   color: var(--omx-color-text-muted);
   font-size: var(--omx-text-sm);
@@ -66,25 +69,6 @@
 .dropActiveLabel {
   font-weight: var(--omx-font-weight-semibold);
   color: var(--omx-color-primary-text);
-}
-.gpPanel {
-  display: grid;
-  gap: var(--omx-space-2);
-  padding: var(--omx-space-3);
-  border-radius: var(--omx-radius-md);
-  background: var(--omx-color-surface-2);
-}
-.gpMsg {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--omx-space-2);
-  font-size: var(--omx-text-sm);
-}
-.gpWarn {
-  color: var(--omx-color-warning);
-}
-.gpError {
-  color: var(--omx-color-danger);
 }
 .queueHead {
   display: flex;

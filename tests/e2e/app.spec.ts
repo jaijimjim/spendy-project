@@ -229,16 +229,29 @@ test.describe('platform', () => {
     await expect(page).toHaveURL(/transactions\/new/);
   });
 
-  test('Google Photos shows "not configured" without a Client ID (OMX-004 AC1)', async ({
+  test('Add page picks slips from this device only — no Google Photos (OMX-065 AC1)', async ({
     page,
   }) => {
     await setup(page);
     await page.goto('./#/add');
-    await expect(page.getByRole('button', { name: 'นำเข้าจาก Google Photos' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-    await expect(page.getByText('ยังไม่ได้ตั้งค่า Google Photos — ใช้การอัปโหลดแทน')).toBeVisible();
+    await expect(page.getByText('เลือกจากแกลเลอรีหรือไฟล์ในเครื่องได้ทีละหลายรูป')).toBeVisible();
+    await expect(page.getByTestId('file-input')).toHaveAttribute('multiple', '');
+    await expect(page.getByText(/Google/)).toHaveCount(0);
+    await page.locator('button[lang=en]:visible').click();
+    await expect(page.getByText('Pick several from your gallery or files at once')).toBeVisible();
+    await expect(page.getByText(/Google/)).toHaveCount(0);
+    await page.goto('./#/settings');
+    await expect(page.getByText(/Google Photos/)).toHaveCount(0);
+  });
+
+  test('CSP allows no Google origins (OMX-065 AC3)', async ({ page }) => {
+    await setup(page);
+    await page.goto('./#/');
+    const csp = await page
+      .locator('meta[http-equiv="Content-Security-Policy"]')
+      .getAttribute('content');
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).not.toMatch(/google/i);
   });
 
   test('delete all data clears storage (OMX-030 AC4)', async ({ page }) => {
@@ -341,55 +354,4 @@ test.describe('accessibility (OMX-027 AC6)', () => {
     await page.goto('./#/settings');
     await expect(page.getByRole('heading', { level: 1, name: 'ตั้งค่า' })).toBeFocused();
   });
-});
-
-test('Google Photos import via stubbed wrapper: consent → picker → download → queue (OMX-003a/b)', async ({
-  page,
-}) => {
-  await setup(page);
-  await page.addInitScript(() => {
-    const pngBlob = async () => {
-      const c = document.createElement('canvas');
-      c.width = c.height = 8;
-      return await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png'));
-    };
-    const w = window as unknown as { __OMX_TEST__: Record<string, unknown> };
-    w.__OMX_TEST__.googlePhotos = {
-      isConfigured: () => true,
-      authorize: async () => undefined,
-      createSession: async () => ({
-        id: 's1',
-        pickerUri: 'about:blank',
-        pollIntervalMs: 50,
-        expiresAt: Date.now() + 60_000,
-        mediaItemsSet: false,
-      }),
-      getSession: async () => ({
-        id: 's1',
-        pickerUri: 'about:blank',
-        pollIntervalMs: 50,
-        expiresAt: Date.now() + 60_000,
-        mediaItemsSet: true,
-      }),
-      listItems: async () => [
-        {
-          id: '1',
-          type: 'PHOTO',
-          baseUrl: 'x',
-          mimeType: 'image/png',
-          filename: 'slip-transfer.png',
-        },
-        { id: '2', type: 'VIDEO', baseUrl: 'y', mimeType: 'video/mp4', filename: 'clip.mp4' },
-      ],
-      download: pngBlob,
-      deleteSession: async () => undefined,
-      signOut: () => undefined,
-    };
-  });
-  await page.goto('./#/add');
-  await page.getByRole('button', { name: 'นำเข้าจาก Google Photos' }).click();
-  await expect(page.getByText('เราอ่านเฉพาะรูปที่คุณเลือก')).toBeVisible();
-  await page.getByRole('button', { name: 'ไปที่ Google' }).click();
-  await expect(page.getByText('slip-transfer.png')).toBeVisible();
-  await expect(page.getByRole('button', { name: /ตรวจรายการ \(1/ })).toBeVisible();
 });
