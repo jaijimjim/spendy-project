@@ -967,3 +967,21 @@ UAT readiness จะประเมินใหม่เมื่อ #1, #2, #4 
 - **Regression:** e2e 252 passed / 144 skipped / 0 failed · Vitest 606 · ชุดนี้เขียวทั้งที่มี BUG-046 เพราะ test แก้ยอดใช้ `fill()` → เพิ่ม test แบบพิมพ์ทีละตัวใน `qa.spec.ts`
 - **สลิปจริง:** 16 ใบเดิมเท่า BASELINE · 17 ใบใหม่ amount 17/17, ยอดผิด 0 (เดิม 1) · วันที่และผู้รับของ PaoTang/Krungsri ยังไม่แก้ (BUG-041–043)
 - **ก่อนขึ้น `main`:** แก้ BUG-046 → QA ตรวจซ้ำเฉพาะส่วนที่เปลี่ยน · BUG-046 อยู่บน live แล้ว จึงควรขึ้นเป็นงานด่วน
+
+## 22. Release candidate (PR #6) @ `7109d2c`
+
+> Owner: QA · 2026-12-30 · **ผ่าน QA — พร้อมขึ้น `main`** เมื่อผู้ใช้อนุมัติ · ตรวจเฉพาะที่เปลี่ยนจาก `dece712` + regression หนึ่งรอบ
+
+| เรื่อง | ผล | หลักฐาน |
+|---|---|---|
+| BUG-046 (Critical) | ✅ Fixed, verified | TC-278: 287/288 แล้วรันเคสที่ล้มซ้ำ 40/40 · ยอดผิด 0 · control บน build เก่าล้ม 15/18 (TC-279) |
+| BUG-037 | ✅ Fixed, verified | TC-280: 12/12 |
+| OMX-060b | ✅ Pass | BUG-036, 046 แก้แล้ว |
+| OMX-066a (ทดลอง) | ✅ Pass บน Chrome desktop | TC-281–284 · เครื่องจริงยังไม่ได้ตรวจ (TC-285) |
+| Regression | ✅ | Vitest 630 + 1 skipped · e2e 312 / 176 skipped / 0 failed · typecheck, lint, format, build · JS 183.9 KB gz (≤ 300) |
+| CI PR #6 | ✅ success | run `52803367219` · commit ก่อนหน้า (run `52802827532`) ล้มที่ lint ของเครื่องมือบอร์ด แก้แล้วใน `60cd777` |
+
+- **สลิปจริง:** ไม่ได้วัดซ้ำ เพราะ `src/domain` และ `src/services/ocr` ไม่เปลี่ยนจาก `dece712` (33 ใบ ยอดผิดเงียบ 0)
+- **ยังเปิดอยู่:** BUG-044 High — เติม G-Wallet ยังนับเป็นรายจ่าย จึงนับซ้ำถ้าอัปสลิป PaoTang เองด้วย (Dev 1, S4) · sync ล็อก PaoTang ไว้
+- **ข้อจำกัด sync:** ทดสอบด้วยโฟลเดอร์จำลอง (OPFS) ซึ่งได้สิทธิ์เสมอ การถามสิทธิ์ซ้ำมีแค่ unit test
+- **หลัง deploy:** ตรวจ BUG-046 และ TC-270 (ไม่มี request ไป Google) บน live
