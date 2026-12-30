@@ -29,7 +29,7 @@
   "type": "bug",
   "severity": "High",
   "sprint": "S4",
-  "status": "progress",
+  "status": "qa",
   "owner": "dev1",
   "prevOwner": "po",
   "waitFor": null,
@@ -45,7 +45,7 @@
    "บันทึกสลิปที่จ่ายจาก G-Wallet ใน PaoTang",
    "ทั้งสองใบถูกนับเป็นรายจ่าย"
   ],
-  "last": "QA ไม่ผ่าน 31 ธ.ค.: ใบเติมที่มีบันทึกช่วยจำบางแบบยังถูกนับ (BUG-049) กำลังแก้",
+  "last": "แก้เสร็จ 31 ธ.ค. รอ QA ตรวจซ้ำ",
   "related": [
    "OMX-057",
    "OMX-066b",
@@ -1253,7 +1253,7 @@
   "type": "bug",
   "severity": "High",
   "sprint": "S4",
-  "status": "progress",
+  "status": "qa",
   "owner": "dev1",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -1264,7 +1264,7 @@
    "อัปโหลดใบเติม G-Wallet ที่บันทึกช่วยจำเป็น เติมเงิน",
    "แอปนับเป็นรายจ่ายโดยไม่เตือน"
   ],
-  "last": "QA พบ 31 ธ.ค. จากสลิปสังเคราะห์ แก้รวมกับ BUG-044",
+  "last": "แก้เสร็จ 31 ธ.ค. รอ QA ตรวจซ้ำ",
   "related": [
    "BUG-044"
   ],
@@ -1277,7 +1277,7 @@
   "type": "bug",
   "severity": "Medium",
   "sprint": "S4",
-  "status": "progress",
+  "status": "qa",
   "owner": "dev1",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -1288,7 +1288,7 @@
    "อัปโหลดสลิปเติม Rabbit จาก MAKE ที่บันทึกช่วยจำเป็น เติมเงิน G-Wallet",
    "บางครั้งแอปข้ามใบนี้"
   ],
-  "last": "QA พบ 31 ธ.ค. จากสลิปสังเคราะห์ แก้รวมกับ BUG-044",
+  "last": "แก้เสร็จ 31 ธ.ค. รอ QA ตรวจซ้ำ",
   "related": [
    "BUG-044"
   ],
