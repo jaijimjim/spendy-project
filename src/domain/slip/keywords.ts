@@ -11,8 +11,9 @@ const cache = new Map<string, RegExp>();
 const escape = (c: string) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const LATIN_OR_DIGIT = /[A-Za-z0-9]/;
 
-export function keywordRegex(keyword: string): RegExp {
-  let re = cache.get(keyword);
+export function keywordRegex(keyword: string, notFollowedBy = ''): RegExp {
+  const cacheKey = `${keyword}\0${notFollowedBy}`;
+  let re = cache.get(cacheKey);
   if (re) return re;
   const chars = [...keyword.replace(/\s+/g, '')];
   const body = chars.map(escape).join('\\s*');
@@ -20,8 +21,9 @@ export function keywordRegex(keyword: string): RegExp {
   const last = chars[chars.length - 1] ?? '';
   const pre = LATIN_OR_DIGIT.test(first) ? '(?<![A-Za-z0-9])' : '';
   const post = LATIN_OR_DIGIT.test(last) ? '(?![A-Za-z0-9])' : '';
-  re = new RegExp(pre + body + post, 'iu');
-  cache.set(keyword, re);
+  const not = notFollowedBy ? `(?!${notFollowedBy})` : '';
+  re = new RegExp(pre + body + post + not, 'iu');
+  cache.set(cacheKey, re);
   return re;
 }
 
@@ -40,8 +42,8 @@ export function containsAnchoredKeyword(
   return re.test(text);
 }
 
-export function containsKeyword(text: string, keyword: string): boolean {
-  return keywordRegex(keyword).test(text);
+export function containsKeyword(text: string, keyword: string, notFollowedBy = ''): boolean {
+  return keywordRegex(keyword, notFollowedBy).test(text);
 }
 
 export function findKeywords(text: string, keywords: readonly string[]): string[] {

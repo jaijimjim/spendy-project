@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQueueStore, type QueueItem } from '../../store/queueStore';
+import { useQueueStore } from '../../store/queueStore';
 import { useUiStore } from '../../store/uiStore';
 import type { SkipSummary } from '../../domain/file';
 
@@ -26,7 +26,7 @@ export function useEnqueueFiles() {
   const showToast = useUiStore((s) => s.showToast);
   const skipMessage = useSkipMessage();
   return useCallback(
-    async (files: { blob: Blob; name: string; origin?: QueueItem['origin'] }[]) => {
+    async (files: { blob: Blob; name: string }[]) => {
       const r = await enqueue(files);
       if (r.skippedCount > 0)
         showToast({ message: skipMessage(r.skipped, r.skippedCount), variant: 'warning' });

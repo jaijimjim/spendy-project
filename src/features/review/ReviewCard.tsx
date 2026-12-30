@@ -43,6 +43,7 @@ import { Button } from '../../components/Button';
 import { useFormat } from '../../i18n/format';
 import ui from '../../components/ui.module.css';
 import s from './review.module.css';
+import { useFitSlipImage } from './useFitSlipImage';
 import { cn } from '../../components/cn';
 
 const BANK_LABEL: Record<string, string> = {
@@ -141,7 +142,7 @@ export function ReviewCard({
   const titleId = `${idp}-title`;
   const bank = p.bank ? BANK_LABEL[p.bank] : null;
 
-  // OMX-060a + BUG-029 single decision model: pending → confirmed ("ยอดตรง" / an edit) or skipped.
+  // OMX-060a + BUG-029 single decision model: pending → confirmed ("ยอดตรง" only, BUG-046) or skipped.
   const amountOk = money.ok && money.satang > 0;
   const decision = item.decision === 'confirmed' && !amountOk ? 'pending' : item.decision; // BUG-028
   const confirmed = decision === 'confirmed';
@@ -190,6 +191,11 @@ export function ReviewCard({
     refocus.current = false;
     actionsRef.current?.querySelector<HTMLElement>('button')?.focus();
   }, [decision]);
+  // BUG-036: the slip image never pushes the amount to verify under the footer
+  const imageRef = useRef<HTMLButtonElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const amountRef = useRef<HTMLDivElement>(null);
+  useFitSlipImage(imageRef, boxRef, amountRef, step && active);
   const editAmount = () => {
     if (!expanded) onToggle();
     // the form body mounts (mobile) on the next frame; then move focus into the amount field
@@ -284,8 +290,28 @@ export function ReviewCard({
       </button>
     </div>
   );
+  const verifyHead = (
+    <div id={`${verifyId}-text`} className={s.verifyHead}>
+      <VerifyIcon size={20} aria-hidden="true" />
+      <span>{verifyText}</span>
+    </div>
+  );
+  const verifyAmount = (
+    <div ref={amountRef} className={s.verifyAmount}>
+      <span className={s.verifyLabel}>
+        {edited ? t('review.amountEdited') : t('review.amountRead')}
+      </span>
+      <span className={cn(s.verifyValue, 'omx-amount')} data-testid="verify-amount-value">
+        {money.ok ? <AmountText text={f.money(money.satang)} /> : '—'}
+        {/* BUG-032: "00" + "บาท" has no break opportunity of its own — the unit may wrap whole */}
+        <wbr />
+        <span className={s.verifyCurrency}>{t('app.currency')}</span>
+      </span>
+    </div>
+  );
   const verifyBox = (
     <div
+      ref={boxRef}
       id={verifyId}
       className={s.verify}
       data-decision={decision}
@@ -294,21 +320,18 @@ export function ReviewCard({
       aria-labelledby={`${verifyId}-text`}
       data-testid="verify-amount"
     >
-      <div id={`${verifyId}-text`} className={s.verifyHead}>
-        <VerifyIcon size={20} aria-hidden="true" />
-        <span>{verifyText}</span>
-      </div>
-      <div className={s.verifyAmount}>
-        <span className={s.verifyLabel}>
-          {edited ? t('review.amountEdited') : t('review.amountRead')}
-        </span>
-        <span className={cn(s.verifyValue, 'omx-amount')} data-testid="verify-amount-value">
-          {money.ok ? <AmountText text={f.money(money.satang)} /> : '—'}
-          {/* BUG-032: "00" + "บาท" has no break opportunity of its own — the unit may wrap whole */}
-          <wbr />
-          <span className={s.verifyCurrency}>{t('app.currency')}</span>
-        </span>
-      </div>
+      {/* BUG-036: on a phone the amount sits right under the slip image, then what to do */}
+      {step ? (
+        <>
+          {verifyAmount}
+          {verifyHead}
+        </>
+      ) : (
+        <>
+          {verifyHead}
+          {verifyAmount}
+        </>
+      )}
       <div ref={actionsRef} className={s.verifyActions}>
         {skipped ? (
           <Button
@@ -377,6 +400,7 @@ export function ReviewCard({
   );
   const stepImage = (
     <button
+      ref={imageRef}
       type="button"
       className={s.stepImage}
       onClick={() => onOpenImage(item)}

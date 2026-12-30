@@ -18,7 +18,6 @@ function itemFrom(text: string): QueueItem {
     blob: new Blob(),
     url: '',
     hash: '',
-    origin: 'upload',
     status: 'done',
     progress: 1,
     text,
@@ -190,11 +189,11 @@ describe('ReviewCard amount confirmation (OMX-060a, BUG-029 single decision)', (
     expect(screen.getByTestId('verify-amount-value')).toHaveTextContent('—');
   });
 
-  it('editing the amount counts as confirmed (AC3) and relabels the value', () => {
+  it('BUG-046: editing the amount relabels the value and still waits for "Amount matches"', () => {
     renderCard(MISREAD);
     fireEvent.change(screen.getByLabelText(/Amount \(THB\)/), { target: { value: '180' } });
-    expect(item().decision).toBe('confirmed');
-    expect(group('Amount confirmed')).toHaveTextContent('Edited amount');
+    expect(item().decision).toBe('pending');
+    expect(screen.getByTestId('verify-amount')).toHaveTextContent('Edited amount');
     expect(screen.getByTestId('verify-amount-value')).toHaveTextContent('180.00');
   });
 

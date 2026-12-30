@@ -1,6 +1,11 @@
 # 01 — Product Backlog: Spendy Money (MVP_0001) — เดิมชื่อ Omnitrix Money
 
-> Owner: PO/PM · Last updated: 2026-12-15 (ปิด Sprint 2) · Version: **v10**
+> Owner: PO/PM · Last updated: 2026-12-30 (แบบบอร์ดรอบ 4 อนุมัติแล้ว) · Version: **v15**
+> **v15 (2026-12-30):** ผู้ใช้อนุมัติแบบบอร์ด 4 แท็บรอบ 4 → OMX-067 Done, OMX-068–074 Ready **ทำขนานนอก commit S3** หลัง bug High ของแอป · เพิ่ม lane "รอฉัน" + ส่งกลับ To do, เลข ticket กดได้ทุกหน้า, ถัดไปใน sprint นี้ · ข้อมูล ticket = `board/tickets.json`
+> **v14 (2026-12-30):** ผล QA PR #5 — 062 รับ AC ครบแต่ DoD #1/#3 ยังขาด · 058 ยังไม่รับ (AC4, BUG-039) · 060b ไม่ผ่าน (BUG-036 High) · แผน BUG-037/038/039 ใน `sprints/sprint-3/02-sprint-planning.md` §10 · แบบ **066b อนุมัติแล้ว** → แก้ AC1b/1d/2 · OMX-067–074 ตามแบบรอบ 2 (รออนุมัติ) · 070 2 → 3 pts รวมบอร์ด v2 = 21 pts
+> **v13 (2026-12-30, FB-020):** epic **E10 Team tools** + **OMX-067–074** (20 pts) board 4 แท็บ + แก้ prompt ของ sub-agent · ทั้งหมด `backlog` รออนุมัติดีไซน์ · เสนอ S4 = 067–070, 073 (12) และ S5 = 071, 072, 074 (8) · 066b ยังเป็นอันดับ 1 ของ S4 · S3 ไม่เปลี่ยน
+> **v12 (2026-12-30, Sprint 3 scope change — FB-019):** ผู้ใช้**เลิก Google Photos** และต้องการ "ไม่เลือก แต่ sync รูปเองเลย" → **OMX-003a/003b/041 → Won't (removed by user decision)** (ออกจาก stretch, UQ3/B2 ปิด) · OMX-004 superseded · ใหม่ **OMX-065** ถอด Google Photos (Must, 2, **S3**, In Progress) · **OMX-066a** spike sync โฟลเดอร์ในเครื่อง (`showDirectoryPicker`, Must, 2, **S3**, gate) · **OMX-066b** ฟีเจอร์ sync (Must, PO est. 5, **S4 candidate #1**) · **sync สถานะจริง:** 060a/061/064 **Done** (QA pass + PR #4 merge 17 ธ.ค. + deploy `50090502343` + post-deploy `50092267414` ✓) · 062/058/060b **In QA** (PR #5 merge + deploy 22 ธ.ค. `50947880917` / post-deploy `50949019990` ✓ แต่ยังไม่ผ่าน QA ของทีม) · 043 To Do (Delay — session ผู้ใช้ไม่เกิด) · **commit S3 20 → 24** (+065 +066a ใช้ buffer hotfix ~4 ที่ไม่ได้ใช้) · Done 6/24
+> **v11 (2026-12-16, Sprint 3 Planning):** commit `S3` = **20 pts** (= velocity S2 24 − buffer hotfix ~4): 061 2 · 064 2 (Dev เริ่ม 16 ธ.ค. — In Progress) · 060a 2 · 062 2 · 058 4 · 060b 5 · 043 3 · stretch `S3-stretch` = 063, 029, 046, 040 (+ 003a/b, 041 เมื่อ B2 ปิด) · 045/055/056/057/039 → **S4 candidate** · **ผู้ใช้ยังไม่ตอบ U1–U7/DQ1–DQ6 → ใช้สมมติฐาน** (ยืนยันยอดทุกใบ, ปุ่มธีม, icon + tint 6 กลุ่มตาม audit, มือเดียว, Google Photos = "Not configured" ใน UAT, re-test + push approval = session ~21:00 คืน 16 ธ.ค., 043 = session ~21:00 Day 4) — ดู `sprints/sprint-3/02-sprint-planning.md` §2
 > **v10 (2026-12-15, ปิด Sprint 2):** PR #3 merge (`f2d6983`) → Deploy `49586718209` ✓ → post-deploy `49588307837` ✓ · **PO accept → Done:** 028, 048, 051, 049, 050a, 050b, 053, 054 (049/050a/053/054 มี follow-up: ผู้ใช้ re-test FB-011/FB-017 บน live → ปิด BUG-009/010/011/013) · **Sprint 1 92 pts → Done** (048 AC4) + tag `v0.1.0-uat` · Sprint 2 velocity **24/29** · **043 (3), 029 (2) → S3 carry-over** · **OMX-059 = spike Done** → แตกเป็น **OMX-060a** (2, Must High) · **060b** (5) · **061** (2, BUG-019) · **062** (2, รวม OMX-047) · **063** (1) · **OMX-058 3 → 4** (+icon/สีกลุ่ม) · ใหม่ **OMX-064** (2, BUG-020/021) · Sprint 3 = ข้อเสนอใน `sprints/sprint-3/00-grooming-agenda.md` (ยังไม่ commit) · Sprint Report `sprints/sprint-2/06-sprint-report.md`
 > **v9 (2026-12-14):** ผู้ใช้ตอบ UQ7/UQ8 (FB-015 Closed) → หมวดใหม่ "บริจาค / Donation" (r10) + "ท่องเที่ยว / Travel" (r14) = **OMX-058** (3, Should, **S3 candidate** — Sprint 2 เต็ม 29) · gate category Sprint 2 ขยายเป็น **≥ 9/14** ใบที่หมวดชัด (050a AC10c) · r08 payee ว่าง = ผู้ใช้ยืนยัน (049 AC10) · FB-016 Closed (S25 Ultra อัปโหลดหลายรูปได้) · FB-017 (live ยอดผิด 4/5 สลิป make) → merge เข้า 053/050a/050b ใน PR #3
 > **v8 (2026-11-23, Sprint 2 Day 1 บ่าย — scope change หลัง OMX-042 n = 16):** UQ4 ปิด — สลิปจริง 16 ใบ (make 9 · K PLUS 6 · Krungthai 1) เก็บ local-only/git-ignored, commit เฉพาะ redacted OCR text (`tests/fixtures/real-slips`) · **OMX-042 → Done** (PO accept; bank mix + AC4 → OMX-057) · triage BUG-011…015 (FB-014): ใหม่ **OMX-053** amount robustness (2, High, S2) · **OMX-054** month `w.g.` (1, S2) · OMX-055 spike amount split (2, S3) · OMX-056 secondary fields (3, S3) · OMX-057 real-slip round 2 (2, S3) · re-estimate **049 3→5** (ทุกแอป), **050b 2→3** (+Rabbit/transport), **048 2→3** (`post-deploy.yml`) · 040/045/046 → S3 · AC บนสลิปจริงของ 049/050a/050b/053/054 วัดด้วย `realSlips.test.ts` (gate: payee ≥ 12/16, category ใบชัด ≥ 60%, amount ยอดผิด 0, date 16/16) · 039 + AC5 (โอนเข้าบัญชีตัวเอง) · commit **26 → 29** · ดู `sprints/sprint-2/02-sprint-planning.md` §9
@@ -13,7 +18,7 @@
 > Status values: `New` · `Ready` · `In Progress` · `In Review` · `In QA` · `Accepted (pending deploy)` · `Done` · `Blocked` · `Deferred`
 > `Accepted (pending deploy)` = PO accepted at Sprint Review, all AC verified on the local production build. The only open DoD items are merge on GitHub, QA on the Pages build and final PO acceptance there. The item moves to `Done` after the post-deploy smoke passes (charter §6)
 > Priority: **M**ust / **S**hould / **C**ould / **W**on't (this release)
-> Sprint: `S1` = committed in Sprint 1 · `S1-stretch` = stretch (ลำดับตาม Sprint Planning) · `S2` = committed in Sprint 2 · `S2-stretch` = stretch Sprint 2 · `—` = ยังไม่วางแผน
+> Sprint: `S1` = committed in Sprint 1 · `S1-stretch` = stretch (ลำดับตาม Sprint Planning) · `S2` = committed in Sprint 2 · `S2-stretch` = stretch Sprint 2 · `S3` = committed in Sprint 3 · `S3-stretch` = stretch Sprint 3 · `S4 candidate` · `—` = ยังไม่วางแผน
 
 ---
 
@@ -89,6 +94,7 @@
 | **E7** | Platform, i18n & UX Quality | TH/EN, responsive, a11y, empty/error states, deploy |
 | **E8** | Non-functional Requirements | Performance, privacy, security |
 | **E9** | Future | ฟีเจอร์ถัดไปหลัง Sprint 1 |
+| **E10** | Team tools *(v13)* | Spendy board และการจัดการ sub-agent (ไม่ใช่ส่วนของแอป) |
 
 ## 6. Backlog Overview
 
@@ -96,9 +102,9 @@
 |---|---|---|---|---|---|---|
 | OMX-001 | E1 | Upload slip images (multi-file picker) | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
 | OMX-002 | E1 | Drag & drop upload | Should | 2 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1-stretch #1 |
-| OMX-003a | E1 | Google Photos: sign-in & open Picker | Must | 5 | Blocked (B2, UQ3) — carry-over, remaining ≈ 1 | S2-stretch #1 |
-| OMX-003b | E1 | Google Photos: poll, download & queue | Must | 3 | Blocked (B2, UQ3) — carry-over, remaining ≈ 1 | S2-stretch #1 |
-| OMX-004 | E1 | Google Photos "not configured" & auth error states | Must | 2 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
+| OMX-003a | E1 | Google Photos: sign-in & open Picker | Won't | ~~5~~ | *(v12)* **Won't — removed by user decision 30 ธ.ค. (FB-019)** · โค้ดที่ทำแล้วถอดใน OMX-065 | — |
+| OMX-003b | E1 | Google Photos: poll, download & queue | Won't | ~~3~~ | *(v12)* **Won't — removed by user decision 30 ธ.ค. (FB-019)** | — |
+| OMX-004 | E1 | Google Photos "not configured" & auth error states | Must | 2 | Done (15 ธ.ค. 69) · *(v12)* **Superseded** — ถอดใน OMX-065 (FB-019) | S1 |
 | OMX-005 | E2 | In-browser OCR with progress (queue) | Must | 5 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
 | OMX-006 | E2 | Auto-detect transaction type (income / expense) | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
 | OMX-007 | E2 | Extract amount | Must | 5 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
@@ -124,7 +130,7 @@
 | OMX-026 | E7 | Empty states & error handling | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
 | OMX-027 | E7 | Accessibility (WCAG 2.1 AA) | Must | 3 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
 | OMX-028 | E7 | Deploy to GitHub Pages via GitHub Actions | Must | 3 | **Done** (v10 — AC1 run `45218667703`, deploy `49586718209`) | S2 |
-| OMX-029 | E8 | NFR — Performance budget | Should | 3 | Ready — *(v10)* AC1 ✓ บน live (LCP 0.76 s); เหลือ AC3/AC5 บนอุปกรณ์อ้างอิง (remaining 2) · carry-over | **S3 candidate** (carry-over) |
+| OMX-029 | E8 | NFR — Performance budget | Should | 3 | Ready — *(v10)* AC1 ✓ บน live (LCP 0.76 s); เหลือ AC3/AC5 บนอุปกรณ์อ้างอิง (remaining 2) · *(v11)* วัดใน session อุปกรณ์ U-2 ถ้ามีเวลา | **S3-stretch #2** |
 | OMX-030 | E8 | NFR — Privacy: images stay in the browser | Must | 2 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1 |
 | OMX-031 | E8 | NFR — Security & configuration hygiene | Should | 2 | Done (15 ธ.ค. 69 — ยืนยันบน Pages ผ่าน OMX-048) | S1-stretch #10 |
 | OMX-032 | E9 | Cloud sync & login | Won't | — | Deferred | — |
@@ -134,14 +140,14 @@
 | OMX-036 | E9 | Recurring transactions | Won't | — | Deferred | — |
 | OMX-037 | E9 | Installable PWA / offline mode | Won't | — | Deferred | — |
 | OMX-038 | E9 | HEIC/HEIF image support | Won't | — | Deferred | — |
-| OMX-039 | E2 | Detect received transfers via owner name/account (Settings) | Could | 3 | New — deferred (needs Designer spec M + 049/050b) · *(v8)* + own-account transfer (BUG-014 r08) | S3 candidate |
-| OMX-040 | E2 | Robust Thai-digit amount extraction (BUG-007) | Could | 2 | Ready — *(v8)* moved out of Sprint 2 (scope change) | S3 candidate |
-| OMX-041 | E1 | Google Photos per-item Failed row + Retry (K1) | Must | 2 | Blocked (B2 acceptance) — Dev may start on stub | S2-stretch #2 |
+| OMX-039 | E2 | Detect received transfers via owner name/account (Settings) | Could | 3 | New — deferred (needs Designer spec M + 049/050b) · *(v8)* + own-account transfer (BUG-014 r08) | S4 candidate |
+| OMX-040 | E2 | Robust Thai-digit amount extraction (BUG-007) | Could | 2 | Ready — *(v8)* moved out of Sprint 2 (scope change) | S3-stretch #4 |
+| OMX-041 | E1 | Google Photos per-item Failed row + Retry (K1) | Won't | ~~2~~ | *(v12)* **Won't — removed by user decision 30 ธ.ค. (FB-019)** | — |
 | OMX-042 | E2 | Real-slip accuracy measurement (Layer C + UAT) | Must | 3 | **Done** (v8, n = 16; AC4 + bank mix → OMX-057) | S2 |
-| OMX-043 | E8 | Real-device & assistive-tech verification (Tier 1) | Must | 3 | Ready — *(v10)* ไม่ได้เริ่มใน S2 (ต้องใช้ S25 Ultra + TalkBack ของผู้ใช้) · carry-over | **S3 candidate** (carry-over) |
+| OMX-043 | E8 | Real-device & assistive-tech verification (Tier 1) | Must | 3 | To Do — **Delay** *(v12)*: session U-2 (19 ธ.ค.) ไม่เกิด → นัดใหม่หลัง QA 062/058/060b ผ่าน (เสนอ ศ. 1 / ส. 2 ม.ค. 70 ~21:00) · รวม 066a device check | **S3** (carry-over) |
 | OMX-044 | E4 | Transaction list virtualization (large months) | Should | 3 | New — conditional (only if 029 AC5 fails) | S2-conditional |
-| OMX-045 | E2 | Salary slip date rule when pay-period end is in the future (O2) | Could | 1 | Ready — PO decided option A · *(v8)* moved out of Sprint 2 | S3 candidate |
-| OMX-046 | E7 | Search placeholder fits at 320px (O5) | Could | 1 | Ready (copy G3) · *(v8)* moved out of Sprint 2 | S3 candidate |
+| OMX-045 | E2 | Salary slip date rule when pay-period end is in the future (O2) | Could | 1 | Ready — PO decided option A · *(v8)* moved out of Sprint 2 | S4 candidate |
+| OMX-046 | E7 | Search placeholder fits at 320px (O5) | Could | 1 | Ready (copy G3) · *(v8)* moved out of Sprint 2 | S3-stretch #3 |
 | OMX-047 | E7 | Manual light/dark theme switch | Could | 2 | *(v10)* **Merged → OMX-062 AC3** | — |
 | OMX-048 | E7 | Post-deploy verification on GitHub Pages (DoD closure) | Must | **3** | **Done** (v10 — run `49588307837` บน `f2d6983`; AC4: 92 pts → Done + tag `v0.1.0-uat`) | S2 |
 | OMX-049 | E2 | Recipient extraction for KBank/K PLUS arrow (↓) layout (BUG-009) + payee empty state (D1) — *(v8)* all real-slip apps | Must (High) | **5** | **Done** (v10 — payee 12/16, ชื่อผู้โอน 0) · follow-up AC8 ผู้ใช้ re-test | S2 |
@@ -152,17 +158,28 @@
 | OMX-052 | E7 | Rename app to Spendy Money / repo spendy-project (FB-013) | Must | 1 | **Done** | S2 |
 | OMX-053 | E2 | Amount robustness on make slips: junk after label, "บาท" OCR variants (BUG-011) *(new v8)* | Must (High) | 2 | **Done** (v10 — amount 15/16, ผิดเงียบ 0) · follow-up FB-017 5 ใบ re-test บน live | S2 |
 | OMX-054 | E2 | Thai month look-alike `w.g.` → พ.ย. on make slips (BUG-013) *(new v8)* | Should | 1 | **Done** (v10 — date 16/16) | S2 |
-| OMX-055 | E2 | Spike: re-OCR amount crop when the amount is split across lines (BUG-012) *(new v8)* | Could | 2 | New | S3 candidate |
-| OMX-056 | E2 | Secondary fields on real slips: make memo, bank disclaimer, bank id, "เติมเงิน" type rule (BUG-015, BUG-014 r12) *(new v8)* | Should | 3 | New | S3 candidate |
-| OMX-057 | E2 | Real-slip measurement round 2: bank mix + UAT correction rate (split from 042) *(new v8)* | Should | 2 | New (needs UQ10 slips) | S3 candidate |
-| OMX-058 | E2 | New expense categories: บริจาค / Donation + ท่องเที่ยว / Travel (taxonomy v2) *(new v9, FB-015)* + *(v10)* icon/สีกลุ่มหมวด (OMX-059) | Should | **4** *(v10: 3 → 4)* | New — needs Designer icon/colour + copy (DQ4/DQ5) | S3 candidate |
+| OMX-055 | E2 | Spike: re-OCR amount crop when the amount is split across lines (BUG-012) *(new v8)* | Could | 2 | New | S4 candidate |
+| OMX-056 | E2 | Secondary fields on real slips: make memo, bank disclaimer, bank id, "เติมเงิน" type rule (BUG-015, BUG-014 r12) *(new v8)* | Should | 3 | New | S4 candidate |
+| OMX-057 | E2 | Real-slip measurement round 2: bank mix + UAT correction rate (split from 042) *(new v8)* | Should | 2 | New — *(v12)* + Krungsri/PaoTang (AC1b) ก่อนเปิด 066b ให้ 2 โฟลเดอร์นี้ · รอสลิปแอปละ 3–5 ใบ | S4 candidate (AC1b ก่อน 066b) |
+| OMX-058 | E2 | New expense categories: บริจาค / Donation + ท่องเที่ยว / Travel (taxonomy v2) *(new v9, FB-015)* + *(v10)* icon/สีกลุ่มหมวด (OMX-059) | Should | **4** *(v10: 3 → 4)* | **ยังไม่รับ** *(v14, 30 ธ.ค.)* — AC4 ยังไม่ครบ (BUG-039) · AC7 รอ design QA · AC อื่นผ่าน · ขาด DoD #1, #3 | **S3** |
 | OMX-059 | E7 | Spike: UI/UX audit ด้วย Impeccable *(คำขอผู้ใช้ 14 ธ.ค., FB-018)* | Should | (5) | **Done — spike** (v10, 15 ธ.ค.) · ไม่นับ velocity · แตกเป็น 060a/060b/061/062/063 + 058+ | — |
-| OMX-060a | E3 | Review: don't pre-select risky slips + confirm amount before save *(new v10)* | Must (High) | 2 | New | S3 candidate |
-| OMX-060b | E3 | One-slip-at-a-time Review on mobile with the slip image beside the amount *(new v10)* | Should | 5 | New (re-estimate หลัง DQ1) | S3 candidate |
-| OMX-061 | E7 | BUG-019 type word truncated + reflow at 200% text *(new v10)* | Should | 2 | New | S3 candidate |
-| OMX-062 | E7 | Colour tokens + placeholder contrast + in-app theme choice (absorbs OMX-047) *(new v10)* | Should | 2 | New | S3 candidate |
-| OMX-063 | E7 | Touch targets 44 px + primary actions in thumb zone *(new v10)* | Could | 1 | New | S3 candidate |
-| OMX-064 | E8 | Tech debt: GitHub Actions on Node 24 + e2e `live` project only with `E2E_BASE_URL` (BUG-020, BUG-021) *(new v10)* | Should | 2 | New | S3 candidate |
+| OMX-060a | E3 | Review: don't pre-select risky slips + confirm amount before save *(new v10)* | Must (High) | 2 | **Done** *(v12, 30 ธ.ค.)* — QA pass ก่อน merge (QA §17–§18) · PR #4 → deploy `50090502343` + post-deploy `50092267414` ✓ · ผู้ใช้ re-test / TalkBack อยู่ใน 043 | **S3** |
+| OMX-060b | E3 | One-slip-at-a-time Review on mobile with the slip image beside the amount *(new v10)* | Should | 5 | **In Progress — QA ไม่ผ่าน** *(v14, 30 ธ.ค.)* — AC2: BUG-036 (High) อยู่บนเว็บจริง · Dev 2 แก้ พร้อม BUG-037 | **S3** |
+| OMX-061 | E7 | BUG-019 type word truncated + reflow at 200% text *(new v10)* | Should | 2 | **Done** *(v12, 30 ธ.ค.)* — QA pass ก่อน merge (QA §17–§18) · PR #4 → deploy `50090502343` + post-deploy `50092267414` ✓ · ผู้ใช้ re-test / TalkBack อยู่ใน 043 | **S3** |
+| OMX-062 | E7 | Colour tokens + placeholder contrast + in-app theme choice (absorbs OMX-047) *(new v10)* | Should | 2 | **In QA — PO รับ AC ครบ** *(v14, 30 ธ.ค.)* · ยังไม่ Done: ขาด DoD #1 (ไม่มี review ใน PR #5) และ #3 (ยังไม่ตรวจธีมบนเว็บจริง) | **S3** |
+| OMX-063 | E7 | Touch targets 44 px + primary actions in thumb zone *(new v10)* | Could | 1 | Ready | S3-stretch #1 |
+| OMX-064 | E8 | Tech debt: GitHub Actions on Node 24 + e2e `live` project only with `E2E_BASE_URL` (BUG-020, BUG-021) *(new v10)* | Should | 2 | **Done** *(v12, 30 ธ.ค.)* — QA pass ก่อน merge (QA §17–§18) · PR #4 → deploy `50090502343` + post-deploy `50092267414` ✓ · ผู้ใช้ re-test / TalkBack อยู่ใน 043 | **S3** |
+| OMX-065 | E1 | Remove Google Photos from the app (UI, services, CSP, env/CI) *(new v12, FB-019)* | Must | 2 | **In Progress** (Dev 30 ธ.ค.) | **S3** (scope change) |
+| OMX-066a | E1 | Spike: auto-sync slips from a phone folder (`showDirectoryPicker`) — prove on S25 Ultra *(new v12, FB-019)* | Must | 2 | Ready — timebox 2 · gate ของ 066b | **S3** (scope change) |
+| OMX-066b | E1 | Auto-sync new slips from a chosen phone folder on every app open *(new v12, FB-019)* | Must | 5 (PO est.) | New — แบบอนุมัติแล้ว 30 ธ.ค. · รอผล 066a (re-estimate) · Dev 1 | S4 candidate #1 |
+| OMX-067 | E10 | Design: board 4 แท็บ *(new v13, FB-020)* | Should | 2 | **Done** (อนุมัติ 30 ธ.ค.) · Designer · dep — | นอก commit S3 |
+| OMX-068 | E10 | โครง 4 แท็บ + Assets *(new v13, FB-020)* | Should | 3 | Ready — แบบอนุมัติแล้ว 30 ธ.ค. · Dev 2 · dep 067 | นอก commit S3 |
+| OMX-069 | E10 | Prompt ตั้งต้น 5 ตัว + ขั้นตอน orchestrator *(new v13, FB-020)* | Should | 2 | Ready — แบบอนุมัติแล้ว 30 ธ.ค. · Dev 2 / PO · dep 067 | นอก commit S3 |
+| OMX-070 | E10 | แท็บ Sub agents: ใครทำอะไรอยู่ + ตั้งรอบรายงานทีม *(new v13, FB-020/021)* | Should | 3 *(v14: 2 → 3)* | Ready — แบบอนุมัติแล้ว 30 ธ.ค. · Dev 2 · dep 068, 069 | นอก commit S3 |
+| OMX-071 | E10 | แท็บ Summary *(new v13, FB-020)* | Should | 3 | Ready — แบบอนุมัติแล้ว 30 ธ.ค. · Dev 2 · dep 068, 069 | นอก commit S3 |
+| OMX-072 | E10 | Sprint board: ชื่อ agent, รายละเอียด, เลือก sprint *(new v13, FB-020)* | Should | 3 | Ready — แบบอนุมัติแล้ว 30 ธ.ค. · Dev 2 · dep 068 | นอก commit S3 |
+| OMX-073 | E10 | แก้ system prompt ของแต่ละ agent *(new v13, FB-020)* | Should | 3 | Ready — แบบอนุมัติแล้ว 30 ธ.ค. · Dev 2 · dep 068, 069 | นอก commit S3 |
+| OMX-074 | E10 | ชุดทดสอบบอร์ดแบบรันซ้ำได้ *(new v13, FB-020)* | Should | 2 | Ready — แบบอนุมัติแล้ว 30 ธ.ค. · QA · dep 068–073 | นอก commit S3 |
 
 ¹ ต้องมี Google OAuth Client ID + consent screen test users (action A3, owner PO) ก่อนทดสอบกับ Google จริง; dev ทำงานกับ wrapper ที่ mock ได้ระหว่างรอ
 ² ต้องได้ push access + เปิด Pages source = GitHub Actions จาก repo owner (action A4) · *(v4)* push/CI ผ่านแล้ว (CI เขียวบน GitHub) เหลือ **B3** = เปิด Pages ซึ่ง repo private บน GitHub Free ทำไม่ได้ → ต้องเปลี่ยน repo เป็น public หรือใช้ plan ที่รองรับ Pages สำหรับ private repo (FB-012) · *(v7)* **B3 ปิดแล้ว 23 พ.ย. 69** — repo public `spendy-project`, deploy run `45208481550` เขียว
@@ -175,6 +192,8 @@
 **v7 (Sprint 2 Planning):** committed `S2` = **26 pts** (Must 20 · Should 2 · Could 4) · `S2-stretch` = 4 pts (003a/b 2 + 041 2, B2) · 044 conditional · buffer ~10 · ดู `sprints/sprint-2/02-sprint-planning.md`
 **v9:** + OMX-058 (3, S3 candidate) · Sprint 2 commit คง 29
 **v10 (ปิด Sprint 2):** Sprint 2 Done **24/29** (052 1 · 042 3 · 028 1 · 048 3 · 051 2 · 049 5 · 050a 3 · 050b 3 · 053 2 · 054 1) · carry-over 043 (3) + 029 (2) → S3 · Sprint 1 92 pts → Done · ใหม่ 060a 2 + 060b 5 + 061 2 + 062 2 + 063 1 + 064 2 = **14 pts** · 058 +1 · 047 merged → 062 · S3 candidates บน board = 34 pts · ข้อเสนอ commit S3 ≈ 20 (`sprints/sprint-3/00-grooming-agenda.md`)
+**v11 (Sprint 3 Planning):** committed `S3` = **20 pts** (Must 5 · Should 15 · Could 0) = 061 2 · 064 2 · 060a 2 · 062 2 · 058 4 · 060b 5 · 043 3 · `S3-stretch` = 063 1 · 029 2 · 046 1 · 040 2 (+ B2: 003a/b 2, 041 2) · buffer ~4 (hotfix หลัง re-test) · planning `sprints/sprint-3/02-sprint-planning.md`
+**v12 (Sprint 3 scope change 30 ธ.ค.):** committed `S3` = **24 pts** (20 + 065 2 + 066a 2; buffer hotfix ~4 → 0 เพราะ re-test ยังไม่มา) · Done 6 (060a, 061, 064) · In QA 11 (062, 058, 060b) · In Progress 2 (065) · To Do 5 (043, 066a) · stretch `S3-stretch` เหลือ 063, 029, 046, 040 (003a/b, 041 → Won't) · 066b 5 → S4
 **v8 (Sprint 2 Day 1 scope change):** committed `S2` = **29 pts** (Must 26 · Should 3 · Could 0) = 052 1 · 028 1 · 048 3 · 051 2 · 049 5 · 050a 3 · 050b 3 · 053 2 · 054 1 · 043 3 · 042 3 · 029 2 · Done = 4 (052, 042) · new backlog 055/056/057 = 7 pts (S3 candidate) · 040/045/046 (4) → S3 candidate · planning §9
 
 ---
@@ -211,7 +230,7 @@
 - **AC5** — Given viewport < 768px, When the screen renders, Then the "drag files" hint is hidden. *(v2)*
 
 #### OMX-003a — Google Photos: sign-in & open Picker *(split from OMX-003 in v2)*
-**Priority:** Must · **Pts:** 5 · **Status:** Blocked (B2, UQ3) — carry-over · **Sprint:** S2-stretch *(v7)*
+**Priority:** ~~Must~~ Won't *(v12)* · **Pts:** 5 · **Status:** **Won't — removed by user decision 30 ธ.ค. 69 (FB-019)** · ~~Blocked (B2, UQ3)~~ · **Sprint:** —
 **Story:** As a user who keeps slips in Google Photos, I want to sign in with Google and open the Google Photos Picker so that I can choose slip photos without downloading them first.
 
 **Acceptance Criteria**
@@ -223,7 +242,7 @@
 - **AC6** — Given Google APIs, When called, Then they are accessed through a single wrapper module that can be stubbed in e2e tests.
 
 #### OMX-003b — Google Photos: poll, download & queue *(split from OMX-003 in v2)*
-**Priority:** Must · **Pts:** 3 · **Status:** Blocked (B2, UQ3) — carry-over · **Sprint:** S2-stretch *(v7)*
+**Priority:** ~~Must~~ Won't *(v12)* · **Pts:** 3 · **Status:** **Won't — removed by user decision 30 ธ.ค. 69 (FB-019)** · ~~Blocked (B2, UQ3)~~ · **Sprint:** —
 **Story:** As a user, I want the photos I picked in Google Photos to be added to the processing queue automatically so that they are read like uploaded slips.
 
 **Acceptance Criteria**
@@ -235,7 +254,7 @@
 - **AC6** — Given the import flow, When network traffic is checked, Then image data only flows between the browser and Google domains on the OMX-030 allowlist.
 
 #### OMX-004 — Google Photos "not configured" & auth error states
-**Priority:** Must · **Pts:** 2 · **Status:** Accepted (pending deploy) · **Sprint:** S1
+**Priority:** Must · **Pts:** 2 · **Status:** Done (15 ธ.ค. 69) · *(v12)* **Superseded — ถอดใน OMX-065 (FB-019)** · **Sprint:** S1
 **Story:** As a user, I want a clear message when Google Photos is unavailable so that I know to use file upload instead.
 
 **Acceptance Criteria**
@@ -570,7 +589,7 @@
 ### E8 — Non-functional Requirements
 
 #### OMX-029 — NFR — Performance budget *(rewritten v2)*
-**Priority:** Should · **Pts:** 3 · **Status:** Ready — carry-over AC1/AC3/AC5 (remaining 2) · **Sprint:** S2 *(v7)*
+**Priority:** Should · **Pts:** 3 · **Status:** Ready — carry-over AC1/AC3/AC5 (remaining 2) · **Sprint:** ~~S2~~ → S3-stretch #2 *(v11)*
 **Story:** As a user on a mid-range phone, I want the app to load and respond quickly so that recording slips doesn't feel slow.
 
 **Reference devices:** 1 mid-range Android (2023–2024, e.g. Samsung Galaxy A-series) + 1 iPhone 2–3 generations old; exact models owned by the team are recorded in the QA test plan.
@@ -606,7 +625,7 @@
 ### E9 — Future
 
 #### OMX-039 — Detect received transfers via owner name/account *(new v2, from Dev grooming input)*
-**Priority:** Could · **Pts:** 3 · **Status:** New — deferred to Sprint 3 (v5) · **Sprint:** S3 candidate · **Depends on:** OMX-009, OMX-049 (payee ถูกต้อง), OMX-050b (`fold()` สำหรับเทียบชื่อ), Designer spec Settings "ชื่อของฉัน" (M)
+**Priority:** Could · **Pts:** 3 · **Status:** New — deferred to Sprint 3 (v5) · **Sprint:** S4 candidate *(v11)* · **Depends on:** OMX-009, OMX-049 (payee ถูกต้อง), OMX-050b (`fold()` สำหรับเทียบชื่อ), Designer spec Settings "ชื่อของฉัน" (M)
 **Story:** As a user who receives transfer slips from other people, I want the app to recognise slips where I am the recipient so that they are recorded as income automatically.
 
 **Acceptance Criteria (draft — refine in next grooming)**
@@ -619,7 +638,7 @@
 ### New items from Sprint 1 Review / Retrospective (v3)
 
 #### OMX-040 — Robust Thai-digit amount extraction (BUG-007)
-**Priority:** Could · **Pts:** 2 · **Status:** Ready · **Sprint:** ~~S2~~ → S3 candidate *(v8 scope change — สลิปจริง 16 ใบไม่พบปัญหาเลขไทย; ส่วน "prefer 2-decimal candidate" บางส่วนมากับ OMX-053)* · **Source:** BUG-007 (Low), Sprint 1 Review
+**Priority:** Could · **Pts:** 2 · **Status:** Ready · **Sprint:** ~~S2~~ → S3-stretch #4 *(v11)* *(v8 scope change — สลิปจริง 16 ใบไม่พบปัญหาเลขไทย; ส่วน "prefer 2-decimal candidate" บางส่วนมากับ OMX-053)* · **Source:** BUG-007 (Low), Sprint 1 Review
 **Story:** As a user whose slip shows Thai digits, I want the amount to be read correctly so that I don't need to type it.
 
 **Acceptance Criteria**
@@ -628,7 +647,7 @@
 - **AC3** — Given existing Layer A fixtures, When unit tests run, Then all still pass.
 
 #### OMX-041 — Google Photos per-item Failed row + Retry (K1)
-**Priority:** Must · **Pts:** 2 · **Status:** Blocked (B2 acceptance) · **Sprint:** S2-stretch *(v7)* · **Source:** Dev K1, closes OMX-003b AC5
+**Priority:** ~~Must~~ Won't *(v12)* · **Pts:** 2 · **Status:** **Won't — removed by user decision 30 ธ.ค. 69 (FB-019)** · **Sprint:** — · **Source:** Dev K1, closes OMX-003b AC5
 **Story:** As a user importing from Google Photos, I want each photo that fails to download to show its own Retry so that I don't lose photos when the network flickers.
 
 **Acceptance Criteria**
@@ -649,7 +668,7 @@
 - **AC4** — Given UAT participants process their own slips on their own devices, When UAT ends, Then their correction rate (fields edited on Review) is collected anonymously by the participant reporting counts (no data leaves the device).
 
 #### OMX-043 — Real-device & assistive-tech verification (Tier 1)
-**Priority:** Must · **Pts:** 3 · **Status:** Ready · **Sprint:** S2 *(v7)* · **Source:** QA condition C5, 12 Blocked TCs
+**Priority:** Must · **Pts:** 3 · **Status:** Ready · **Sprint:** ~~S2~~ → **S3** carry-over *(v11, session U-2)* · **Source:** QA condition C5, 12 Blocked TCs
 **Story:** As a mobile user, I want the app verified on real phones and screen readers so that it works where I actually use it.
 
 **Acceptance Criteria**
@@ -669,7 +688,7 @@
 - **AC4** — Given virtualization, When measured, Then the initial JS budget (≤ 300 KB gz) still holds.
 
 #### OMX-045 — Salary slip date rule when the pay-period end is in the future (O2)
-**Priority:** Could · **Pts:** 1 · **Sprint:** ~~S2~~ → S3 candidate *(v8)* · **Status:** Ready — **PO decision (Sprint 2 grooming): option A** (date = today ถ้าวันนี้อยู่ใน pay period; ไม่ยกเว้น R3 future-date rule) · **Source:** QA O2
+**Priority:** Could · **Pts:** 1 · **Sprint:** ~~S2~~ → S4 candidate *(v11)* *(v8)* · **Status:** Ready — **PO decision (Sprint 2 grooming): option A** (date = today ถ้าวันนี้อยู่ใน pay period; ไม่ยกเว้น R3 future-date rule) · **Source:** QA O2
 **Story:** As a salaried user, I want a salary slip without a pay date to be dated sensibly so that it lands in the right month.
 
 **Acceptance Criteria (draft, depends on the decision)**
@@ -677,7 +696,7 @@
 - **AC2** — Given the chosen rule, When Review opens, Then a hint explains how the date was chosen.
 
 #### OMX-046 — Search placeholder fits at 320px (O5)
-**Priority:** Could · **Pts:** 1 · **Status:** Ready · **Sprint:** ~~S2~~ → S3 candidate *(v8)* · **Source:** QA O5
+**Priority:** Could · **Pts:** 1 · **Status:** Ready · **Sprint:** ~~S2~~ → S3-stretch #3 *(v11)* *(v8)* · **Source:** QA O5
 **Story:** As a user on a very small screen, I want the search hint to be fully readable so that I know what I can search.
 - **AC1** — Given 320px width, TH and EN, When Transactions renders, Then the search placeholder is not truncated (shorter copy or responsive placeholder approved by the Designer); the 375px behaviour is unchanged.
 
@@ -824,13 +843,13 @@
 - **AC3** — Layer A 100%, Layer B date 100%; BUG-001 variants (`พุย.`, `พ.ุย.`) still pass.
 
 #### OMX-055 — Spike: re-OCR the amount area when the amount is split across lines (BUG-012) *(new v8)*
-**Priority:** Could · **Severity:** Low · **Pts:** 2 (timebox) · **Status:** New · **Sprint:** S3 candidate · **Owner:** Dev · **Source:** BUG-012 (r14)
+**Priority:** Could · **Severity:** Low · **Pts:** 2 (timebox) · **Status:** New · **Sprint:** S4 candidate *(v11)* · **Owner:** Dev · **Source:** BUG-012 (r14)
 **Story:** As a user, I want the amount found even when OCR splits big digits across two lines, so that I don't have to type it.
 - **AC1** — Given r14 (local image on the QA machine only), When the spike re-OCRs a crop around the "จำนวน" label (PSM 7 and/or ×2 upscale), Then it reports whether the amount is recovered, the extra OCR time, and a go/no-go — **no digit-concatenation guessing** (conflicts with OMX-053 AC4).
 - **AC2** — Results only as numbers/descriptions in `docs/`; no real image or raw OCR text committed. Until then: known limitation (amount empty + "ไม่พบยอดเงิน").
 
 #### OMX-056 — Secondary fields on real slips: make memo, bank disclaimer, bank id, "เติมเงิน" type rule (BUG-015, BUG-014 r12) *(new v8)*
-**Priority:** Should · **Severity:** Low · **Pts:** 3 · **Status:** New · **Sprint:** S3 candidate · **Owner:** Dev / QA · **Source:** BUG-015, BUG-014 (r12) · extends OMX-009, OMX-006
+**Priority:** Should · **Severity:** Low · **Pts:** 3 · **Status:** New · **Sprint:** S4 candidate *(v11)* · **Owner:** Dev / QA · **Source:** BUG-015, BUG-014 (r12) · extends OMX-009, OMX-006
 **Story:** As a user, I want memo and bank filled correctly and no needless "not sure" badge, so that I review less and memo can help categorise.
 - **AC1 (make memo)** — Given make slips with an unlabelled memo box (r04 "ล้างแอร์", r08 "เดือนตุลา", r12 "ค่ากางเกง", r14), When parsed, Then `note` = the last Thai-text line after the transaction/reference lines with logo junk removed — ≥ 3/4.
 - **AC2 (disclaimer)** — Given a bank disclaimer `หมายเหตุ: ธนาคาร…` (r10), Then it is not used as memo.
@@ -839,13 +858,18 @@
 - **AC5 (memo category)** — memo "ค่า<เสื้อผ้า>" (`กางเกง`, `เสื้อ`, `กระโปรง`, `รองเท้า`) → `shopping` (r12) without false positives on Layer A/B.
 
 #### OMX-057 — Real-slip measurement round 2: bank mix + UAT correction rate (split from OMX-042) *(new v8)*
-**Priority:** Should · **Pts:** 2 · **Status:** New (needs UQ10 slips / UAT) · **Sprint:** S3 candidate · **Owner:** QA / PO · **Source:** OMX-042 AC1 (bank mix not covered) + AC4
+**Priority:** Should · **Pts:** 2 · **Status:** New (needs UQ10 slips / UAT) · **Sprint:** S4 candidate *(v11)* · **Owner:** QA / PO · **Source:** OMX-042 AC1 (bank mix not covered) + AC4
 **Story:** As the PO, I want accuracy measured on the banks and slip types we have not seen yet, and the correction rate from UAT, so that the MVP metrics hold beyond the first user's three apps.
 - **AC1** — Given additional redacted slips (≥ 2 SCB EASY, ≥ 1 more Krungthai NEXT, salary slips in 3 formats, ≥ 2 received-transfer slips), When added to `tests/fixtures/real-slips` under the same privacy rules, Then `realSlips.test.ts` reports per app/format and gaps are logged as FB/bugs.
+- **AC1b** *(v12, FB-019)* — Given 3–5 real slips each from **Krungsri** and **PaoTang** (never in the real-slip set; r13 is a G-Wallet top-up made in Krungthai NEXT, not a PaoTang slip), When measured under the same privacy rules (images local-only, redacted text committed), Then type/amount/date/payee/category are reported per app, silent wrong amounts = 0, and gaps become bugs. **ลำดับที่เสนอ:** AC1b ต้องเสร็จ**ก่อนเปิด 066b ให้ 2 โฟลเดอร์นี้** (066b เริ่มกับ K PLUS / MAKE / Krungthai NEXT ก่อนได้) · รอสลิปตัวอย่างจากผู้ใช้
+- **AC1c** *(FB-022, 31 ธ.ค.)* — ยอดหลังหักสิทธิและหมวดสลาก · Dev 1 ทำพร้อม BUG-043 (ตัวอ่าน PaoTang) · fixture สังเคราะห์เท่านั้น
+  - Given สลิป PaoTang ที่มีราคาเต็ม สิทธิรัฐ และ "จำนวนเงินที่ชำระ" (เช่น 100.00 / 60.00 / 40.00 สมมติ), When อ่าน, Then ยอด = **40.00** (ยอดจ่ายจริงหลังหักสิทธิ) แม้ป้ายราคาเต็ม เช่น "ยอดชำระ" อยู่บรรทัดก่อน · *ตอนนี้ `extractAmount` รับป้ายแรกจากบนลงล่าง จึงต้องมี test ลำดับนี้*
+  - Given อ่านป้ายยอดจ่ายจริงไม่ได้แต่พบราคาเต็มหรือสิทธิ, Then highlight ช่องยอด ห้ามใส่ราคาเต็มแบบเงียบ
+  - Given สลิปซื้อสลาก (มีคำว่า "สลาก"), When อ่าน, Then หมวด = **อื่น ๆ** แม้ชื่อร้านมี keyword ของหมวดอื่น · ผู้ใช้แก้หมวดเองได้
 - **AC2** — = OMX-042 AC4: UAT participants report correction counts (fields edited on Review) from their own devices; no data leaves the device.
 
 #### OMX-058 — New expense categories: บริจาค / Donation + ท่องเที่ยว / Travel (taxonomy v2) *(new v9, FB-015)*
-**Priority:** Should · **Pts:** 3 *(PO prelim — Dev/Designer ยืนยันใน Sprint 3 grooming)* · **Status:** New · **Sprint:** S3 candidate · **Owner:** Dev / Designer (icon, สี, copy) / QA · **Source:** FB-015 — ผู้ใช้ตอบ UQ8 (r10 บริจาควัด → "บริจาค") และ UQ7 (r14 วิสาหกิจชุมชนท่องเที่ยว → "ท่องเที่ยว"), 14 ธ.ค. 69 · changes §4 Category taxonomy v1 → v2
+**Priority:** Should · **Pts:** 3 *(PO prelim — Dev/Designer ยืนยันใน Sprint 3 grooming)* · **Status:** New · **Sprint:** **S3** *(v11, 4 pts)* · **Owner:** Dev / Designer (icon, สี, copy) / QA · **Source:** FB-015 — ผู้ใช้ตอบ UQ8 (r10 บริจาควัด → "บริจาค") และ UQ7 (r14 วิสาหกิจชุมชนท่องเที่ยว → "ท่องเที่ยว"), 14 ธ.ค. 69 · changes §4 Category taxonomy v1 → v2
 **Why not Sprint 2:** commit 29 pts เต็ม commit line และ sprint ยืดเกินกำหนดแล้ว · cut order ที่เหลือ (029, 043 AC3) เป็นงานยืนยันบน live/อุปกรณ์ที่ต้องปิดก่อน UAT — ไม่ตัดเพื่อเพิ่มฟีเจอร์ taxonomy
 **Story:** As a user who donates to temples and travels, I want "บริจาค" and "ท่องเที่ยว" as their own expense categories, so that my monthly breakdown (and later tax-deductible donations) is not hidden in "อื่น ๆ / Other" or "บันเทิง".
 
@@ -863,7 +887,7 @@
 > ที่มา: `docs/design/omx-059-ui-audit.md` §2, §7 (Designer, 15 ธ.ค.) · FB-017 · BUG-019/020/021 · AC ด้านล่างเป็นร่างจาก audit — Designer + QA เขียนเป็น Given/When/Then ฉบับเต็มใน Sprint 3 grooming (DoR #2, #4) · ข้อมูลทดสอบ = สลิปสังเคราะห์เท่านั้น
 
 #### OMX-060a — Review: don't pre-select risky slips + confirm amount before save *(new v10)*
-**Priority:** Must (High — ป้องกันยอดผิดแบบเงียบ) · **Pts:** 2 · **Owner:** Dev / Designer (copy) / QA · **Sprint:** S3 candidate · **Source:** OMX-059 P0 #1, FB-017
+**Priority:** Must (High — ป้องกันยอดผิดแบบเงียบ) · **Pts:** 2 · **Owner:** Dev / Designer (copy) / QA · **Sprint:** **S3** *(v11)* · **Source:** OMX-059 P0 #1, FB-017
 **Story:** As a user saving many slips at once, I want risky slips left unticked and every amount confirmed before saving, so that a misread amount never goes into my totals without me seeing it.
 - **AC1** — slip ที่ confidence Low หรือมี flag `noAmount` / `amountUnusual` / `amountFallback` เริ่มแบบไม่ติ๊ก
 - **AC2** — ปุ่มบันทึกนับเฉพาะใบที่ยืนยันยอดแล้ว (ขอบเขต "ทุกใบ" vs "เฉพาะใบเสี่ยง" ตามคำตอบ DQ1)
@@ -905,6 +929,187 @@
 #### OMX-058 — เพิ่ม AC (v10, จาก OMX-059 §4.3/§5)
 - **AC8 (icon/สีกลุ่ม)** — mapping icon: อาหาร `Soup`, โอนให้คน `UserRound`, บริจาค `HandHeart`, ท่องเที่ยว `Luggage`, อื่น ๆ `CircleEllipsis` (lucide-react เดิม) · chip ใช้ tint 6 กลุ่มทั้ง 2 ธีม (ตามคำตอบ DQ5) · ชื่อหมวดคู่ icon ทุกที่ · bundle เพิ่ม ≤ 1 KB gz
 
+### New items from FB-019 — เลิก Google Photos + sync จากเครื่อง (v12, 30 ธ.ค.)
+
+> ที่มา: `feedback-log.md` FB-019 · ผู้ใช้: "ไม่เอา Google Photos แล้ว แต่จะให้อ่านจากในโทรศัพท์เลย" → "ไม่เลือก แต่ sync รูปเองเลย" · แอปยัง**ไม่เป็น PWA** (ไม่มี `manifest`/service worker — OMX-037 Won't) · OMX-003a/003b/041 → Won't
+
+#### OMX-065 — Remove Google Photos from the app *(new v12)*
+**Priority:** Must · **Pts:** 2 (PO est.) · **Owner:** Dev / QA (HAR, e2e) / Designer (copy) · **Status:** In Progress (Dev 30 ธ.ค., worktree แยก) · **Sprint:** S3 (scope change)
+**Story:** As the product owner who no longer wants Google Photos, I want every Google Photos path removed so that the app only reads slips from my phone and never talks to Google.
+**Scope:** ถอด Google Photos **อย่างเดียว** — ปุ่มเลือกรูปหลายรูปเดิม (OMX-001, FB-016) **คงไว้** และเป็นทางสำรองของ OMX-066
+- **AC1** — Given UI ทุกหน้า TH และ EN (Add, action sheet ของ FAB, Settings/Privacy, empty states), When ตรวจ, Then ไม่มีปุ่ม แผง หรือข้อความที่อ้าง Google Photos (รวม state "ยังไม่ได้ตั้งค่า" ของ OMX-004) · key i18n ที่ไม่ใช้ถูกลบ (`i18n:check` ผ่าน) · `design/copy-deck.json` อัปเดต
+- **AC2** — Given โค้ด, When ตรวจ, Then `src/services/google/**`, `GooglePhotosPanel.tsx` และ test hook `googlePhotos` ใน `testHooks.ts` ถูกลบ · ไม่มี import ค้าง · e2e/unit ที่ทดสอบ Google Photos ถูกลบหรือเปลี่ยนเป็น "ไม่มีปุ่ม Google Photos"
+- **AC3** — Given production build, When อ่าน CSP `<meta>`, Then ไม่อนุญาต `accounts.google.com/gsi`, `oauth2.googleapis.com`, `photospicker.googleapis.com`, `*.googleusercontent.com` หรือ Google API ใด ๆ อีก (`script-src`/`style-src`/`img-src`/`connect-src`/`frame-src`)
+- **AC4** — Given config/CI, When ตรวจ, Then `VITE_GOOGLE_CLIENT_ID` ถูกลบจาก `vite.config.ts`, `src/vite-env.d.ts`, `.env.example`, `ci.yml` (build matrix `with-google`/`without-google` → build เดียว), `deploy.yml` · `--grep-invert "Google Photos"` ใน `post-deploy.yml`/README ไม่จำเป็นอีก
+- **AC5** — Given e2e + HAR (upload → OCR → review → save), When รันบน build และบน live หลัง deploy, Then **ไม่มี request ไป `*.google.com` / `*.googleapis.com` / `*.googleusercontent.com`** (OMX-030 AC1 allowlist = self เท่านั้น)
+- **AC6** — Given `size:check`, When เทียบกับ `main` `68af4a5` (179.6 KB gz), Then initial JS **เล็กลงหรือเท่าเดิม**
+- **AC7** — Given ข้อมูลเดิมใน `omx.v1` และ JSON backup เก่า (รวม `omnitrix-money`), When เปิด/นำเข้า, Then โหลดได้ไม่เปลี่ยน (ไม่ bump schema) · รายการที่เคยมาจาก Google Photos (ถ้ามี) แสดงปกติ
+- **AC8** — Given เอกสาร, When ตรวจ, Then README (features, diagram, setup env, §Google Photos setup, privacy/CSP), CONTRIBUTING ไม่อ้าง Google Photos · **ADR ใหม่ `docs/adr/0004-remove-google-photos.md`** บันทึกการเลิก (เหตุผล FB-019, ผลต่อ CSP/OMX-030/OMX-031 AC4) + amendment สั้นใน ADR-0001 (บรรทัด "plus Google during Photos import") · charter DoD #7 วงเล็บ "ยกเว้นเรียก Google API" → PO แก้หลัง merge · QA ปรับ TC-015/016/017 เป็น Obsolete
+- **AC9** — Given OMX-030 AC1/AC2 และ OMX-031 AC4, When อ่าน backlog, Then ข้อความอ้าง Google ถูกแก้เป็น "self only" (PO ทำหลัง merge)
+
+#### OMX-066a — Spike: auto-sync slips from a phone folder — prove on S25 Ultra *(new v12)*
+**Priority:** Must · **Pts:** 2 (timebox) · **Owner:** Dev / Designer · ผู้ใช้ (S25 Ultra) · **Status:** Ready · **Sprint:** S3 (scope change) · **Gate ของ:** OMX-066b
+**ข้อเท็จจริงทางเทคนิค:** เว็บแอปอ่านแกลเลอรีทั้งเครื่องเองไม่ได้ และทำงานเบื้องหลังตอนปิดแอปไม่ได้ · ที่ทำได้ = File System Access API `showDirectoryPicker({ mode: 'read' })` (Chrome Android ≥ 132): เลือกโฟลเดอร์ครั้งเดียว → เก็บ `FileSystemDirectoryHandle` ใน IndexedDB → สแกนรูปใหม่เมื่อเปิดแอป
+**คำถามที่ spike ต้องตอบ (ผลเป็นเอกสาร + prototype branch, ไม่ merge):**
+- **Q1** — สิทธิ์ถาวร ("Allow on every visit" / `queryPermission` = `granted` หลังปิด-เปิดแอป) ใช้บน Chrome Android ของ S25 Ultra ได้ไหม หรือต้องกดอนุญาตทุกครั้ง (1 tap ต่อการเปิดแอป = ยังรับได้ไหม → ถามผู้ใช้)
+- **Q2** — Samsung Internet รองรับไหม (ถ้าไม่ → ใช้ Chrome เท่านั้น / fallback ปุ่มเลือกรูป)
+- **Q3** — ~~แอปบันทึกสลิปไว้ที่โฟลเดอร์ไหน~~ **ตอบแล้ว 30 ธ.ค. (screenshot ผู้ใช้):** ใต้ `Pictures/` — K PLUS 85 · Krungsri 51 · Krungthai NEXT 5 · MAKE by KBank 432 · PaoTang 72 (~645 รูป) · **เหลือพิสูจน์:** picker บน S25 เลือก `Pictures` ทั้งโฟลเดอร์ได้ไหม (Android อาจจำกัดบางโฟลเดอร์) · ถ้าไม่ได้ → fallback เลือกทีละโฟลเดอร์ และสิทธิ์ของหลาย handle อยู่ถาวรไหม
+- **Q3b** — เลือก `Pictures` แล้วแสดงรายชื่อโฟลเดอร์ย่อยให้ติ๊กได้โดย**ไม่อ่านไฟล์**ในโฟลเดอร์ที่ไม่ได้ติ๊กไหม · หมายเหตุ: สิทธิ์ของเบราว์เซอร์ครอบคลุมทั้ง `Pictures` การจำกัดจึงเป็นของแอปเอง → ต้องบอกผู้ใช้ตรง ๆ ใน copy
+- **Q4** — สแกน ~645 รูปจริง (โฟลเดอร์ใหญ่สุด 432) ใช้เวลาเท่าไร (อ่าน `lastModified` ก่อน hash) · กรองรูปไม่ใช่สลิปได้ด้วยอะไร (ขนาด/อัตราส่วน/OCR keyword)
+- **Requirement ผู้ใช้ (ย้ำ 30 ธ.ค.):** เปิดแอปผ่าน Chrome แล้วต้องดึงสลิปเอง ไม่กดเลือกโฟลเดอร์/ไม่กดอัปโหลด · ยกเว้นการเลือกโฟลเดอร์ครั้งแรก 1 ครั้ง (ข้อจำกัดของเว็บ — ผู้ใช้รับทราบ)
+- **Gate (ตัดสินด้วย Q1):** บน S25 Ultra ตั้งค่าแล้วปิด Chrome สนิท → เปิดแอปครั้งถัดไป สิทธิ์ยัง `granted` ไหม (ทดสอบซ้ำหลังรีสตาร์ตเครื่องและวันถัดไป)
+- **ผล gate:** Q1 + Q3 ผ่านบน Chrome Android → 066b เข้า S4 · ไม่ผ่าน (ต้องแตะทุกครั้ง หรือเลือกโฟลเดอร์ใหม่) → **กลับไปถามผู้ใช้เรื่องแอป Android อีกครั้ง** ทางเลือก: (a) คงปุ่มเลือกรูป (b) **แอป Android native** (sync เบื้องหลังจริง — ยังไม่ commit, ต้องประเมินใหม่ทั้ง stack)
+- **Process:** Dev ทำ prototype บน Chrome desktop ก่อน → พิสูจน์บนเครื่องผู้ใช้ใน session เดียวกับ OMX-043 (ผู้ใช้กดเอง, ไม่ส่งรูปออกจากเครื่อง — รายงานเป็นผล ใช่/ไม่ใช่ + ชื่อโฟลเดอร์)
+
+#### OMX-066b — Auto-sync new slips from a chosen phone folder *(new v12)*
+**Priority:** Must · **Pts:** 5 (PO est. — re-estimate หลัง 066a) · **Owner:** Dev / Designer (flow + copy) / QA · **Status:** New (รอ gate 066a) · **Sprint:** S4 candidate #1
+**Design:** อนุมัติแล้วโดยผู้ใช้ 30 ธ.ค. 69 — `docs/design/omx-066-sync/` · **เสนอ owner:** Dev 1 (ต่อจาก 066a) · **ยังต้องผ่าน gate 066a ก่อนเริ่ม**
+**Story:** As a user who doesn't want to pick slips every time, I want the app to pick up new slip images from my slip folder by itself whenever I open it, so that I only confirm amounts.
+- **AC1** — Given เบราว์เซอร์รองรับ `showDirectoryPicker`, When ผู้ใช้กด "เชื่อมโฟลเดอร์สลิป" **ครั้งเดียว**, Then handle ถูกเก็บใน IndexedDB และขอสิทธิ์แบบ**อ่านอย่างเดียว** (`mode: 'read'`) — แอปไม่เขียน/ลบไฟล์
+- **AC1b (โฟลเดอร์ย่อย)** *(v14 ตามแบบที่อนุมัติ)* — Given ผู้ใช้เลือก `Pictures` ครั้งเดียว, When เชื่อมสำเร็จ, Then **MAKE by KBank, K PLUS, Krungthai NEXT ติ๊กให้แล้ว** (เอาออกได้) · **PaoTang และ Krungsri ล็อก** ป้าย "กำลังทดสอบ" จนกว่า OMX-057 วัดผลและ PO ปลด · โฟลเดอร์อื่นไม่ติ๊ก · เริ่มอ่านเมื่อผู้ใช้กด "เริ่มดึง"
+- **AC1c (ขอบเขตการอ่าน)** — Given โฟลเดอร์ที่ไม่ได้ติ๊ก (เช่น LINE, Messenger, KTC Mobile, MWAonMobile), When sync, Then แอป**ไม่เปิดหรืออ่านไฟล์ในนั้นเลย** (unit test ด้วย fake handle ที่ throw เมื่อถูกอ่าน) · copy บอกว่าเบราว์เซอร์ให้สิทธิ์ทั้ง `Pictures` แต่แอปอ่านเฉพาะที่ติ๊ก
+- **AC1d (เลือก `Pictures` ไม่ได้)** *(v14)* — Given Android ไม่ให้เลือก `Pictures` หรือผู้ใช้กดยกเลิก, When กลับมาที่แอป, Then บอกว่ายังไม่ได้เชื่อม และมีปุ่ม "เพิ่มโฟลเดอร์" ให้เลือกทีละโฟลเดอร์ได้หลายโฟลเดอร์ (กฎล็อก AC1b ใช้เหมือนเดิม) · ปุ่มเลือกรูปเดิมยังใช้ได้ · *Designer ยังไม่ได้วาดหน้านี้ ต้องมีก่อน Dev เริ่ม*
+- **AC1e (นับรูป)** *(v14)* — Given โฟลเดอร์ที่ไม่ติ๊กหรือล็อก, When แสดงรายชื่อ, Then ไม่แสดงจำนวนรูป เพราะการนับต้องเปิดโฟลเดอร์ (AC1c)
+- **AC2** — Given โฟลเดอร์เชื่อมแล้ว, When เปิดแอปครั้งต่อไป, Then สแกน**เฉพาะรูปใหม่** — ไม่ซ้ำกับรายการที่บันทึกแล้วหรือที่ผู้ใช้ข้าม/ลบออกจากคิว (ใช้ SHA-256 เดิมของ OMX-011 + รายการ hash ที่ข้าม) 
+- **AC2b (ไม่ต้องแตะ)** — Given ตั้งค่าแล้วและ `queryPermission` = `granted`, When เปิดแอป, Then เริ่มสแกนเองโดย**ไม่ต้องแตะอะไร**
+- **AC2c (แตะครั้งเดียว)** — Given สิทธิ์กลับเป็น `prompt`, When เปิดแอป, Then แสดงปุ่มเดียวที่แตะครั้งเดียวแล้วขอสิทธิ์และสแกนต่อทันที โดยไม่ต้องเลือกโฟลเดอร์ใหม่
+- **AC2d (สลับกลับมาที่แท็บ)** *(v14)* — Given แอปเปิดค้างใน Chrome และสิทธิ์ยัง `granted`, When ผู้ใช้จ่ายในแอปธนาคารแล้วสลับกลับมา (`visibilitychange`), Then สแกนรูปใหม่เองเหมือนตอนเปิดแอป · ไม่สแกนซ้อนกัน · ไม่รบกวนใบที่กำลังตรวจหรือฟอร์มที่กรอกค้าง
+- **AC3** — Given รูปในโฟลเดอร์, When สแกน, Then กรองรูปที่ไม่ใช่สลิปออก (MIME/magic bytes เดิม + เกณฑ์จาก 066a Q4) และแสดงจำนวนที่ข้าม
+- **AC4** — Given sync ครั้งแรก, When เริ่ม, Then จำกัดช่วงวันที่ (ค่าเริ่ม = 30 วันล่าสุดตาม `lastModified`, เลือกได้) เพื่อไม่ดึงรูปเก่าทั้งโฟลเดอร์ (ของผู้ใช้ ~645 รูป) · แสดงจำนวนรูปก่อนเริ่ม · คิวรับได้ครั้งละ 20 ใบ (`MAX_QUEUE`) → แบ่งเป็นชุดและบอกจำนวนที่เหลือ ไม่ทิ้งรูปเงียบ ๆ
+- **AC5** — Given รูปใหม่ถูกดึง, When อ่าน OCR เสร็จ, Then เข้า **Review** ตามกฎ 060a/060b — **ยังต้องยืนยันยอดทุกใบ ห้ามบันทึกเอง**
+- **AC6** — Given Settings, When ผู้ใช้ต้องการ, Then หยุด sync / เปลี่ยนโฟลเดอร์ / ล้างประวัติ sync ได้ · "ลบข้อมูลทั้งหมด" (OMX-030 AC4) ลบ handle ด้วย
+- **AC7** — Given เบราว์เซอร์ไม่รองรับ (Samsung Internet?, iOS, Firefox), When เปิดหน้า Add, Then ไม่มีปุ่ม sync หรือมีคำอธิบาย และ**ใช้ปุ่มเลือกรูปเดิม** (OMX-001) ได้ตามปกติ
+- **AC8** — Given HAR, When sync, Then รูปไม่ออกจากเครื่อง (ไม่มี request นอก self — OMX-030) · TH/EN ครบ · a11y (สถานะ sync ประกาศผ่าน `aria-live`)
+- **Risk:** sync ดึงสลิป Krungsri/PaoTang มาเองทั้งที่ยังไม่รู้ว่าอ่านถูกแค่ไหน (และ Krungthai NEXT วัดแค่ 1 ใบ) → ล็อก 2 โฟลเดอร์นี้ (AC1b) + ยืนยันยอดทุกใบ (AC5)
+- **Out of scope:** sync เบื้องหลังตอนปิดแอป (เว็บทำไม่ได้ → แอป Android native = การตัดสินใจของผู้ใช้)
+
+### Spendy board v2 — 4 แท็บ + ทีม 5 agent (v13, FB-020, 30 ธ.ค.)
+
+> **แบบรอบ 4 อนุมัติแล้วโดยผู้ใช้ 30 ธ.ค. 69** *(v15)* — เริ่มได้หลัง bug High ของแอป · **เป็นงานนอก commit S3** ทำขนาน ไม่นับใน 24 pts และไม่แตะโค้ดแอป · bug High ของแอปแซงงานบอร์ดเสมอ
+> **ข้อจำกัดที่บอร์ดต้องเขียนตรง ๆ:** (1) prompt ใหม่มีผลเมื่อ agent เริ่มงานรอบถัดไป (2) บอร์ดสั่งเริ่ม/หยุด agent เองไม่ได้ — orchestrator อ่านแล้ว spawn (3) สถานะอัปเดตเมื่อ agent รายงาน ไม่ใช่ real time
+
+> **ทีม:** Hermione · PO, Harry · Dev 1 (ฟีเจอร์แอป), Ron · Dev 2 (bug และบอร์ด), Luna · Designer, Neville · QA
+> **ข้อมูลรายละเอียด ticket:** `docs/agile/board/tickets.json` — ใช้ร่วมกันทุกแท็บ · `out: true` = ไม่นับคะแนนใน sprint
+
+**แต่ละแท็บมีอะไร**
+
+| แท็บ | เนื้อหา | แหล่งข้อมูล | Story |
+|---|---|---|---|
+| Summary | รอฉัน · ความคืบหน้า sprint · bug ค้างตาม severity + แผน · ทีมตอนนี้ + % ต่อ ticket + ถัดไปใน sprint นี้ · เพิ่งเปลี่ยนอะไร + ลิงก์เว็บจริง | `data.json`, `bug-report.md`, db `designs`/`agentStatus` | 071 |
+| Sprint board | 5 lane: รอฉัน / To do / กำลังทำ / QA ตรวจ / เสร็จ + ชื่อ agent, %, เลือก sprint | `data.json`, `tickets.json`, db `designs` | 072 |
+| Assets | ดีไซน์ (อนุมัติ/ขอแก้) · ไฟล์ทดสอบแยกธนาคาร · เอกสาร | db `designs`/`files`, ลิงก์เอกสาร | 068 |
+| Sub agents | 5 ตัว: สถานะ, ticket, ความคืบหน้าล่าสุด + เวลา, งานถัดไป, สิ่งที่ต้องการให้ช่วย · แก้ system prompt + เวอร์ชัน · ตั้งรอบรายงานทีม | db `agents`, `agents/<id>/versions`, `agentStatus` | 069, 070, 073 |
+
+#### OMX-067 — Design: board 4 แท็บ *(new v13)*
+**Priority:** Should · **Pts:** 2 · **Owner:** Designer · **Dep:** — (mockup ของ orchestrator เป็นจุดเริ่ม) · **ทำ:** ขนานกับ S3 นอก commit
+**Story:** As the product owner, I want to see and approve the 4-tab design first so that the team builds what I expect.
+- **AC1** — Given mockup กดดูได้ที่ 390 px และ desktop ทั้ง light/dark, When ผู้ใช้เปิด, Then เห็นครบ 4 แท็บ + หน้าแก้ prompt และกดอนุมัติ/ขอแก้ได้ในแท็บดีไซน์เดิม
+- **AC2** — Given state ว่าง, โหลดไม่ได้, ข้อมูลเก่า, บันทึกไม่สำเร็จ และแก้ค้างไว้ยังไม่บันทึก, When ตรวจ spec, Then มีหน้าตาและข้อความครบ รวมข้อจำกัด 3 ข้อด้านบน
+- **AC3** *(v14)* — Given สถานะ 3 แบบ (กำลังทำ/ว่าง/ต้องการความช่วยเหลือ) และรูปประจำตัว 5 ตัว, When แสดง, Then แยกได้โดยไม่ใช้สีอย่างเดียว และ contrast ผ่าน AA
+- **ผล:** อนุมัติแล้ว 30 ธ.ค. (รอบ 4) · **ไม่มีในแบบ — Dev 2 ทำตาม AC ของแต่ละ story แล้วให้ Designer ตรวจ:** ปุ่มคืนค่าเริ่มต้นของ prompt · หน้าตาเมื่อบันทึกไม่สำเร็จ, โหลดไม่ได้, ข้อมูลเก่า และมีคนแก้ซ้อน
+
+#### OMX-068 — โครง 4 แท็บ + Assets *(new v13)*
+**Priority:** Should · **Pts:** 3 · **Owner:** Dev 2 · **Dep:** 067 approved · **ทำ:** ขนานกับ S3 นอก commit
+**Story:** As the product owner, I want four clear tabs with designs, test files and documents together in Assets so that I find everything in one place.
+- **AC1** — Given บอร์ด, When เปิด, Then มี 4 แท็บ Summary / Sprint board / Assets / Sub agents · ลิงก์ hash เดิม (`#designs`, `#test-files`) ยังพาไปส่วนที่ถูกใน Assets
+- **AC2** — Given ข้อมูลเดิมใน `designs/*` และ `files/*`, When เปิด Assets, Then เห็นครบ ไม่ migrate ไม่หาย · อนุมัติ/ขอแก้/อัปโหลด/ลบ ทำได้เหมือนเดิม · ไฟล์แยกตามธนาคาร
+- **AC3** — Given ส่วนเอกสาร, When เปิด, Then มีลิงก์ Sprint Report และ audit ที่ใช้ได้จริง
+- **AC5 (เลข ticket กดได้ทุกหน้า)** *(v15)* — Given เลข `OMX-…`/`BUG-…` ที่ใดก็ตามใน 4 แท็บ, When กด, Then เปิดรายละเอียด: คนทำ, ขนาด, แผน, ดีไซน์, ขั้นตอนทำซ้ำ (bug), เสร็จเมื่อ, ล่าสุด, ticket ที่เกี่ยวข้อง · กดต่อไป ticket อื่นและกลับได้ · Esc ปิด, focus อยู่ในหน้าต่างและกลับที่เดิม · เลขที่ไม่มีใน `tickets.json` เป็นข้อความธรรมดา
+- **AC4 (แก้แยกแท็บได้)** — Given `template-body.html` เป็นไฟล์เดียว, When เสร็จ, Then แยกเป็นไฟล์ต่อแท็บ และ `board.mjs build` รวมเป็นหน้าเดียวเหมือนเดิม · เพิ่ม epic E10 ในป้ายและตัวกรอง
+
+#### OMX-069 — Prompt ตั้งต้น 5 ตัว + ขั้นตอนของ orchestrator *(new v13)*
+**Priority:** Should · **Pts:** 2 · **Owner:** Dev 2 / PO (เนื้อหา prompt) · **Dep:** 067 approved · **ทำ:** ขนานกับ S3 นอก commit
+**Story:** As the product owner, I want each agent's prompt stored in one known place so that my edits are what the agent really runs with.
+- **AC1** — Given repo, When ตรวจ, Then มี `docs/agile/agents/{po,dev-1,dev-2,designer,qa}.md` และกฎล็อกในไฟล์แยก `locked-rules.md`
+- **AC2 (กฎล็อก)** — Given prompt ใด ๆ จาก db, When orchestrator spawn, Then ต่อกฎล็อก**จาก repo** ท้าย prompt เสมอ: ไม่ merge/push `main` โดยไม่ได้รับอนุมัติ · ไม่ commit สลิปจริง · ไม่ใส่ secret — แก้ใน db แล้วกฎไม่หาย
+- **AC3** — Given spawn ทุกครั้ง, When เริ่ม, Then orchestrator อ่าน `agents/<id>` ก่อน · อ่านไม่ได้หรือว่าง → ใช้ไฟล์ตั้งต้นและแจ้งในรายงาน · บันทึกเลขเวอร์ชันที่ใช้ใน `agentStatus/<id>`
+- **AC4** — Given agent เริ่ม/ส่งต่อ/ติด/จบงาน, When รายงาน, Then orchestrator เขียน `agentStatus/<id>` (สถานะ, รายการ ticket พร้อม % ของแต่ละใบ, ข้อความล่าสุด, งานถัดไป, สิ่งที่ต้องการให้ช่วย, เวลา) · ขั้นตอนอยู่ใน charter §6
+
+#### OMX-070 — แท็บ Sub agents: ใครทำอะไรอยู่ + ตั้งรอบรายงาน *(new v13, แก้ v14)*
+**Priority:** Should · **Pts:** 3 *(2 → 3: ความช่วยเหลือ + รอบรายงาน)* · **Owner:** Dev 2 · **Dep:** 068, 069 · **ทำ:** ขนานกับ S3 นอก commit
+**Story:** As the product owner, I want to see all five agents, what each is doing and who needs my help, and choose how often I get a report.
+- **AC1** — Given 5 ตัว, When เปิดแท็บ, Then แต่ละตัวมีชื่อ, รูปประจำตัว, หน้าที่, สถานะ, ticket ทุกใบพร้อม % ของแต่ละใบ, ล่าสุด + เวลา, **ถัดไปใน sprint นี้** เรียงตาม `order` (ไม่มี = บอกว่าไม่มี) · เขียนว่า % เป็นค่าประมาณ
+- **AC2 (ต้องการความช่วยเหลือ)** — Given agent รายงานว่าติด, When แสดง, Then ขึ้นว่า**ต้องการอะไรจากใคร** พร้อมปุ่มไปทำสิ่งนั้น (เช่น อัปโหลดสลิป) และเรื่องเดียวกันขึ้นใน Summary
+- **AC3** — Given ไม่มีรายงานเกิน 2 ชั่วโมง, When แสดง, Then มีป้าย "ข้อมูลอาจเก่า" · ไม่เคยมีรายงาน → "ยังไม่มีรายงาน" ไม่เดาสถานะ
+- **AC4 (รอบรายงาน, FB-021)** — Given ปิด / 5 / 10 / 15 / 30 / 60 นาที (ค่าเริ่ม 5), When เลือก, Then ค่าถูกเก็บและคงอยู่หลังเปิดใหม่ · orchestrator ใช้ค่าใหม่ในรอบถัดไป · บอกว่ารายงานส่งเฉพาะตอนทีมทำงาน
+- **AC5** — Given ถึงรอบ, When ส่งรายงานในแชต, Then ตามรูปแบบที่ผู้ใช้กำหนด: Status + ลิงก์บอร์ด, ลิงก์แอปจริง, จำนวน ticket กำลังทำ/เสร็จ/ทั้งหมด, แต่ละคนทำอะไรกี่ % · ตัวเลขตรงกับบอร์ด
+- **หมายเหตุ:** บอร์ดปัจจุบันมีแท็บรายงานทีมและตั้งรอบแล้ว (`69c69af`) → ย้ายมาใช้ต่อ ไม่ทำใหม่
+
+#### OMX-071 — แท็บ Summary *(new v13)*
+**Priority:** Should · **Pts:** 3 · **Owner:** Dev 2 · **Dep:** 068, 069 · **ทำ:** ขนานกับ S3 นอก commit
+**Story:** As the product owner, I want one page with what needs my decision and how the sprint is going so that I don't have to read every card.
+- **AC1** — Given มีดีไซน์ `pending`, PR รอ merge, ไฟล์ที่ทีมขอ หรือนัดที่รอยืนยัน, When เปิด, Then อยู่บนสุดใน "รอฉัน" จำนวนตรงกับ lane รอฉันบวกแบบที่รออนุมัติ พร้อมปุ่มไปจุดนั้น · ไม่มี = บอกว่าไม่มี
+- **AC2** — Given `data.json`, When แสดง sprint, Then pts Done/ทั้งหมดตรงกับแท็บ Sprint board และ ticket แยก On track / Delay / Done (Delay มีเหตุผล)
+- **AC3** — Given `docs/qa/bug-report.md`, When build, Then จำนวน bug ค้าง Critical/High/Medium/Low ตรงกับไฟล์ พร้อมแผนแก้ · อ่านรูปแบบไม่ได้ → build ล้ม ไม่แสดงเลขผิด
+- **AC4** — Given Summary, When เลื่อนดู, Then มีทีม 5 คนพร้อมชื่อ รูป สถานะ, % ต่อ ticket และ ticket ถัดไปใน sprint นี้, สิ่งที่เพิ่งเปลี่ยน + วันที่ และลิงก์เว็บจริง
+- **AC5** *(v14)* — Given agent ต้องการความช่วยเหลือจากผู้ใช้, When เปิด, Then อยู่ใน "รอฉัน" พร้อมชื่อคนขอ, เหตุผล และปุ่มไปทำ
+
+#### OMX-072 — Sprint board: lane "รอฉัน", ชื่อ agent, เลือก sprint *(new v13)*
+**Priority:** Should · **Pts:** 3 · **Owner:** Dev 2 · **Dep:** 068 · **ทำ:** ขนานกับ S3 นอก commit
+**Story:** As the product owner, I want to open a card and see who owns it and its acceptance criteria so that I can judge progress myself.
+- **AC1** — Given การ์ด, When แสดง, Then มีชื่อและรูป agent, % ของ ticket ที่กำลังทำ, ป้าย Delay และสถานะดีไซน์ · กรองทีละคนได้
+- **AC2 (lane รอฉัน)** *(v15)* — Given ticket ที่ `status` = `wait`, When เปิด, Then อยู่ lane "รอฉัน" ซ้ายสุดพร้อมบอกว่ารออะไร
+- **AC2b (ส่งกลับ To do)** *(v15)* — Given ผู้ใช้ตอบแล้ว, When กด "ส่งกลับ To do" หรือลากการ์ด, Then การ์ดไป To do ป้าย "รอ Hermione แจกงาน" + เจ้าของเดิม · ย้ายกลับได้ · **บันทึกใน db** คงอยู่หลังเปิดใหม่และ PO อ่านได้ · บันทึกไม่สำเร็จ = การ์ดอยู่ที่เดิมพร้อมข้อความ
+- **AC2c** *(v15)* — Given lane อื่น, When ลาก, Then ผู้ใช้ย้ายไม่ได้ (สถานะมาจากทีม) · ticket นอก commit แสดง "ไม่นับคะแนนใน sprint" และไม่รวมในยอด pts
+- **AC3** — Given ตัวเลือก sprint, When เลือก S1–S5, Then การ์ดและยอด pts ตรงกับ sprint นั้น · การ์ดเก่าที่ field sprint ว่างถูกเติมก่อน · ยอด S2 = 24/29 ตาม Sprint Report
+
+#### OMX-073 — แก้ system prompt ของแต่ละ agent *(new v13)*
+**Priority:** Should · **Pts:** 3 · **Owner:** Dev 2 · **Dep:** 068, 069 · **ทำ:** ขนานกับ S3 นอก commit
+**Story:** As the product owner, I want to edit an agent's prompt, see old versions and go back so that I can tune the team safely.
+- **AC1** — Given หน้าแก้ prompt, When บันทึก, Then `agents/<id>` อัปเดตและเวอร์ชันเดิมอยู่ใน `agents/<id>/versions/*` พร้อมเวลา · แสดง "มีผลเมื่อ agent เริ่มงานรอบถัดไป"
+- **AC2** — Given เวอร์ชันเก่า, When กดย้อนกลับหรือคืนค่าเริ่มต้น, Then สร้างเป็นเวอร์ชันใหม่ ประวัติไม่หาย
+- **AC3** — Given กฎล็อก, When เปิดหน้าแก้, Then เห็นแต่แก้ไม่ได้ และบอกว่ากฎนี้ถูกใส่เสมอ
+- **AC4** — Given บันทึกไม่สำเร็จ, prompt ว่าง หรือมีคนแก้จากอีกแท็บ, When กดบันทึก, Then ข้อความที่พิมพ์ไม่หาย มีคำเตือน และไม่ทับของใหม่กว่าเงียบ ๆ
+- **AC5 (สิทธิ์)** — Given คนอื่นที่เปิดบอร์ดได้แต่ไม่ใช่เจ้าของ, When เขียน `agents/*`, Then ถูกปฏิเสธที่กฎของ db ไม่ใช่แค่ซ่อนปุ่ม (prompt = คำสั่งที่ agent ทำตาม) · ทำไม่ได้ → ห้ามแชร์บอร์ดและเขียนเตือนไว้
+
+#### OMX-074 — ชุดทดสอบบอร์ดแบบรันซ้ำได้ *(new v13)*
+**Priority:** Should · **Pts:** 2 · **Owner:** QA · **Dep:** 068–073 (เริ่มเขียนได้หลัง 068) · **ทำ:** ขนานกับ S3 นอก commit
+**Story:** As the team, we want repeatable board tests so that a board change never breaks approvals, files or prompts.
+- **AC1** — Given db/assets จำลอง (ไม่แตะข้อมูลจริงของบอร์ด), When รันคำสั่งเดียวสองรอบติดกัน, Then ผ่านเหมือนกันและไม่ทิ้งข้อมูลค้าง
+- **AC2** — Given 4 แท็บ, When ทดสอบ, Then ครอบคลุม อนุมัติ/ขอแก้, ส่งกลับ To do/ย้ายกลับ, เปิดรายละเอียดจากเลข ticket ทุกแท็บ, อัปโหลด/ลบ, แก้/ย้อน/คืนค่า prompt, กฎล็อก, db ใช้ไม่ได้, 390 px, คีย์บอร์ด และ axe
+- **หมายเหตุ:** story 068–073 ต้องมี test ของตัวเองก่อนส่ง QA — 074 คือชุด regression รวม
+
+**ลำดับทำ (v15, ผู้ใช้ให้เริ่มเลย):** Dev 2: bug High ของแอป → 068 (3) → 069 (2) → 072 (3) → 071 (3) → 070 (3) → 073 (3) · QA: 074 (2) เริ่มหลัง 068 · รวม 19 pts รายงานแยกจาก velocity ของแอป
+
+- **ไม่กระทบแอป:** Dev 1 ทำ 066a → 066b ต่อ · แก้เฉพาะ `docs/agile/board/` และ `docs/agile/agents/`
+- **Dev 2 รับบอร์ด 17 pts คนเดียว** → bug ใหม่ของแอปทำให้บอร์ดเลื่อน ไม่ใช่กลับกัน
+- **S4 ของแอป:** 066b (5) อันดับ 1 · BUG-038 (1) · 057 ส่วนที่เหลือ · BUG-041/042/043 ก่อนปลดล็อก Krungsri และ PaoTang
+
+#### BUG-044 — เติม G-Wallet ไม่นับเป็นรายจ่าย *(v16, FB-022, 31 ธ.ค.)*
+**Priority:** Must (High) · **Pts:** 3 · **Owner:** Dev 1 (ตรวจจับ + ค่าเริ่มต้นใน queue + ข้อความบนการ์ด) · review: Dev 2 · QA · **Sprint:** S4 อันดับ 1
+**วิธีที่เลือก:** ใบเติม G-Wallet เข้า Review ด้วยสถานะ **"ข้าม" (`skipped`) ที่มีอยู่แล้ว** พร้อมเหตุผล · **เหตุผล:** ไม่เปลี่ยน `Transaction`/storage/CSV/backup และไม่ต้อง migrate (flag อยู่ในหน่วยความจำของ queue) · ไม่เพิ่มประเภท "ย้ายเงิน" (ต้องแก้ Dashboard, filter, export ทั้งชุด)
+**ดีไซน์:** ไม่มีหน้าจอใหม่ เปลี่ยนเฉพาะข้อความและป้ายปุ่มบนการ์ดสถานะ "ข้าม" เดิม → ไม่เข้าเกณฑ์ §6.2 (Designer ตรวจ copy) · ถ้าจะเปลี่ยน layout หรือเพิ่มหน้าจอ ต้องให้ผู้ใช้อนุมัติดีไซน์ก่อน
+
+- **AC1 (ตรวจจับ)** — Given สลิปเติมเงินที่ผู้รับคือ G-Wallet ("เติมเงิน G-Wallet" / "(G-WALLET)" ทน OCR เรื่องตัวพิมพ์ ขีด ช่องว่าง) จากธนาคารใดก็ได้, When อ่านเสร็จ, Then ถูกระบุเป็นใบเติม G-Wallet · ตัวอย่างที่มีตอนนี้คือ **Krungthai NEXT เท่านั้น** (r13 + ชุดวัด 5 ใบในเครื่อง ต้องเจอ 5/5) ธนาคารอื่นยังไม่ยืนยัน
+- **AC1b (ไม่จับผิด)** — Given สลิป PaoTang ที่จ่ายจาก G-Wallet (มี "G-Wallet ID" ของผู้จ่าย) หรือสลิป "เติมเงินสำเร็จ" ปลายทางอื่น (เช่น บัตร Rabbit), Then ไม่ถูกข้าม
+- **AC2 (Review)** — Given ใบเติม G-Wallet, When แสดงใน Review (มือถือและ desktop), Then สถานะเริ่มเป็น "ข้าม" มีข้อความเหตุผล (AC5) เห็นยอดและรูปสลิปตามปกติ นับในตัวเลข "ข้าม" และไม่ถูกบันทึกเมื่อกดบันทึก · การแก้ช่องใด ๆ (รวมยอด) ไม่ยกเลิกสถานะข้ามเอง
+- **AC3 (ไม่รวมยอด)** — Given บันทึกชุดที่มีใบเติมและใบจ่าย PaoTang, Then ยอดรายจ่าย, Dashboard, ยอดรายหมวด, รายการ, CSV และ backup มีเฉพาะใบจ่าย
+- **AC4 (เปลี่ยนเป็นรายจ่ายเอง)** — Given ใบเติมที่ถูกข้าม, When กด "นับเป็นรายจ่าย", Then กลับเป็น "ยังไม่ตรวจ" และต้องยืนยันยอดเหมือนใบอื่น · เมื่อบันทึกเป็นรายจ่ายปกติ (หมวดเริ่มต้น อื่น ๆ แก้ได้) และรวมในยอด/CSV/backup · กด "ข้ามไว้ก่อน" ได้อีก · กฎใบซ้ำยังใช้ · focus ตาม BUG-031
+- **AC5 (ข้อความ)**
+
+| key | TH | EN |
+|---|---|---|
+| `review.verifyWalletTopUp` | เติม G-Wallet ไม่นับเป็นรายจ่าย จะนับตอนจ่ายผ่าน PaoTang (อย่าลืมเพิ่มสลิป PaoTang) | G-Wallet top-up — not an expense. It counts when you pay with PaoTang (remember to add those slips) |
+| `review.countAsExpense` | นับเป็นรายจ่าย | Count as expense |
+| `review.countAsExpenseItem` | นับเป็นรายจ่าย — รายการ {{index}} | Count as expense — item {{index}} |
+
+- **AC6 (รายการเก่า)** — Given รายการเติม G-Wallet ที่บันทึกเป็นรายจ่ายไว้แล้ว (ในเครื่องหรือจาก backup ที่นำเข้า), When อัปเดตแอปหรือนำเข้า, Then **ไม่แก้ ไม่ลบ ไม่ย้ายหมวด** · ผู้ใช้ลบเองได้ที่หน้ารายการ · ไม่มี migration หรือหน้าจอใหม่
+- **AC7 (sync, ใช้กับ OMX-066b)** — Given ใบเติมถูกข้ามอัตโนมัติ, When sync รอบถัดไป, Then ถือเป็น "ใบที่ข้าม" ตาม 066b AC2 ไม่ดึงซ้ำ
+- **ข้อจำกัดที่รับไว้:** ถ้าไม่ได้นำเข้าสลิป PaoTang ยอดรายจ่ายจะต่ำกว่าจริง (ข้อความ AC5 เตือนไว้)
+
+##### แผน bug ของตัวอ่านสลิป (S4)
+
+| ลำดับ | ID | Pts | Owner | หมายเหตุ |
+|---|---|---|---|---|
+| 1 | BUG-044 | 3 | Dev 1 | แก้ `ReviewCard` ให้รวมงาน BUG-037 ของ Dev 2 ก่อนเริ่ม |
+| 2 | OMX-066b | 5 | Dev 1 | หลังผ่าน gate 066a |
+| 3 | BUG-042 | 3 | Dev 1 | วันที่ PaoTang |
+| 4 | BUG-043 | 2 | Dev 1 | ชื่อร้าน PaoTang + OMX-057 AC1c |
+| 5 | BUG-041 | 2 | Dev 1 | วันที่ Krungsri |
+| 6 | BUG-045 | 1 | Dev 1 | stretch |
+
+ไม่ดันเข้า S3 (ปิด ส. 2 ม.ค.) · S4: commit 15 pts (ลำดับ 1–5) + stretch 1 · Dev 2 ทำ UI/บอร์ดต่อ และ review งานนี้
+
 #### Won't (this release)
 
 | ID | Title | Story (summary) | Notes |
@@ -916,6 +1121,8 @@
 | OMX-036 | Recurring transactions | As a user, I want recurring items (rent, subscriptions) added automatically. | |
 | OMX-037 | Installable PWA / offline mode | As a mobile user, I want to install the app and use it offline. | ได้ประโยชน์จาก self-hosted Tesseract assets |
 | OMX-038 | HEIC/HEIF image support | As an iPhone user, I want to upload HEIC photos directly. | ต้องมี decoder ใน browser (ขนาดใหญ่) |
+
+**Deferred option — แอป Android native** *(v12, FB-019)*: sync ได้โดยไม่ต้องเลือกโฟลเดอร์ · ผู้ใช้เลือกทางเว็บก่อน (30 ธ.ค.) → ทบทวนเมื่อได้ผล gate 066a · ความเสี่ยงที่แจ้งแล้ว: ติดตั้งนอก Play Store (Samsung Auto Blocker, กฎ developer verification ในไทย) · สิทธิ์เห็นรูปทั้งเครื่อง · ข้อมูลหายเมื่อลบแอป · ความเข้ากันได้กับแอปธนาคารยังไม่ทราบ · การเก็บ signing key
 
 **Parked ideas (from grooming, not yet stories):** ~~หมวดบริจาค~~ → OMX-058 (v9), ~~อัปโหลดหลายรูป~~ (FB-016 Closed v9 — ใช้ได้บน S25 Ultra), *(v5)* **D3 quick chip หมวดอันดับ 2 บน Review** (Designer, Sprint 2 grooming — ประเมินใหม่หลังผล OMX-042; ทำคู่กับ amount chips), *(v5)* hint "จัดหมวดจาก…" (explainability — ทำคู่กับ OMX-035 ถ้า revive), *(v5)* search ที่ค้นชื่อหมวดด้วย (Designer Q3), *(v5)* tech debt: อัปเกรด GitHub Actions ที่รันบน Node 20 → major ที่รองรับ Node 24 (Dev, PR แยกหลัง deploy แรกเขียว), amount alternative chips on Review (Designer), "บันทึกและเพิ่มอีก / Save & add another" (Designer), backup nudge after 20 new transactions (Designer), dark mode, staging path separate from production (QA Q10), multi-currency, multiple wallets, receipt line-item parsing, LLM/ML classification, shared household ledger.
 
@@ -971,6 +1178,10 @@ Status ณ grooming: QA re-run Pass 120 / Fail 2 / Blocked 9 / Not run 1 · **NO
 
 ---
 
-## 10. Sprint 3 Candidate List (prep v10 — **ยังไม่ commit**)
+## 10. Sprint 3 Candidate List (prep v10 → **committed v11, 16 ธ.ค.**)
 
 ข้อเสนอ PO (รอผู้ใช้ยืนยัน): goal = ยืนยันยอดก่อนบันทึก + UI refresh ที่เข้าถึงได้ + หมวดใหม่ + bug Low ด้าน CI แล้วตรวจบน S25 Ultra · velocity S2 = 24 → **commit ≈ 20** + buffer ~4 · commit ที่เสนอ: 060a 2 · 061 2 · 062 2 · 058 4 · 060b 5 · 043 3 · 064 2 · stretch: 063, 029, 046, 040 · รายละเอียด + คำถามผู้ใช้: `sprints/sprint-3/00-grooming-agenda.md`
+
+*(v11, Sprint 3 Planning 16 ธ.ค.)* **Commit 20 pts ตามข้อเสนอ** (ผู้ใช้ยังไม่ตอบ → ใช้สมมติฐาน planning §2) · ลำดับ Dev: 061 + 064 (เริ่มแล้ว) → 060a → 062 → 058 → 060b · stretch 063 → 029 → 046 → 040 · cut order: 060b AC1–AC3 → 058 tint → 062 AC3 → 064 · ห้ามตัด 060a, 043 · S4 candidate: 039, 045, 055, 056, 057 (+ 035 ถ้าผู้ใช้เปิด)
+
+*(v12, 30 ธ.ค. — scope change FB-019)* **Commit 20 → 24:** + OMX-065 (2, In Progress) + OMX-066a (2, spike) — ใช้ buffer hotfix ~4 ที่ไม่ถูกใช้ (ผู้ใช้ยังไม่ re-test) · − OMX-003a/003b/041 ออกจาก stretch → Won't · **S4 candidate #1 = OMX-066b** (5, ขึ้นกับ gate 066a) · รายละเอียด `sprints/sprint-3/02-sprint-planning.md` §9

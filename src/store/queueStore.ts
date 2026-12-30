@@ -32,7 +32,10 @@ export interface QueueItem {
   blob: Blob;
   url: string;
   hash: string;
-  origin: 'upload' | 'google';
+  /** OMX-066a: source folder when pulled by folder sync — a bank hint, not used by the parser yet. */
+  folder?: string;
+  /** OMX-066a: set on slips pulled by folder sync; the file is finished once the item leaves the queue. */
+  syncKey?: string;
   status: QueueStatus;
   progress: number;
   failReason?: OcrErrorReason;
@@ -41,7 +44,7 @@ export interface QueueItem {
   draft: Draft | null;
   /**
    * OMX-060a (A-DQ1) + BUG-029 single decision model: every slip starts `pending` and is saved only
-   * once its amount is confirmed ("ยอดตรง" or an edit of the amount) — OCR can misread with High
+   * once its amount is confirmed ("ยอดตรง"; editing the amount never confirms it — BUG-046) — OCR can misread with High
    * confidence (180.00 → 13.00, FB-017). `skipped` = keep it in Review, don't save this time.
    */
   decision: Decision;
@@ -58,7 +61,7 @@ interface QueueState {
   items: QueueItem[];
   running: boolean;
   enqueue(
-    files: { blob: Blob; name: string; origin?: QueueItem['origin'] }[],
+    files: { blob: Blob; name: string; folder?: string; syncKey?: string }[],
   ): Promise<EnqueueResult>;
   remove(id: string): void;
   cancel(): Promise<void>;
@@ -167,6 +170,8 @@ function cancellation(): { promise: Promise<never>; dispose: () => void } {
 }
 
 export const useQueueStore = create<QueueState>((set, get) => {
+  /** Raised by clear(): an enqueue still reading files then drops them ("delete all data"). */
+  let epoch = 0;
   const patch = (id: string, p: Partial<QueueItem>) =>
     set((s) => ({ items: s.items.map((it) => (it.id === id ? { ...it, ...p } : it)) }));
 
@@ -245,6 +250,7 @@ export const useQueueStore = create<QueueState>((set, get) => {
     running: false,
 
     async enqueue(files) {
+      const startedIn = epoch;
       const reasons: SkipReason[] = [];
       const accepted: QueueItem[] = [];
       const existing = get().items.filter((i) => i.status !== 'cancelled');
@@ -272,7 +278,8 @@ export const useQueueStore = create<QueueState>((set, get) => {
           blob: f.blob,
           url: URL.createObjectURL(f.blob),
           hash,
-          origin: f.origin ?? 'upload',
+          ...(f.folder ? { folder: f.folder } : {}),
+          ...(f.syncKey ? { syncKey: f.syncKey } : {}),
           status: 'waiting',
           progress: 0,
           text: '',
@@ -282,12 +289,28 @@ export const useQueueStore = create<QueueState>((set, get) => {
           duplicate: null,
         });
       }
-      if (accepted.length) {
-        set((s) => ({ items: [...s.items, ...accepted] }));
+      // Reading files takes time: folder sync, a second pick or clear() may have changed the queue
+      // since the checks above. Check again and add in one synchronous step.
+      const now = get().items.filter((i) => i.status !== 'cancelled');
+      const nowHashes = new Set(now.map((i) => i.hash));
+      const added: QueueItem[] = [];
+      for (const it of accepted) {
+        if (epoch === startedIn) {
+          if (it.hash && nowHashes.has(it.hash)) reasons.push('duplicateInBatch');
+          else if (now.length + added.length >= MAX_QUEUE) reasons.push('limit');
+          else {
+            added.push(it);
+            continue;
+          }
+        }
+        URL.revokeObjectURL(it.url);
+      }
+      if (added.length) {
+        set((s) => ({ items: [...s.items, ...added] }));
         void pump();
       }
       return {
-        added: accepted.length,
+        added: added.length,
         skipped: summarizeSkips(reasons),
         skippedCount: reasons.length,
       };
@@ -325,17 +348,11 @@ export const useQueueStore = create<QueueState>((set, get) => {
         items: s.items.map((i) => {
           if (i.id !== id || !i.draft) return i;
           let decision = i.decision;
-          if (p.amount !== undefined) {
-            // OMX-060a AC3: changing the amount to another valid amount is itself a confirmation —
-            // except on a duplicate, which needs the explicit "บันทึกซ้ำ ยอดตรง" (BUG-029).
-            // BUG-026: the same amount re-written (blur reformat "13" → "13.00") is not a change.
-            if (!isPositive(p.amount)) {
-              // BUG-028: an empty / invalid amount can never stay confirmed
-              if (decision === 'confirmed') decision = 'pending';
-            } else if (amountChanged(i.draft.amount, p.amount) && !i.duplicate) {
-              decision = 'confirmed';
-            }
-          }
+          // BUG-046: a new amount always waits for an explicit "ยอดตรง" — while "180" is being typed
+          // it reads 1, then 18, and neither may count as confirmed. BUG-026: the same amount
+          // re-written (blur reformat "13" → "13.00") is not a change.
+          if (p.amount !== undefined && amountChanged(i.draft.amount, p.amount))
+            decision = 'pending';
           return { ...i, draft: { ...i.draft, ...p }, decision };
         }),
       }));
@@ -376,6 +393,7 @@ export const useQueueStore = create<QueueState>((set, get) => {
     },
 
     clear() {
+      epoch++;
       void get().cancel();
       for (const i of get().items) URL.revokeObjectURL(i.url);
       set({ items: [] });

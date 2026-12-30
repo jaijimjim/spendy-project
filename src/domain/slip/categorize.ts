@@ -57,7 +57,7 @@ export function bestMatch(
             priority: rule.priority,
           });
     for (const keyword of rule.keywords) {
-      const exact = containsKeyword(fieldText, keyword);
+      const exact = containsKeyword(fieldText, keyword, rule.notFollowedBy?.[keyword]);
       if (!exact && !(rule.fuzzy?.includes(keyword) && containsKeywordFuzzy(fieldText, keyword)))
         continue;
       const m: Match = {
@@ -84,6 +84,14 @@ export interface CategorizeInput {
   text: string;
 }
 
+/** Personal prefix (นาย, นาง, น.ส., Mr …) and not a company. */
+const isPerson = (name: string | null | undefined): boolean =>
+  !!name && looksLikePerson(name) && !isCompany(name);
+
+/** BUG-039: in a person's name "วัด…" is part of the name ("นาง สมศรี วัดแก้ว"), not a temple. */
+const matchName = (name: string | null | undefined) =>
+  bestMatch(name, { anchored: !isPerson(name) });
+
 export function categorize(input: CategorizeInput): CategoryResult {
   if (input.type === 'income') {
     return input.isSalary
@@ -91,7 +99,7 @@ export function categorize(input: CategorizeInput): CategoryResult {
       : { category: 'other_income', confidence: 'medium', field: 'income' };
   }
 
-  const payeeMatch = bestMatch(input.payee);
+  const payeeMatch = matchName(input.payee);
   if (payeeMatch)
     return {
       category: payeeMatch.category,
@@ -102,7 +110,7 @@ export function categorize(input: CategorizeInput): CategoryResult {
       ...(payeeMatch.broad ? { broad: true as const } : {}),
     };
 
-  const extraMatch = bestMatch(input.payeeExtra);
+  const extraMatch = matchName(input.payeeExtra);
   if (extraMatch)
     return {
       category: extraMatch.category,
@@ -125,7 +133,7 @@ export function categorize(input: CategorizeInput): CategoryResult {
     };
 
   // Person-to-person transfer: personal prefix and no merchant/bill keyword (AC5). Never for companies.
-  if (input.payee && looksLikePerson(input.payee) && !isCompany(input.payee)) {
+  if (isPerson(input.payee)) {
     return { category: 'transfer', confidence: 'high', field: 'person' };
   }
 

@@ -28,7 +28,7 @@ npm run build && npm run e2e   # for UI changes
 
 ## Tests
 - Unit/component: `*.test.ts(x)` next to the code (Vitest + Testing Library).
-- E2E: `tests/e2e/*.spec.ts` (Playwright) against the production build with the fake OCR engine; use the `__OMX_TEST__` hooks for clock/storage/Google stubs.
+- E2E: `tests/e2e/*.spec.ts` (Playwright) against the production build with the fake OCR engine; use the `__OMX_TEST__` hooks for clock/storage/OCR stubs.
 - Parser fixtures (Layer A) are synthetic or fully redacted — **never commit real slips** (repo and Pages are public).
 
 ## Architecture changes

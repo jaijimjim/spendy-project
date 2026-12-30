@@ -8,6 +8,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 export default tseslint.config(
   {
     ignores: [
+      'docs/agile/board/**', // internal team board, not part of the app
       'dist',
       'coverage',
       'public/tesseract',

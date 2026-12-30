@@ -1,5 +1,5 @@
 /** Review screen (OMX-012a/b): edit, select, save atomically; image viewer; leave guard. */
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -33,7 +33,7 @@ import { useBeforeUnload } from '../add/useBeforeUnload';
 import { ReviewCard } from './ReviewCard';
 import { categoryNeedsCheck } from '../../domain/slip/needsReview';
 import { cn } from '../../components/cn';
-import { DESKTOP_QUERY, useIsDesktop } from '../../app/useMediaQuery';
+import { useIsDesktop } from '../../app/useMediaQuery';
 import { StepActions, StepStrip, StepSummary, SUMMARY_TITLE_ID } from './ReviewSteps';
 import { SUMMARY, nextStep, resolveStep } from './stepModel';
 import ui from '../../components/ui.module.css';
@@ -130,6 +130,11 @@ export function ReviewPage() {
   const currentItem =
     current && current !== SUMMARY ? reviewable.find((i) => i.id === current) : undefined;
   const moved = useRef(false);
+  // BUG-046: the slip on screen changes only when the user moves on (or it is saved / discarded).
+  // Without this, "first slip still to check" is worked out again on every edit and can jump away.
+  useEffect(() => {
+    if (current) setChosen(current);
+  }, [current]);
   const goTo = (step: string) => {
     moved.current = true;
     setChosen(step);
@@ -165,23 +170,11 @@ export function ReviewPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
-  const [expanded, setExpanded] = useState<Set<string>>(() =>
-    // OMX-060b (audit §6): on a phone, a slip with no / an unusual amount or low confidence opens
-    // its edit form; the rest need one tap. Desktop keeps the first card needing attention open.
-    isDesktopNow()
-      ? new Set(firstAttention ? [firstAttention] : [])
-      : new Set(
-          reviewable
-            .filter(
-              (i) =>
-                i.parsed &&
-                (i.parsed.flags.noAmount ||
-                  i.parsed.flags.amountUnusual ||
-                  i.parsed.confidence === 'low'),
-            )
-            .map((i) => i.id),
-        ),
-  );
+  // Forms the user opened or closed; every other form follows opensForm(). BUG-037: that is worked
+  // out per slip, not once on mount, so a slip still being read when Review opened is covered too.
+  const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const isExpanded = (item: QueueItem) =>
+    toggled.get(item.id) ?? (stepMode ? opensForm(item) : item.id === firstAttention);
   const [showErrors, setShowErrors] = useState(false);
   const [viewer, setViewer] = useState<QueueItem | null>(null);
   const [toDiscard, setToDiscard] = useState<QueueItem | null>(null);
@@ -285,7 +278,9 @@ export function ReviewPage() {
         </div>
       ) : (
         <>
-          <p className={s.intro}>{t('review.intro')}</p>
+          {/* BUG-036: with a slip on a phone its amount box says what to do; the space goes to the
+              slip image and the amount */}
+          {!currentItem && <p className={s.intro}>{t('review.intro')}</p>}
           {stillProcessing > 0 && (
             <p className={s.processing} aria-live="polite">
               <span className={ui.spinner} aria-hidden="true" />
@@ -318,16 +313,12 @@ export function ReviewPage() {
                 item={item}
                 index={i + 1}
                 total={reviewable.length}
-                expanded={expanded.has(item.id)}
+                expanded={isExpanded(item)}
                 showErrors={showErrors}
-                onToggle={() =>
-                  setExpanded((prev) => {
-                    const next = new Set(prev);
-                    if (next.has(item.id)) next.delete(item.id);
-                    else next.add(item.id);
-                    return next;
-                  })
-                }
+                onToggle={() => {
+                  const open = !isExpanded(item);
+                  setToggled((prev) => new Map(prev).set(item.id, open));
+                }}
                 onOpenImage={setViewer}
                 onDiscard={setToDiscard}
                 onViewExisting={setExisting}
@@ -442,6 +433,12 @@ export function ReviewPage() {
   );
 }
 
-function isDesktopNow(): boolean {
-  return typeof window !== 'undefined' && !!window.matchMedia?.(DESKTOP_QUERY).matches;
+/**
+ * OMX-060b (audit §6): on a phone, a slip with no / an unusual amount or low confidence opens its
+ * edit form; the rest need one tap. Desktop opens the first card needing attention instead.
+ */
+function opensForm({ parsed }: QueueItem): boolean {
+  return (
+    !!parsed && (parsed.flags.noAmount || parsed.flags.amountUnusual || parsed.confidence === 'low')
+  );
 }

@@ -4,6 +4,8 @@
  * Strategy:
  * 1. Salary slips: first matching net-pay label in fixed order; never gross pay.
  * 2. Transfer slips: number on the same line after an amount label, else on the next line.
+ *    Counts ("3 ใบ") are never amounts, and a bare "จำนวน" is only trusted with a money format
+ *    (BUG-040): otherwise a later, more specific label wins, or the value is reported as 'fallback'.
  * 3. Fallback (no label found — OCR often mangles Thai labels): a money-looking token
  *    (two decimals or followed by บาท/THB/฿) on a non-excluded line. Fallback results are
  *    reported with source 'fallback' so Review highlights the field.
@@ -72,6 +74,13 @@ interface Token {
 const BAHT_OCR = '(?:vn|um|vm|unm)(?![A-Za-z])';
 const CURRENCY_AFTER = new RegExp(`^\\s*(?:฿|THB|บาท|บ\\.|${BAHT_OCR})`, 'i');
 
+/**
+ * BUG-040: units that make the number before them a count, e.g. "จำนวนสลากฯ 3 ใบ". Not "ใบเสร็จ",
+ * "ใบกำกับ", "ใบแจ้ง" (documents), which can follow a real amount.
+ */
+const COUNT_AFTER =
+  /^\s*(?:ใบ(?!เสร็จ|กำกับ|แจ้ง)|ฉบับ|ชิ้น|รายการ|ชุด|เล่ม|กล่อง|หน่วย|(?:tickets?|items?|pieces?|pcs|units?)(?![A-Za-z]))/i;
+
 const CURRENCY_RE = /฿|THB|บาท|บ\./gi;
 
 /** Extract numeric tokens from a line, skipping date/time/account fragments. */
@@ -88,6 +97,7 @@ export function tokensIn(line: string): Token[] {
     if (/[A-Za-z]/.test(before) || /[A-Za-z]/.test(after)) continue;
     if (/[:/\-xX*]/.test(before) || /[:/\-xX*]/.test(after)) continue;
     const trimmed = raw.replace(/[ ,]$/, '');
+    if (COUNT_AFTER.test(line.slice(index + raw.length))) continue;
     const rest = line.slice(index + raw.length, index + raw.length + 8);
     const prev = line.slice(Math.max(0, index - 5), index);
     out.push({
@@ -149,6 +159,18 @@ const moneyLike = (t: Token, line: string) =>
 
 const LABEL_LOOKAHEAD = 3;
 
+/** The one label that also names counts ("จำนวนสลากฯ", "จำนวนรายการ"). */
+const COUNT_LABEL = 'จำนวน';
+
+/**
+ * BUG-040: is the value of a "จำนวน" label surely money? Not when the label goes on into another
+ * word ("จำนวนสลากฯ …") or the number has neither two decimals nor a currency ("จำนวน 3").
+ */
+function isSureAmount(label: string, afterLabel: string, value: Token): boolean {
+  if (label !== COUNT_LABEL) return true;
+  return !/^[ก-๙]/.test(afterLabel) && (value.hasTwoDecimals || value.hasCurrency);
+}
+
 /**
  * OMX-053: value for a transfer-slip amount label. Same line first (as before); else the next
  * ≤ 3 lines, skipping lines without a money-like token (OCR junk such as "[ต1ขะ5ต]") instead of
@@ -156,13 +178,19 @@ const LABEL_LOOKAHEAD = 3;
  * Within the chosen line a 2-decimal token beats a currency-marked one; two different 2-decimal
  * values there cannot be ranked → source 'fallback' so Review highlights the amount (AC4).
  */
-function valueAfterLabel(lines: string[], i: number, labelEnd: number): AmountResult | null {
-  const sameLine = tokensIn((lines[i] ?? '').slice(labelEnd));
+function valueAfterLabel(
+  lines: string[],
+  i: number,
+  { label, end }: { label: string; end: number },
+): AmountResult | null {
+  const afterLabel = (lines[i] ?? '').slice(end);
+  const sourceOf = (t: Token) => (isSureAmount(label, afterLabel, t) ? 'label' : 'fallback');
+  const sameLine = tokensIn(afterLabel);
   if (sameLine.length) {
     const first = sameLine[0]!;
     return first.value === null
       ? { satang: null, source: 'none', rejected: true }
-      : { satang: first.value, source: 'label' };
+      : { satang: first.value, source: sourceOf(first) };
   }
   for (let k = i + 1; k <= i + LABEL_LOOKAHEAD && k < lines.length; k++) {
     const line = lines[k]!;
@@ -178,7 +206,7 @@ function valueAfterLabel(lines: string[], i: number, labelEnd: number): AmountRe
     const twoDec = ok.filter((t) => t.hasTwoDecimals);
     const pick = twoDec[0] ?? ok.find((t) => t.hasCurrency) ?? ok[0]!;
     const conflict = new Set(twoDec.map((t) => t.value)).size > 1;
-    return { satang: pick.value, source: conflict ? 'fallback' : 'label' };
+    return { satang: pick.value, source: conflict ? 'fallback' : sourceOf(pick) };
   }
   return null;
 }
@@ -204,13 +232,17 @@ export function extractAmount(lines: string[], isSalary: boolean): AmountResult 
     return { satang: null, source: 'none' };
   }
 
+  let unsure: AmountResult | null = null;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
     if (isExcludedLine(line)) continue;
     const hit = firstLabelIndex(line, AMOUNT_LABELS);
     if (!hit) continue;
-    const r = valueAfterLabel(lines, i, hit.end);
-    if (r) return r;
+    const r = valueAfterLabel(lines, i, hit);
+    if (!r) continue;
+    // BUG-040: a doubtful "จำนวน" value waits — a later label may name the amount paid
+    if (hit.label === COUNT_LABEL && r.source === 'fallback') unsure ??= r;
+    else return r;
   }
 
   // Fallback: money-looking tokens on non-excluded lines.
@@ -227,6 +259,8 @@ export function extractAmount(lines: string[], isSalary: boolean): AmountResult 
   });
   const withCurrency = pool.find((t) => t.hasCurrency);
   const pick = withCurrency ?? pool.sort((a, b) => (b.value ?? 0) - (a.value ?? 0))[0];
+  if (withCurrency) return { satang: withCurrency.value, source: 'fallback' };
+  if (unsure) return unsure;
   return pick ? { satang: pick.value, source: 'fallback' } : { satang: null, source: 'none' };
 }
 

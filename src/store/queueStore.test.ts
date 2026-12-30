@@ -22,7 +22,6 @@ const item = (over: Partial<QueueItem> = {}): QueueItem => ({
   blob: new Blob(),
   url: 'blob:x',
   hash: 'a'.repeat(64),
-  origin: 'upload',
   status: 'done',
   progress: 100,
   text: 'x'.repeat(800),
@@ -142,12 +141,27 @@ describe('OMX-060a BUG-029 — single decision model: pending | confirmed | skip
     expect(ready()).toEqual(['d']);
   });
 
-  it('editing the amount to another valid value confirms (AC3); other fields do not', () => {
+  it('BUG-046: editing never confirms — neither the amount, key by key, nor other fields', () => {
     const st = useQueueStore.getState();
     st.updateDraft('a', { payee: 'ร้านทดสอบ' });
     expect(get('a').decision).toBe('pending');
-    st.updateDraft('c', { amount: '12000' });
-    expect(get('c').decision).toBe('confirmed');
+    for (const amount of ['1', '12', '120', '1200', '12000']) {
+      st.updateDraft('c', { amount });
+      expect(get('c').decision, amount).toBe('pending');
+    }
+    expect(ready()).toEqual([]);
+  });
+
+  it('BUG-046: a new amount on a confirmed or skipped slip has to be confirmed again', () => {
+    const st = useQueueStore.getState();
+    st.setDecision('a', 'confirmed');
+    st.updateDraft('a', { note: 'x' });
+    expect(get('a').decision).toBe('confirmed');
+    st.updateDraft('a', { amount: '180' });
+    expect(get('a').decision).toBe('pending');
+    st.setDecision('b', 'skipped');
+    st.updateDraft('b', { amount: '90' });
+    expect(get('b').decision).toBe('pending');
   });
 
   it('editing the amount of a duplicate does not confirm it — "บันทึกซ้ำ ยอดตรง" is explicit', () => {
@@ -158,13 +172,14 @@ describe('OMX-060a BUG-029 — single decision model: pending | confirmed | skip
     expect(get('d').decision).toBe('pending');
   });
 
-  it('BUG-026: re-writing the same amount (blur reformat "13.00" → "13.00", "13") is not a confirmation', () => {
+  it('BUG-026: re-writing the same amount (blur reformat "13.00" → "13.00", "13") changes nothing', () => {
     const st = useQueueStore.getState();
     st.updateDraft('a', { amount: '13.00' });
     expect(get('a').decision).toBe('pending');
     st.updateDraft('a', { amount: '13' });
     expect(get('a').decision).toBe('pending');
-    st.updateDraft('a', { amount: '180' });
+    st.setDecision('a', 'confirmed');
+    st.updateDraft('a', { amount: '13.00' });
     expect(get('a').decision).toBe('confirmed');
   });
 
@@ -181,7 +196,7 @@ describe('OMX-060a BUG-029 — single decision model: pending | confirmed | skip
     st.setDecision('a', 'confirmed');
     st.updateDraft('a', { amount: '' });
     expect(get('a').decision).toBe('pending');
-    st.updateDraft('b', { amount: '90' });
+    st.setDecision('b', 'confirmed');
     expect(get('b').decision).toBe('confirmed');
     st.updateDraft('b', { amount: '9..0' });
     expect(get('b').decision).toBe('pending');
@@ -197,6 +212,7 @@ describe('OMX-060a BUG-029 — single decision model: pending | confirmed | skip
     const st = useQueueStore.getState();
     st.setDecision('a', 'confirmed');
     st.updateDraft('b', { amount: '180.00' });
+    st.setDecision('b', 'confirmed');
     st.setDecision('c', 'skipped');
     expect(useQueueStore.getState().saveConfirmed()).toEqual({ ok: true, saved: 2 });
     const saved = useAppStore

@@ -3,7 +3,13 @@
  * A slip is "pending" exactly as the footer summary counts it (OMX-060a / BUG-029): not ready to
  * save and not skipped.
  */
-import { hasValidAmount, isReadyToSave, isRiskySlip, type QueueItem } from '../../store/queueStore';
+import {
+  hasValidAmount,
+  isItemValid,
+  isReadyToSave,
+  isRiskySlip,
+  type QueueItem,
+} from '../../store/queueStore';
 
 /** The strip shows one button per slip up to this many; beyond it, "ใบที่ x จาก n" + prev/next. */
 export const STRIP_MAX = 8;
@@ -14,7 +20,8 @@ export const isPending = (item: QueueItem) => !isReadyToSave(item) && item.decis
 
 /** Shape (icon) + word in the strip and the summary — never colour alone (OMX-060b AC1). */
 export function slipState(item: QueueItem): SlipState {
-  if (isReadyToSave(item)) return 'confirmed';
+  // confirmed but e.g. without a date: it blocks saving, so point at it (BUG-046)
+  if (isReadyToSave(item)) return isItemValid(item) ? 'confirmed' : 'check';
   if (item.decision === 'skipped') return 'skipped';
   const p = item.parsed;
   if (!hasValidAmount(item) || item.duplicate || (p && isRiskySlip(p))) return 'check';

@@ -590,3 +590,37 @@ test.describe('QA — OMX-060a re-test (BUG-030/031/032)', () => {
     expect(amount).toBeGreaterThanOrEqual(body);
   });
 });
+
+/** Typed key by key on purpose: `fill()` sets the whole value at once and hides BUG-046. */
+test.describe('BUG-046 — typing a new amount never leaves the slip or saves a partial amount', () => {
+  const slip = (amountLine: string, time: string, payee: string) =>
+    `โอนเงินสำเร็จ\n13 พ.ย. 69 ${time} น.\nไปยัง\n${payee}\n${amountLine}`;
+
+  for (const [name, firstAmount, slips] of [
+    ['first of 2 slips', 'จำนวน: 13.00 บาท', 2],
+    ['first slip has no amount', 'จำนวน:', 2],
+    ['only slip', 'จำนวน: 13.00 บาท', 1],
+  ] as const) {
+    test(`${name}: type "180" → 180`, async ({ page }) => {
+      const fakeOcr: Record<string, string> = {
+        'k1.png': slip(firstAmount, '18:20', 'ร้านหนึ่ง'),
+      };
+      if (slips === 2) fakeOcr['k2.png'] = slip('จำนวน: 40.00 บาท', '18:21', 'ร้านสอง');
+      await setup(page, { fakeOcr });
+      await page.goto('./#/add');
+      await page
+        .getByTestId('file-input')
+        .setInputFiles(Object.keys(fakeOcr).map((n, i) => png(n, 60 + i)));
+      await page.getByRole('button', { name: new RegExp(`ตรวจรายการ \\(${slips}`) }).click();
+      const card = page.getByTestId('review-card').first();
+      await card.getByRole('button', { name: /^(แก้ยอด|กรอกยอด) — รายการ 1$/ }).click();
+      const amount = card.locator('input[id$="-amount"]');
+      await expect(amount).toBeFocused();
+      await page.keyboard.press('ControlOrMeta+A');
+      await page.keyboard.type('180', { delay: 40 });
+      await expect(amount).toHaveValue('180', { timeout: 2000 });
+      await expect(amount).toBeFocused();
+      await expect(card).toBeVisible();
+    });
+  }
+});

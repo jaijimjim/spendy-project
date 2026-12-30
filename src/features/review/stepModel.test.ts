@@ -9,7 +9,15 @@ const item = (id: string, decision: QueueItem['decision'], amount = '10.00'): Qu
     status: 'done',
     decision,
     duplicate: null,
-    draft: { amount },
+    draft: {
+      type: 'expense',
+      categoryId: 'food',
+      amount,
+      date: '2026-11-13',
+      time: '',
+      payee: '',
+      note: '',
+    },
     parsed: {
       confidence: 'high',
       flags: { noAmount: false, amountUnusual: false, amountFallback: false },
@@ -56,4 +64,10 @@ describe('slipState', () => {
     [item('a', 'pending'), 'pending'],
     [{ ...item('a', 'pending'), duplicate: { kind: 'exact', existingId: 'x' } }, 'check'],
   ] as const)('%#', (it_, st) => expect(slipState(it_ as QueueItem)).toBe(st));
+});
+
+it('BUG-046: a confirmed slip that cannot be saved (no date) is "check", not "confirmed"', () => {
+  const slip = item('a', 'confirmed');
+  slip.draft!.date = '';
+  expect(slipState(slip)).toBe('check');
 });

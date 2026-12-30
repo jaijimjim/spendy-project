@@ -1,6 +1,6 @@
 /** Add slip + OCR queue (OMX-001, 002, 005, 030 AC5) — screens.md §5. */
 import { useEffect, useRef, useState, type DragEvent } from 'react';
-import { Link, useBlocker, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useBlocker, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
@@ -29,7 +29,6 @@ import {
 import { useUiStore } from '../../store/uiStore';
 import { useFormat } from '../../i18n/format';
 import { ACCEPT_ATTR, filesFromList, useEnqueueFiles } from './useEnqueue';
-import { GooglePhotosPanel } from './GooglePhotosPanel';
 import { useBeforeUnload } from './useBeforeUnload';
 import ui from '../../components/ui.module.css';
 import s from './add.module.css';
@@ -156,8 +155,6 @@ function useStatusAnnouncements(items: QueueItem[]) {
 export function AddSlipPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const location = useLocation();
-  const startGoogle = !!(location.state as { startGoogle?: boolean } | null)?.startGoogle;
   const items = useQueueStore((st) => st.items);
   const cancel = useQueueStore((st) => st.cancel);
   const enqueueFiles = useEnqueueFiles();
@@ -253,10 +250,10 @@ export function AddSlipPage() {
                 if (files.length) void enqueueFiles(files); // cancel ⇒ nothing (AC8)
               }}
             />
+            <p className={s.pickHint}>{t('addSlip.pickHint')}</p>
             <p className={s.rules}>{t('addSlip.fileRules')}</p>
             <p className={s.rules}>{t('addSlip.tips')}</p>
           </div>
-          <GooglePhotosPanel autoStart={startGoogle} />
         </div>
 
         <div className={s.col}>

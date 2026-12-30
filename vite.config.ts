@@ -9,18 +9,20 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 
 /**
  * Content-Security-Policy for the production build only (dev needs inline HMR scripts).
- * connect-src = self + Google Photos import domains (OMX-030 AC2). GitHub Pages cannot send
- * headers, so the policy is delivered as a <meta> tag.
+ * Everything is same-origin (OMX-030 AC1, OMX-065 AC3): no third-party origin is allowed since
+ * Google Photos import was removed. 'wasm-unsafe-eval' + worker/connect blob:/data: are what the
+ * self-hosted Tesseract worker and WASM core need. GitHub Pages cannot send headers, so the policy
+ * is delivered as a <meta> tag.
  */
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client",
-  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
-  "img-src 'self' blob: data: https://*.googleusercontent.com",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data:",
   "font-src 'self'",
   "worker-src 'self' blob:",
-  "connect-src 'self' blob: data: https://accounts.google.com https://oauth2.googleapis.com https://photospicker.googleapis.com https://*.googleusercontent.com",
-  'frame-src https://accounts.google.com',
+  "connect-src 'self' blob: data:",
+  "frame-src 'none'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'none'",

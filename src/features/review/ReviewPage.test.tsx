@@ -24,7 +24,6 @@ function q(id: string, text: string, over: Partial<QueueItem> = {}): QueueItem {
     blob: new Blob(),
     url: '',
     hash: id,
-    origin: 'upload',
     status: 'done',
     progress: 100,
     text,
@@ -187,7 +186,9 @@ describe('ReviewPage one slip at a time on a phone (OMX-060b)', () => {
     expect(within(card).queryByRole('button', { name: /^Amount matches/ })).toBeNull();
     expect(within(card).getByRole('button', { name: 'Edit amount — item 1' })).toBeVisible();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Amount matches, next — item 1' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Amount matches, next 13.00 THB — item 1' }),
+    );
     expect(position()).toHaveTextContent('Slip 2 of 3');
     expect(status()).toHaveTextContent('1 confirmed · 0 skipped · 2 to check');
     expect(within(visibleCards()[0]!).getByRole('heading')).toHaveTextContent('Item 2 of 3');
@@ -196,13 +197,15 @@ describe('ReviewPage one slip at a time on a phone (OMX-060b)', () => {
       /primary/,
     );
     expect(
-      screen.getByRole('button', { name: 'Save again, amount matches — item 2' }),
+      screen.getByRole('button', { name: 'Save again, amount matches 1.00 THB — item 2' }),
     ).toBeVisible();
   });
 
   it('AC5: after the last decision, the summary "x confirmed · y skipped" comes before saving', () => {
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'Amount matches, next — item 1' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Amount matches, next 13.00 THB — item 1' }),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Skip for now — item 2' }));
     // no amount: only "Skip" in the footer; "Enter amount" is in the open card
     expect(screen.queryByTestId('step-confirm')).toBeNull();
@@ -237,7 +240,9 @@ describe('ReviewPage one slip at a time on a phone (OMX-060b)', () => {
       within(screen.getByTestId('review-summary')).getByRole('button', { name: /Slip 1/ }),
     );
     expect(position()).toHaveTextContent('Slip 1 of 3');
-    fireEvent.click(screen.getByRole('button', { name: 'Amount matches, next — item 1' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Amount matches, next 13.00 THB — item 1' }),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Slip 1 — Confirmed' }));
     expect(screen.getByTestId('step-next')).toHaveTextContent('Next slip');
     // the card itself can still take the confirmation back
@@ -254,6 +259,24 @@ describe('ReviewPage one slip at a time on a phone (OMX-060b)', () => {
       .map((c) => c.querySelector<HTMLElement>('[data-expanded]')!);
     expect(bodies[0]!.hidden).toBe(true);
     expect(bodies[2]!.hidden).toBe(false);
+  });
+
+  it('BUG-037: a risky slip read after Review opened opens its form; a form the user closed stays closed', () => {
+    const items = useQueueStore.getState().items;
+    const body = (i: number) =>
+      screen.getAllByTestId('review-card')[i]!.querySelector<HTMLElement>('[data-expanded]')!;
+    act(() => useQueueStore.setState({ items: items.slice(0, 2) }));
+    renderPage();
+    act(() => useQueueStore.setState({ items })); // slip 3 (no amount) finishes reading
+    expect(body(0).hidden).toBe(true);
+    expect(body(2).hidden).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Slip 3 — Needs a check' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse' }));
+    expect(body(2).hidden).toBe(true);
+    act(() => useQueueStore.setState({ items: [...items, q('d', slip('จำนวน:', 'นาย ทดสอบ สี่'))] }));
+    expect(body(2).hidden).toBe(true);
+    expect(body(3).hidden).toBe(false);
   });
 
   it('more than 8 slips: previous / next instead of one button per slip', () => {

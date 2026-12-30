@@ -32,15 +32,13 @@
 | | Mobile 375 | Desktop ≥ 1024 |
 |---|---|---|
 | Container | Bottom sheet (`<dialog>`), radius 24 top, drag handle, title `addSheet.title` + close `X` | Popover menu anchored under the side-nav button (same items) |
-| Items (each row h72, icon chip 44 + title 16/600 + hint 14 muted, chevron) | 1. `addSheet.upload` / `addSheet.uploadHint` (`ImageUp`) → `#/add` and opens file picker immediately (same gesture) · 2. `addSheet.googlePhotos` / `addSheet.googlePhotosHint` (`Images`) → `#/add` + starts GP flow · 3. `addSheet.manual` / `addSheet.manualHint` (`PencilLine`) → `#/transactions/new` | same |
+| Items (each row h72, icon chip 44 + title 16/600 + hint 14 muted, chevron) | 1. `addSheet.upload` / `addSheet.uploadHint` (`ImageUp`) → `#/add` and opens file picker immediately (same gesture) · 2. `addSheet.manual` / `addSheet.manualHint` (`PencilLine`) → `#/transactions/new` | same |
 | Footer | Trust line `addSlip.trust` with `LockKeyhole` (info color, 14) | — |
 
 **States**
 | State | Behaviour |
 |---|---|
 | Default | 3 rows enabled |
-| GP not configured | Row 2 `aria-disabled="true"`, icon muted, hint replaced by visible `googlePhotos.notConfigured` (warning text 14) — still focusable so SR reads the reason |
-| GP error (from last attempt) | Inline message under row 2 (`googlePhotos.denied` / `network` / `misconfigured`) + `common.tryAgain` |
 | Loading / empty | n/a (static) |
 
 **A11y:** sheet = `role="dialog"` `aria-labelledby` title; initial focus first row; Esc / back / scrim click close; focus returns to Add button. Rows are `<button>`s in a list.
@@ -129,27 +127,22 @@ Sticky footer: primary `form.save` (full width); new only: ghost `form.saveAndAd
 **Mobile 375**
 1. Header h1 `addSlip.title`.
 2. Trust card (info-subtle, `LockKeyhole`): `addSlip.trust` + link `addSlip.trustLink` → Settings#privacy.
-3. Upload block: primary button `addSlip.uploadButton` (h56) + `addSlip.fileRules` + `addSlip.tips`.
-4. Secondary button `googlePhotos.button` (`Images`) + inline GP state area beneath.
-5. Queue card (appears once items exist): header `queue.progress` ("กำลังอ่านสลิป 2/8") + overall bar + `queue.cancel` (secondary sm); first-run line `queue.loadingModel`; list of queue items (thumbnail · name · status · action).
-6. Sticky footer (when ≥ 1 Done): primary `queue.review_*` "ตรวจรายการ (3 พร้อม)" → `#/add/review`.
-**Desktop ≥ 1024 (and ≥ 768):** two columns: left = Dropzone (dashed, `addSlip.dropzoneLabel` + button) + GP button + trust; right = queue card. Drag-over full dropzone highlight `addSlip.dropHere`.
+3. Upload block: primary button `addSlip.uploadButton` (h56) + `addSlip.pickHint` + `addSlip.fileRules` + `addSlip.tips`. (Google Photos button removed — OMX-065 / ADR-0004.)
+4. Queue card (appears once items exist): header `queue.progress` ("กำลังอ่านสลิป 2/8") + overall bar + `queue.cancel` (secondary sm); first-run line `queue.loadingModel`; list of queue items (thumbnail · name · status · action).
+5. Sticky footer (when ≥ 1 Done): primary `queue.review_*` "ตรวจรายการ (3 พร้อม)" → `#/add/review`.
+**Desktop ≥ 1024 (and ≥ 768):** two columns: left = Dropzone (dashed, `addSlip.dropzoneLabel` + button) + trust; right = queue card. Drag-over full dropzone highlight `addSlip.dropHere`.
 
 **States**
 | State | Spec |
 |---|---|
-| Idle / empty | Upload block + GP + `empty.queue.*` hint in place of queue |
+| Idle / empty | Upload block + `empty.queue.*` hint in place of queue |
 | Loading model | Queue header shows `queue.loadingModel` with indeterminate bar; first item status `queue.status.loadingModel` |
 | Processing | Per item progress bar + % ; others Waiting with remove `X` |
 | Partial done | Review button enabled with count (progressive review, OMX-005 AC7) |
 | Item failed | Item shows reason (`queue.failedReason.*`) + `common.retry` + `queue.enterManually` (→ form prefilled with nothing, slip thumbnail not kept) |
 | Skipped files | One toast/inline notice `addSlip.skippedSummary` composed from `skippedType/Size/Limit` (OMX-001 AC5) — `role="status"` |
 | Cancelled | `queue.cancelled` notice; Done items kept, in-progress → Cancelled |
-| GP: pre-consent | Inline panel under GP button: `googlePhotos.preConsent` (bold) + `preConsentDetail` + primary `googlePhotos.continue` (opens GIS in same gesture) |
-| GP: waiting | Panel: spinner + `googlePhotos.waiting` + `waitingHint` + `reopen` (secondary) + `common.cancel` (ghost); persists when tab regains focus |
-| GP: downloading | `googlePhotos.downloading` "ดาวน์โหลด 3/8" + bar; then items enter queue, toast `googlePhotos.imported_*` |
-| GP: errors | Inline (no modal) `notConfigured` (button aria-disabled) / `denied` / `network` / `misconfigured` / `timeout` + `common.tryAgain` |
-| Offline | Banner `error.offlineTitle/Body`; Upload still works if model cached; GP + first model load show offline message |
+| Offline | Banner `error.offlineTitle/Body`; Upload still works if model cached; first model load shows offline message |
 | Success | Navigating to Review; after Review save returns here with empty queue |
 
 **Interactions:** selecting files auto-starts OCR (no Start button). Leaving during OCR → `queue.leave*` dialog; tab close → `beforeunload`. Queue max 20 (existing + new).
@@ -250,6 +243,5 @@ Sticky footer: primary `form.save` (full width); new only: ghost `form.saveAndAd
 | Offline | `WifiOff` | `error.offline*`, `error.backOnline` | Retry (per feature) |
 | Storage full / blocked | `TriangleAlert` | `error.storageFull*`, `error.storageUnavailable` | Export data |
 | Corrupt data | `TriangleAlert` | `error.corruptData*` | Export raw data |
-| GP not configured / denied / network / misconfigured / timeout | `Images` / `CircleAlert` | `googlePhotos.*` | Try again / use upload |
 | OCR item failed | `CircleAlert` | `queue.failedReason.*` | Retry · Enter manually |
 | Import invalid | `FileX2` | `importDialog.error*` | Choose another file |

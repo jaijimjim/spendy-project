@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แบบร่าง OMX-066b ดึงสลิปเองเมื่อเปิดแอป</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+/* design/tokens.css (verbatim) */
+/* ==========================================================================
+   Spendy Money — Design Tokens v1 (Sprint 1)
+   Owner: Designer · Source of truth: design/design-system.md
+   Usage: import once at app root:  import '../design/tokens.css'
+   Theme: light by default; dark via prefers-color-scheme unless the user
+          forces one with <html data-theme="light|dark">.
+   Font:  npm i @fontsource/ibm-plex-sans-thai  then import weights
+          400/500/600/700 (thai + latin subsets) — self-hosted, no CDN.
+   All color pairs are verified WCAG 2.1 AA — see design-system.md §2.4.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- Color: neutrals ---------- */
+  --omx-color-bg: #F5F6FA;             /* app background */
+  --omx-color-surface: #FFFFFF;        /* cards, sheets, nav */
+  --omx-color-surface-2: #EDEFF5;      /* inset areas, skeleton base, segmented track */
+  --omx-color-surface-raised: #FFFFFF; /* dialogs / sheets (uses shadow) */
+  --omx-color-border: #DADDE7;         /* decorative dividers only */
+  --omx-color-border-strong: #7C8297;  /* input/control borders (>= 3:1) */
+  --omx-color-text: #151A28;
+  --omx-color-text-muted: #4F566B;     /* secondary text (7.3:1) */
+  --omx-color-text-subtle: #5D6378;    /* placeholder/meta — OMX-062: 5.96 surface · 5.52 bg · 5.19 surface-2 */
+  --omx-color-overlay: rgb(14 17 32 / 0.48); /* scrim behind sheets/dialogs */
+
+  /* ---------- Color: brand (Omni Indigo) ---------- */
+  --omx-color-primary: #4433C4;
+  --omx-color-primary-hover: #3727A8;
+  --omx-color-primary-active: #2D2090;
+  --omx-color-on-primary: #FFFFFF;
+  --omx-color-primary-subtle: #ECEAFD;   /* selected chip / active nav pill bg */
+  --omx-color-primary-text: #3A2BB0;     /* text on primary-subtle */
+  --omx-color-accent: #F5B94A;           /* illustration only — never for text */
+
+  /* ---------- Color: money semantics ---------- */
+  --omx-color-income: #03754F;
+  --omx-color-income-subtle: #E2F5EC;
+  --omx-color-expense: #B8321F;
+  --omx-color-expense-subtle: #FCEAE6;
+
+  /* ---------- Color: feedback ---------- */
+  --omx-color-success: #03754F;
+  --omx-color-success-subtle: #E2F5EC;
+  --omx-color-warning: #9A4A00;
+  --omx-color-warning-subtle: #FFF3D6;
+  --omx-color-danger: #B42318;
+  --omx-color-danger-hover: #93190F;
+  --omx-color-on-danger: #FFFFFF;
+  --omx-color-danger-subtle: #FDE8E6;
+  --omx-color-info: #1F4FC9;
+  --omx-color-info-subtle: #E6EEFE;
+  /* OMX-060a: amount-confirmation box (Designer proposal OMX-059 audit §4.1) */
+  --omx-color-verify: #7A3E00;         /* text on verify-subtle 7.43:1 */
+  --omx-color-verify-subtle: #FFF1CC;  /* box background */
+  --omx-color-verify-border: #B76E00;  /* 2px frame, 4.00:1 on surface (non-text >= 3:1) */
+
+  /* ---------- Color: category groups (OMX-062 → OMX-058 AC8, audit OMX-059 §4.3) ----------
+     12 categories share 6 colour-blind-aware groups + neutral; identity is ALWAYS icon + name,
+     the tint only helps scanning. Income categories keep --omx-color-income(-subtle). */
+  --omx-color-cat-amber: #B34A00;
+  --omx-color-cat-amber-subtle: #FCEBDD;
+  --omx-color-cat-blue: #1C3A8C;
+  --omx-color-cat-blue-subtle: #E3E9F8;
+  --omx-color-cat-olive: #574400;
+  --omx-color-cat-olive-subtle: #F3EDD3;
+  --omx-color-cat-teal: #086E79;
+  --omx-color-cat-teal-subtle: #DDF2F4;
+  --omx-color-cat-berry: #A3195B;
+  --omx-color-cat-berry-subtle: #FBE3EE;
+  --omx-color-cat-violet: #6E5AAE;
+  --omx-color-cat-violet-subtle: #EEEAFB;
+  --omx-color-cat-neutral: #4F566B;
+  --omx-color-cat-neutral-subtle: #EDEFF5;
+
+  /* ---------- Color: focus & charts ---------- */
+  --omx-color-focus: #4433C4;
+  --omx-color-chart-bar: #4433C4;      /* single accent for category bars */
+  --omx-color-chart-income: #03754F;
+  --omx-color-chart-expense: #B8321F;  /* rendered with hatch pattern */
+  --omx-color-chart-track: #E4E6EE;
+  --omx-color-chart-grid: #DADDE7;
+
+  /* ---------- Typography ---------- */
+  --omx-font-sans: "IBM Plex Sans Thai", "IBM Plex Sans", system-ui, -apple-system,
+    "Segoe UI", "Noto Sans Thai", "Leelawadee UI", "Thonburi", sans-serif;
+  --omx-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --omx-font-weight-regular: 400;
+  --omx-font-weight-medium: 500;
+  --omx-font-weight-semibold: 600;
+  --omx-font-weight-bold: 700;
+
+  /* type scale (rem; 1rem = 16px). Never go below --omx-text-sm for content. */
+  --omx-text-xs: 0.8125rem;   /* 13px — badges, chart ticks only */
+  --omx-text-sm: 0.875rem;    /* 14px — meta, helper text */
+  --omx-text-md: 1rem;        /* 16px — body (minimum for inputs & body) */
+  --omx-text-lg: 1.125rem;    /* 18px — card titles, list amounts */
+  --omx-text-xl: 1.375rem;    /* 22px — screen titles */
+  --omx-text-2xl: 1.75rem;    /* 28px — stat values */
+  --omx-text-3xl: 2.25rem;    /* 36px — balance hero (fluid, see .omx-amount-hero) */
+
+  --omx-leading-tight: 1.3;   /* numbers / Latin headings only */
+  --omx-leading-thai: 1.6;    /* default for any text that may contain Thai */
+  --omx-leading-relaxed: 1.75;
+
+  /* ---------- Spacing (4px grid) ---------- */
+  --omx-space-0: 0;
+  --omx-space-1: 0.25rem;  /* 4 */
+  --omx-space-2: 0.5rem;   /* 8 */
+  --omx-space-3: 0.75rem;  /* 12 */
+  --omx-space-4: 1rem;     /* 16 — mobile gutter */
+  --omx-space-5: 1.25rem;  /* 20 */
+  --omx-space-6: 1.5rem;   /* 24 */
+  --omx-space-8: 2rem;     /* 32 */
+  --omx-space-10: 2.5rem;  /* 40 */
+  --omx-space-12: 3rem;    /* 48 */
+  --omx-space-16: 4rem;    /* 64 */
+
+  /* ---------- Sizing ---------- */
+  --omx-touch-min: 44px;          /* WCAG target size (OMX-027 AC8) */
+  --omx-control-h: 48px;          /* inputs, primary buttons */
+  --omx-control-h-sm: 40px;       /* visual height; hit area padded to 44 */
+  --omx-bottom-nav-h: 64px;       /* + env(safe-area-inset-bottom) */
+  --omx-header-h: 56px;
+  --omx-side-nav-w: 248px;
+  --omx-content-max: 960px;
+  --omx-form-max: 560px;
+  --omx-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ---------- Radius ---------- */
+  --omx-radius-sm: 6px;     /* badges, chips */
+  --omx-radius-md: 10px;    /* inputs, buttons */
+  --omx-radius-lg: 16px;    /* cards */
+  --omx-radius-xl: 24px;    /* sheets (top corners), hero card */
+  --omx-radius-full: 999px; /* pills, FAB, avatars */
+
+  /* ---------- Elevation ---------- */
+  --omx-shadow-1: 0 1px 2px rgb(21 26 40 / 0.06), 0 1px 3px rgb(21 26 40 / 0.08);
+  --omx-shadow-2: 0 4px 12px rgb(21 26 40 / 0.08), 0 2px 4px rgb(21 26 40 / 0.06);
+  --omx-shadow-3: 0 12px 32px rgb(21 26 40 / 0.16), 0 4px 8px rgb(21 26 40 / 0.08);
+  --omx-shadow-fab: 0 6px 16px rgb(68 51 196 / 0.36);
+
+  /* ---------- Focus ring ---------- */
+  --omx-focus-ring: 0 0 0 2px var(--omx-color-surface), 0 0 0 4px var(--omx-color-focus);
+
+  /* ---------- Motion ---------- */
+  --omx-duration-instant: 80ms;
+  --omx-duration-fast: 150ms;   /* hover, press, toggle */
+  --omx-duration-base: 240ms;   /* sheet / dialog / toast enter */
+  --omx-duration-slow: 360ms;   /* chart bars grow, skeleton fade-out */
+  --omx-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --omx-ease-enter: cubic-bezier(0, 0, 0, 1);
+  --omx-ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --omx-skeleton-duration: 1.4s;
+
+  /* ---------- Z-index ---------- */
+  --omx-z-nav: 100;
+  --omx-z-banner: 200;
+  --omx-z-sheet: 300;
+  --omx-z-dialog: 400;
+  --omx-z-toast: 500;
+
+  /* ---------- Breakpoints (reference only — CSS vars can't be used in @media) ----------
+     sm 360px · md 768px (drop zone, 2-col forms) · lg 1024px (side nav, review split) · xl 1280px */
+  --omx-bp-md: 768px;
+  --omx-bp-lg: 1024px;
+}
+
+/* ---------- Dark theme tokens (shared block, applied two ways) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --omx-color-bg: #0E1120;
+    --omx-color-surface: #161A2C;
+    --omx-color-surface-2: #1F2439;
+    --omx-color-surface-raised: #1C2135;
+    --omx-color-border: #2C3250;
+    --omx-color-border-strong: #8A92B0; /* OMX-062: 5.60 on surface */
+    --omx-color-text: #ECEEF7;
+    --omx-color-text-muted: #BCC1D4; /* OMX-062: readable outdoors */
+    --omx-color-text-subtle: #9AA1B8; /* OMX-062: glare headroom */
+    --omx-color-overlay: rgb(0 0 0 / 0.6);
+    --omx-color-primary: #A9B1FF;
+    --omx-color-primary-hover: #C3C8FF;
+    --omx-color-primary-active: #D6D9FF;
+    --omx-color-on-primary: #14123A;
+    --omx-color-primary-subtle: #25265A;
+    --omx-color-primary-text: #C3C8FF;
+    --omx-color-accent: #F5B94A;
+    --omx-color-income: #4ADE9F;
+    --omx-color-income-subtle: #0F2E25;
+    --omx-color-expense: #FF8F7D;
+    --omx-color-expense-subtle: #3A1C1A;
+    --omx-color-success: #4ADE9F;
+    --omx-color-success-subtle: #0F2E25;
+    --omx-color-warning: #F8C25C;
+    --omx-color-warning-subtle: #33280F;
+    --omx-color-danger: #FF8F7D;
+    --omx-color-danger-hover: #FFB0A3;
+    --omx-color-on-danger: #2A0B07;
+    --omx-color-danger-subtle: #3A1C1A;
+    --omx-color-info: #94B8FF;
+    --omx-color-info-subtle: #18264A;
+    --omx-color-verify: #FFD27A;
+    --omx-color-verify-subtle: #3A2C0C;
+    --omx-color-verify-border: #E0A43A;
+    --omx-color-cat-amber: #FFA45C;
+    --omx-color-cat-amber-subtle: #3A2412;
+    --omx-color-cat-blue: #5E8EFF;
+    --omx-color-cat-blue-subtle: #16284A;
+    --omx-color-cat-olive: #F0DC6E;
+    --omx-color-cat-olive-subtle: #2F2A10;
+    --omx-color-cat-teal: #A3F0E2;
+    --omx-color-cat-teal-subtle: #0F2F33;
+    --omx-color-cat-berry: #F06AA6;
+    --omx-color-cat-berry-subtle: #3D1628;
+    --omx-color-cat-violet: #B9A3FF;
+    --omx-color-cat-violet-subtle: #272044;
+    --omx-color-cat-neutral: #AAB0C6;
+    --omx-color-cat-neutral-subtle: #1F2439;
+    --omx-color-focus: #A9B1FF;
+    --omx-color-chart-bar: #A9B1FF;
+    --omx-color-chart-income: #4ADE9F;
+    --omx-color-chart-expense: #FF8F7D;
+    --omx-color-chart-track: #262B44;
+    --omx-color-chart-grid: #2C3250;
+    --omx-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --omx-shadow-2: 0 4px 12px rgb(0 0 0 / 0.45);
+    --omx-shadow-3: 0 12px 32px rgb(0 0 0 / 0.6);
+    --omx-shadow-fab: 0 6px 16px rgb(0 0 0 / 0.5);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --omx-color-bg: #0E1120;
+  --omx-color-surface: #161A2C;
+  --omx-color-surface-2: #1F2439;
+  --omx-color-surface-raised: #1C2135;
+  --omx-color-border: #2C3250;
+  --omx-color-border-strong: #8A92B0; /* OMX-062: 5.60 on surface */
+  --omx-color-text: #ECEEF7;
+  --omx-color-text-muted: #BCC1D4; /* OMX-062: readable outdoors */
+  --omx-color-text-subtle: #9AA1B8; /* OMX-062: glare headroom */
+  --omx-color-overlay: rgb(0 0 0 / 0.6);
+  --omx-color-primary: #A9B1FF;
+  --omx-color-primary-hover: #C3C8FF;
+  --omx-color-primary-active: #D6D9FF;
+  --omx-color-on-primary: #14123A;
+  --omx-color-primary-subtle: #25265A;
+  --omx-color-primary-text: #C3C8FF;
+  --omx-color-accent: #F5B94A;
+  --omx-color-income: #4ADE9F;
+  --omx-color-income-subtle: #0F2E25;
+  --omx-color-expense: #FF8F7D;
+  --omx-color-expense-subtle: #3A1C1A;
+  --omx-color-success: #4ADE9F;
+  --omx-color-success-subtle: #0F2E25;
+  --omx-color-warning: #F8C25C;
+  --omx-color-warning-subtle: #33280F;
+  --omx-color-danger: #FF8F7D;
+  --omx-color-danger-hover: #FFB0A3;
+  --omx-color-on-danger: #2A0B07;
+  --omx-color-danger-subtle: #3A1C1A;
+  --omx-color-info: #94B8FF;
+  --omx-color-info-subtle: #18264A;
+  --omx-color-verify: #FFD27A;
+  --omx-color-verify-subtle: #3A2C0C;
+  --omx-color-verify-border: #E0A43A;
+  --omx-color-cat-amber: #FFA45C;
+  --omx-color-cat-amber-subtle: #3A2412;
+  --omx-color-cat-blue: #5E8EFF;
+  --omx-color-cat-blue-subtle: #16284A;
+  --omx-color-cat-olive: #F0DC6E;
+  --omx-color-cat-olive-subtle: #2F2A10;
+  --omx-color-cat-teal: #A3F0E2;
+  --omx-color-cat-teal-subtle: #0F2F33;
+  --omx-color-cat-berry: #F06AA6;
+  --omx-color-cat-berry-subtle: #3D1628;
+  --omx-color-cat-violet: #B9A3FF;
+  --omx-color-cat-violet-subtle: #272044;
+  --omx-color-cat-neutral: #AAB0C6;
+  --omx-color-cat-neutral-subtle: #1F2439;
+  --omx-color-focus: #A9B1FF;
+  --omx-color-chart-bar: #A9B1FF;
+  --omx-color-chart-income: #4ADE9F;
+  --omx-color-chart-expense: #FF8F7D;
+  --omx-color-chart-track: #262B44;
+  --omx-color-chart-grid: #2C3250;
+  --omx-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --omx-shadow-2: 0 4px 12px rgb(0 0 0 / 0.45);
+  --omx-shadow-3: 0 12px 32px rgb(0 0 0 / 0.6);
+  --omx-shadow-fab: 0 6px 16px rgb(0 0 0 / 0.5);
+}
+
+/* ---------- Motion preference (OMX-027 AC7) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --omx-duration-instant: 0ms;
+    --omx-duration-fast: 0ms;
+    --omx-duration-base: 0ms;
+    --omx-duration-slow: 0ms;
+    --omx-skeleton-duration: 0s; /* skeleton shows static, no shimmer */
+  }
+}
+
+/* ---------- Base (minimal, safe to import globally) ---------- */
+html {
+  font-family: var(--omx-font-sans);
+  font-size: 100%;               /* respect user/OS font size — never set px here */
+  line-height: var(--omx-leading-thai);
+  color: var(--omx-color-text);
+  background: var(--omx-color-bg);
+  -webkit-text-size-adjust: 100%;
+}
+body { margin: 0; font-size: var(--omx-text-md); background: var(--omx-color-bg); }
+
+:focus-visible { outline: none; box-shadow: var(--omx-focus-ring); border-radius: var(--omx-radius-sm); }
+
+/* Amounts: always tabular, never wrap mid-number */
+.omx-amount { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; white-space: nowrap; }
+.omx-amount--income { color: var(--omx-color-income); }
+.omx-amount--expense { color: var(--omx-color-expense); }
+/* Hero balance scales between 28px (320w) and 36px so 99,999,999.99 never overflows (OMX-018 AC5) */
+.omx-amount-hero { font-size: clamp(1.5rem, 1rem + 4.2vw, var(--omx-text-3xl)); line-height: var(--omx-leading-tight); }
+
+.omx-visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ===== reset ===== */
+*,*::before,*::after{box-sizing:border-box}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button[aria-disabled=true]{cursor:not-allowed}
+svg.i{flex:none;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.muted{color:var(--omx-color-text-muted)}
+.sm{font-size:var(--omx-text-sm)}
+.spin{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+
+/* ===== prototype frame (not part of the app) ===== */
+body{height:100dvh;overflow:hidden}
+.proto{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh}
+.bar{padding:6px 8px 8px;background:var(--omx-color-surface-2);border-bottom:1px solid var(--omx-color-border-strong)}
+.barRow{display:flex;align-items:center;gap:4px}
+.pbtn{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid transparent;border-radius:var(--omx-radius-md);background:transparent;font-size:22px;color:var(--omx-color-text)}
+.pbtn.step{background:var(--omx-color-surface);border-color:var(--omx-color-border-strong)}
+.pbtn[aria-disabled=true]{opacity:.35}
+.barTitle{flex:1;min-width:0;text-align:center;line-height:1.35}
+.barTitle b{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.barTitle span{font-size:13px;color:var(--omx-color-text-muted)}
+.states{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 2px;scrollbar-width:none}
+.states::-webkit-scrollbar{display:none}
+.states:empty{display:none}
+.st{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--omx-color-border-strong);border-radius:var(--omx-radius-full);background:transparent;font-size:14px;color:var(--omx-color-text)}
+.st[aria-pressed=true]{background:var(--omx-color-text);border-color:var(--omx-color-text);color:var(--omx-color-bg);font-weight:600}
+.note{font-size:14px;color:var(--omx-color-text);padding:8px 4px 0}
+.bar .note[hidden]{display:none}
+.stage{min-height:0;display:grid}
+.side{display:none}
+.device{position:relative;overflow:hidden;min-height:0;background:var(--omx-color-bg);display:flex;flex-direction:column}
+@media (min-width:900px){
+  .proto{grid-template-columns:400px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .bar{display:none}
+  .side{display:flex;flex-direction:column;gap:20px;overflow:auto;padding:32px 28px;background:var(--omx-color-surface-2);border-right:1px solid var(--omx-color-border)}
+  .side h1{font-size:22px;font-weight:700;line-height:1.45}
+  .side .draft{font-size:14px;color:var(--omx-color-text-muted);margin-top:4px}
+  .slist{display:grid;gap:2px}
+  .slist button{display:grid;grid-template-columns:28px 1fr;width:100%;min-height:44px;align-items:center;text-align:left;padding:6px 10px;border:0;border-radius:var(--omx-radius-md);background:transparent}
+  .slist button:hover{background:var(--omx-color-surface)}
+  .slist button[aria-current]{background:var(--omx-color-surface);font-weight:600;box-shadow:inset 0 0 0 2px var(--omx-color-text)}
+  .side .states{flex-wrap:wrap;padding:0}
+  .side .note{padding:0;font-size:16px}
+  .sideNav{display:flex;gap:8px;align-items:center}
+  .sideNav .txt{display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 14px;font-size:16px}
+  .stage{place-items:center;padding:20px}
+  .device{width:390px;height:min(844px,calc(100dvh - 40px));border-radius:36px;box-shadow:0 0 0 8px var(--omx-color-text),var(--omx-shadow-3)}
+}
+
+/* ===== app (copied from the real app's CSS modules) ===== */
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 24px}
+.scroll.dockpad{padding-bottom:190px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding-top:8px;margin-bottom:8px}
+.ph .lead{display:flex;align-items:center;gap:4px;min-width:0}
+.ph h2{font-size:var(--omx-text-xl);font-weight:700}
+.lang{display:inline-flex;padding:3px;border-radius:999px;background:var(--omx-color-surface-2)}
+.lang button{position:relative;min-width:44px;min-height:36px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--omx-color-text-muted);font-size:14px;font-weight:600}
+.lang button::after{content:'';position:absolute;inset:-4px 0}
+.lang button[aria-pressed=true]{background:var(--omx-color-surface);color:var(--omx-color-primary-text);box-shadow:var(--omx-shadow-1)}
+.iconBtn{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:999px;background:transparent;font-size:22px}
+.card{background:var(--omx-color-surface);border-radius:var(--omx-radius-lg);box-shadow:var(--omx-shadow-1);padding:16px}
+:root[data-theme=dark] .card{border:1px solid var(--omx-color-border)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card{border:1px solid var(--omx-color-border)}}
+.stack{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 20px;border:1px solid transparent;border-radius:var(--omx-radius-md);font-weight:600;line-height:1.3;text-align:center;transition:transform var(--omx-duration-fast)}
+.btn svg{font-size:20px}
+.btn:active:not([aria-disabled=true]){transform:scale(.98)}
+.btn[aria-disabled=true]{opacity:.45}
+.btn.p{background:var(--omx-color-primary);color:var(--omx-color-on-primary)}
+.btn.s{background:var(--omx-color-surface);color:var(--omx-color-primary);border-color:var(--omx-color-border-strong)}
+.btn.g{background:transparent;color:var(--omx-color-primary)}
+.btn.w{width:100%}
+.month{display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:12px;font-size:18px;font-weight:600}
+.month .lbl{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:11rem;min-height:44px}
+.month .off{opacity:.35}
+.hero{position:relative;overflow:hidden;padding:20px;border-radius:24px;background:var(--omx-color-surface);box-shadow:var(--omx-shadow-1)}
+.hero::after{content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:var(--omx-color-primary-subtle)}
+.hero>*{position:relative;z-index:1}
+.hero .v{display:flex;align-items:baseline;gap:4px;margin:4px 0;font-weight:700;font-size:34px;line-height:1.3}
+.hero .v small{font-size:18px;color:var(--omx-color-text-muted)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{padding:16px;border-radius:16px;background:var(--omx-color-surface);box-shadow:var(--omx-shadow-1);min-width:0}
+.tile p:first-child{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--omx-color-text-muted)}
+.tile .ic{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:18px}
+.tile .val{margin-top:8px;font-size:19px;font-weight:700;line-height:1.3}
+.inc{color:var(--omx-color-income)}.exp{color:var(--omx-color-expense)}
+.ic.inc{background:var(--omx-color-income-subtle)}.ic.exp{background:var(--omx-color-expense-subtle)}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.ch h3{font-size:18px;font-weight:600}
+.link{color:var(--omx-color-primary);font-weight:600;padding:0 12px}
+.cat{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--omx-color-border)}
+.chip{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;font-size:18px}
+.chip.lg{width:40px;height:40px;font-size:20px}
+.amber{background:var(--omx-color-cat-amber-subtle);color:var(--omx-color-cat-amber)}
+.blue{background:var(--omx-color-cat-blue-subtle);color:var(--omx-color-cat-blue)}
+.olive{background:var(--omx-color-cat-olive-subtle);color:var(--omx-color-cat-olive)}
+.neutral{background:var(--omx-color-cat-neutral-subtle);color:var(--omx-color-cat-neutral)}
+.cat .n{flex:1 1 6rem;font-weight:500}.cat .a{font-weight:600}
+.cat .pc{min-width:3.4em;text-align:right;font-size:14px;color:var(--omx-color-text-muted)}
+.cat .bar2{flex:1 0 calc(100% - 44px);margin-left:44px;height:8px;border-radius:99px;background:var(--omx-color-chart-track);overflow:hidden}
+.cat .bar2 i{display:block;height:100%;border-radius:inherit;background:var(--omx-color-chart-bar)}
+.tx{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 4px}
+.tx .m{flex:1;min-width:0}.tx .m b{display:block;font-weight:500}
+.tx .r{display:grid;justify-items:end;gap:2px;font-size:18px;font-weight:600}
+.tx .r span{display:inline-flex;align-items:center;gap:2px}.tx .r svg{font-size:16px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:6px;font-size:13px;font-weight:600;line-height:1.6;white-space:nowrap;background:var(--omx-color-surface-2);color:var(--omx-color-text-muted)}
+.nav{position:relative;z-index:5;flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:64px;border-top:1px solid var(--omx-color-border);background:var(--omx-color-surface);box-shadow:var(--omx-shadow-2)}
+.nav button{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;border:0;background:transparent;color:var(--omx-color-text-muted);font-size:13px;font-weight:600;line-height:1.2;padding:0}
+.nav button>svg{font-size:24px}
+.nav [aria-current]{color:var(--omx-color-primary)}
+.nav [aria-current]::before{content:'';position:absolute;top:0;width:32px;height:4px;border-radius:0 0 4px 4px;background:var(--omx-color-primary)}
+.fab{display:grid;place-items:center;width:56px;height:56px;margin-top:-24px;border-radius:50%;background:var(--omx-color-primary);color:var(--omx-color-on-primary);box-shadow:var(--omx-shadow-fab);font-size:28px}
+.nav .add{color:var(--omx-color-text)}
+
+/* ===== new in OMX-066b ===== */
+/* 1. one quiet line under the page title: status that needs nothing from the user */
+.quiet{display:flex;align-items:center;gap:8px;min-height:24px;margin:-12px 0 8px;font-size:14px;color:var(--omx-color-text-muted)}
+.quiet svg{font-size:16px}
+.quiet .go{color:var(--omx-color-primary)}
+/* 2. the dock: shown only when there is something for the user to do, in the thumb zone */
+.dock{position:absolute;z-index:4;left:12px;right:12px;bottom:88px;display:grid;gap:12px;padding:14px;border:1px solid var(--omx-color-border);border-radius:20px;background:var(--omx-color-surface-raised);box-shadow:var(--omx-shadow-3)}
+.dock.in{animation:rise var(--omx-duration-base) var(--omx-ease-enter)}
+@keyframes rise{from{transform:translateY(20px);opacity:0}}
+.dock h3{font-size:18px;font-weight:600;line-height:1.45}
+.dock p{font-size:14px;color:var(--omx-color-text-muted)}
+.dock .txt{padding:0 4px}
+.dock .btn{min-height:52px;font-size:17px}
+.prog{height:8px;border-radius:99px;background:var(--omx-color-chart-track);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:inherit;background:var(--omx-color-primary);transition:width .4s var(--omx-ease-standard)}
+/* 3. one-time setup card */
+.setup{display:grid;gap:12px;margin-bottom:16px;border:2px solid var(--omx-color-primary)!important}
+.setup h3{font-size:20px;font-weight:700;line-height:1.45}
+.facts{display:grid;gap:8px}
+.facts li{display:flex;gap:8px;line-height:1.5}
+.facts svg{margin-top:4px;font-size:18px;color:var(--omx-color-success)}
+.perm{padding:10px 12px;border-radius:10px;background:var(--omx-color-info-subtle);color:var(--omx-color-info);font-size:14px}
+.setup .acts{display:grid;gap:4px}
+.facts span,.dock p,.setup h3,.perm,.btn,.row .m span{text-wrap:pretty}
+/* 4. folder picker rows */
+.fold{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0;border-bottom:1px solid var(--omx-color-border);cursor:pointer}
+.fold:last-child{border-bottom:0}
+.fold input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--omx-color-primary)}
+.fold .m{flex:1;min-width:0}.fold b{font-weight:600;overflow-wrap:anywhere}
+.fold .c{text-align:right;font-size:14px;color:var(--omx-color-text-muted);line-height:1.35}
+.fold .c b{display:block;font-size:18px;color:var(--omx-color-text)}
+.fold.lock{cursor:default}
+.fold.lock b{color:var(--omx-color-text-muted)}
+.fold.lock .box{display:grid;place-items:center;flex:none;width:24px;height:24px;font-size:20px;color:var(--omx-color-text-subtle)}
+.sec{margin:0 0 4px;font-size:16px;font-weight:600}
+.sech{margin:8px 0 0;font-size:16px;font-weight:600;color:var(--omx-color-text-muted)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:10px;background:var(--omx-color-surface-2);margin-top:8px}
+.seg button{min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--omx-color-text-muted);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--omx-color-surface);color:var(--omx-color-text);box-shadow:var(--omx-shadow-1)}
+.foot{flex:none;position:relative;z-index:5;display:grid;gap:8px;padding:12px 16px;background:var(--omx-color-surface);box-shadow:0 -4px 12px rgb(21 26 40/.08);border-top:1px solid var(--omx-color-border)}
+/* 5. settings */
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;border:0;border-bottom:1px solid var(--omx-color-border);background:transparent;text-align:left}
+.row:last-child{border-bottom:0}
+.row .ri{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:var(--omx-color-primary-subtle);color:var(--omx-color-primary-text);font-size:20px}
+.row .m{flex:1;min-width:0}.row .m b{display:block;font-weight:600}
+.row .m span{display:block;font-size:14px;color:var(--omx-color-text-muted)}
+.row>svg{font-size:20px}
+.sw{flex:none;position:relative;width:52px;height:32px;border-radius:99px;border:2px solid var(--omx-color-border-strong);background:var(--omx-color-surface-2)}
+.sw::after{content:'';position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--omx-color-border-strong);transition:transform var(--omx-duration-fast)}
+[aria-checked=true] .sw{background:var(--omx-color-primary);border-color:var(--omx-color-primary)}
+[aria-checked=true] .sw::after{transform:translateX(20px);background:var(--omx-color-on-primary)}
+.rc{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--omx-color-border-strong);border-radius:10px}
+.rc.on{border:2px solid var(--omx-color-primary);background:var(--omx-color-primary-subtle)}
+.rc i{width:20px;height:20px;border-radius:50%;border:2px solid var(--omx-color-border-strong)}
+.rc.on i{border:6px solid var(--omx-color-primary)}
+.bul{display:grid;gap:8px;margin-top:8px}
+.bul li{display:flex;gap:8px;font-size:14px;color:var(--omx-color-text-muted)}
+.bul svg{margin-top:4px;font-size:16px;color:var(--omx-color-income)}
+/* add sheet */
+.scrim{position:absolute;inset:0;z-index:20;background:var(--omx-color-overlay);display:grid;align-items:end}
+.sheet{border-radius:24px 24px 0 0;background:var(--omx-color-surface-raised);box-shadow:var(--omx-shadow-3);padding:0 16px 16px;animation:rise var(--omx-duration-base) var(--omx-ease-enter)}
+.sheet .h{width:36px;height:4px;margin:8px auto 0;border-radius:9px;background:var(--omx-color-border)}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;padding:12px 0 8px;font-size:18px;font-weight:600}
+.trust{display:flex;align-items:center;gap:8px;margin-top:12px;padding:12px;border-radius:10px;background:var(--omx-color-info-subtle);color:var(--omx-color-info);font-size:14px}
+.trust svg{font-size:18px}
+/* review (existing screen, unchanged) */
+.strip{display:flex;gap:4px;margin:0 0 8px}
+.strip span{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;padding:0 8px;border:1px solid var(--omx-color-border-strong);border-radius:6px;background:var(--omx-color-surface);font-weight:500}
+.strip svg{font-size:16px;color:var(--omx-color-text-muted)}
+.strip .cur{border:2px solid var(--omx-color-primary);box-shadow:inset 0 -3px 0 var(--omx-color-primary);font-weight:700}
+.slip{padding:16px 20px;border:1px solid #DADDE7;border-radius:10px;background:#fff;color:#151A28;font-size:14px}
+.slip .t{display:flex;align-items:center;gap:8px;font-weight:600;color:#086E79}
+.slip .t i{width:24px;height:24px;border-radius:4px;background:#086E79}
+.slip .l{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding-top:8px;border-top:1px solid #E4E6EE}
+.slip .l b{font-size:20px}
+.verify{display:grid;gap:8px;margin-top:12px;padding:12px;border:2px solid var(--omx-color-verify-border);border-radius:10px;background:var(--omx-color-verify-subtle)}
+.verify .q{display:flex;gap:8px;color:var(--omx-color-verify);font-weight:500}
+.verify .q svg{font-size:20px;margin-top:3px}
+.verify .n{display:flex;align-items:baseline;justify-content:space-between;padding:8px 12px;border:1px solid var(--omx-color-border-strong);border-radius:6px;background:var(--omx-color-surface)}
+.verify .n b{font-size:28px;line-height:1.3}
+.two{display:flex;gap:8px}.two>*{flex:1;padding-inline:10px}
+.warnline{display:flex;gap:4px;align-items:center;font-size:14px;font-weight:500;color:var(--omx-color-verify)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><!-- lucide icons (ISC), same set as the app --><symbol id="house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="list-ordered" viewBox="0 0 24 24"><path d="M11 5h10"/><path d="M11 12h10"/><path d="M11 19h10"/><path d="M4 4h1v5"/><path d="M4 9h2"/><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"/></symbol><symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol><symbol id="scan-text" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8h8"/><path d="M7 12h10"/><path d="M7 16h6"/></symbol><symbol id="chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="arrow-down-left" viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></symbol><symbol id="soup" viewBox="0 0 24 24"><path d="M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62"/><path d="M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62"/><path d="M19.5 12 22 6"/><path d="M4 12a1 1 0 00-.99 1.133A9 9 0 0012 21a9 9 0 008.99-7.867A1 1 0 0020 12z"/><path d="M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62"/><path d="M7 21h10"/></symbol><symbol id="receipt-text" viewBox="0 0 24 24"><path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></symbol><symbol id="shopping-bag" viewBox="0 0 24 24"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></symbol><symbol id="bus" viewBox="0 0 24 24"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></symbol><symbol id="circle-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M17 12h.01"/><path d="M12 12h.01"/><path d="M7 12h.01"/></symbol><symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol><symbol id="lock-keyhole" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></symbol><symbol id="circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol><symbol id="loader-circle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol><symbol id="circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></symbol><symbol id="list-checks" viewBox="0 0 24 24"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></symbol><symbol id="pencil-line" viewBox="0 0 24 24"><path d="M13 21h8"/><path d="m15 5 4 4"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol><symbol id="triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="redo-2" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></symbol><symbol id="history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="languages" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol><symbol id="refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol><symbol id="sun-moon" viewBox="0 0 24 24"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></symbol><symbol id="shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="image-up" viewBox="0 0 24 24"><path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21"/><path d="m14 19.5 3-3 3 3"/><path d="M17 22v-5.5"/><circle cx="9" cy="9" r="2"/></symbol><symbol id="folder-plus" viewBox="0 0 24 24"><path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol></defs></svg>
+<div class="proto">
+  <header class="bar" aria-label="แถบเดินดูแบบร่าง">
+    <div class="barRow">
+      <button class="pbtn step" data-act="prev" aria-label="หน้าจอก่อนหน้า"><svg class="i"><use href="#chevron-left"/></svg></button>
+      <div class="barTitle"><b data-title></b><span>แบบร่าง ข้อมูลสมมติ</span></div>
+      <button class="pbtn" data-act="note" aria-expanded="false" aria-label="เหตุผลของหน้าจอนี้"><svg class="i"><use href="#info"/></svg></button>
+      <button class="pbtn" data-act="theme" aria-label="สลับโหมดสว่างและมืด"><svg class="i"><use href="#sun-moon"/></svg></button>
+      <button class="pbtn step" data-act="next" aria-label="หน้าจอถัดไป"><svg class="i"><use href="#chevron-right"/></svg></button>
+    </div>
+    <p class="note" data-note hidden></p>
+    <div class="states" data-states></div>
+  </header>
+  <aside class="side" aria-label="เดินดูแบบร่าง">
+    <div><h1>ดึงสลิปเองเมื่อเปิดแอป</h1><p class="draft">แบบร่าง OMX-066b รออนุมัติ ข้อมูลทั้งหมดเป็นข้อมูลสมมติ</p></div>
+    <ol class="slist" data-list></ol>
+    <div class="states" data-states></div>
+    <p class="note" data-note></p>
+    <div class="sideNav">
+      <button class="pbtn step txt" data-act="prev"><svg class="i"><use href="#chevron-left"/></svg>ก่อนหน้า</button>
+      <button class="pbtn step txt" data-act="next">ถัดไป<svg class="i"><use href="#chevron-right"/></svg></button>
+      <button class="pbtn" data-act="theme" aria-label="สลับโหมดสว่างและมืด"><svg class="i"><use href="#sun-moon"/></svg></button>
+    </div>
+  </aside>
+  <div class="stage"><main class="device" id="device" aria-label="หน้าจอแอป"></main></div>
+</div>
+<script>
+(function(){
+'use strict';
+var lang='th', cur=0, st=0, timers=[], sheet=false, lastFocus=null;
+var L=function(th,en){return lang==='th'?th:en};
+var I=function(n,c){return '<svg class="i '+(c||'')+'" aria-hidden="true"><use href="#'+n+'"/></svg>'};
+
+/* ---- demo state ---- */
+var range=30, autoOn=true, cleared=false;
+var folders=[
+  {n:'MAKE by KBank',t:432,c:{7:6,30:24,90:71},on:true},
+  {n:'K PLUS',t:85,c:{7:2,30:9,90:22},on:true},
+  {n:'Krungthai NEXT',t:5,c:{7:0,30:1,90:2},on:true}];
+var added=[{n:'MAKE by KBank',t:432,c:{7:6,30:24,90:71},on:true},{n:'K PLUS',t:85,c:{7:2,30:9,90:22},on:true}];
+function addN(){return added.reduce(function(a,f){return a+(f.on?f.c[30]:0)},0)}
+var others=['LINE','Messenger','KTC Mobile','MWAonMobile'].map(function(n,i){return {n:n,t:[210,34,12,8][i],c:{7:[9,2,0,0][i],30:[41,7,1,1][i],90:[120,19,3,3][i]},on:false}});
+
+var screens=[
+ {k:'setup',t:'เปิดแอปครั้งแรก',note:'ชวนตั้งค่าครั้งเดียวบนหน้าหลัก บอกก่อนกดว่า Chrome จะให้สิทธิ์ทั้ง Pictures แต่แอปเปิดเฉพาะโฟลเดอร์ที่ติ๊ก กด “ไว้ทีหลัง” แล้วการ์ดหายไป เปิดใหม่ได้ในตั้งค่า'},
+ {k:'folders',t:'เลือกโฟลเดอร์สลิป',note:'แอปติ๊กให้ 3 โฟลเดอร์ (Krungthai NEXT ทดสอบไปแค่ 1 ใบ) ส่วน PaoTang และ Krungsri ล็อกไว้จนกว่าจะทดสอบเสร็จ จำนวนรูปนับเฉพาะโฟลเดอร์ที่ติ๊ก'},
+ {k:'open',t:'เปิดแอปครั้งต่อไป',note:'ไม่ต้องแตะอะไร ระหว่างหามีแค่บรรทัดเล็กใต้ชื่อหน้า แถบล่างจะขึ้นเมื่อเจอสลิปเท่านั้น และทุกใบยังต้องยืนยันยอดเอง',
+  s:['กำลังหา','กำลังอ่านยอด','พบ 3 ใบ','เกิน 20 ใบ','ตรวจยอด']},
+ {k:'perm',t:'Chrome ขอสิทธิ์ซ้ำ',note:'แตะปุ่มเดียวแล้วดึงต่อทันที ไม่ต้องเลือกโฟลเดอร์ใหม่ ปุ่มอยู่ที่เดียวกับปุ่มตรวจยอด ใกล้นิ้วโป้ง'},
+ {k:'none',t:'ไม่มีสลิปใหม่',note:'ไม่มีแถบ ไม่มีป๊อปอัป เหลือบรรทัดเดียวใต้ชื่อหน้าให้รู้ว่าแอปหาแล้ว'},
+ {k:'settings',t:'ตั้งค่าการดึงสลิป',note:'ปิดสวิตช์แล้วแอปหยุดอ่านโฟลเดอร์แต่ยังจำไว้ เปิดกลับได้โดยไม่ต้องเลือก Pictures ใหม่'},
+ {k:'fail',t:'เลือกโฟลเดอร์ไม่ได้',note:'ทุกกรณีบอกว่าเกิดอะไร และมีทางไปต่ออย่างน้อย 1 ทาง เลือกรูปเองแบบเดิมได้เสมอ Chrome ไม่บอกแอปว่าคุณกดยกเลิก ไม่อนุญาต หรือ Android ไม่ให้เลือก จึงใช้การ์ดเดียวกัน',
+  s:['ยังไม่ได้เชื่อม','เพิ่มทีละโฟลเดอร์','ไม่อนุญาตซ้ำ','ไม่รองรับ']}
+];
+
+/* ---- shared app parts ---- */
+function langSw(){return '<span class="lang" role="group" aria-label="'+L('ภาษา','Language')+'"><button data-lang="th" aria-pressed="'+(lang==='th')+'">TH</button><button data-lang="en" aria-pressed="'+(lang==='en')+'">EN</button></span>'}
+function head(t,lead,trail){return '<div class="ph"><div class="lead">'+(lead||'')+'<h2>'+t+'</h2></div>'+(trail===undefined?langSw():trail)+'</div>'}
+function nav(on){return '<nav class="nav" aria-label="'+L('เมนูหลัก','Main navigation')+'">'+
+ '<button data-go="home"'+(on==='home'?' aria-current="page"':'')+'>'+I('house')+L('หน้าหลัก','Home')+'</button>'+
+ '<button data-go="tx">'+I('list-ordered')+L('รายการ','Transactions')+'</button>'+
+ '<button class="add" data-go="add" aria-haspopup="dialog"><span class="fab">'+I('plus')+'</span>'+L('เพิ่ม','Add')+'</button>'+
+ '<button data-go="settings"'+(on==='settings'?' aria-current="page"':'')+'>'+I('settings')+L('ตั้งค่า','Settings')+'</button></nav>'}
+function cat(ic,g,n,a,p,w){return '<li class="cat"><span class="chip '+g+'">'+I(ic)+'</span><span class="n">'+n+'</span><span class="a omx-amount">'+a+'</span><span class="pc">'+p+'%</span><span class="bar2"><i style="width:'+w+'%"></i></span></li>'}
+function tx(ic,g,n,c,a){return '<div class="tx"><span class="chip lg '+g+'">'+I(ic)+'</span><div class="m"><b>'+n+'</b><span class="sm muted">'+c+'</span></div><div class="r"><span class="exp omx-amount">'+I('arrow-up-right')+'−'+a+'</span><span class="badge">'+I('scan-text')+L('สลิป','Slip')+'</span></div></div>'}
+function homeBody(){return '<div class="month"><button class="iconBtn" aria-label="'+L('เดือนก่อนหน้า','Previous month')+'">'+I('chevron-left')+'</button><span class="lbl">'+L('ธันวาคม 2569','December 2026')+I('chevron-down')+'</span><span class="iconBtn off">'+I('chevron-right')+'</span></div>'+
+ '<div class="stack"><section class="hero"><p class="sm muted" style="font-weight:500">'+L('คงเหลือ','Balance')+'</p><p class="v omx-amount"><small>฿</small>23,549.50</p><p class="sm muted">'+L('รายรับ − รายจ่าย เดือนนี้','Income − expenses this month')+'</p></section>'+
+ '<div class="tiles"><section class="tile"><p><span class="ic inc">'+I('arrow-down-left')+'</span>'+L('รายรับ','Income')+'</p><p class="val inc omx-amount">+42,000.00</p></section><section class="tile"><p><span class="ic exp">'+I('arrow-up-right')+'</span>'+L('รายจ่าย','Expenses')+'</p><p class="val exp omx-amount">−18,450.50</p></section></div>'+
+ '<section class="card"><div class="ch"><div><h3>'+L('รายจ่ายตามหมวดหมู่','Spending by category')+'</h3><p class="sm muted">'+L('แตะหมวดเพื่อดูรายการ','Tap a category to see its transactions')+'</p></div></div><ul>'+
+ cat('soup','amber',L('อาหารและเครื่องดื่ม','Food & drink'),'6,240.00','33.8',100)+cat('receipt-text','olive',L('ค่าบิลและสาธารณูปโภค','Bills & utilities'),'4,180.50','22.7',67)+cat('shopping-bag','amber',L('ช้อปปิ้ง','Shopping'),'3,950.00','21.4',63.3)+cat('bus','blue',L('การเดินทาง','Transport'),'2,480.00','13.4',39.7)+cat('circle-ellipsis','neutral',L('อื่น ๆ','Other'),'1,600.00','8.7',25.6)+'</ul></section>'+
+ '<section class="card"><div class="ch"><h3>'+L('รายการล่าสุด','Recent transactions')+'</h3><span class="link">'+L('ดูทั้งหมด','View all')+'</span></div>'+
+ tx('soup','amber',L('ร้านข้าวแกงปากซอย','Corner curry shop'),L('อาหารและเครื่องดื่ม','Food & drink'),'65.00')+tx('bus','blue',L('รถไฟฟ้า','Metro'),L('การเดินทาง','Transport'),'44.00')+tx('shopping-bag','amber',L('ร้านของใช้ในบ้าน','Home goods store'),L('ช้อปปิ้ง','Shopping'),'329.00')+'</section></div>'}
+function quiet(h){return '<p class="quiet" role="status">'+h+'</p>'}
+function home(top,dock){return '<div class="scroll'+(dock?' dockpad':'')+'">'+head(L('หน้าหลัก','Home'))+top+homeBody()+'</div>'+(dock||'')+nav('home')}
+function dock(h,p,x){return '<section class="dock in" role="status"><div class="txt"><h3>'+h+'</h3>'+(p?'<p>'+p+'</p>':'')+'</div>'+x+'</section>'}
+
+/* ---- screens ---- */
+var R={};
+R.setup=function(){
+ return home('<section class="card setup"><h3>'+L('ให้แอปดึงสลิปให้ทุกครั้งที่เปิด','Get new slips every time you open the app')+'</h3>'+
+ '<p class="muted">'+L('ตั้งค่าครั้งเดียว แล้วไม่ต้องเลือกรูปเองอีก','Set it up once. No more picking images.')+'</p>'+
+ '<ul class="facts"><li>'+I('check')+'<span>'+L('อ่านเฉพาะโฟลเดอร์ที่คุณติ๊กในขั้นต่อไป','Reads only the slip folders you tick next')+'</span></li><li>'+I('check')+'<span>'+L('รูปไม่ออกจากเครื่อง และแอปไม่แก้หรือลบรูป','Images stay on this phone. The app never edits or deletes them')+'</span></li><li>'+I('check')+'<span>'+L('คุณยืนยันยอดทุกใบก่อนบันทึก','You confirm every amount before it’s saved')+'</span></li></ul>'+
+ '<p class="perm">'+L('Chrome จะขอสิทธิ์อ่านทั้งโฟลเดอร์ Pictures แต่แอปจะเปิดเฉพาะโฟลเดอร์ที่คุณติ๊ก','Chrome asks for access to all of Pictures, but the app opens only the folders you tick')+'</p>'+
+ '<div class="acts"><p class="sm muted" style="margin-bottom:4px">'+L('หน้าถัดไปเป็นของ Android แตะ Pictures แล้วแตะ “ใช้โฟลเดอร์นี้” และ “อนุญาต”','Next is an Android screen. Tap Pictures, then “Use this folder” and “Allow”')+'</p><button class="btn p w" data-act="pick">'+I('folder-open')+L('เลือกโฟลเดอร์ Pictures','Choose the Pictures folder')+'</button><button class="btn g w" data-act="later">'+L('ไว้ทีหลัง','Not now')+'</button></div></section>')};
+
+function total(){return folders.concat(others).reduce(function(a,f){return a+(f.on?f.c[range]:0)},0)}
+function nOn(){return folders.concat(others).filter(function(f){return f.on}).length}
+function fold(f,id){return '<label class="fold"><input type="checkbox" data-f="'+id+'"'+(f.on?' checked':'')+'><span class="m"><b>'+f.n+'</b></span><span class="c">'+(f.on?'<b class="omx-amount">'+f.c[id[0]==='c'?30:range]+'</b>'+L('จาก '+f.t+' รูป','of '+f.t+' images'):L('ไม่เปิดอ่าน','Not opened'))+'</span></label>'}
+function lock(n){return '<div class="fold lock"><span class="box">'+I('lock-keyhole')+'</span><span class="m"><b>'+n+'</b></span><span class="badge">'+L('กำลังทดสอบ','In testing')+'</span></div>'}
+R.folders=function(){var n=total(),k=nOn();
+ return '<div class="scroll">'+head(L('เลือกโฟลเดอร์สลิป','Choose slip folders'),'<button class="iconBtn" data-act="prev" aria-label="'+L('ย้อนกลับ','Back')+'">'+I('chevron-left')+'</button>','')+
+ '<div class="stack"><section class="card"><h3 class="sec">'+L('ดึงสลิปจาก','Get slips from')+'</h3><p class="sm muted">'+L('ติ๊กโฟลเดอร์ที่รู้จักให้แล้ว แตะเพื่อเปลี่ยน','Known slip folders are ticked. Tap to change')+'</p>'+folders.map(function(f,i){return fold(f,'a'+i)}).join('')+'</section>'+
+ '<section class="card"><h3 class="sec">'+L('รูปย้อนหลัง','How far back')+'</h3><p class="sm muted">'+L('ใช้กับการดึงครั้งแรกเท่านั้น','Only for the first time')+'</p><div class="seg" role="group">'+[7,30,90].map(function(d){return '<button data-range="'+d+'" aria-pressed="'+(range===d)+'">'+d+L(' วัน',' days')+'</button>'}).join('')+'</div></section>'+
+ '<section class="card"><h3 class="sec">'+L('ยังดึงเองไม่ได้','Not available yet')+'</h3><p class="sm muted">'+L('กำลังทดสอบว่าอ่านยอดถูกแค่ไหน ระหว่างนี้ใช้ปุ่มเพิ่ม แล้วเลือกอัปโหลดสลิป','We’re testing how well amounts are read. For now, tap Add, then Upload slip')+'</p>'+lock('PaoTang')+lock('Krungsri')+'</section>'+
+ '<section class="card"><h3 class="sec">'+L('โฟลเดอร์อื่นใน Pictures','Other folders in Pictures')+'</h3><p class="sm muted">'+L('แอปเห็นแค่ชื่อโฟลเดอร์ ถ้าไม่ติ๊กจะไม่เปิดอ่านรูปข้างใน','The app sees only the names. Unticked folders are never opened')+'</p>'+others.map(function(f,i){return fold(f,'b'+i)}).join('')+'</section></div></div>'+
+ '<div class="foot"><p class="sm muted">'+(k?(n>20?L('ตรวจทีละชุด ชุดละไม่เกิน 20 ใบ','You’ll check up to 20 slips at a time'):L('ต่อไปแอปจะดึงเฉพาะรูปใหม่','After this, only new images are read')):L('ติ๊กอย่างน้อย 1 โฟลเดอร์','Tick at least 1 folder'))+'</p><button class="btn p w" data-act="start" aria-disabled="'+(!k)+'">'+(n?L('เริ่มดึง '+n+' รูป','Get '+n+(n===1?' image':' images')):L('เริ่มใช้','Turn on'))+'</button></div>'};
+
+R.open=function(){
+ var last=quiet(I('circle-check')+L('ดึงล่าสุด 19:42 น.','Last checked 19:42'));
+ if(st===0) return home(quiet(I('loader-circle','spin go')+L('กำลังหาสลิปใหม่…','Looking for new slips…')));
+ if(st===1) return home(last,dock(L('พบสลิปใหม่ 3 ใบ','3 new slips found'),L('กำลังอ่านยอดใบที่ 2 จาก 3','Reading amount 2 of 3'),'<div class="prog" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" aria-label="'+L('กำลังอ่านยอด','Reading amounts')+'"><i style="width:50%"></i></div>'));
+ if(st===2) return home(last,dock(L('พบสลิปใหม่ 3 ใบ','3 new slips found'),L('MAKE by KBank 2 ใบ, K PLUS 1 ใบ','2 from MAKE by KBank, 1 from K PLUS'),'<button class="btn p w" data-act="review">'+L('ตรวจยอด','Check amounts')+I('chevron-right')+'</button>'));
+ if(st===3) return home(last,dock(L('พบสลิปใหม่ 34 ใบ','34 new slips found'),L('เริ่มจาก 20 ใบล่าสุด อีก 14 ใบรอชุดต่อไป','Start with the latest 20. The other 14 come next'),'<button class="btn p w" data-act="review">'+L('ตรวจยอด 20 ใบแรก','Check the first 20')+I('chevron-right')+'</button>'));
+ return '<div class="scroll">'+head(L('ตรวจรายการ','Review'),'<button class="iconBtn" data-act="backfound" aria-label="'+L('ย้อนกลับ','Back')+'">'+I('chevron-left')+'</button>','<span class="muted">'+L('พบ 3 รายการ','3 found')+'</span>')+
+ '<div class="strip"><span class="cur">'+I('circle')+'1</span><span>'+I('circle')+'2</span><span>'+I('circle')+'3</span><span>'+I('list-checks')+L('สรุป','Summary')+'</span></div><p class="sm" style="margin-bottom:12px"><b style="font-weight:500">'+L('ใบที่ 1 จาก 3','Slip 1 of 3')+'</b> <span class="muted">· '+L('ต้องตรวจ 3','3 to check')+'</span></p>'+
+ '<section class="card" style="padding:12px"><div class="slip"><p class="t"><i></i>ธนาคารตัวอย่าง</p><p style="font-size:18px;font-weight:700;color:#086E79;margin-top:6px">โอนเงินสำเร็จ</p><p>30 ธ.ค. 2569 12:10</p><div class="l"><span>ไปยัง</span><span style="font-weight:600">ร้านข้าวแกงปากซอย</span></div><div class="l"><span>จำนวนเงิน</span><b>65.00 บาท</b></div></div>'+
+ '<div class="verify"><p class="q">'+I('circle')+'<span>'+L('ตรวจยอดกับสลิป — ดูยอดในรูปสลิป แล้วกด “ยอดตรง” หรือแก้ยอด','Check the amount against the slip — look at the slip image, then tap “Amount matches” or edit it')+'</span></p><div class="n"><span class="sm muted">'+L('ยอดที่อ่านได้','Amount read')+'</span><span><b class="omx-amount">65.00</b> <span class="muted">'+L('บาท','baht')+'</span></span></div><button class="btn s w">'+I('pencil-line')+L('แก้ยอด','Edit amount')+'</button></div></section></div>'+
+ '<div class="foot"><p class="warnline">'+I('triangle-alert')+L('ยืนยันแล้ว 0 · ข้าม 0 · ยังไม่ตรวจ 3','0 confirmed · 0 skipped · 3 to check')+'</p><div class="two"><button class="btn s">'+I('redo-2')+L('ข้ามไว้ก่อน','Skip for now')+'</button><button class="btn p">'+I('check')+L('ยอดตรง ไปใบถัดไป','Amount matches, next')+'</button></div></div>'};
+
+R.perm=function(){return home(quiet(I('history')+L('ดึงล่าสุดเมื่อวาน 21:10 น.','Last checked yesterday 21:10')),dock(L('Chrome ให้ยืนยันสิทธิ์อีกครั้ง','Chrome needs your OK again'),L('แตะครั้งเดียว ไม่ต้องเลือกโฟลเดอร์ใหม่','One tap. No need to choose the folder again'),'<button class="btn p w" data-act="regrant">'+L('ดึงสลิปใหม่','Get new slips')+'</button>'))};
+R.none=function(){return home(quiet(I('circle-check')+L('ไม่มีสลิปใหม่ ดึงล่าสุด 19:42 น.','No new slips. Last checked 19:42')))};
+
+function row(ic,b,s,act,end){return '<button class="row" data-act="'+(act||'')+'"><span class="ri">'+I(ic)+'</span><span class="m"><b>'+b+'</b><span>'+s+'</span></span>'+(end===undefined?I('chevron-right'):end)+'</button>'}
+R.settings=function(){
+ var names=folders.concat(others).filter(function(f){return f.on}).map(function(f){return f.n}).join(', ');
+ return '<div class="scroll">'+head(L('ตั้งค่า','Settings'),'','')+'<div class="stack" style="gap:16px">'+
+ '<section class="card"><div style="display:flex;align-items:center;justify-content:space-between"><h3 style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600">'+I('languages')+L('ภาษา','Language')+'</h3>'+langSw()+'</div></section>'+
+ '<section><h3 class="sech" style="margin:0 0 8px">'+L('ดึงสลิปเอง','Automatic slips')+'</h3><div class="card" style="padding-block:4px">'+
+ '<button class="row" role="switch" aria-checked="'+autoOn+'" data-act="toggle"><span class="m"><b>'+L('ดึงสลิปเมื่อเปิดแอป','Get slips when the app opens')+'</b><span>'+(autoOn?L('ทำงานเฉพาะตอนแอปเปิดอยู่','Works only while the app is open'):L('หยุดอยู่ แอปจะไม่อ่านโฟลเดอร์','Stopped. The app won’t read your folders'))+'</span></span><span class="sw"></span></button>'+
+ (autoOn?row('refresh-cw',L('ดึงตอนนี้','Check now'),L('ล่าสุด 30 ธ.ค. 2569 19:42 น. พบสลิป 3 ใบ ข้าม 1 รูปที่ไม่ใช่สลิป','Last: 30 Dec 2026 19:42. 3 slips found, 1 other image skipped'),'now',''):'')+
+ row('folder-open',L('เปลี่ยนโฟลเดอร์','Change folders'),names||L('ยังไม่ได้เลือก','None chosen'),'change')+
+ row('undo-2',cleared?L('ล้างแล้ว','Cleared'):L('ดึงใบที่เคยข้ามอีกครั้ง','Bring back skipped slips'),cleared?L('ใบที่เคยข้ามจะกลับมาให้ตรวจครั้งหน้า','Skipped slips will come back next time'):L('มี 4 ใบที่คุณข้ามไว้','You skipped 4 slips'),'clear','')+'</div></section>'+
+ '<section class="card"><h3 style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;margin-bottom:8px">'+I('sun-moon')+L('ธีม','Theme')+'</h3><div class="stack" style="gap:8px"><div class="rc on"><i></i>'+L('อัตโนมัติ (ตามเครื่อง)','Automatic (match device)')+'</div><div class="rc"><i></i>'+L('สว่าง','Light')+'</div><div class="rc"><i></i>'+L('มืด','Dark')+'</div></div></section>'+
+ '<section><h3 class="sech" style="margin:0 0 8px">'+L('ความเป็นส่วนตัว','Privacy')+'</h3><div class="card"><p style="display:flex;align-items:center;gap:8px;font-weight:600">'+I('shield-check')+L('ข้อมูลของคุณอยู่ในเครื่องคุณ','Your data stays on your device')+'</p><ul class="bul"><li>'+I('check')+L('รูปสลิปถูกอ่านด้วย OCR ภายในเบราว์เซอร์ ไม่ถูกส่งไปที่ server ใด ๆ','Slips are read by OCR inside your browser and never sent to a server')+'</li><li>'+I('check')+L('แอปเปิดอ่านเฉพาะโฟลเดอร์ที่คุณติ๊ก และหยุดได้ทุกเมื่อ','The app opens only the folders you tick, and you can stop it any time')+'</li></ul></div></section></div></div>'+nav('settings')};
+
+function sheetHtml(){function r(ic,b,s){return '<button class="row" data-act="closesheet"><span class="ri">'+I(ic)+'</span><span class="m"><b>'+b+'</b><span>'+s+'</span></span>'+I('chevron-right')+'</button>'}
+ return '<div class="scrim" data-act="closesheet"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+L('เพิ่มรายการ','Add a transaction')+'"><div class="h"></div><div class="hd">'+L('เพิ่มรายการ','Add a transaction')+'<button class="iconBtn" data-act="closesheet" aria-label="'+L('ปิด','Close')+'">'+I('x')+'</button></div>'+
+ r('image-up',L('อัปโหลดสลิป','Upload slip'),L('เลือกรูปสลิปจากเครื่อง','Pick slip images from this device'))+r('pencil-line',L('กรอกเอง','Add manually'),L('สำหรับเงินสดหรือรายการที่ไม่มีสลิป','For cash or items without a slip'))+
+ '<p class="trust">'+I('lock-keyhole')+L('รูปของคุณไม่ถูกส่งออกจากเครื่อง','Your images never leave this device')+'</p></div></div>'}
+
+/* 7. could not connect: cancelled, blocked by Android, denied, or unsupported browser */
+R.fail=function(){
+ if(st===0) return home('<section class="card setup" role="status"><h3>'+L('ยังไม่ได้เชื่อมโฟลเดอร์','No folder connected yet')+'</h3>'+
+  '<p>'+L('อาจเพราะกดยกเลิก ไม่ได้กดอนุญาต หรือ Android ไม่ให้เลือก Pictures ตอนนี้แอปยังไม่ได้อ่านรูปไหนเลย','You may have cancelled or not tapped Allow, or Android blocked Pictures. The app hasn’t read any images')+'</p>'+
+  '<div class="acts" style="gap:8px"><button class="btn p w" data-act="pick">'+I('folder-open')+L('เลือก Pictures อีกครั้ง','Try Pictures again')+'</button>'+
+  '<button class="btn s w" data-act="addfolder">'+I('folder-plus')+L('เพิ่มโฟลเดอร์','Add a folder')+'</button>'+
+  '<p class="sm muted">'+L('ถ้าเลือก Pictures ไม่ได้ ให้เพิ่มทีละโฟลเดอร์ เช่น MAKE by KBank','If Pictures can’t be chosen, add one folder at a time, such as MAKE by KBank')+'</p>'+
+  '<button class="btn g w" data-act="manual">'+I('image-up')+L('เลือกรูปเอง','Pick images myself')+'</button></div></section>');
+ if(st===1) return '<div class="scroll">'+head(L('เลือกโฟลเดอร์สลิป','Choose slip folders'),'<button class="iconBtn" data-act="failcard" aria-label="'+L('ย้อนกลับ','Back')+'">'+I('chevron-left')+'</button>','')+
+  '<div class="stack"><section class="card"><h3 class="sec">'+L('โฟลเดอร์ที่เพิ่มแล้ว','Folders you added')+'</h3><p class="sm muted">'+L('แอปเข้าถึงได้เฉพาะโฟลเดอร์ในรายการนี้','The app can reach only the folders in this list')+'</p>'+
+  added.map(function(f,i){return fold(f,'c'+i)}).join('')+lock('PaoTang')+
+  '<p class="sm muted" style="margin:4px 0 12px">'+L('PaoTang กำลังทดสอบว่าอ่านยอดถูกแค่ไหน จึงยังไม่ดึงให้','We’re still testing how well PaoTang amounts are read, so it’s off for now')+'</p>'+
+  '<button class="btn s w">'+I('folder-plus')+L('เพิ่มโฟลเดอร์','Add a folder')+'</button></section>'+
+  '<section class="card"><h3 class="sec">'+L('โฟลเดอร์สลิปที่ควรเพิ่ม','Slip folders to add')+'</h3><p class="sm muted">'+L('เปิด Pictures แล้วเลือกโฟลเดอร์ชื่อเหล่านี้','Open Pictures and choose the folder with this name')+'</p><div class="fold lock"><span class="box">'+I('folder-open')+'</span><span class="m"><b style="color:var(--omx-color-text)">Krungthai NEXT</b></span></div></section></div></div>'+
+  '<div class="foot"><p class="sm muted">'+(addN()?L('ดึงย้อนหลัง 30 วันล่าสุด','Goes back 30 days'):L('ติ๊กอย่างน้อย 1 โฟลเดอร์','Tick at least 1 folder'))+'</p><button class="btn p w" data-act="startadded" aria-disabled="'+!addN()+'">'+(addN()?L('เริ่มดึง '+addN()+' รูป','Get '+addN()+' images'):L('เริ่มใช้','Turn on'))+'</button></div>';
+ if(st===2) return home(quiet(I('history')+L('ดึงล่าสุดเมื่อวาน 21:10 น.','Last checked yesterday 21:10')),dock(L('ยังดึงสลิปไม่ได้','Can’t get slips yet'),L('Chrome ยังไม่ได้รับอนุญาตให้อ่านโฟลเดอร์ แตะลองอีกครั้งแล้วเลือก “อนุญาต”','Chrome isn’t allowed to read the folder. Try again, then choose “Allow”'),'<div class="two"><button class="btn s" data-act="manual">'+L('เลือกรูปเอง','Pick images')+'</button><button class="btn p" data-act="regrant">'+L('ลองอีกครั้ง','Try again')+'</button></div>'));
+ return '<div class="scroll">'+head(L('เพิ่มสลิป','Add slips'))+'<div class="stack">'+
+  '<p class="trust" style="margin:0">'+I('lock-keyhole')+L('รูปของคุณไม่ถูกส่งออกจากเครื่อง','Your images never leave this device')+'</p>'+
+  '<button class="btn p w" style="min-height:56px">'+I('image-up')+L('อัปโหลดรูปสลิป','Upload slip images')+'</button>'+
+  '<p class="sm muted" style="text-align:center">'+L('JPG, PNG, WebP · ไม่เกิน 10 MB · ครั้งละไม่เกิน 20 รูป','JPG, PNG, WebP · up to 10 MB · max 20 at a time')+'</p>'+
+  '<section class="card"><h3 class="sec">'+L('เบราว์เซอร์นี้ดึงสลิปเองไม่ได้','This browser can’t get slips by itself')+'</h3><p class="muted">'+L('เลือกรูปเองด้านบนได้ตามปกติ ถ้าอยากให้ดึงเอง ให้เปิดแอปนี้ใน Chrome เวอร์ชันล่าสุดบน Android','You can still upload images above. To get slips automatically, open this app in the latest Chrome on Android')+'</p><p class="sm muted" style="margin-top:8px">'+L('รายการที่บันทึกไว้ในเบราว์เซอร์นี้จะไม่ตามไปเอง ให้ส่งออกข้อมูลในหน้าตั้งค่าก่อน แล้วนำเข้าใน Chrome','Saved transactions don’t move by themselves. Export them in Settings first, then import them in Chrome')+'</p></section></div></div>'+nav('')};
+
+/* ---- render + navigation ---- */
+var dev=document.getElementById('device'), $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function render(keep){
+ var a=document.activeElement, sel=null;
+ if(a&&dev.contains(a)) ['data-act','data-f','data-range','data-lang','data-go'].some(function(k){if(a.hasAttribute(k)){sel='['+k+'="'+a.getAttribute(k)+'"]';return true}});
+ var sc=dev.querySelector('.scroll'), y=keep&&sc?sc.scrollTop:0, s=screens[cur];
+ dev.lang=lang; dev.innerHTML=R[s.k]()+(sheet?sheetHtml():'');
+ dev.querySelector('.scroll').scrollTop=y;
+ if(sheet) dev.querySelector('.sheet .iconBtn').focus(); else if(sel&&keep){var e=dev.querySelector(sel);if(e)e.focus({preventScroll:true})}
+ $$('[data-title]').forEach(function(e){e.textContent=(cur+1)+'/'+screens.length+' '+s.t});
+ $$('[data-note]').forEach(function(e){e.textContent=s.note});
+ $$('[data-states]').forEach(function(e){e.innerHTML=(s.s||[]).map(function(n,i){return '<button class="st" data-st="'+i+'" aria-pressed="'+(i===st)+'">'+n+'</button>'}).join('');
+   var on=e.querySelector('[aria-pressed=true]'); if(on&&e.scrollWidth>e.clientWidth) e.scrollLeft=on.offsetLeft-e.offsetLeft-60});
+ document.querySelector('[data-list]').innerHTML=screens.map(function(x,i){return '<li><button data-i="'+i+'"'+(i===cur?' aria-current="step"':'')+'><span>'+(i+1)+'</span>'+x.t+'</button></li>'}).join('');
+ $$('.bar [data-act=prev],.sideNav [data-act=prev]').forEach(function(b){b.setAttribute('aria-disabled',cur===0)});
+ $$('.bar [data-act=next],.sideNav [data-act=next]').forEach(function(b){b.setAttribute('aria-disabled',cur===screens.length-1)});
+}
+function stop(){timers.forEach(clearTimeout);timers=[]}
+function go(i,s,play){stop();sheet=false;cur=Math.max(0,Math.min(screens.length-1,i));st=s||0;render();
+ if(play){[1800,3800].forEach(function(ms,n){timers.push(setTimeout(function(){st=(play===3&&n===1)?3:n+1;render(true)},ms))})}
+ try{history.replaceState(null,'','#'+(cur+1)+(st?'.'+st:''))}catch(e){}}
+function closeSheet(){sheet=false;render(true);if(lastFocus){var e=dev.querySelector(lastFocus);if(e)e.focus()}}
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest('button,[data-act]'); if(!b||b.getAttribute('aria-disabled')==='true') return;
+ var d=b.dataset;
+ if(d.lang){lang=d.lang;render(true);return}
+ if(d.i!==undefined){go(+d.i,0,+d.i===2?1:0);return}
+ if(d.st!==undefined){go(cur,+d.st);var f=$$('[data-st="'+d.st+'"]').filter(function(e){return e.offsetParent})[0];if(f)f.focus();return}
+ if(d.range){range=+d.range;render(true);return}
+ if(d.go){ if(d.go==='add'){stop();sheet=true;lastFocus='[data-go=add]';render(true)} else if(d.go==='settings')go(5); else if(d.go==='home'&&cur===5)go(4); return}
+ switch(d.act){
+  case 'prev':go(cur-1,0,cur-1===2?1:0);break;
+  case 'next':go(cur+1,0,cur+1===2?1:0);break;
+  case 'theme':var r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dk?'light':'dark';break;
+  case 'note':var n=document.querySelector('.bar [data-note]');n.hidden=!n.hidden;b.setAttribute('aria-expanded',!n.hidden);break;
+  case 'pick':case 'change':go(1);break;
+  case 'addfolder':go(6,1);break;
+  case 'failcard':go(6);break;
+  case 'manual':stop();sheet=true;lastFocus='[data-act=manual]';render(true);break;
+  case 'startadded':go(2,0,addN()>20?3:1);break;
+  case 'later':go(4);break;
+  case 'start':go(2,0,total()>20?3:1);break;
+  case 'regrant':case 'now':go(2,0,1);break;
+  case 'review':go(2,4);break;
+  case 'backfound':go(2,2);break;
+  case 'toggle':autoOn=!autoOn;render(true);break;
+  case 'clear':cleared=true;render(true);break;
+  case 'closesheet':if(b.classList.contains('scrim')&&ev.target!==b)return;closeSheet();break;
+ }
+});
+document.addEventListener('change',function(e){var f=e.target.dataset.f;if(!f)return;(f[0]==='a'?folders:f[0]==='c'?added:others)[+f[1]].on=e.target.checked;render(true)});
+document.addEventListener('keydown',function(e){
+ if(sheet){if(e.key==='Escape')closeSheet();
+  if(e.key==='Tab'){var fs=$$('.sheet button'),i=fs.indexOf(document.activeElement);e.preventDefault();fs[(i+(e.shiftKey?-1:1)+fs.length)%fs.length].focus()}return}
+ if(e.key==='ArrowRight'&&cur<screens.length-1)go(cur+1,0,cur+1===2?1:0);
+ if(e.key==='ArrowLeft'&&cur>0)go(cur-1,0,cur-1===2?1:0)});
+var m=/^#(\d)(?:\.(\d))?$/.exec(location.hash);
+go(m?m[1]-1:0,m&&m[2]?+m[2]:0);
+})();
+</script>
+</body>
+</html>
