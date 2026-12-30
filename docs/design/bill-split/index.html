@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แบบร่าง OMX-076 หารบิล</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+/* design/tokens.css (verbatim) */
+/* ==========================================================================
+   Spendy Money — Design Tokens v1 (Sprint 1)
+   Owner: Designer · Source of truth: design/design-system.md
+   Usage: import once at app root:  import '../design/tokens.css'
+   Theme: light by default; dark via prefers-color-scheme unless the user
+          forces one with <html data-theme="light|dark">.
+   Font:  npm i @fontsource/ibm-plex-sans-thai  then import weights
+          400/500/600/700 (thai + latin subsets) — self-hosted, no CDN.
+   All color pairs are verified WCAG 2.1 AA — see design-system.md §2.4.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- Color: neutrals ---------- */
+  --omx-color-bg: #F5F6FA;             /* app background */
+  --omx-color-surface: #FFFFFF;        /* cards, sheets, nav */
+  --omx-color-surface-2: #EDEFF5;      /* inset areas, skeleton base, segmented track */
+  --omx-color-surface-raised: #FFFFFF; /* dialogs / sheets (uses shadow) */
+  --omx-color-border: #DADDE7;         /* decorative dividers only */
+  --omx-color-border-strong: #7C8297;  /* input/control borders (>= 3:1) */
+  --omx-color-text: #151A28;
+  --omx-color-text-muted: #4F566B;     /* secondary text (7.3:1) */
+  --omx-color-text-subtle: #5D6378;    /* placeholder/meta — OMX-062: 5.96 surface · 5.52 bg · 5.19 surface-2 */
+  --omx-color-overlay: rgb(14 17 32 / 0.48); /* scrim behind sheets/dialogs */
+
+  /* ---------- Color: brand (Omni Indigo) ---------- */
+  --omx-color-primary: #4433C4;
+  --omx-color-primary-hover: #3727A8;
+  --omx-color-primary-active: #2D2090;
+  --omx-color-on-primary: #FFFFFF;
+  --omx-color-primary-subtle: #ECEAFD;   /* selected chip / active nav pill bg */
+  --omx-color-primary-text: #3A2BB0;     /* text on primary-subtle */
+  --omx-color-accent: #F5B94A;           /* illustration only — never for text */
+
+  /* ---------- Color: money semantics ---------- */
+  --omx-color-income: #03754F;
+  --omx-color-income-subtle: #E2F5EC;
+  --omx-color-expense: #B8321F;
+  --omx-color-expense-subtle: #FCEAE6;
+
+  /* ---------- Color: feedback ---------- */
+  --omx-color-success: #03754F;
+  --omx-color-success-subtle: #E2F5EC;
+  --omx-color-warning: #9A4A00;
+  --omx-color-warning-subtle: #FFF3D6;
+  --omx-color-danger: #B42318;
+  --omx-color-danger-hover: #93190F;
+  --omx-color-on-danger: #FFFFFF;
+  --omx-color-danger-subtle: #FDE8E6;
+  --omx-color-info: #1F4FC9;
+  --omx-color-info-subtle: #E6EEFE;
+  /* OMX-060a: amount-confirmation box (Designer proposal OMX-059 audit §4.1) */
+  --omx-color-verify: #7A3E00;         /* text on verify-subtle 7.43:1 */
+  --omx-color-verify-subtle: #FFF1CC;  /* box background */
+  --omx-color-verify-border: #B76E00;  /* 2px frame, 4.00:1 on surface (non-text >= 3:1) */
+
+  /* ---------- Color: category groups (OMX-062 → OMX-058 AC8, audit OMX-059 §4.3) ----------
+     12 categories share 6 colour-blind-aware groups + neutral; identity is ALWAYS icon + name,
+     the tint only helps scanning. Income categories keep --omx-color-income(-subtle). */
+  --omx-color-cat-amber: #B34A00;
+  --omx-color-cat-amber-subtle: #FCEBDD;
+  --omx-color-cat-blue: #1C3A8C;
+  --omx-color-cat-blue-subtle: #E3E9F8;
+  --omx-color-cat-olive: #574400;
+  --omx-color-cat-olive-subtle: #F3EDD3;
+  --omx-color-cat-teal: #086E79;
+  --omx-color-cat-teal-subtle: #DDF2F4;
+  --omx-color-cat-berry: #A3195B;
+  --omx-color-cat-berry-subtle: #FBE3EE;
+  --omx-color-cat-violet: #6E5AAE;
+  --omx-color-cat-violet-subtle: #EEEAFB;
+  --omx-color-cat-neutral: #4F566B;
+  --omx-color-cat-neutral-subtle: #EDEFF5;
+
+  /* ---------- Color: focus & charts ---------- */
+  --omx-color-focus: #4433C4;
+  --omx-color-chart-bar: #4433C4;      /* single accent for category bars */
+  --omx-color-chart-income: #03754F;
+  --omx-color-chart-expense: #B8321F;  /* rendered with hatch pattern */
+  --omx-color-chart-track: #E4E6EE;
+  --omx-color-chart-grid: #DADDE7;
+
+  /* ---------- Typography ---------- */
+  --omx-font-sans: "IBM Plex Sans Thai", "IBM Plex Sans", system-ui, -apple-system,
+    "Segoe UI", "Noto Sans Thai", "Leelawadee UI", "Thonburi", sans-serif;
+  --omx-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --omx-font-weight-regular: 400;
+  --omx-font-weight-medium: 500;
+  --omx-font-weight-semibold: 600;
+  --omx-font-weight-bold: 700;
+
+  /* type scale (rem; 1rem = 16px). Never go below --omx-text-sm for content. */
+  --omx-text-xs: 0.8125rem;   /* 13px — badges, chart ticks only */
+  --omx-text-sm: 0.875rem;    /* 14px — meta, helper text */
+  --omx-text-md: 1rem;        /* 16px — body (minimum for inputs & body) */
+  --omx-text-lg: 1.125rem;    /* 18px — card titles, list amounts */
+  --omx-text-xl: 1.375rem;    /* 22px — screen titles */
+  --omx-text-2xl: 1.75rem;    /* 28px — stat values */
+  --omx-text-3xl: 2.25rem;    /* 36px — balance hero (fluid, see .omx-amount-hero) */
+
+  --omx-leading-tight: 1.3;   /* numbers / Latin headings only */
+  --omx-leading-thai: 1.6;    /* default for any text that may contain Thai */
+  --omx-leading-relaxed: 1.75;
+
+  /* ---------- Spacing (4px grid) ---------- */
+  --omx-space-0: 0;
+  --omx-space-1: 0.25rem;  /* 4 */
+  --omx-space-2: 0.5rem;   /* 8 */
+  --omx-space-3: 0.75rem;  /* 12 */
+  --omx-space-4: 1rem;     /* 16 — mobile gutter */
+  --omx-space-5: 1.25rem;  /* 20 */
+  --omx-space-6: 1.5rem;   /* 24 */
+  --omx-space-8: 2rem;     /* 32 */
+  --omx-space-10: 2.5rem;  /* 40 */
+  --omx-space-12: 3rem;    /* 48 */
+  --omx-space-16: 4rem;    /* 64 */
+
+  /* ---------- Sizing ---------- */
+  --omx-touch-min: 44px;          /* WCAG target size (OMX-027 AC8) */
+  --omx-control-h: 48px;          /* inputs, primary buttons */
+  --omx-control-h-sm: 40px;       /* visual height; hit area padded to 44 */
+  --omx-bottom-nav-h: 64px;       /* + env(safe-area-inset-bottom) */
+  --omx-header-h: 56px;
+  --omx-side-nav-w: 248px;
+  --omx-content-max: 960px;
+  --omx-form-max: 560px;
+  --omx-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ---------- Radius ---------- */
+  --omx-radius-sm: 6px;     /* badges, chips */
+  --omx-radius-md: 10px;    /* inputs, buttons */
+  --omx-radius-lg: 16px;    /* cards */
+  --omx-radius-xl: 24px;    /* sheets (top corners), hero card */
+  --omx-radius-full: 999px; /* pills, FAB, avatars */
+
+  /* ---------- Elevation ---------- */
+  --omx-shadow-1: 0 1px 2px rgb(21 26 40 / 0.06), 0 1px 3px rgb(21 26 40 / 0.08);
+  --omx-shadow-2: 0 4px 12px rgb(21 26 40 / 0.08), 0 2px 4px rgb(21 26 40 / 0.06);
+  --omx-shadow-3: 0 12px 32px rgb(21 26 40 / 0.16), 0 4px 8px rgb(21 26 40 / 0.08);
+  --omx-shadow-fab: 0 6px 16px rgb(68 51 196 / 0.36);
+
+  /* ---------- Focus ring ---------- */
+  --omx-focus-ring: 0 0 0 2px var(--omx-color-surface), 0 0 0 4px var(--omx-color-focus);
+
+  /* ---------- Motion ---------- */
+  --omx-duration-instant: 80ms;
+  --omx-duration-fast: 150ms;   /* hover, press, toggle */
+  --omx-duration-base: 240ms;   /* sheet / dialog / toast enter */
+  --omx-duration-slow: 360ms;   /* chart bars grow, skeleton fade-out */
+  --omx-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --omx-ease-enter: cubic-bezier(0, 0, 0, 1);
+  --omx-ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --omx-skeleton-duration: 1.4s;
+
+  /* ---------- Z-index ---------- */
+  --omx-z-nav: 100;
+  --omx-z-banner: 200;
+  --omx-z-sheet: 300;
+  --omx-z-dialog: 400;
+  --omx-z-toast: 500;
+
+  /* ---------- Breakpoints (reference only — CSS vars can't be used in @media) ----------
+     sm 360px · md 768px (drop zone, 2-col forms) · lg 1024px (side nav, review split) · xl 1280px */
+  --omx-bp-md: 768px;
+  --omx-bp-lg: 1024px;
+}
+
+/* ---------- Dark theme tokens (shared block, applied two ways) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --omx-color-bg: #0E1120;
+    --omx-color-surface: #161A2C;
+    --omx-color-surface-2: #1F2439;
+    --omx-color-surface-raised: #1C2135;
+    --omx-color-border: #2C3250;
+    --omx-color-border-strong: #8A92B0; /* OMX-062: 5.60 on surface */
+    --omx-color-text: #ECEEF7;
+    --omx-color-text-muted: #BCC1D4; /* OMX-062: readable outdoors */
+    --omx-color-text-subtle: #9AA1B8; /* OMX-062: glare headroom */
+    --omx-color-overlay: rgb(0 0 0 / 0.6);
+    --omx-color-primary: #A9B1FF;
+    --omx-color-primary-hover: #C3C8FF;
+    --omx-color-primary-active: #D6D9FF;
+    --omx-color-on-primary: #14123A;
+    --omx-color-primary-subtle: #25265A;
+    --omx-color-primary-text: #C3C8FF;
+    --omx-color-accent: #F5B94A;
+    --omx-color-income: #4ADE9F;
+    --omx-color-income-subtle: #0F2E25;
+    --omx-color-expense: #FF8F7D;
+    --omx-color-expense-subtle: #3A1C1A;
+    --omx-color-success: #4ADE9F;
+    --omx-color-success-subtle: #0F2E25;
+    --omx-color-warning: #F8C25C;
+    --omx-color-warning-subtle: #33280F;
+    --omx-color-danger: #FF8F7D;
+    --omx-color-danger-hover: #FFB0A3;
+    --omx-color-on-danger: #2A0B07;
+    --omx-color-danger-subtle: #3A1C1A;
+    --omx-color-info: #94B8FF;
+    --omx-color-info-subtle: #18264A;
+    --omx-color-verify: #FFD27A;
+    --omx-color-verify-subtle: #3A2C0C;
+    --omx-color-verify-border: #E0A43A;
+    --omx-color-cat-amber: #FFA45C;
+    --omx-color-cat-amber-subtle: #3A2412;
+    --omx-color-cat-blue: #5E8EFF;
+    --omx-color-cat-blue-subtle: #16284A;
+    --omx-color-cat-olive: #F0DC6E;
+    --omx-color-cat-olive-subtle: #2F2A10;
+    --omx-color-cat-teal: #A3F0E2;
+    --omx-color-cat-teal-subtle: #0F2F33;
+    --omx-color-cat-berry: #F06AA6;
+    --omx-color-cat-berry-subtle: #3D1628;
+    --omx-color-cat-violet: #B9A3FF;
+    --omx-color-cat-violet-subtle: #272044;
+    --omx-color-cat-neutral: #AAB0C6;
+    --omx-color-cat-neutral-subtle: #1F2439;
+    --omx-color-focus: #A9B1FF;
+    --omx-color-chart-bar: #A9B1FF;
+    --omx-color-chart-income: #4ADE9F;
+    --omx-color-chart-expense: #FF8F7D;
+    --omx-color-chart-track: #262B44;
+    --omx-color-chart-grid: #2C3250;
+    --omx-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --omx-shadow-2: 0 4px 12px rgb(0 0 0 / 0.45);
+    --omx-shadow-3: 0 12px 32px rgb(0 0 0 / 0.6);
+    --omx-shadow-fab: 0 6px 16px rgb(0 0 0 / 0.5);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --omx-color-bg: #0E1120;
+  --omx-color-surface: #161A2C;
+  --omx-color-surface-2: #1F2439;
+  --omx-color-surface-raised: #1C2135;
+  --omx-color-border: #2C3250;
+  --omx-color-border-strong: #8A92B0; /* OMX-062: 5.60 on surface */
+  --omx-color-text: #ECEEF7;
+  --omx-color-text-muted: #BCC1D4; /* OMX-062: readable outdoors */
+  --omx-color-text-subtle: #9AA1B8; /* OMX-062: glare headroom */
+  --omx-color-overlay: rgb(0 0 0 / 0.6);
+  --omx-color-primary: #A9B1FF;
+  --omx-color-primary-hover: #C3C8FF;
+  --omx-color-primary-active: #D6D9FF;
+  --omx-color-on-primary: #14123A;
+  --omx-color-primary-subtle: #25265A;
+  --omx-color-primary-text: #C3C8FF;
+  --omx-color-accent: #F5B94A;
+  --omx-color-income: #4ADE9F;
+  --omx-color-income-subtle: #0F2E25;
+  --omx-color-expense: #FF8F7D;
+  --omx-color-expense-subtle: #3A1C1A;
+  --omx-color-success: #4ADE9F;
+  --omx-color-success-subtle: #0F2E25;
+  --omx-color-warning: #F8C25C;
+  --omx-color-warning-subtle: #33280F;
+  --omx-color-danger: #FF8F7D;
+  --omx-color-danger-hover: #FFB0A3;
+  --omx-color-on-danger: #2A0B07;
+  --omx-color-danger-subtle: #3A1C1A;
+  --omx-color-info: #94B8FF;
+  --omx-color-info-subtle: #18264A;
+  --omx-color-verify: #FFD27A;
+  --omx-color-verify-subtle: #3A2C0C;
+  --omx-color-verify-border: #E0A43A;
+  --omx-color-cat-amber: #FFA45C;
+  --omx-color-cat-amber-subtle: #3A2412;
+  --omx-color-cat-blue: #5E8EFF;
+  --omx-color-cat-blue-subtle: #16284A;
+  --omx-color-cat-olive: #F0DC6E;
+  --omx-color-cat-olive-subtle: #2F2A10;
+  --omx-color-cat-teal: #A3F0E2;
+  --omx-color-cat-teal-subtle: #0F2F33;
+  --omx-color-cat-berry: #F06AA6;
+  --omx-color-cat-berry-subtle: #3D1628;
+  --omx-color-cat-violet: #B9A3FF;
+  --omx-color-cat-violet-subtle: #272044;
+  --omx-color-cat-neutral: #AAB0C6;
+  --omx-color-cat-neutral-subtle: #1F2439;
+  --omx-color-focus: #A9B1FF;
+  --omx-color-chart-bar: #A9B1FF;
+  --omx-color-chart-income: #4ADE9F;
+  --omx-color-chart-expense: #FF8F7D;
+  --omx-color-chart-track: #262B44;
+  --omx-color-chart-grid: #2C3250;
+  --omx-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --omx-shadow-2: 0 4px 12px rgb(0 0 0 / 0.45);
+  --omx-shadow-3: 0 12px 32px rgb(0 0 0 / 0.6);
+  --omx-shadow-fab: 0 6px 16px rgb(0 0 0 / 0.5);
+}
+
+/* ---------- Motion preference (OMX-027 AC7) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --omx-duration-instant: 0ms;
+    --omx-duration-fast: 0ms;
+    --omx-duration-base: 0ms;
+    --omx-duration-slow: 0ms;
+    --omx-skeleton-duration: 0s; /* skeleton shows static, no shimmer */
+  }
+}
+
+/* ---------- Base (minimal, safe to import globally) ---------- */
+html {
+  font-family: var(--omx-font-sans);
+  font-size: 100%;               /* respect user/OS font size — never set px here */
+  line-height: var(--omx-leading-thai);
+  color: var(--omx-color-text);
+  background: var(--omx-color-bg);
+  -webkit-text-size-adjust: 100%;
+}
+body { margin: 0; font-size: var(--omx-text-md); background: var(--omx-color-bg); }
+
+:focus-visible { outline: none; box-shadow: var(--omx-focus-ring); border-radius: var(--omx-radius-sm); }
+
+/* Amounts: always tabular, never wrap mid-number */
+.omx-amount { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; white-space: nowrap; }
+.omx-amount--income { color: var(--omx-color-income); }
+.omx-amount--expense { color: var(--omx-color-expense); }
+/* Hero balance scales between 28px (320w) and 36px so 99,999,999.99 never overflows (OMX-018 AC5) */
+.omx-amount-hero { font-size: clamp(1.5rem, 1rem + 4.2vw, var(--omx-text-3xl)); line-height: var(--omx-leading-tight); }
+
+.omx-visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ===== reset ===== */
+*,*::before,*::after{box-sizing:border-box}
+h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button[aria-disabled=true]{cursor:not-allowed}
+svg.i{flex:none;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.muted{color:var(--omx-color-text-muted)}
+.sm{font-size:var(--omx-text-sm)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.spin{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== prototype frame (not part of the app) ===== */
+body{height:100dvh;overflow:hidden}
+.proto{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh}
+.bar{padding:4px 8px 6px;background:var(--omx-color-surface-2);border-bottom:1px solid var(--omx-color-border-strong);font-size:16px}
+.barRow{display:flex;align-items:center;gap:4px}
+.pbtn{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid transparent;border-radius:10px;background:transparent;font-size:22px;color:var(--omx-color-text)}
+.pbtn.step{background:var(--omx-color-surface);border-color:var(--omx-color-border-strong)}
+.pbtn[aria-disabled=true]{opacity:.35}
+.barTitle{flex:1;min-width:0;text-align:center;line-height:1.35}
+.barTitle b{display:block;font-size:15px;font-weight:600}
+.barTitle span{font-size:13px;color:var(--omx-color-text-muted)}
+.states{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 2px;scrollbar-width:none}
+.states::-webkit-scrollbar{display:none}
+.states:empty{display:none}
+.st{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--omx-color-border-strong);border-radius:99px;background:transparent;font-size:14px;color:var(--omx-color-text)}
+.st[aria-pressed=true]{background:var(--omx-color-text);border-color:var(--omx-color-text);color:var(--omx-color-bg);font-weight:600}
+.stage{min-height:0;display:grid}
+.side{display:none}
+.device{position:relative;overflow:hidden;min-height:0;min-width:0;background:var(--omx-color-bg);display:flex;flex-direction:column}
+@media (min-width:900px){
+  .proto{grid-template-columns:400px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .bar{display:none}
+  .side{display:flex;flex-direction:column;gap:18px;overflow:auto;padding:28px;background:var(--omx-color-surface-2);border-right:1px solid var(--omx-color-border)}
+  .side h1{font-size:22px;font-weight:700;line-height:1.45}
+  .side .draft{font-size:14px;color:var(--omx-color-text-muted);margin-top:4px}
+  .slist{display:grid;gap:2px}
+  .slist button{display:grid;grid-template-columns:28px 1fr;width:100%;min-height:44px;align-items:center;text-align:left;padding:6px 10px;border:0;border-radius:10px;background:transparent}
+  .slist button:hover{background:var(--omx-color-surface)}
+  .slist button[aria-current]{background:var(--omx-color-surface);font-weight:600;box-shadow:inset 0 0 0 2px var(--omx-color-text)}
+  .side .states{flex-wrap:wrap;padding:0;overflow:visible}
+  .sideNav{display:flex;gap:8px;align-items:center}
+  .sideNav .txt{display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 14px;font-size:16px}
+  .stage{place-items:center;padding:20px}
+  .device{width:390px;height:min(844px,calc(100dvh - 40px));border-radius:36px;box-shadow:0 0 0 8px var(--omx-color-text),var(--omx-shadow-3)}
+}
+
+/* ===== app: same parts as the real app ===== */
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 24px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding-top:4px;margin-bottom:4px}
+.ph .lead{display:flex;align-items:center;gap:4px;min-width:0}
+.ph h2{font-size:var(--omx-text-xl);font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.ph .iconBtn{margin-left:-10px}
+.head{flex:none;padding:0 16px}
+.lang{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:var(--omx-color-surface-2)}
+.lang button{position:relative;min-width:44px;min-height:36px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--omx-color-text-muted);font-size:14px;font-weight:600}
+.lang button::after{content:'';position:absolute;inset:-4px 0}
+.lang button[aria-pressed=true]{background:var(--omx-color-surface);color:var(--omx-color-primary-text);box-shadow:var(--omx-shadow-1)}
+.iconBtn{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:999px;background:transparent;font-size:22px}
+.card{background:var(--omx-color-surface);border-radius:var(--omx-radius-lg);box-shadow:var(--omx-shadow-1);padding:16px}
+:root[data-theme=dark] .card{border:1px solid var(--omx-color-border)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card{border:1px solid var(--omx-color-border)}}
+.stack{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 16px;border:1px solid transparent;border-radius:var(--omx-radius-md);font-weight:600;line-height:1.35;text-align:center;transition:transform var(--omx-duration-fast)}
+.btn svg{font-size:1.25rem}
+.btn:active:not([aria-disabled=true]){transform:scale(.98)}
+.btn[aria-disabled=true]{background:var(--omx-color-surface-2);color:var(--omx-color-text-muted);border-color:transparent}
+.btn.p:not([aria-disabled=true]){background:var(--omx-color-primary);color:var(--omx-color-on-primary)}
+.btn.s{background:var(--omx-color-surface);color:var(--omx-color-primary);border-color:var(--omx-color-border-strong)}
+.btn.g{background:transparent;color:var(--omx-color-primary)}
+.btn.d{background:var(--omx-color-danger);color:var(--omx-color-on-danger)}
+.btn.dg{background:transparent;color:var(--omx-color-danger);border-color:var(--omx-color-danger)}
+.btn.w{width:100%}
+.btn.k{min-height:44px;padding:6px 12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.sech{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;font-size:1rem;font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:6px;font-size:var(--omx-text-xs);font-weight:600;line-height:1.6;background:var(--omx-color-surface-2);color:var(--omx-color-text-muted)}
+.badge.ok{background:var(--omx-color-success-subtle);color:var(--omx-color-success)}
+.badge.wn{background:var(--omx-color-warning-subtle);color:var(--omx-color-warning)}
+.foot{flex:none;position:relative;z-index:5;display:grid;gap:8px;grid-template-columns:minmax(0,1fr);padding:12px 16px;background:var(--omx-color-surface);box-shadow:0 -4px 12px rgb(21 26 40/.08);border-top:1px solid var(--omx-color-border)}
+.foot:has(+.nav){padding-bottom:26px}
+.foot.bare{background:transparent;box-shadow:none;border:0;padding:4px 16px 24px}
+.nav{position:relative;z-index:6;flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:68px;border-top:1px solid var(--omx-color-border);background:var(--omx-color-surface);box-shadow:var(--omx-shadow-2)}
+.nav button{position:relative;display:grid;justify-items:center;align-content:end;gap:3px;border:0;background:transparent;color:var(--omx-color-text-muted);font-size:min(var(--omx-text-xs),15px);font-weight:600;line-height:1.3;padding:0 0 9px;white-space:nowrap}
+.nav button>svg{font-size:24px}
+.nav [aria-current]{color:var(--omx-color-primary)}
+.nav [aria-current]::before{content:'';position:absolute;top:0;width:32px;height:4px;border-radius:0 0 4px 4px;background:var(--omx-color-primary)}
+.fab{display:grid;place-items:center;width:52px;height:52px;margin-top:-20px;border-radius:50%;background:var(--omx-color-primary);color:var(--omx-color-on-primary);box-shadow:var(--omx-shadow-fab);font-size:28px}
+.nav .add{color:var(--omx-color-text)}
+.chip{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;font-size:20px}
+.c-primary{background:var(--omx-color-primary-subtle);color:var(--omx-color-primary-text)}
+.c-amber{background:var(--omx-color-cat-amber-subtle);color:var(--omx-color-cat-amber)}
+.c-blue{background:var(--omx-color-cat-blue-subtle);color:var(--omx-color-cat-blue)}
+.c-olive{background:var(--omx-color-cat-olive-subtle);color:var(--omx-color-cat-olive)}
+.c-teal{background:var(--omx-color-cat-teal-subtle);color:var(--omx-color-cat-teal)}
+.c-berry{background:var(--omx-color-cat-berry-subtle);color:var(--omx-color-cat-berry)}
+.c-violet{background:var(--omx-color-cat-violet-subtle);color:var(--omx-color-cat-violet)}
+.c-neutral{background:var(--omx-color-cat-neutral-subtle);color:var(--omx-color-cat-neutral)}
+.c-income{background:var(--omx-color-income-subtle);color:var(--omx-color-income)}
+.c-expense{background:var(--omx-color-expense-subtle);color:var(--omx-color-expense)}
+.inc{color:var(--omx-color-income)}.exp{color:var(--omx-color-expense)}
+.hero{position:relative;overflow:hidden;padding:20px;border-radius:24px;background:var(--omx-color-surface);box-shadow:var(--omx-shadow-1)}
+.hero::after{content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:var(--omx-color-primary-subtle)}
+.hero>*{position:relative;z-index:1}
+.big{font-size:2.125rem;font-weight:700;line-height:1.3}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr));gap:12px}
+.tile{padding:14px;border-radius:16px;background:var(--omx-color-surface);box-shadow:var(--omx-shadow-1);min-width:0}
+.tile p:first-child{display:flex;align-items:center;gap:8px;font-size:var(--omx-text-sm);font-weight:500}
+.tile .chip{width:32px;height:32px;font-size:18px}
+.tile .val{margin-top:6px;font-size:1.375rem;font-weight:700;line-height:1.35}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;border:0;border-bottom:1px solid var(--omx-color-border);background:transparent;text-align:left}
+.row:last-child{border-bottom:0}
+.row .m{flex:1 1 6rem;min-width:0}
+.row .m b{display:block;font-weight:600;overflow-wrap:anywhere}
+.row .m>span{display:block}
+.row .r{text-align:right;font-weight:600}
+.row>svg{font-size:20px;color:var(--omx-color-text-muted)}
+.list{padding-block:4px}
+.trust{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:10px;background:var(--omx-color-info-subtle);color:var(--omx-color-info);font-size:var(--omx-text-sm)}
+.trust svg,.warnl svg{margin-top:.15em;font-size:1.125rem}
+.warnl{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:10px;background:var(--omx-color-warning-subtle);color:var(--omx-color-warning);font-size:var(--omx-text-sm);font-weight:500}
+.empty{display:grid;justify-items:center;gap:12px;padding:28px 8px;text-align:center}
+.empty .rd{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;background:var(--omx-color-primary-subtle);color:var(--omx-color-primary-text);font-size:44px}
+.empty h3{font-size:1.25rem;font-weight:700}
+.empty p{max-width:19rem;text-wrap:balance}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:10px;background:var(--omx-color-surface-2)}
+.seg button{min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--omx-color-text-muted);font-weight:600;font-size:var(--omx-text-sm);line-height:1.35;padding:4px}
+.seg button[aria-pressed=true]{background:var(--omx-color-surface);color:var(--omx-color-text);box-shadow:var(--omx-shadow-1)}
+.sw{flex:none;position:relative;width:52px;height:32px;border-radius:99px;border:2px solid var(--omx-color-border-strong);background:var(--omx-color-surface-2)}
+.sw::after{content:'';position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--omx-color-border-strong);transition:transform var(--omx-duration-fast)}
+[aria-checked=true] .sw{background:var(--omx-color-primary);border-color:var(--omx-color-primary)}
+[aria-checked=true] .sw::after{transform:translateX(20px);background:var(--omx-color-on-primary)}
+.fld{display:grid;gap:4px;min-width:0}
+.fld>span{font-size:var(--omx-text-sm);font-weight:500}
+.inp{width:100%;min-width:0;min-height:48px;padding:0 12px;border:1px solid var(--omx-color-border-strong);border-radius:10px;background:var(--omx-color-surface);font-size:1rem}
+.inp.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.inp:focus{outline:none;border-color:var(--omx-color-primary);box-shadow:0 0 0 1px var(--omx-color-primary)}
+.inp[aria-invalid=true]{border:2px solid var(--omx-color-danger)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;border:1px solid var(--omx-color-border-strong);border-radius:99px;background:var(--omx-color-surface);font-weight:500}
+.pill[aria-pressed=true]{border:2px solid var(--omx-color-primary);padding:3px 13px;background:var(--omx-color-primary-subtle);color:var(--omx-color-primary-text);font-weight:600}
+.scrim{position:absolute;inset:0;z-index:20;background:var(--omx-color-overlay);display:grid;align-items:end}
+.sheet{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);max-height:92%;overflow-y:auto;border-radius:24px 24px 0 0;background:var(--omx-color-surface-raised);box-shadow:var(--omx-shadow-3);padding:8px 16px 16px}
+.sheet.in{animation:rise var(--omx-duration-base) var(--omx-ease-enter)}
+@keyframes rise{from{transform:translateY(24px);opacity:0}}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheet .hd h3{font-size:1.125rem;font-weight:600;line-height:1.5}
+.toast{position:absolute;z-index:30;left:16px;right:16px;bottom:88px;display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--omx-color-border);border-left:4px solid var(--omx-color-success);border-radius:10px;background:var(--omx-color-surface-raised);box-shadow:var(--omx-shadow-3)}
+.toast span{flex:1}.toast>svg{color:var(--omx-color-success);font-size:20px}
+.toast:empty{display:none}
+
+/* ===== new for bill splitting ===== */
+/* people: colour helps scanning, the name is always written */
+.av{display:inline-grid;place-items:center;flex:none;width:2.5rem;height:2.5rem;border-radius:50%;font-size:.875rem;font-weight:700;line-height:1}
+.av.s{width:1.75rem;height:1.75rem;font-size:.6875rem}
+.avs{display:inline-flex}.avs .av+.av{margin-left:-3px}.avs .av{box-shadow:0 0 0 2px var(--omx-color-surface)}
+/* money owed uses its own two colours so it never reads as income or expense */
+.get{color:var(--omx-color-cat-teal)}.owe{color:var(--omx-color-warning)}
+.c-owe{background:var(--omx-color-warning-subtle);color:var(--omx-color-warning)}
+/* paper: the photo of the bill, and the per-person breakdown. Always paper-white */
+.pane{flex:none;height:11.5rem;margin:0 16px 12px;overflow-y:auto;border-radius:12px;background:#4B5063;padding:12px 60px 12px 12px;position:relative;scrollbar-width:none}
+.pane::-webkit-scrollbar{display:none}
+.paneWrap{position:relative;flex:none}
+.paneWrap.tall .pane{height:22rem}
+.paneWrap .iconBtn{position:absolute;right:22px;bottom:18px;background:#fff;color:#151A28;box-shadow:var(--omx-shadow-2)}
+.paper{background:#fff;color:#23262F;padding:14px 12px 18px;font-size:.8125rem;line-height:1.55;font-variant-numeric:tabular-nums}
+.paper .c{text-align:center}
+.paper hr{border:0;border-top:1px dashed #9A9EAC;margin:6px 0}
+.paper .l{display:flex;justify-content:space-between;gap:8px;padding:1px 4px;margin:0 -4px;border-radius:4px}
+.paper .l.on{background:#FFE08A;box-shadow:0 0 0 2px #B76E00}
+.paper .l.t{font-weight:700;font-size:1rem}
+.it{border-bottom:1px solid var(--omx-color-border)}
+.it:last-of-type{border-bottom:0}
+.it>button{display:grid;grid-template-columns:1.75rem minmax(0,1fr) auto 20px;align-items:center;gap:8px;width:100%;min-height:52px;padding:6px 0;border:0;background:transparent;text-align:left}
+.it .q{color:var(--omx-color-text-muted)}
+.it .nm{overflow-wrap:anywhere;line-height:1.45}
+.it .ed{display:grid;gap:10px;padding:4px 0 16px}
+.g3{display:grid;grid-template-columns:minmax(4rem,.7fr) minmax(6.5rem,1.3fr);gap:8px}
+.ln{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;min-height:48px;padding:6px 0;border-bottom:1px solid var(--omx-color-border)}
+.ln:last-child{border-bottom:0}
+.ln .inp{width:8rem;flex:none}
+.ln button.t{display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:0;min-height:44px;font-weight:500}
+.ln .seg{flex:1 1 100%}
+.cmp{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;font-size:var(--omx-text-sm)}
+.cmp b{font-size:1.125rem}
+.okl{display:flex;align-items:center;gap:6px;color:var(--omx-color-success);font-weight:600;font-size:var(--omx-text-sm)}
+/* give-out screen: the people tray is the thumb-zone tool, dishes are the targets */
+.dish{display:flex;align-items:stretch;gap:4px;margin-bottom:8px;border-radius:14px;background:var(--omx-color-surface);box-shadow:var(--omx-shadow-1);border:2px solid transparent}
+.dish.mine{border-color:var(--omx-color-primary)}
+.dish.none{border:2px dashed var(--omx-color-verify-border)}
+.dish .hit{flex:1;min-width:0;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:2px 10px;min-height:64px;padding:8px 0 8px 12px;border:0;background:transparent;text-align:left}
+.dish .tick{display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--omx-color-border-strong);border-radius:50%;font-size:18px;color:transparent}
+.dish .mine .tick,.dish.mine .tick{background:var(--omx-color-primary);border-color:var(--omx-color-primary);color:var(--omx-color-on-primary)}
+.dish .who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px;font-size:var(--omx-text-sm);color:var(--omx-color-text-muted)}
+.dish .who.no{color:var(--omx-color-warning);font-weight:600}
+.dish .rt{display:grid;place-items:center;flex:none;width:48px;border:0;border-left:1px solid var(--omx-color-border);background:transparent;color:var(--omx-color-primary);font-size:20px}
+.traybar{display:flex;gap:8px;margin:0 -16px;padding:2px 16px}
+.tray{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px}
+.tray::-webkit-scrollbar{display:none}
+.tray button{flex:1 0 4rem;display:grid;justify-items:center;gap:2px;padding:6px 4px;border:2px solid transparent;border-radius:14px;background:var(--omx-color-surface-2);font-size:var(--omx-text-xs);font-weight:600;line-height:1.4}
+.evr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.tray button[aria-pressed=true]{border-color:var(--omx-color-primary);background:var(--omx-color-primary-subtle);color:var(--omx-color-primary-text)}
+.payer{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr));gap:8px}
+.payer button{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 12px;border:1px solid var(--omx-color-border-strong);border-radius:14px;background:var(--omx-color-surface);font-weight:600;text-align:left}
+.payer button[aria-pressed=true]{border:2px solid var(--omx-color-primary);padding:7px 11px;background:var(--omx-color-primary-subtle)}
+.payer svg{margin-left:auto;color:var(--omx-color-primary);font-size:20px}
+.ask{border:2px solid var(--omx-color-verify-border);background:var(--omx-color-verify-subtle)}
+:root .card.ask{border:2px solid var(--omx-color-verify-border)}
+.ask h3{color:var(--omx-color-verify)}
+.ask .row{background:var(--omx-color-surface);border:0;border-radius:10px;padding:8px 12px;margin:10px 0}
+.opt{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:1px solid var(--omx-color-border-strong);border-radius:10px;background:var(--omx-color-surface);text-align:left}
+.opt+.opt{margin-top:8px}
+.opt i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--omx-color-border-strong)}
+.opt[aria-pressed=true]{border:2px solid var(--omx-color-primary);padding:7px 11px}
+.opt[aria-pressed=true] i{border:7px solid var(--omx-color-primary)}
+.bar2{display:flex;gap:3px;height:14px;margin:12px 0}
+.bar2 i{display:block;min-width:4px;border-radius:4px;background:var(--omx-color-primary)}
+.bar2 i+i{background:repeating-linear-gradient(135deg,var(--omx-color-cat-teal) 0 3px,var(--omx-color-cat-teal-subtle) 3px 7px)}
+.kv{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;padding:3px 0}
+.per{border-bottom:1px solid var(--omx-color-border);padding:4px 0}
+.per:last-child{border-bottom:0}
+.per .row{border:0;min-height:60px}
+.per .act{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:0 0 10px 52px}
+.per .paper{margin:0 0 12px;border:1px solid #C9CCD8;border-radius:4px;font-size:var(--omx-text-sm)}
+.per .paper .l{padding:2px 4px}
+.xfer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+.xfer svg{color:var(--omx-color-text-muted);font-size:20px}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper b{min-width:2rem;text-align:center;font-size:1.125rem}
+.stepper button{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--omx-color-border-strong);border-radius:10px;background:var(--omx-color-surface);color:var(--omx-color-primary);font-size:20px}
+.stepper button[aria-disabled=true]{opacity:.4}
+.tbl{width:100%;border-collapse:collapse;font-size:var(--omx-text-sm)}
+.tbl th,.tbl td{padding:8px 0 8px 6px;text-align:right;border-bottom:1px solid var(--omx-color-border);font-weight:500}
+.tbl th:first-child,.tbl td:first-child{text-align:left;padding-left:0}
+.tbl tr:last-child td{border-bottom:0}.tbl td:last-child{font-weight:700}
+.fr{position:relative;display:grid;place-items:center;height:14rem;border-radius:16px;background:var(--omx-color-surface-2);overflow:hidden}
+.fr::before{content:'';position:absolute;inset:14px 24%;border:3px solid var(--omx-color-primary);border-radius:14px;-webkit-mask:linear-gradient(#000 0 0) top left/26px 26px no-repeat,linear-gradient(#000 0 0) top right/26px 26px no-repeat,linear-gradient(#000 0 0) bottom left/26px 26px no-repeat,linear-gradient(#000 0 0) bottom right/26px 26px no-repeat;mask:linear-gradient(#000 0 0) top left/26px 26px no-repeat,linear-gradient(#000 0 0) top right/26px 26px no-repeat,linear-gradient(#000 0 0) bottom left/26px 26px no-repeat,linear-gradient(#000 0 0) bottom right/26px 26px no-repeat}
+.fr .mini{width:7rem;padding:10px;background:#fff;box-shadow:var(--omx-shadow-2);display:grid;gap:7px}
+.fr .mini i{height:4px;border-radius:2px;background:#C3C7D3}.fr .mini i:nth-child(1){width:60%;justify-self:center;background:#7C8297}.fr .mini i:last-child{height:7px;background:#4F566B}
+.scan{position:relative;height:19rem;overflow:hidden;border-radius:12px;background:#4B5063;padding:14px 32px}
+.scan::after{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--omx-color-accent);box-shadow:0 0 14px 4px var(--omx-color-accent);animation:scan 2.2s ease-in-out infinite alternate}
+@keyframes scan{to{top:100%}}
+.scan.blur .paper{filter:blur(2.2px) contrast(.55);transform:rotate(-5deg)}
+.scan.blur::after{display:none}
+.prog{height:8px;border-radius:99px;background:var(--omx-color-chart-track);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:inherit;background:var(--omx-color-primary);transition:width .5s}
+.pre{white-space:pre-wrap;padding:12px;border-radius:10px;background:var(--omx-color-surface-2);font-size:var(--omx-text-sm);overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}.scan::after{animation:none;top:50%}}
+/* narrow phones and 200% text: em follows the reader's own font size */
+@media (max-width:21em),(max-height:34em){
+  .two{grid-template-columns:minmax(0,1fr)}
+  .seg{grid-auto-flow:row}
+  .per .act{padding-left:0}
+}
+@media (max-height:34em){
+  .device:not(:has(.scrim)){overflow-y:auto}.device>*{flex:none}.device>.scroll{overflow:visible}
+  .pane{height:9rem}.nav{position:sticky;bottom:0}
+}
+@media (max-width:349px){.scroll,.head{padding-inline:12px}.foot{padding-inline:12px}.traybar{margin-inline:-12px;padding-inline:12px}.pane{margin-inline:12px}}
+@media (max-height:46em){.pane{height:7rem}.head .ph{min-height:48px;margin-bottom:0}.foot{gap:6px;padding-block:8px}}
+@media (max-width:16em){
+  .it>button{grid-template-columns:auto minmax(0,1fr) auto}.it .nm{grid-column:1/-1;grid-row:1}.it .q{grid-row:2}.it b{grid-row:2;text-align:right}
+  .dish .hit{grid-template-columns:28px minmax(0,1fr)}.dish .hit>b{grid-column:2}
+  .avs .av{width:1.5rem;height:1.5rem}.g3,.evr{grid-template-columns:minmax(0,1fr)}
+  .tbl{font-size:.5625rem}.tbl th,.tbl td{padding-left:3px}
+  .per .row{flex-wrap:wrap}.big{font-size:1.625rem}.pane,.scan{padding-inline:8px}
+}
+</style>
+</head>
+<body>
+<div class="proto">
+<header class="bar"><div class="barRow"><button class="pbtn step" data-act="prev" aria-label="หน้าจอก่อนหน้า"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><p class="barTitle"><b data-title></b><span>แบบร่าง ข้อมูลสมมติ</span></p><button class="pbtn" data-act="theme" aria-label="สลับธีมสว่างหรือมืด"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button><button class="pbtn step" data-act="next" aria-label="หน้าจอถัดไป"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="states" data-states></div></header>
+<aside class="side"><div><h1>หารบิล (OMX-076)</h1><p class="draft">แบบร่างรออนุมัติ ข้อมูลทั้งหมดเป็นข้อมูลสมมติ กดในมือถือได้จริง ยอดทุกตัวคำนวณสด</p></div><ol class="slist" data-list></ol><div class="states" data-states></div><div class="sideNav"><button class="pbtn step" data-act="prev" aria-label="หน้าจอก่อนหน้า"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button class="pbtn step" data-act="next" aria-label="หน้าจอถัดไป"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><button class="pbtn step txt" data-act="theme"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg>สลับธีม</button></div></aside>
+<main class="stage"><div class="device" id="device"></div></main>
+</div>
+<script>
+/* ENGINE-START  สูตรหารบิล: สตางค์จำนวนเต็มทั้งหมด (BigInt เฉพาะตอนเทียบสัดส่วน) ตรงกับ docs/agile/briefs/bill-split-cases.json */
+var Split=(function(){
+ var B=BigInt, sum=function(a){return a.reduce(function(x,y){return x+y},0)};
+ function rate(amt,bp){return Number((B(amt)*B(bp)+5000n)/10000n)}            // ปัดครึ่งขึ้นที่ 1 สตางค์
+ // largest remainder: เศษมากสุดได้ก่อน เท่ากันให้ตามลำดับชื่อ ผลรวม = total เสมอ
+ function share(total,weights){
+  var w=weights.map(B), W=w.reduce(function(a,b){return a+b},0n), neg=total<0, t=B(Math.abs(total));
+  if(W===0n) return weights.map(function(){return 0});
+  var out=w.map(function(x){return Number(t*x/W)}), rem=w.map(function(x,i){return {i:i,r:t*x%W}});
+  rem.sort(function(a,b){return a.r===b.r?a.i-b.i:(a.r>b.r?-1:1)});
+  for(var k=0,left=Math.abs(total)-sum(out);k<left;k++) out[rem[k].i]++;
+  return neg?out.map(function(x){return x?-x:0}):out;
+ }
+ function gross(it){return it.unitPriceSatang*it.qty}
+ function itemOff(it){var g=gross(it);return Math.min(g,(it.discountSatang||0)+(it.discountBp?rate(g,it.discountBp):0))}
+ function calc(b){
+  var P=b.people, n=P.length, O=n, food=Array(n+1).fill(0), net=Array(n+1).fill(0), open=[];   // ช่อง O = ส่วนที่ยังไม่มีคนรับ
+  b.items.forEach(function(it,k){
+   var w=P.map(function(p){return it.shares[p]||0}), g=gross(it), v=g-itemOff(it);
+   if(!sum(w)){open.push(k);food[O]+=g;net[O]+=v;return}
+   share(g,w).forEach(function(x,i){food[i]+=x}); share(v,w).forEach(function(x,i){net[i]+=x});
+  });
+  var subtotal=sum(food), itemDisc=subtotal-sum(net), left=sum(net), over=[], asked=0;
+  var mine=P.map(function(p,i){var v=(b.personalDiscountsSatang||{})[p]||0, use=Math.min(v,net[i]); asked+=v; if(v>use) over.push({p:p,satang:v-use}); return use});
+  var personal=Math.min(asked,left), spill=personal-sum(mine); left-=personal;                 // คูปองเกินค่าอาหารของเจ้าตัว: ส่วนเกินลดให้ทั้งบิล
+  var clipped=asked-personal;
+  var discs=(b.billDiscounts||[]).map(function(d){var v=d.percentBp?rate(left,d.percentBp):d.satang, use=Math.min(v,left); clipped+=v-use; left-=use; return use});
+  var after=left, before=b.serviceChargeBase==='beforeDiscount', sc=rate(before?subtotal:after,b.serviceChargeBp||0);
+  var mode=b.vatMode||'excluded', bp=b.vatBp===undefined?700:b.vatBp;
+  var vat=mode==='excluded'?rate(after+sc,bp):mode==='included'?Number((2n*B(after+sc)*B(bp)+B(10000+bp))/(2n*B(10000+bp))):0;
+  var vatAdd=mode==='excluded'?vat:0, round=b.roundingSatang||0, total=after+sc+vatAdd+round;
+  var w=net.map(function(x,i){return x-(mine[i]||0)}), W=sum(w), s=before?food:w, S=sum(s);
+  // น้ำหนัก = after*w/W + sc*s/S คูณไขว้ให้เป็นจำนวนเต็ม
+  var weight=w.map(function(x,i){return (W?B(after)*B(x)*B(S||1):0n)+(S?B(sc)*B(s[i])*B(W||1):0n)});
+  if(!weight.some(function(x){return x>0n})) weight=food.map(B);
+  var tot=share(Math.max(0,total),weight), disc=share(sum(discs)+spill,W?w:food), scs=share(sc,s), vats=share(vatAdd,weight), by={};
+  function row(i){var r={food:food[i],item:food[i]-net[i],coupon:mine[i]||0,disc:disc[i],sc:scs[i],vat:vats[i],total:tot[i]};
+   r.round=r.total-(r.food-r.item-r.coupon-r.disc+r.sc+r.vat); return r}                       // เศษปัดของร้าน + เศษที่หารไม่ลงตัว
+  P.forEach(function(p,i){by[p]=row(i)});
+  var printed=b.printedTotalSatang, diff=printed===undefined||printed===null?0:printed-total;   // + = ในบิลมากกว่า
+  var reason=!b.items.length?'empty':total<0?'negative':diff?'totalMismatch':open.length?'unassigned':null;
+  return {subtotal:subtotal,itemDisc:itemDisc,personal:personal,discs:discs,after:after,sc:sc,vat:vat,vatIncluded:mode==='included',round:round,total:total,by:by,
+   open:open,openFood:food[O],openTotal:tot[O],over:over,clipped:clipped,diff:diff,reason:reason,ready:!reason};
+ }
+ function money(b,me){var c=calc(b), mine=(c.by[me]||{total:0}).total; return {expense:mine,receivable:b.paidBy===me?c.total-mine:0}}
+ // + = ต้องได้คืน, − = ต้องจ่าย
+ function balances(people,bills,payments){
+  var net={}; people.forEach(function(p){net[p]=0});
+  bills.forEach(function(b){var c=calc(b); net[b.paidBy]+=c.total; b.people.forEach(function(p){net[p]-=c.by[p].total})});
+  (payments||[]).forEach(function(x){net[x.from]+=x.satang; net[x.to]-=x.satang});
+  return net;
+ }
+ function settle(people,net){
+  var n={}, out=[]; people.forEach(function(p){n[p]=net[p]});
+  for(;;){var c=null,d=null; people.forEach(function(p){if(n[p]>0&&(c===null||n[p]>n[c]))c=p; if(n[p]<0&&(d===null||n[p]<n[d]))d=p});
+   if(c===null||d===null) return out;
+   var v=Math.min(n[c],-n[d]); n[c]-=v; n[d]+=v; out.push({from:d,to:c,satang:v})}
+ }
+ function parse(s){var m=/^([-\u2212]?)(\d+)(?:\.(\d{1,2}))?$/.exec(String(s).replace(/[,\s฿]/g,'')); if(!m||m[2].length>9) return null;
+  var v=Number(m[2])*100+Number(((m[3]||'')+'00').slice(0,2)); return m[1]&&v?-v:v}
+ function fmt(v){var a=Math.abs(v), t=String(Math.floor(a/100)).replace(/\B(?=(\d{3})+$)/g,','); return (v<0?'\u2212':'')+t+'.'+String(a%100).padStart(2,'0')}
+ return {calc:calc,money:money,balances:balances,settle:settle,share:share,rate:rate,parse:parse,fmt:fmt,gross:gross,itemOff:itemOff};
+})();
+/* ENGINE-END */
+
+var ICON={"camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","image-up":"<path d=\"M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21\"/><path d=\"m14 19.5 3-3 3 3\"/><path d=\"M17 22v-5.5\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/>","pencil-line":"<path d=\"M13 21h8\"/><path d=\"m15 5 4 4\"/><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","user-plus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","receipt-text":"<path d=\"M13 16H8\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","share-2":"<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","minus":"<path d=\"M5 12h14\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","list-ordered":"<path d=\"M11 5h10\"/><path d=\"M11 12h10\"/><path d=\"M11 19h10\"/><path d=\"M4 4h1v5\"/><path d=\"M4 9h2\"/><path d=\"M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","hand-coins":"<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\"/><path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/><path d=\"m2 16 6 6\"/><circle cx=\"16\" cy=\"9\" r=\"2.9\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","circle-alert":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>","lock-keyhole":"<circle cx=\"12\" cy=\"16\" r=\"1\"/><rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M7 10V7a5 5 0 0 1 10 0v3\"/>","link-2":"<path d=\"M9 17H7A5 5 0 0 1 7 7h2\"/><path d=\"M15 7h2a5 5 0 1 1 0 10h-2\"/><line x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\"/>","scan-text":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 8h8\"/><path d=\"M7 12h10\"/><path d=\"M7 16h6\"/>","zoom-in":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","soup":"<path d=\"M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62\"/><path d=\"M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62\"/><path d=\"M19.5 12 22 6\"/><path d=\"M4 12a1 1 0 00-.99 1.133A9 9 0 0012 21a9 9 0 008.99-7.867A1 1 0 0020 12z\"/><path d=\"M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62\"/><path d=\"M7 21h10\"/>","arrow-up-right":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","arrow-down-left":"<path d=\"M17 7 7 17\"/><path d=\"M17 17H7V7\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","sun-moon":"<path d=\"M12 2v2\"/><path d=\"M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715\"/><path d=\"M16 12a4 4 0 0 0-4-4\"/><path d=\"m19 5-1.256 1.256\"/><path d=\"M20 12h2\"/>"};
+(function(){
+'use strict';
+var lang='th', cur=0, st=0, S, timers=[], lastFocus=null, LIVE={}, f=Split.fmt;
+function L(t,e){return lang==='th'?t:e}
+function T(x){return Array.isArray(x)?L(x[0],x[1]):x}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function N(x){return esc(T(x))}
+function I(n,c){return '<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>'}
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function add(a){return a.reduce(function(x,y){return x+y},0)}
+function M(v,c){return '<span class="num'+(c?' '+c:'')+'">'+f(v)+'</span>'}
+
+/* ---- made-up sample data, satang ---- */
+var PEOPLE={me:{n:['ฉัน','Me'],c:'primary'},a:{n:['เอ','A'],c:'teal'},b:{n:['บี','B'],c:'amber'},c:{n:['ซี','C'],c:'olive'},d:{n:['ดี','D'],c:'blue'},j:{n:['เจ','J'],c:'berry'}};
+var COLORS=['violet','neutral','teal','amber','olive','blue'];
+function its(rows){return rows.map(function(r){var s={};(r[3]||[]).forEach(function(p){if(Array.isArray(p))s[p[0]]=p[1];else s[p]=1});return {name:r[0],qty:r[1],unitPriceSatang:r[2],shares:s}})}
+function dinner(){return {id:'d1',gid:null,photo:true,name:['ร้านตัวอย่าง','Sample restaurant'],date:['30 ธ.ค. 2569','30 Dec 2026'],people:['me','a','b','c'],paidBy:'me',
+ items:its([[['ต้มยำกุ้ง','Tom yum goong'],1,22000],[['ปลากะพงทอดน้ำปลา','Fried sea bass'],1,32000],[['ผัดผักบุ้ง','Stir-fried morning glory'],1,8000],[['ข้าวผัดปู','Crab fried rice'],1,15000],[['ข้าวเปล่า','Steamed rice'],3,1500],[['ชามะนาว','Lime tea'],2,4500],[['น้ำเปล่า','Water'],2,2000]]),
+ personalDiscountsSatang:{},billDiscounts:[{satang:9500}],serviceChargeBp:1000,serviceChargeBase:'afterDiscount',vatMode:'excluded',roundingSatang:-45,printedTotalSatang:100000,link:null}}
+function saved(id,gid,name,date,people,payer,rows,x){var b={id:id,gid:gid,name:name,date:date,people:people,paidBy:payer,items:its(rows),personalDiscountsSatang:{},billDiscounts:[],serviceChargeBp:0,serviceChargeBase:'afterDiscount',vatMode:'none',roundingSatang:0,link:'new'};for(var k in x)b[k]=x[k];b.printedTotalSatang=Split.calc(b).total;return b}
+function fresh(){var A=['me','a','b','c'];
+ return {bills:[
+  saved('g1a','g1',['ร้านข้าวซอยตัวอย่าง','Sample khao soi shop'],['28 ธ.ค. 2569','28 Dec 2026'],A,'b',[[['ข้าวซอยไก่','Chicken khao soi'],4,7000,A],[['ไส้อั่ว','Northern sausage'],1,12000,A],[['น้ำลำไย','Longan juice'],3,3500,['me','a','b']]]),
+  saved('g1b','g1',['คาเฟ่ตัวอย่าง','Sample cafe'],['29 ธ.ค. 2569','29 Dec 2026'],A,'a',[[['ลาเต้','Latte'],2,8500,['me','a']],[['เค้กส้ม','Orange cake'],1,14500,A],[['ชาไทย','Thai tea'],1,7500,['c']]],{vatMode:'included'}),
+  saved('g1c','g1',['ร้านหมูกระทะตัวอย่าง','Sample grill house'],['29 ธ.ค. 2569','29 Dec 2026'],A,'me',[[['ชุดหมูกระทะ','Grill set'],1,89900,A],[['น้ำอัดลม','Soft drink'],5,3500,[['a',2],['b',2],'c']]],{vatMode:'excluded',serviceChargeBp:1000,roundingSatang:-10}),
+  saved('s1',null,['ร้านก๋วยเตี๋ยวตัวอย่าง','Sample noodle shop'],['27 ธ.ค. 2569','27 Dec 2026'],['me','b'],'b',[[['เส้นเล็กต้มยำ','Tom yum noodles'],1,6000,['me']],[['เย็นตาโฟ','Yentafo'],1,6500,['b']],[['น้ำเปล่า','Water'],2,2000,['me','b']]])],
+ groups:[{id:'g1',name:['ทริปเชียงใหม่','Chiang Mai trip']}],
+ pays:[],
+ tx:[{id:'t1',type:'out',name:['ร้านตัวอย่าง','Sample restaurant'],satang:100000,when:['30 ธ.ค. 19:52','30 Dec 19:52']},{id:'t3',type:'out',to:'b',name:['โอนให้ บี','Transfer to B'],satang:8000,when:['30 ธ.ค. 12:05','30 Dec 12:05']},{id:'t2',type:'in',to:'a',name:['เงินเข้าจาก เอ','Received from A'],satang:25000,when:['31 ธ.ค. 09:10','31 Dec 09:10']}],
+ notSame:{},draft:null,view:null,brush:'me',edit:null,hl:null,tall:false,choice:null,newGid:null,open:{},math:false,sheet:null,toast:null}}
+
+/* ---- helpers on state ---- */
+function pn(p){return N(PEOPLE[p].n)}
+function av(p,s){var n=T(PEOPLE[p].n), t=n.length<=(lang==='th'?3:2)?n:(n.match(/[ก-ฮA-Za-z0-9]/)||[n[0]])[0].toUpperCase();return '<span class="av '+(s||'')+' c-'+PEOPLE[p].c+'" aria-hidden="true">'+esc(t)+'</span>'}
+function avs(ps){return '<span class="avs">'+ps.map(function(p){return av(p,'s')}).join('')+'</span>'}
+function bill(id){return S.bills.filter(function(b){return b.id===id})[0]}
+function group(id){return S.groups.filter(function(g){return g.id===id})[0]}
+function keyOf(b){return b.gid||b.id}
+function billsOf(k){return S.bills.filter(function(b){return keyOf(b)===k})}
+function order(){var o=['me'];S.bills.forEach(function(b){b.people.concat(b.paidBy).forEach(function(p){if(o.indexOf(p)<0)o.push(p)})});S.pays.forEach(function(x){[x.from,x.to].forEach(function(p){if(o.indexOf(p)<0)o.push(p)})});return o}
+function paysOf(k){return S.pays.filter(function(x){return x.key===k})}
+function owedIn(k,bs){var o=order();return Split.settle(o,Split.balances(o,bs||billsOf(k),paysOf(k)))}
+function keys(){var k=[];S.bills.forEach(function(b){if(k.indexOf(keyOf(b))<0)k.push(keyOf(b))});S.pays.forEach(function(x){if(k.indexOf(x.key)<0)k.push(x.key)});return k}
+function mine(tr){return {get:add(tr.filter(function(x){return x.to==='me'}).map(function(x){return x.satang})),owe:add(tr.filter(function(x){return x.from==='me'}).map(function(x){return x.satang}))}}
+function totals(){var all=[];keys().forEach(function(k){all=all.concat(owedIn(k))});var m=mine(all);m.n=all.filter(function(x){return x.to==='me'}).length;m.o=all.filter(function(x){return x.from==='me'}).length;return m}
+function linkedBill(t){return S.bills.filter(function(b){return b.link===t.id})[0]}
+function txCount(t){var b=linkedBill(t);if(b)return Split.money(b,'me').expense;return S.pays.some(function(x){return x.tx===t.id})?0:t.satang}
+function free(t){return !linkedBill(t)&&!S.pays.some(function(x){return x.tx===t.id})}
+/* same slip? within 1 baht, same direction, and (for paybacks) the same friend */
+function near(type,amt,to,key){return S.tx.filter(function(t){return t.type===type&&free(t)&&Math.abs(t.satang-amt)<=100&&(!to||t.to===to)&&!S.notSame[t.id+key]})[0]}
+var BASE_OUT=1812050, BASE_IN=4200000;
+function homeSums(){var o=BASE_OUT,i=BASE_IN;S.tx.forEach(function(t){if(t.type==='out')o+=txCount(t);else i+=txCount(t)});S.bills.forEach(function(b){if(b.link==='new')o+=Split.money(b,'me').expense});return {out:o,in:i}}
+
+/* ---- shared parts ---- */
+function langSw(){return '<span class="lang" role="group" aria-label="'+L('ภาษา','Language')+'"><button data-lang="th" aria-pressed="'+(lang==='th')+'">TH</button><button data-lang="en" aria-pressed="'+(lang==='en')+'">EN</button></span>'}
+function head(t,back,end){return '<div class="ph"><div class="lead">'+(back?'<button class="iconBtn" data-act="'+back+'" aria-label="'+L('ย้อนกลับ','Back')+'">'+I('chevron-left')+'</button>':'')+'<h2 tabindex="-1">'+t+'</h2></div>'+(end===undefined?langSw():end)+'</div>'}
+function nav(on){function b(k,ic,t){return '<button data-act="nav" data-a="'+k+'"'+(on===k?' aria-current="page"':'')+'>'+I(ic)+t+'</button>'}
+ return '<nav class="nav" aria-label="'+L('เมนูหลัก','Main navigation')+'">'+b('home','house',L('หน้าหลัก','Home'))+b('tx','list-ordered',L('รายการ','Activity'))+'<button class="add" data-act="nav" data-a="add" aria-haspopup="dialog"><span class="fab">'+I('plus')+'</span>'+L('เพิ่ม','Add')+'</button>'+b('split','receipt-text',L('หารบิล','Split'))+b('settings','settings',L('ตั้งค่า','Settings'))+'</nav>'}
+function btn(c,act,t,ic,a,off,w){return '<button class="btn '+c+'" data-act="'+act+'"'+(a!==undefined&&a!==null?' data-a="'+a+'"':'')+(off?' aria-disabled="true"':'')+'>'+(ic?I(ic):'')+t+'</button>'}
+function lv(n,fn,cls){LIVE[n]=fn;return '<div data-live="'+n+'"'+(cls?' class="'+cls+'"':'')+'>'+fn()+'</div>'}
+function warn(t){return '<p class="warnl">'+I('triangle-alert')+'<span>'+t+'</span></p>'}
+function inp(path,type,val,extra){return '<input class="inp'+(type==='text'?'':' n')+'" data-b="'+path+'" data-t="'+type+'" value="'+esc(val)+'"'+(type==='text'?'':' inputmode="'+(type==='int'?'numeric':'decimal')+'"')+(extra||'')+' autocomplete="off">'}
+function pctS(bp){return String(bp/100)}
+
+/* ===== 1. tab ===== */
+function owedLabel(m){return m.get||m.owe?(m.get?'<span class="get">'+L('รอรับคืน ','To get back ')+M(m.get)+'</span>':'')+(m.get&&m.owe?'<br>':'')+(m.owe?'<span class="owe">'+L('ต้องจ่าย ','To pay ')+M(m.owe)+'</span>':''):'<span class="badge ok">'+I('check')+L('เคลียร์แล้ว','Settled')+'</span>'}
+function suggest(){var out='';keys().forEach(function(k){owedIn(k).forEach(function(x){if(out||(x.from!=='me'&&x.to!=='me'))return;var i=x.to==='me',o=i?x.from:x.to,t=near(i?'in':'out',x.satang,o,k);
+  if(t)out='<section class="card ask"><h3>'+(i?L('เงินเข้า ','Is this '):L('สลิป ','Is this slip of '))+M(t.satang)+(i?L(' คือที่'+pn(o)+'โอนคืนใช่ไหม',' '+pn(o)+' paying you back?'):L(' คือที่โอนคืน'+pn(o)+'ใช่ไหม',' you paying '+pn(o)+' back?'))+'</h3><p class="sm" style="margin:4px 0 10px">'+(i?L('ถ้าใช่ จะไม่นับเป็นรายรับ','If yes, it won’t count as income'):L('ถ้าใช่ จะไม่นับเป็นรายจ่ายซ้ำ','If yes, it won’t count as an expense twice'))+'</p><div class="two">'+btn('s','notsame',L('ไม่ใช่','No'),null,t.id+k)+'<button class="btn p" data-act="paid" data-a="'+k+'" data-c="'+x.from+'" data-d="'+x.to+'">'+L('ใช่ ดูรายละเอียด','Yes, review')+'</button></div></section>'})});return out}
+function vHub(){
+ var t=totals(), single=S.bills.filter(function(b){return !b.gid});
+ if(!S.bills.length&&!S.groups.length) return '<div class="scroll">'+head(L('หารบิล','Split bills'))+'<div class="empty" style="padding-top:64px"><span class="rd">'+I('receipt-text')+'</span><h3>'+L('ยังไม่มีบิล','No bills yet')+'</h3><p class="muted">'+L('ถ่ายรูปบิล แล้วแตะว่าใครกินอะไร แอปคิดส่วนลด ค่าบริการ และ VAT ให้แต่ละคน','Take a photo, then tap who ate what. Discounts, service charge and VAT are worked out per person')+'</p></div></div><div class="foot bare">'+btn('p w','add',L('เพิ่มบิลแรก','Add your first bill'),'camera')+btn('g w','newgroup',L('สร้างกลุ่ม เช่น ทริป','Create a group, such as a trip'))+'</div>'+nav('split');
+ return '<div class="scroll">'+head(L('หารบิล','Split bills'))+'<div class="stack"><div class="tiles">'+
+  '<section class="tile"><p><span class="chip c-teal">'+I('hand-coins')+'</span>'+L('รอรับคืน','To get back')+'</p><p class="val num get">'+f(t.get)+'</p><p class="sm muted">'+(t.n?L('จาก '+t.n+' คน','From '+t.n+(t.n>1?' people':' person')):L('ไม่มีค้าง','Nothing owed'))+'</p></section>'+
+  '<section class="tile"><p><span class="chip c-owe">'+I('wallet')+'</span>'+L('ต้องจ่ายเพื่อน','To pay friends')+'</p><p class="val num owe">'+f(t.owe)+'</p><p class="sm muted">'+(t.o?L('ให้ '+t.o+' คน','To '+t.o+(t.o>1?' people':' person')):L('ไม่มีค้าง','Nothing owed'))+'</p></section></div>'+
+  '<p class="sm muted">'+L('สองยอดนี้ไม่นับเป็นรายรับหรือรายจ่าย','Neither amount counts as income or an expense')+'</p>'+suggest()+
+  '<h3 class="sech">'+L('กลุ่ม','Groups')+btn('g k','newgroup',L('สร้างกลุ่ม','New group'),'plus')+'</h3>'+
+  S.groups.map(function(g){var bs=billsOf(g.id),ps=[];bs.forEach(function(b){b.people.forEach(function(p){if(ps.indexOf(p)<0)ps.push(p)})});
+   return '<section class="card list"><button class="row" data-act="group" data-a="'+g.id+'"><span class="m"><b>'+N(g.name)+'</b><span class="sm muted">'+(bs.length?L(bs.length+' บิล รวม ',bs.length+' bills, ')+M(add(bs.map(function(b){return Split.calc(b).total}))):L('ยังไม่มีบิล','No bills yet'))+'</span>'+(bs.length?'<span style="margin:4px 0">'+avs(ps)+'</span><span class="sm" style="font-weight:600">'+owedLabel(mine(owedIn(g.id)))+'</span>':'')+'</span>'+I('chevron-right')+'</button></section>'}).join('')+
+  (single.length?'<h3 class="sech">'+L('บิลเดี่ยว','Single bills')+'</h3><section class="card list">'+single.map(function(b){return '<button class="row" data-act="bill" data-a="'+b.id+'"><span class="m"><b>'+N(b.name)+'</b><span class="sm muted">'+N(b.date)+' '+(b.paidBy==='me'?L('ฉันจ่าย ','I paid '):pn(b.paidBy)+L('จ่าย ',' paid '))+M(Split.calc(b).total)+'</span><span class="sm" style="font-weight:600">'+owedLabel(mine(owedIn(b.id)))+'</span></span>'+I('chevron-right')+'</button>'}).join('')+'</section>':'')+
+  '</div></div><div class="foot">'+btn('p w','add',L('เพิ่มบิล','Add a bill'),'camera')+'</div>'+nav('split')}
+
+/* home: proof that the expense is only our share */
+function vHome(){var h=homeSums(),t=totals();
+ function row(ic,c,n,m,a,out,b){return '<div class="row"><span class="chip c-'+c+'">'+I(ic)+'</span><span class="m"><b>'+n+'</b><span class="sm muted">'+m+'</span></span><span class="r"><span class="num '+(out?'exp':'inc')+'">'+(out?'−':'+')+f(a)+'</span>'+(b?'<br><span class="badge">'+b+'</span>':'')+'</span></div>'}
+ return '<div class="scroll">'+head(L('หน้าหลัก','Home'))+'<div class="stack"><section class="hero"><p class="sm muted">'+L('คงเหลือ ธันวาคม 2569','Balance, December 2026')+'</p><p class="big num">฿'+f(h.in-h.out)+'</p></section><div class="tiles"><section class="tile"><p><span class="chip c-income">'+I('arrow-down-left')+'</span>'+L('รายรับ','Income')+'</p><p class="val num inc" style="font-size:1.1875rem">+'+f(h.in)+'</p></section><section class="tile"><p><span class="chip c-expense">'+I('arrow-up-right')+'</span>'+L('รายจ่าย','Expenses')+'</p><p class="val num exp" style="font-size:1.1875rem">−'+f(h.out)+'</p></section></div>'+
+ (t.get||t.owe?'<section class="card list"><button class="row" data-act="hub"><span class="chip c-teal">'+I('hand-coins')+'</span><span class="m"><b>'+L('หารบิล','Split bills')+'</b><span class="sm">'+owedLabel(t)+'</span><span class="sm muted">'+L('ไม่รวมในรายรับและรายจ่าย','Not part of income or expenses')+'</span></span>'+I('chevron-right')+'</button></section>':'')+
+ '<h3 class="sech">'+L('รายการล่าสุด','Recent transactions')+'</h3><section class="card list">'+
+ S.tx.filter(function(t){return txCount(t)>0}).map(function(t){var b=linkedBill(t);return row(b||t.id==='t1'?'soup':t.type==='in'?'arrow-down-left':'user-round',b||t.id==='t1'?'amber':t.type==='in'?'income':'berry',N(b?b.name:t.name),N(t.when)+(b?L(' ส่วนของคุณจาก ',', your share of ')+M(Split.calc(b).total):''),txCount(t),t.type==='out',b?L('หารบิล','Split'):L('สลิป','Slip'))}).join('')+
+ S.bills.filter(function(b){return b.link==='new'&&Split.money(b,'me').expense}).slice().reverse().map(function(b){return row('soup','amber',N(b.name),N(b.date)+L(' ส่วนของคุณจาก ',', your share of ')+M(Split.calc(b).total),Split.money(b,'me').expense,true,L('หารบิล','Split'))}).join('')+'</section></div></div>'+nav('home')}
+
+/* ===== 2. add ===== */
+function groupPick(){return '<div class="pick" role="group" aria-label="'+L('เก็บบิลไว้ที่','Keep the bill in')+'"><button class="pill" data-act="gid" data-a="" aria-pressed="'+!S.newGid+'">'+L('บิลเดี่ยว','Single bill')+'</button>'+S.groups.map(function(g){return '<button class="pill" data-act="gid" data-a="'+g.id+'" aria-pressed="'+(S.newGid===g.id)+'">'+N(g.name)+'</button>'}).join('')+'<button class="pill" data-act="newgroup" data-a="pick">'+I('plus')+L('กลุ่มใหม่','New group')+'</button></div>'}
+function vAdd(){return '<div class="scroll">'+head(L('เพิ่มบิล','Add a bill'),'hub')+'<div class="stack" style="gap:16px"><section><h3 class="sech" style="margin:0 0 8px">'+L('เก็บบิลไว้ที่','Keep the bill in')+'</h3>'+groupPick()+'</section>'+
+ '<div class="fr" aria-hidden="true"><div class="mini"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><p class="muted" style="text-align:center;text-wrap:balance">'+L('วางบิลให้เรียบ ถ่ายให้เห็นตั้งแต่ชื่อร้านถึงยอดรวม','Lay the bill flat. Include everything from the shop name to the total')+'</p>'+
+ '<p class="trust">'+I('lock-keyhole')+'<span>'+L('อ่านบิลในเครื่องนี้ รูปไม่ถูกส่งออก','Read on this phone. The photo is never sent anywhere')+'</span></p></div></div>'+
+ '<div class="foot">'+btn('p w','read',L('ถ่ายรูปบิล','Take a photo'),'camera')+'<div class="two">'+btn('s','read',L('เลือกรูป','Choose a photo'),'image-up')+btn('s','manual',L('ใส่เอง','Enter it myself'),'pencil-line')+'</div></div>'}
+function vRead(){return '<div class="scroll">'+head(L('กำลังอ่านบิล','Reading the bill'),'add','')+'<div class="stack" style="gap:16px"><div class="scan">'+receipt()+'</div><div role="status"><p style="font-weight:600;margin-bottom:8px">'+L('กำลังอ่านรายการและยอดรวม','Reading the items and total')+'</p><div class="prog" role="progressbar" aria-label="'+L('กำลังอ่านบิล','Reading the bill')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><i style="width:62%"></i></div></div><p class="muted">'+L('ขั้นต่อไปคุณจะได้ตรวจและแก้ทุกช่อง','Next, you can check and change every field')+'</p></div></div><div class="foot"><div class="two">'+btn('s','add',L('ยกเลิก','Cancel'))+btn('s','manual',L('ใส่เองแทน','Enter it myself'),'pencil-line')+'</div></div>'}
+function vFail(){return '<div class="scroll">'+head(L('อ่านบิลไม่ออก','Can’t read this bill'),'add','')+'<div class="stack" style="gap:16px"><div class="scan blur" aria-hidden="true" style="height:15rem">'+receipt()+'</div><p style="font-weight:600">'+L('หารายการและยอดรวมในรูปนี้ไม่เจอ','No items or total found in this photo')+'</p><ul class="stack muted" style="gap:4px"><li>'+L('วางบิลให้เรียบ ไม่ให้มีเงาบัง','Lay the bill flat, away from shadows')+'</li><li>'+L('ถือมือถือให้ตรงและใกล้ขึ้น','Hold the phone straight and closer')+'</li><li>'+L('ถ้าหมึกจางแล้ว ใส่เองจะเร็วกว่า','If the ink has faded, entering it yourself is faster')+'</li></ul></div></div><div class="foot">'+btn('p w','read',L('ถ่ายใหม่','Take another photo'),'camera')+'<div class="two">'+btn('s','read',L('เลือกรูปอื่น','Choose another'),'image-up')+btn('s','manualphoto',L('ใส่เองคู่กับรูป','Enter with photo'),'pencil-line')+'</div></div>'}
+
+/* ===== 3. check ===== */
+var PRINT=dinner();
+function receipt(hl){var c=Split.calc(PRINT);function l(k,a,b,x){return '<div class="l '+(x||'')+(String(hl)===String(k)?' on':'')+'" data-line="'+k+'"><span>'+a+'</span><span>'+b+'</span></div>'}
+ return '<div class="paper" lang="th"><p class="c"><b>'+esc(PRINT.name[0])+'</b><br>30/12/2569 19:48 โต๊ะ 7</p><hr>'+PRINT.items.map(function(x,i){return l(i,x.qty+' '+esc(x.name[0]),f(Split.gross(x)))}).join('')+'<hr>'+l('food','รวมค่าอาหาร',f(c.subtotal))+l('disc','ส่วนลด',f(-c.discs[0]))+l('sc','Service charge 10%',f(c.sc))+l('vat','VAT 7%',f(c.vat))+l('round','ปัดเศษ',f(c.round))+'<hr>'+l('total','ยอดสุทธิ',f(c.total),'t')+'</div>'}
+function discRows(D,c){var r='';
+ function ln(t,v,k){return '<div class="ln"><span style="flex:1 1 7rem">'+t+'</span><span class="num" style="font-weight:600">'+f(-v)+'</span><button class="iconBtn" data-act="deldisc" data-a="'+k+'" aria-label="'+L('ลบส่วนลดนี้','Remove this discount')+'">'+I('trash-2')+'</button></div>'}
+ D.items.forEach(function(x,i){var v=Split.itemOff(x);if(v)r+=ln(L('ส่วนลดเฉพาะ ','Off ')+N(x.name)+(x.discountBp?' '+pctS(x.discountBp)+'%':''),v,'i'+i)});
+ Object.keys(D.personalDiscountsSatang).forEach(function(p){r+=ln(L('คูปองของ'+pn(p),pn(p)+'’s coupon'),D.personalDiscountsSatang[p],'p'+p)});
+ D.billDiscounts.forEach(function(d,i){r+=ln(L('ส่วนลดทั้งบิล','Whole-bill discount')+(d.percentBp?' '+pctS(d.percentBp)+'%':''),c.discs[i],'b'+i)});return r}
+function itemSum(i){var x=S.draft.items[i];return '<span class="q num">'+x.qty+'×</span><span class="nm">'+(T(x.name)?N(x.name):'<span class="muted">'+L('ยังไม่มีชื่อ','No name yet')+'</span>')+(x.unsure?' <span class="badge wn">'+I('triangle-alert')+L('อ่านไม่ชัด','Unclear')+'</span>':'')+'</span><b class="num">'+f(Split.gross(x))+'</b>'+I(S.edit===i?'chevron-up':'chevron-down')}
+function chargesLive(k){return function(){var c=Split.calc(S.draft);return '<b class="num">'+f(k==='food'?c.subtotal:k==='sc'?c.sc:c.vat)+'</b>'}}
+function checkFoot(){var D=S.draft,c=Split.calc(D),d=c.diff,has=D.printedTotalSatang!=null,big=Math.abs(d)>=100,blank=D.items.some(function(x){return !Split.gross(x)});
+ var out='<div class="cmp"><span>'+L('คำนวณได้ ','Worked out ')+'<b class="num">'+f(c.total)+'</b></span>'+(has?'<span>'+L('ในบิล ','On the bill ')+'<b class="num">'+f(D.printedTotalSatang)+'</b></span>':'')+'</div>';
+ if(!D.items.length) return out+btn('p w','assign',L('ใส่อย่างน้อย 1 รายการ','Add at least 1 item'),null,null,true);
+ if(c.reason==='negative') return out+warn(L('ยอดติดลบ ตรวจช่องเศษปัด','The total is below zero. Check the rounding field'))+btn('p w','assign',L('ไปแจกรายการ','Next: who ate what'),null,null,true);
+ if(d) return out+warn((d>0?L('ในบิลมากกว่าที่คำนวณ ','The bill is higher by '):L('ในบิลน้อยกว่าที่คำนวณ ','The bill is lower by '))+'<b class="num">'+f(Math.abs(d))+'</b> '+(big?L('มักเพราะอ่านราคาหรือจำนวนผิด','Usually a price or quantity was misread'):L('อาจเป็นเศษที่ร้านปัด','It may be the shop’s rounding')))+'<div class="two">'+btn('s','rounddiff',L('ใส่เป็นเศษปัด','Use as rounding'))+btn('p','assign',L('ไปแจกรายการ','Who ate what'),null,null,true)+'</div>';
+ return out+(c.clipped?warn(L('ส่วนลดมากกว่าค่าอาหาร ใช้ไม่ได้ ','Discounts are larger than the food. Not used: ')+M(c.clipped)):'')+(blank?warn(L('มีรายการที่ราคาเป็น 0','Some items are priced at 0')):'')+'<p class="okl">'+I(has?'circle-check':'info')+(has?L('ตรงกับยอดในบิล','Matches the bill'):L('ใส่ยอดในบิลเพื่อให้แอปเช็กให้ได้','Enter the bill total so the app can check it'))+'</p>'+btn('p w','assign',L('ไปแจกรายการ','Next: who ate what'))}
+function vCheck(){var D=S.draft,c=Split.calc(D),sc=D.serviceChargeBp>0;
+ return '<div class="head">'+head(L('ตรวจรายการ','Check items'),'backcheck')+'</div>'+(D.photo?'<div class="paneWrap'+(S.tall?' tall':'')+'"><div class="pane" tabindex="0" role="img" aria-label="'+L('รูปบิล','Photo of the bill')+'">'+receipt(S.hl)+'</div><button class="iconBtn" data-act="tall" aria-pressed="'+S.tall+'" aria-label="'+L('ขยายรูปบิล','Enlarge the photo')+'">'+I(S.tall?'zoom-out':'zoom-in')+'</button></div>':'')+
+ '<div class="scroll"><div class="stack"><section class="card"><label class="fld"><span>'+L('ชื่อร้านหรือชื่อบิล','Shop or bill name')+'</span>'+inp('name','text',T(D.name),' placeholder="'+L('เช่น ข้าวเย็นวันศุกร์','Such as Friday dinner')+'"')+'</label></section>'+
+ '<section class="card list"><h3 class="sech">'+L('รายการ','Items')+' <span class="muted sm" style="font-weight:400">'+(D.items.length?L('แตะเพื่อแก้','Tap to edit'):'')+'</span></h3>'+D.items.map(function(x,i){var e=S.edit===i;
+  return '<div class="it"><button data-act="edit" data-a="'+i+'" aria-expanded="'+e+'" data-live="it'+i+'">'+(LIVE['it'+i]=function(){return itemSum(i)},itemSum(i))+'</button>'+(e?'<div class="ed"><label class="fld"><span>'+L('ชื่อรายการ','Item name')+'</span>'+inp('items.'+i+'.name','text',T(x.name))+'</label><div class="g3"><label class="fld"><span>'+L('จำนวน','Quantity')+'</span>'+inp('items.'+i+'.qty','int',x.qty)+'</label><label class="fld"><span>'+L('ราคาต่อหน่วย (บาท)','Price each (baht)')+'</span>'+inp('items.'+i+'.unitPriceSatang','money',x.unitPriceSatang?f(x.unitPriceSatang):'',' placeholder="0.00"')+'</label></div><div class="two">'+btn('g k','discount',L('ลดเฉพาะรายการนี้','Discount this item'),'plus',i)+btn('dg k','delitem',L('ลบรายการ','Delete item'),'trash-2',i)+'</div></div>':'')+'</div>'}).join('')+
+ '<div style="padding:8px 0 12px">'+btn('s w','additem',L('เพิ่มรายการ','Add an item'),'plus')+'</div></section>'+
+ '<section class="card list"><div class="ln"><span>'+L('รวมค่าอาหาร','Food total')+'</span>'+lv('food',chargesLive('food'))+'</div>'+discRows(D,c)+'<div class="ln">'+btn('g k','discount',L('เพิ่มส่วนลด','Add a discount'),'plus')+'</div>'+
+ '<div class="ln"><button class="t" role="switch" aria-checked="'+sc+'" data-act="sc" data-hl="sc"><span class="sw"></span>'+L('ค่าบริการ','Service charge')+'</button>'+(sc?lv('sc',chargesLive('sc'))+'<label style="display:flex;align-items:center;gap:8px;flex:1 1 100%;min-width:0;flex-wrap:wrap;justify-content:space-between">'+L('อัตรา %','Rate %')+inp('serviceChargeBp','bp',pctS(D.serviceChargeBp),' data-hl="sc"')+'</label><div class="seg" role="group" aria-label="'+L('คิดค่าบริการจาก','Service charge is based on')+'">'+[['afterDiscount',L('คิดหลังส่วนลด','After discounts')],['beforeDiscount',L('คิดก่อนส่วนลด','Before discounts')]].map(function(o){return '<button data-act="scbase" data-a="'+o[0]+'" aria-pressed="'+(D.serviceChargeBase===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>':'')+'</div>'+
+ '<div class="ln" data-hl="vat"><span>VAT 7%</span>'+lv('vat',chargesLive('vat'))+'<div class="seg" role="group" aria-label="VAT">'+[['excluded',L('บวกเพิ่ม','Added on top')],['included',L('รวมในราคาแล้ว','In the prices')],['none',L('ไม่มี','None')]].map(function(o){return '<button data-act="vat" data-hl="vat" data-a="'+o[0]+'" aria-pressed="'+(D.vatMode===o[0])+'">'+o[1]+'</button>'}).join('')+'</div></div>'+
+ '<div class="ln"><label for="rnd">'+L('เศษที่ร้านปัด (+/−)','Shop rounding (+/−)')+'</label>'+inp('roundingSatang','money',f(D.roundingSatang),' id="rnd" data-hl="round"')+'</div>'+
+ '<div class="ln"><label for="prt" style="font-weight:600">'+L('ยอดสุทธิในบิล','Total on the bill')+'</label>'+inp('printedTotalSatang','money',D.printedTotalSatang==null?'':f(D.printedTotalSatang),' id="prt" data-hl="total" placeholder="0.00"')+'</div></section></div></div>'+
+ lv('foot',checkFoot,'foot')}
+
+/* ===== 4. who ate what ===== */
+function who(x,D){var ps=D.people.filter(function(p){return x.shares[p]>0}),w=ps.map(function(p){return x.shares[p]}),v=Split.gross(x)-Split.itemOff(x),even=w.every(function(n){return n===w[0]});
+ if(!ps.length) return '<span class="who no">'+I('circle-alert')+L('ยังไม่มีคนรับ','Nobody yet')+'</span>';
+ return '<span class="who">'+(ps.length===D.people.length&&even&&ps.length>1?'':avs(ps))+(ps.length===1?pn(ps[0]):even?(ps.length===D.people.length?L('ทุกคน ','Everyone, '):'')+L('คนละ ','each ')+M(Split.share(v,w)[0]):ps.map(function(p){return pn(p)+' '+x.shares[p]}).join(' : '))+'</span>'}
+function vAssign(){var D=S.draft,c=Split.calc(D),B=S.brush,left=c.open.length;
+ return '<div class="scroll">'+head(L('ใครกินอะไร','Who ate what'),'backassign')+'<p class="sm muted" style="margin-bottom:10px">'+L('เลือกคนด้านล่าง แล้วแตะรายการที่คนนั้นกิน','Pick a person below, then tap what they ate')+'</p>'+
+ '<div class="evr">'+btn('s','even',L('หารเท่ากันทุกคน','Split equally'),'users')+btn('s','people',L('คน','People'),'user-plus')+'</div><div style="height:12px"></div>'+
+ D.items.map(function(x,i){var on=B==='all'?D.people.every(function(p){return x.shares[p]>0}):x.shares[B]>0,no=c.open.indexOf(i)>=0;
+  return '<div class="dish'+(on?' mine':'')+(no?' none':'')+'" data-dish="'+i+'"><button class="hit" data-act="give" data-a="'+i+'" aria-pressed="'+on+'"><span class="tick">'+I('check')+'</span><span><span style="font-weight:600;line-height:1.45">'+N(x.name)+(x.qty>1?' <span class="muted" style="font-weight:400">×'+x.qty+'</span>':'')+'</span>'+who(x,D)+'</span><b class="num">'+f(Split.gross(x)-Split.itemOff(x))+'</b></button><button class="rt" data-act="ratio" data-a="'+i+'" aria-label="'+L('แบ่งสัดส่วน ','Set portions for ')+N(x.name)+'">'+I('sliders-horizontal')+'</button></div>'}).join('')+
+ (left?'':c.over.map(function(o){return warn(L('คูปองมากกว่าค่าอาหารของ'+pn(o.p)+' ส่วนเกิน ','The coupon is larger than '+pn(o.p)+'’s food. The extra ')+M(o.satang)+L(' เฉลี่ยให้ทุกคน',' is shared by everyone'))}).join(''))+'</div>'+
+ '<div class="foot"><div class="traybar"><div class="tray" role="group" aria-label="'+L('กำลังแจกให้','Giving to')+'"><button data-act="brush" data-a="all" aria-pressed="'+(B==='all')+'"><span class="av c-neutral">'+I('users')+'</span>'+L('ทุกคน','Everyone')+'<span class="num">'+f(c.total-c.openTotal)+'</span></button>'+D.people.map(function(p){return '<button data-act="brush" data-a="'+p+'" aria-pressed="'+(B===p)+'">'+av(p)+pn(p)+'<span class="num">'+f(c.by[p].total)+'</span></button>'}).join('')+'</div></div>'+
+ '<div role="status">'+(left?'<p class="sm owe" style="font-weight:600">'+L('ยังไม่มีคนรับ '+left+' รายการ ',left+(left>1?' items':' item')+' without a person, ')+M(c.openFood)+'</p>':'<p class="okl">'+I('circle-check')+L('แจกครบ ผลรวมทุกคน ','All given out. Everyone adds up to ')+M(add(D.people.map(function(p){return c.by[p].total})))+'</p>')+'</div>'+
+ (left?btn('s w','findopen',L('ไปรายการที่ยังไม่มีคนรับ','Go to the item without a person')):btn('p w','payer',L('ต่อไป เลือกคนจ่าย','Next: who paid')))+'</div>'}
+
+/* ===== 5. who paid ===== */
+function payPeople(){var D=S.draft,ps=D.people.slice();if(D.gid)billsOf(D.gid).forEach(function(b){b.people.forEach(function(p){if(ps.indexOf(p)<0)ps.push(p)})});if(ps.indexOf('me')<0)ps.unshift('me');return ps}
+function linkCand(){var D=S.draft,c=Split.calc(D);if(D.paidBy!=='me')return null;var old=S.tx.filter(function(t){return t.id===D.link})[0];return old||near('out',c.total,null,'bill')}
+function vPayer(){var D=S.draft,c=Split.calc(D),m=Split.money(D,'me'),t=linkCand(),me=D.paidBy==='me',ch=t?S.choice:'new',wait=t&&!S.choice;
+ return '<div class="scroll">'+head(L('ใครจ่ายบิล','Who paid?'),'assign')+'<div class="stack"><div class="payer" role="group">'+payPeople().map(function(p){return '<button data-act="setpayer" data-a="'+p+'" aria-pressed="'+(D.paidBy===p)+'">'+av(p)+pn(p)+(D.paidBy===p?I('check'):'')+'</button>'}).join('')+'</div>'+
+ (t?'<section class="card ask"><h3>'+L('เจอสลิปที่ยอดใกล้กัน เป็นบิลนี้ไหม','Found a slip with a close amount. Is it this bill?')+'</h3><div class="row"><span class="chip c-amber">'+I('scan-text')+'</span><span class="m"><b>'+N(t.name)+'</b><span class="sm muted">'+N(t.when)+'</span></span><span class="r num exp">−'+f(t.satang)+'</span></div>'+
+  [['same',L('ใช่ บิลเดียวกัน','Yes, same bill'),L('แก้รายการเดิมจาก ','Changes it from ')+M(t.satang)+L(' เป็น ',' to ')+M(m.expense)],['new',L('ไม่ใช่ คนละรายการ','No, it’s separate'),L('รายการเดิมอยู่เหมือนเดิม','Leaves it as it is')]].map(function(o){return '<button class="opt" data-act="choice" data-a="'+o[0]+'" aria-pressed="'+(S.choice===o[0])+'"><i></i><span><b style="font-weight:600">'+o[1]+'</b><br><span class="sm muted">'+o[2]+'</span></span></button>'}).join('')+'</section>':'')+
+ '<section class="card"><h3 style="font-weight:600">'+L('จะบันทึกเป็นรายจ่ายของคุณ','Will be saved as your expense')+'</h3><p class="big num exp">'+(m.expense?'−':'')+f(m.expense)+'</p>'+
+ (me?'<div class="bar2" aria-hidden="true"><i style="flex:'+m.expense+'"></i><i style="flex:'+m.receivable+'"></i></div><div class="kv"><span>'+L('รอรับคืนจากเพื่อน','To get back from friends')+'</span><b class="num get">'+f(m.receivable)+'</b></div><div class="kv"><span>'+L('คุณจ่ายทั้งบิล','You paid in full')+'</span><b class="num">'+f(c.total)+'</b></div><p class="sm muted" style="margin-top:8px">'+L('ยอดรอรับคืนไม่นับเป็นรายจ่าย และตอนเพื่อนโอนคืนก็ไม่นับเป็นรายรับ','The amount to get back isn’t an expense, and it won’t be income when friends pay you')+'</p>'
+ :'<div class="kv"><span>'+L('ต้องจ่าย'+pn(D.paidBy),'To pay '+pn(D.paidBy))+'</span><b class="num owe">'+f(m.expense)+'</b></div><p class="sm muted" style="margin-top:8px">'+L('ถ้าเพิ่มสลิปที่โอนคืน'+pn(D.paidBy)+'ทีหลัง แอปจะถามก่อน เพื่อไม่นับซ้ำ','If you add the slip for paying '+pn(D.paidBy)+' back later, the app asks first so it isn’t counted twice')+'</p>')+'</section></div></div>'+
+ '<div class="foot">'+(wait?'<p class="sm owe" style="font-weight:600">'+L('ตอบเรื่องสลิปก่อนบันทึก','Answer the slip question before saving')+'</p>':'')+btn('p w','save',m.expense?L('บันทึกรายจ่าย ','Save expense of ')+f(m.expense):L('บันทึกบิล','Save bill'),'check',null,wait)+'</div>'}
+
+/* ===== 6. per person ===== */
+function markT(from,to){return to==='me'?L('ได้รับเงินแล้ว','I got the money'):from==='me'?L('ฉันจ่ายแล้ว','I’ve paid'):L('ทำเครื่องหมายว่าจ่ายแล้ว','Mark as paid')}
+function why(b,p){var c=Split.calc(b),r=c.by[p];function l(a,v,x){return '<div class="l '+(x||'')+'"><span>'+a+'</span><span class="num">'+f(v)+'</span></div>'}
+ var h='';b.items.forEach(function(x){if(!x.shares[p])return;var w=b.people.map(function(q){return x.shares[q]||0}),n=add(w),v=Split.share(Split.gross(x),w)[b.people.indexOf(p)];h+=l(N(x.name)+(n>x.shares[p]?' ('+x.shares[p]+'/'+n+')':''),v)});
+ h+='<hr>'+l(L('ค่าอาหาร','Food'),r.food);if(r.item)h+=l(L('ส่วนลดเฉพาะรายการ','Item discount'),-r.item);if(r.coupon)h+=l(L('คูปองส่วนตัว','Personal coupon'),-r.coupon);if(r.disc)h+=l(L('ส่วนลดทั้งบิล','Whole-bill discount'),-r.disc);
+ if(r.sc)h+=l(L('ค่าบริการ ','Service charge ')+pctS(b.serviceChargeBp)+'%',r.sc);if(r.vat)h+=l('VAT 7%',r.vat);if(r.round)h+=l(L('เศษปัดและเศษหารไม่ลงตัว','Rounding'),r.round);
+ return '<div class="paper">'+h+'<hr>'+l(L('รวม','Total'),r.total,'t')+(c.vatIncluded?'<p>'+L('ราคารวม VAT แล้ว','Prices include VAT')+'</p>':'')+'</div>'}
+function vBill(){var b=bill(S.view),c=Split.calc(b),tr=owedIn(b.id),ps=paysOf(b.id),g=b.gid&&group(b.gid),m=Split.money(b,'me');
+ return '<div class="scroll">'+head(L('ใครจ่ายเท่าไร','Who pays what'),g?'backgroup':'hub')+'<div class="stack"><section class="card"><p style="font-weight:600">'+N(b.name)+'</p><p class="big num">'+f(c.total)+'</p><p class="muted">'+N(b.date)+' '+(b.paidBy==='me'?L('ฉันจ่ายทั้งบิล','I paid in full'):L(pn(b.paidBy)+'จ่ายทั้งบิล',pn(b.paidBy)+' paid in full'))+'</p>'+(m.expense?'<p class="sm" style="margin-top:6px">'+I('link-2')+' '+L('รายจ่ายของคุณ ','Your expense ')+'<b class="num exp">−'+f(m.expense)+'</b></p>':'')+'</section>'+
+ '<section class="card list">'+b.people.map(function(p){var r=c.by[p],o=S.open[p],due=!g&&tr.filter(function(x){return x.from===p&&x.to===b.paidBy})[0],pd=!g&&ps.filter(function(x){return x.from===p})[0];
+  return '<div class="per"><button class="row" data-act="open" data-a="'+p+'" aria-expanded="'+!!o+'">'+av(p)+'<span class="m"><b>'+pn(p)+'</b><span class="sm muted">'+(p===b.paidBy?L('จ่ายร้านแล้ว','Paid the shop'):L('จ่ายให้'+pn(b.paidBy),'Pays '+pn(b.paidBy)))+'</span></span><span class="r num" style="font-size:1.125rem">'+f(r.total)+'</span>'+I(o?'chevron-up':'chevron-down')+'</button>'+
+  (o?why(b,p):'')+(due?'<div class="act"><span></span><button class="btn s k" data-act="paid" data-a="'+b.id+'" data-c="'+p+'" data-d="'+b.paidBy+'">'+markT(p,b.paidBy)+'</button></div>':pd?'<div class="act"><span class="badge ok">'+I('check')+L('จ่ายแล้ว ','Paid ')+f(pd.satang)+'</span><button class="btn g k" data-act="unpay" data-a="'+S.pays.indexOf(pd)+'">'+L('ยกเลิก','Undo')+'</button></div>':'')+'</div>'}).join('')+'</section>'+
+ '<p class="okl">'+I('circle-check')+L('รวมทุกคน ','Everyone adds up to ')+M(add(b.people.map(function(p){return c.by[p].total})))+L(' เท่ากับบิล',', same as the bill')+'</p>'+
+ (g?'<section class="card list"><button class="row" data-act="group" data-a="'+g.id+'"><span class="m"><b>'+L('จ่ายคืนกันที่กลุ่ม','Settle up in the group')+'</b><span class="sm muted">'+N(g.name)+L(' หักกลบทุกบิลแล้ว',', all bills netted')+'</span></span>'+I('chevron-right')+'</button></section>':tr.some(function(x){return x.from===b.paidBy})?warn(L('แก้บิลหลังจ่ายคืนแล้ว ','The bill changed after payback. ')+tr.filter(function(x){return x.from===b.paidBy}).map(function(x){return pn(x.from)+L(' ต้องคืน ',' returns ')+M(x.satang)+L(' ให้',' to ')+pn(x.to)}).join(', ')):'')+
+ '<div class="two">'+btn('s','editbill',L('แก้บิล','Edit bill'),'pencil-line',b.id)+btn('dg','askdel',L('ลบบิล','Delete bill'),'trash-2',b.id)+'</div></div></div>'+
+ '<div class="foot"><div class="two">'+btn('s','copy',L('คัดลอกข้อความ','Copy text'),'copy',b.id)+btn('p','share',L('แชร์','Share'),'share-2',b.id)+'</div></div>'}
+function shareText(k){var g=group(k),b=bill(k),tr=owedIn(k),h;
+ function plain(p){return T(PEOPLE[p].n)}
+ if(b){var c=Split.calc(b);h=T(b.name)+' '+T(b.date)+'\n'+L('ยอดบิล ','Bill total ')+f(c.total)+L(' บาท ',' baht, ')+(lang==='th'?plain(b.paidBy)+'จ่ายไปแล้ว':'paid by '+plain(b.paidBy))+'\n\n'+b.people.map(function(p){return plain(p)+' '+f(c.by[p].total)}).join('\n')}
+ else h=T(g.name)+'\n'+billsOf(k).map(function(x){return T(x.name)+' '+f(Split.calc(x).total)+(lang==='th'?' ('+plain(x.paidBy)+'จ่าย)':' (paid by '+plain(x.paidBy)+')')}).join('\n');
+ return h+'\n\n'+(tr.length?(b&&b.gid?'':L('โอนคืน','To pay back')+'\n'+tr.map(function(x){return plain(x.from)+' → '+plain(x.to)+' '+f(x.satang)+L(' บาท',' baht')}).join('\n')):b&&b.gid?'':L('จ่ายคืนครบแล้ว','All settled'))}
+
+/* ===== 7. group ===== */
+function vGroup(){var g=group(S.view),bs=billsOf(g.id),tr=owedIn(g.id),ps=paysOf(g.id),m=mine(tr),o=order().filter(function(p){return bs.some(function(b){return b.people.indexOf(p)>=0||b.paidBy===p})}),net=Split.balances(order(),bs,ps);
+ if(!bs.length) return '<div class="scroll">'+head(N(g.name),'hub')+'<div class="empty" style="padding-top:64px"><span class="rd">'+I('receipt-text')+'</span><h3>'+L('กลุ่มนี้ยังไม่มีบิล','No bills in this group yet')+'</h3><p class="muted">'+L('แต่ละบิลใครจ่ายก็ได้ แอปหักกลบทุกบิลให้ เหลือโอนไม่กี่ครั้ง','Each bill can have a different payer. The app nets them into a few transfers')+'</p></div></div><div class="foot">'+btn('p w','addto',L('เพิ่มบิลในกลุ่ม','Add a bill to this group'),'camera',g.id)+'</div>';
+ return '<div class="scroll">'+head(N(g.name),'hub')+'<div class="stack"><section class="card"><p style="font-weight:600">'+(m.get?L('คุณรอรับคืน','You get back'):m.owe?L('คุณต้องจ่าย','You pay'):L('คุณเคลียร์ครบแล้ว','You’re all settled'))+'</p><p class="big num '+(m.owe?'owe':'get')+'">'+f(m.get||m.owe)+'</p><p class="sm muted">'+L('หักกลบ '+bs.length+' บิลแล้ว รวม ','Netted across '+bs.length+' bills, ')+M(add(bs.map(function(b){return Split.calc(b).total})))+'</p></section>'+
+ '<section class="card list"><h3 class="sech">'+L('ใครโอนให้ใคร','Who pays whom')+'</h3>'+(tr.length?'':'<p class="okl" style="padding:12px 0">'+I('circle-check')+L('จ่ายคืนครบทุกคน','Everyone has settled up')+'</p>')+
+ tr.map(function(x){return '<div class="per"><div class="kv" style="padding:10px 0 6px;align-items:center"><span class="xfer">'+av(x.from,'s')+pn(x.from)+I('arrow-right')+av(x.to,'s')+pn(x.to)+'</span><b class="num" style="font-size:1.125rem">'+f(x.satang)+'</b></div><div class="act" style="padding-left:0"><span></span><button class="btn s k" data-act="paid" data-a="'+g.id+'" data-c="'+x.from+'" data-d="'+x.to+'">'+markT(x.from,x.to)+'</button></div></div>'}).join('')+
+ ps.map(function(x){return '<div class="per"><div class="kv" style="padding:10px 0 6px;align-items:center"><span class="xfer muted">'+pn(x.from)+I('arrow-right')+pn(x.to)+'</span><span class="num muted">'+f(x.satang)+'</span></div><div class="act" style="padding-left:0"><span class="badge ok">'+I('check')+L('จ่ายแล้ว','Paid')+'</span><button class="btn g k" data-act="unpay" data-a="'+S.pays.indexOf(x)+'">'+L('ยกเลิก','Undo')+'</button></div></div>'}).join('')+
+ '<button class="btn g w" data-act="math" aria-expanded="'+S.math+'">'+L('ดูที่มาของยอด','See how it adds up')+I(S.math?'chevron-up':'chevron-down')+'</button>'+
+ (S.math?'<table class="tbl"><thead><tr><th scope="col">'+L('คน','Person')+'</th><th scope="col">'+L('จ่ายไป','Paid')+'</th><th scope="col">'+L('ส่วนตัวเอง','Share')+'</th><th scope="col">'+L('ผลต่าง','Net')+'</th></tr></thead><tbody>'+o.map(function(p){var pd=add(bs.filter(function(b){return b.paidBy===p}).map(function(b){return Split.calc(b).total})),sh=add(bs.map(function(b){return (Split.calc(b).by[p]||{total:0}).total}));return '<tr><td>'+pn(p)+'</td><td class="num">'+f(pd)+'</td><td class="num">'+f(sh)+'</td><td class="num">'+f(pd-sh)+'</td></tr>'}).join('')+'</tbody></table><p class="sm muted" style="padding:4px 0 10px">'+L('ผลต่างเป็นลบคือต้องจ่ายเพิ่ม','A minus means they still owe')+'</p>':'')+'</section>'+
+ '<h3 class="sech">'+L('บิลในกลุ่ม','Bills in this group')+'</h3><section class="card list">'+bs.map(function(b){return '<button class="row" data-act="bill" data-a="'+b.id+'">'+av(b.paidBy)+'<span class="m"><b>'+N(b.name)+'</b><span class="sm muted">'+(b.paidBy==='me'?L('ฉันจ่าย','I paid'):L(pn(b.paidBy)+'จ่าย',pn(b.paidBy)+' paid'))+' '+N(b.date).replace(/ (2569|2026)/,'')+'</span></span><span class="r"><span class="num">'+f(Split.calc(b).total)+'</span><br><span class="sm muted" style="font-weight:400">'+L('ของฉัน ','Mine ')+M(Split.money(b,'me').expense)+'</span></span></button>'}).join('')+'</section></div></div>'+
+ '<div class="foot"><div class="two">'+btn('s','share',L('แชร์สรุป','Share summary'),'share-2',g.id)+btn('p','addto',L('เพิ่มบิล','Add a bill'),'camera',g.id)+'</div></div>'}
+
+/* ===== sheets ===== */
+function sheetHtml(){var s=S.sheet,h='',t='',D=S.draft;
+ function row(ic,a,b,sub){return '<button class="row" data-act="'+a+'"><span class="chip c-primary">'+I(ic)+'</span><span class="m"><b>'+b+'</b><span class="sm muted">'+sub+'</span></span>'+I('chevron-right')+'</button>'}
+ if(s.t==='add'){t=L('เพิ่ม','Add');h='<div>'+row('image-up','outside',L('อัปโหลดสลิป','Upload slip'),L('เลือกรูปสลิปจากเครื่อง','Pick slip images from this phone'))+row('receipt-text','add',L('หารบิล','Split a bill'),L('ถ่ายรูปบิลแล้วแบ่งกับเพื่อน','Take a photo and share the cost'))+row('pencil-line','outside',L('กรอกเอง','Add manually'),L('สำหรับเงินสดหรือรายการที่ไม่มีสลิป','For cash or items without a slip'))+'</div>'}
+ if(s.t==='group'){t=L('สร้างกลุ่ม','New group');h='<label class="fld"><span>'+L('ชื่อกลุ่ม','Group name')+'</span><input class="inp" data-s="name" value="'+esc(s.name||'')+'" placeholder="'+L('เช่น ทริปทะเล','Such as Beach trip')+'"></label>'+btn('p w','okgroup',L('สร้างกลุ่ม','Create group'))}
+ if(s.t==='ratio'){var x=D.items[s.i],w=D.people.map(function(p){return x.shares[p]||0}),v=Split.gross(x)-Split.itemOff(x),sh=Split.share(v,w);t=N(x.name)+' '+M(v);
+  h='<p class="sm muted">'+L('ใครกินมากกว่าให้กด + เช่น 2 : 1 : 1','Tap + for whoever had more, such as 2 : 1 : 1')+'</p><div>'+D.people.map(function(p,i){return '<div class="row" style="flex-wrap:wrap">'+av(p)+'<span class="m"><b>'+pn(p)+'</b><span class="num muted">'+f(sh[i])+'</span></span><span class="stepper"><button data-act="step" data-a="'+p+'" data-c="-1" aria-disabled="'+!w[i]+'" aria-label="'+L('ลดส่วนของ','Less for ')+pn(p)+'">'+I('minus')+'</button><b class="num">'+w[i]+'</b><button data-act="step" data-a="'+p+'" data-c="1" aria-label="'+L('เพิ่มส่วนของ','More for ')+pn(p)+'">'+I('plus')+'</button></span></div>'}).join('')+'</div><div class="two">'+btn('s','evenitem',L('เท่ากันทุกคน','Equal for all'),'users')+btn('p','close',L('เสร็จ','Done'))+'</div>'}
+ if(s.t==='people'){t=L('ใครอยู่ในบิลนี้','Who shared this bill');h='<div class="pick" role="group">'+Object.keys(PEOPLE).map(function(p){var on=D.people.indexOf(p)>=0;return '<button class="pill" data-act="person" data-a="'+p+'" aria-pressed="'+on+'">'+av(p,'s')+pn(p)+(on?I('check'):'')+'</button>'}).join('')+'</div><p class="sm muted">'+L('แตะเพื่อเพิ่มหรือเอาออก แอปจำชื่อไว้ในเครื่องนี้','Tap to add or remove. Names are remembered on this phone')+'</p><div style="display:flex;gap:8px"><label class="fld" style="flex:1"><span>'+L('เพิ่มชื่อใหม่','Add a new name')+'</span><input class="inp" data-s="name" value="'+esc(s.name||'')+'" maxlength="20"></label><button class="btn s" data-act="newperson" style="align-self:end">'+L('เพิ่ม','Add')+'</button></div>'+btn('p w','close',L('เสร็จ','Done'))}
+ if(s.t==='disc'){t=L('เพิ่มส่วนลด','Add a discount');
+  h='<div class="seg" role="group" aria-label="'+L('ลดให้','Applies to')+'">'+[['bill',L('ทั้งบิล','Whole bill')],['item',L('บางรายการ','One item')],['person',L('ของคนเดียว','One person')]].map(function(o){return '<button data-act="dscope" data-a="'+o[0]+'" aria-pressed="'+(s.scope===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>'+
+  (s.scope==='item'?'<div class="pick">'+D.items.map(function(x,i){return '<button class="pill" data-act="dtarget" data-a="'+i+'" aria-pressed="'+(String(s.target)===String(i))+'">'+N(x.name)+'</button>'}).join('')+'</div>':s.scope==='person'?'<div class="pick">'+D.people.map(function(p){return '<button class="pill" data-act="dtarget" data-a="'+p+'" aria-pressed="'+(s.target===p)+'">'+av(p,'s')+pn(p)+'</button>'}).join('')+'</div>':'')+
+  '<div class="g3" style="align-items:end">'+(s.scope==='person'?'<span class="sm muted" style="align-self:center">'+L('หักให้เจ้าของคูปองคนเดียว','Only the coupon owner gets it')+'</span>':'<div class="seg" role="group"><button data-act="dkind" data-a="baht" aria-pressed="'+(s.kind==='baht')+'">'+L('บาท','Baht')+'</button><button data-act="dkind" data-a="pct" aria-pressed="'+(s.kind==='pct')+'">%</button></div>')+'<label class="fld"><span>'+(s.kind==='pct'?L('ลดกี่ %','Percent off'):L('ลดกี่บาท','Baht off'))+'</span><input class="inp n" data-s="val" inputmode="decimal" value="'+esc(s.val||'')+'" placeholder="0"'+(s.err?' aria-invalid="true"':'')+'></label></div>'+(s.err?'<p class="sm" style="color:var(--omx-color-danger)" role="alert">'+s.err+'</p>':'')+btn('p w','okdisc',L('เพิ่มส่วนลด','Add discount'))}
+ if(s.t==='paid'){var i=s.to==='me',o=i?s.from:s.to,tx=near(i?'in':s.from==='me'?'out':'-',s.satang,o,s.key),me=i||s.from==='me';t=i?L(pn(o)+'โอนคืนแล้ว',pn(o)+' paid you back'):s.from==='me'?L('จ่ายคืน'+pn(o)+'แล้ว','You paid '+pn(o)+' back'):L(pn(s.from)+'จ่ายให้'+pn(s.to)+'แล้ว',pn(s.from)+' paid '+pn(s.to));
+  h='<p class="big num">'+f(s.satang)+'</p>'+(me?'<p>'+(i?L('ลดยอดรอรับคืน ไม่นับเป็นรายรับ','Lowers what you’re waiting for. It isn’t income'):L('ไม่เพิ่มรายจ่าย เพราะนับส่วนของคุณไว้ตั้งแต่บันทึกบิลแล้ว','No new expense. Your share was counted when the bill was saved'))+'</p>':'')+
+  (tx?'<section class="card ask"><h3>'+L('เจอสลิปที่ยอดใกล้กัน','Found a slip with a close amount')+'</h3><div class="row"><span class="m"><b>'+N(tx.name)+'</b><span class="sm muted">'+N(tx.when)+'</span></span><span class="r num">'+(i?'+':'−')+f(tx.satang)+'</span></div><button class="opt" data-act="usetx" aria-pressed="'+!!s.use+'"><i></i><span>'+(i?L('เป็นเงินก้อนนี้ ไม่นับเป็นรายรับ','Same money. Don’t count it as income'):L('เป็นเงินก้อนนี้ ไม่นับเป็นรายจ่ายซ้ำ','Same money. Don’t count it twice'))+'</span></button><button class="opt" data-act="usetx" data-a="no" aria-pressed="'+(s.use===false)+'"><i></i><span>'+L('คนละก้อน','Different money')+'</span></button></section>':'')+
+  btn('p w','okpaid',L('ทำเครื่องหมายว่าจ่ายแล้ว','Mark as paid'),'check',tx?tx.id:'',tx&&s.use===undefined)}
+ if(s.t==='text'){t=L('แชร์สรุป','Share summary');h='<p class="pre">'+esc(shareText(s.k))+'</p>'+btn('p w','copy',L('คัดลอกข้อความ','Copy text'),'copy',s.k)+'<p class="sm muted">'+L('ในแอปจริงจะเปิดหน้าแชร์ของมือถือ','In the real app this opens the phone’s share menu')+'</p>'}
+ if(s.t==='del'){var b=bill(s.id),tx2=S.tx.filter(function(z){return z.id===b.link})[0],ex=Split.money(b,'me').expense,k=keyOf(b),rest=S.bills.filter(function(z){return keyOf(z)===k&&z!==b}),hasPay=paysOf(k).length,aft=owedIn(k,rest);t=L('ลบบิลนี้ไหม','Delete this bill?');
+  h='<p>'+N(b.name)+' '+M(Split.calc(b).total)+'</p>'+(tx2?'<p style="font-weight:600">'+L('รายจ่ายที่ผูกไว้ ให้ทำอย่างไร','What about the linked expense?')+'</p><div>'+[['slip',L('กลับเป็นยอดตามสลิป ','Restore the slip amount, ')+M(tx2.satang)],['keep',L('คงไว้เฉพาะส่วนของคุณ ','Keep only your share, ')+M(ex)]].map(function(o){return '<button class="opt" data-act="delopt" data-a="'+o[0]+'" aria-pressed="'+(s.opt===o[0])+'"><i></i><span>'+o[1]+'</span></button>'}).join('')+'</div>':ex?warn(L('รายจ่าย ','Your expense of ')+M(ex)+L(' ที่มาจากบิลนี้จะถูกลบด้วย',' from this bill is deleted too')):'')+
+  (hasPay?warn(L('มีคนจ่ายคืนแล้ว หลังลบ: ','Someone has already paid back. After deleting: ')+(aft.map(function(x){return pn(x.from)+' → '+pn(x.to)+' '+M(x.satang)}).join(', ')||L('ไม่มียอดค้าง','nothing owed'))):'')+
+  '<div class="two">'+btn('s','close',L('ไม่ลบ','Keep bill'))+btn('d','okdel',L('ลบบิล','Delete bill'),'trash-2')+'</div>'}
+ return '<div class="scrim" data-act="scrim"><div class="sheet'+(s.seen?'':' in')+'" role="dialog" aria-modal="true" aria-label="'+t.replace(/<[^>]+>/g,'')+'"><div class="hd"><h3>'+t+'</h3><button class="iconBtn" data-act="close" aria-label="'+L('ปิด','Close')+'">'+I('x')+'</button></div>'+h+'</div></div>'}
+
+/* ---- prototype steps ---- */
+var V={hub:vHub,home:vHome,add:vAdd,read:vRead,fail:vFail,check:vCheck,assign:vAssign,payer:vPayer,bill:vBill,group:vGroup};
+var steps=[
+ {t:'แท็บหารบิล',s:['มีกลุ่มและบิล','ว่าง','หน้าหลัก']},{t:'เพิ่มบิล',s:['ถ่ายหรือเลือกรูป','กำลังอ่าน']},{t:'ตรวจรายการ',s:['ตรงบิล','แก้รายการ','ใส่เอง','เพิ่มส่วนลด']},
+ {t:'ใครกินอะไร',s:['กำลังแจก','แจกครบ','แบ่งสัดส่วน','เพิ่มคน']},{t:'ใครจ่ายบิล',s:['ฉันจ่าย','จับคู่สลิปแล้ว','เพื่อนจ่าย']},{t:'สรุปต่อคน',s:['ดูที่มา','จ่ายแล้ว','แชร์']},
+ {t:'กลุ่มหลายบิล',s:['หักกลบ','จ่ายครบ','ยังไม่มีบิล']},{t:'เมื่อมีปัญหา',s:['อ่านบิลไม่ออก','ยอดไม่ตรง','ไม่มีคนรับ','ลบบิลที่ผูกรายจ่าย']}];
+function evenAll(D){D.items.forEach(function(x){x.shares={};D.people.forEach(function(p){x.shares[p]=1})})}
+function sample(D){var m=[['me','a','b','c'],['me','a','b'],['a','b'],['c'],['me','a','b'],['me','a'],['me','a','b','c']];D.items.forEach(function(x,i){x.shares={};m[i].forEach(function(p){x.shares[p]=1})})}
+function preset(k,s){S=fresh();S.scr='hub';var D=S.draft=dinner(),q=k+'.'+s;
+ function saveIt(link){D.link=link;S.bills.push(D);S.draft=null;S.view=D.id;S.scr='bill'}
+ if(q==='0.1'){S.bills=[];S.groups=[];S.tx=[]}
+ if(q==='0.2'){evenAll(D);saveIt('t1');S.scr='home'}
+ if(k===1)S.scr=s?'read':'add';
+ if(k===2){S.scr='check';if(s===1){S.edit=1;S.hl=1}if(s===2)S.draft=blank();if(s===3)S.sheet={t:'disc',scope:'bill',kind:'pct',val:'10'}}
+ if(k===3){S.scr='assign';sample(D);if(s===0){D.items.slice(3).forEach(function(x){x.shares={}})}if(s===2){D.items[1].shares={me:2,a:1,b:1};S.sheet={t:'ratio',i:1}}if(s===3)S.sheet={t:'people'}}
+ if(k===4){S.scr='payer';evenAll(D);if(s===1)S.choice='same';if(s===2)D.paidBy='a'}
+ if(k===5){if(s===1)evenAll(D);else sample(D);saveIt('t1');if(s===0)S.open={a:1};if(s===1)S.pays=[{key:D.id,from:'a',to:'me',satang:Split.calc(D).by.a.total,tx:'t2'}];if(s===2)S.sheet={t:'text',k:D.id}}
+ if(k===6){S.scr='group';S.view='g1';S.draft=null;S.math=s===0;if(s===1)S.pays=owedIn('g1').map(function(x){x.key='g1';return x});if(s===2)S.bills=S.bills.filter(function(b){return !b.gid})}
+ if(k===7){if(s===0)S.scr='fail';if(s===1){S.scr='check';D.items[1].unitPriceSatang=23000;D.items[1].unsure=true;S.hl=1}if(s===2){S.scr='assign';sample(D);D.items[4].shares={}}if(s===3){sample(D);saveIt('t1');S.sheet={t:'del',id:D.id,opt:'slip'}}}
+}
+function blank(photo){return {id:'n'+Date.now(),gid:S.newGid,photo:!!photo,name:'',date:['31 ธ.ค. 2569','31 Dec 2026'],people:['me','a'],paidBy:'me',items:[],personalDiscountsSatang:{},billDiscounts:[],serviceChargeBp:0,serviceChargeBase:'afterDiscount',vatMode:'none',roundingSatang:0,printedTotalSatang:null,link:null}}
+
+/* ---- render ---- */
+var dev=document.getElementById('device'),toastEl,$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function selOf(e){var r='';if(e.dataset.b)return '[data-b="'+e.dataset.b+'"]';if(e.dataset.s)return '[data-s="'+e.dataset.s+'"]';if(e.dataset.lang)return '[data-lang="'+e.dataset.lang+'"]';['act','a','c'].forEach(function(k){if(e.dataset[k]!==undefined)r+='[data-'+k+'="'+CSS.escape(e.dataset[k])+'"]'});return r}
+function render(keep){
+ var a=document.activeElement,sel=a&&dev.contains(a)?selOf(a):null,pos={};
+ if(keep)['.scroll','.tray','.pane','.sheet'].forEach(function(q){var e=dev.querySelector(q);if(e)pos[q]=[e.scrollTop,e.scrollLeft]});
+ LIVE={};dev.lang=lang;dev.innerHTML=V[S.scr]()+(S.sheet?sheetHtml():'')+'<div class="toast" role="status"></div>';
+ toastEl=dev.querySelector('.toast');if(S.toast)toastEl.innerHTML=I('circle-check')+'<span>'+S.toast+'</span>'+(S.undo?btn('g k','undo',L('เลิกทำ','Undo')):'');
+ for(var q in pos){var e=dev.querySelector(q);if(e){e.scrollTop=pos[q][0];e.scrollLeft=pos[q][1]}}
+ if(S.sheet){var sh=dev.querySelector('.sheet'),x=sel&&sh.querySelector(sel);if(!S.sheet.seen||!x)x=sh.querySelector(S.sheet.t==='del'?'[data-act=close].btn':'.iconBtn');S.sheet.seen=true;x.focus({preventScroll:true});$$('#device>*:not(.scrim)').forEach(function(z){z.inert=true})}
+ else if(keep&&sel){var y=dev.querySelector(sel);if(y)y.focus({preventScroll:true})}
+ mark();
+ $$('[data-title]').forEach(function(z){z.textContent=(cur+1)+'/'+steps.length+' '+steps[cur].t});
+ $$('[data-states]').forEach(function(z){z.innerHTML=steps[cur].s.map(function(n,i){return '<button class="st" data-st="'+i+'" aria-pressed="'+(i===st)+'">'+n+'</button>'}).join('');var on=z.querySelector('[aria-pressed=true]');if(on&&z.scrollWidth>z.clientWidth)z.scrollLeft=on.offsetLeft-z.offsetLeft-60});
+ document.querySelector('[data-list]').innerHTML=steps.map(function(x,i){return '<li><button data-i="'+i+'"'+(i===cur?' aria-current="step"':'')+'><span>'+(i+1)+'</span>'+x.t+'</button></li>'}).join('');
+ $$('[data-act=prev]').forEach(function(z){z.setAttribute('aria-disabled',cur===0)});$$('[data-act=next]').forEach(function(z){z.setAttribute('aria-disabled',cur===steps.length-1)});
+}
+function live(){for(var k in LIVE){var e=dev.querySelector('[data-live="'+k+'"]');if(e)e.innerHTML=LIVE[k]()}}
+/* photo follows the field being edited */
+function mark(){var p=dev.querySelector('.pane');if(!p)return;p.querySelectorAll('.l').forEach(function(l){l.classList.toggle('on',l.dataset.line===String(S.hl))});var o=p.querySelector('.on');if(o)p.scrollTop=o.offsetTop-p.clientHeight/2+10}
+function stop(){timers.forEach(clearTimeout);timers=[]}
+function toast(m,undo){S.toast=m;S.undo=undo||null;clearTimeout(toast.t);toast.t=setTimeout(function(){S.toast=null;if(toastEl)toastEl.innerHTML=''},undo?7000:4000)}
+function jump(k,s){stop();cur=Math.max(0,Math.min(steps.length-1,k));st=s||0;preset(cur,st);render();if(cur===7&&st===2)A.findopen();try{history.replaceState(null,'','#'+(cur+1)+'.'+(st+1))}catch(e){}}
+/* moving inside the app keeps what the person did */
+var AT={hub:0,home:0,add:1,read:1,fail:7,check:2,assign:3,payer:4,bill:5,group:6};
+function to(scr,s){stop();S.scr=scr;cur=AT[scr];st=s||(scr==='home'?2:0);S.sheet=null;render();var h=dev.querySelector('h2');if(h)h.focus({preventScroll:true})}
+function closeSheet(){S.sheet=null;render(true);if(lastFocus){var e=dev.querySelector(lastFocus);if(e)e.focus({preventScroll:true})}}
+function openSheet(o,b){lastFocus=b?selOf(b):null;S.sheet=o;render(true)}
+function copy(k){var t=shareText(k);function ok(){S.sheet=null;toast(L('คัดลอกแล้ว','Copied'));render(true)}
+ function old(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var y=false;try{y=document.execCommand('copy')}catch(e){}a.remove();if(y)ok();else{toast(L('คัดลอกไม่ได้ กดค้างที่ข้อความแทน','Couldn’t copy. Press and hold the text instead'));S.sheet={t:'text',k:k};render(true)}}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old()}
+
+var A={
+ prev:function(){jump(cur-1)},next:function(){jump(cur+1)},
+ theme:function(){var r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dk?'light':'dark'},
+ nav:function(a,b){if(a==='home')to('home');else if(a==='split')to('hub');else if(a==='add')openSheet({t:'add'},b);else A.outside()},
+ outside:function(){S.sheet=null;toast(L('ส่วนนี้เหมือนแอปปัจจุบัน ไม่อยู่ในแบบร่าง','Same as today’s app. Not part of this draft'));render(true)},
+ hub:function(){to('hub')},add:function(){S.edit=null;to('add')},addto:function(a){S.newGid=a;to('add')},gid:function(a){S.newGid=a||null;render(true)},
+ newgroup:function(a,b){openSheet({t:'group',pick:a==='pick'},b)},okgroup:function(){var n=(S.sheet.name||'').trim();if(!n){dev.querySelector('[data-s=name]').setAttribute('aria-invalid','true');dev.querySelector('[data-s=name]').focus();return}var g={id:'g'+Date.now(),name:n},p=S.sheet.pick;S.groups.push(g);if(p){S.newGid=g.id;S.sheet=null;render(true)}else{S.view=g.id;to('group')}},
+ group:function(a){S.view=a;S.open={};to('group')},bill:function(a){S.view=a;S.open={};to('bill')},backgroup:function(){S.view=bill(S.view).gid;to('group')},
+ read:function(){to('read',1);timers.push(setTimeout(function(){S.draft=dinner();S.draft.id='n'+Date.now();S.draft.gid=S.newGid;S.choice=null;S.edit=S.hl=null;to('check')},2400))},
+ manual:function(){S.draft=blank();S.choice=null;S.hl=null;A.additem();to('check',2)},manualphoto:function(){S.draft=blank(true);S.choice=null;S.hl=null;A.additem();to('check',2)},
+ backcheck:function(){if(S.editing){S.editing=false;S.view=S.draft.id;to('bill')}else to('add')},backassign:function(){to('check')},
+ tall:function(){S.tall=!S.tall;render(true)},
+ edit:function(a){a=+a;S.edit=S.edit===a?null:a;S.hl=S.edit;render(true)},
+ additem:function(){S.draft.items.push({name:'',qty:1,unitPriceSatang:0,shares:{}});S.edit=S.draft.items.length-1;S.hl=null;if(S.scr==='check'){render(true);dev.querySelector('[data-b="items.'+S.edit+'.name"]').focus()}},
+ delitem:function(a){var o=clone(S.draft);S.draft.items.splice(+a,1);S.edit=S.hl=null;toast(L('ลบรายการแล้ว','Item deleted'),function(){S.draft=o});render(true)},
+ sc:function(){S.draft.serviceChargeBp=S.draft.serviceChargeBp?0:1000;S.hl='sc';render(true)},scbase:function(a){S.draft.serviceChargeBase=a;render(true)},vat:function(a){S.draft.vatMode=a;S.hl='vat';render(true)},
+ rounddiff:function(){var D=S.draft;D.roundingSatang+=Split.calc(D).diff;S.hl='round';render(true)},
+ discount:function(a,b){openSheet({t:'disc',scope:a!==undefined?'item':'bill',target:a!==undefined?a:null,kind:'baht'},b)},
+ dscope:function(a){S.sheet.scope=a;S.sheet.target=null;S.sheet.err=null;if(a==='person')S.sheet.kind='baht';render(true)},dkind:function(a){S.sheet.kind=a;render(true)},dtarget:function(a){S.sheet.target=a;S.sheet.err=null;render(true)},
+ okdisc:function(){var s=S.sheet,D=S.draft,v=Split.parse(s.val||'');if(s.scope!=='bill'&&s.target===null)s.err=s.scope==='item'?L('เลือกรายการที่ลด','Choose the item'):L('เลือกเจ้าของคูปอง','Choose the coupon owner');else if(!v||v<0)s.err=L('ใส่ตัวเลขมากกว่า 0','Enter a number above 0');else if(s.kind==='pct'&&v>10000)s.err=L('ลดได้ไม่เกิน 100%','100% is the most');else{
+   if(s.scope==='bill')D.billDiscounts.push(s.kind==='pct'?{percentBp:v}:{satang:v});else if(s.scope==='person')D.personalDiscountsSatang[s.target]=(D.personalDiscountsSatang[s.target]||0)+v;else{var x=D.items[+s.target];delete x.discountBp;delete x.discountSatang;if(s.kind==='pct')x.discountBp=v;else x.discountSatang=v}
+   S.hl='disc';S.sheet=null}render(true)},
+ deldisc:function(a){var D=S.draft,k=a.slice(1);if(a[0]==='b')D.billDiscounts.splice(+k,1);else if(a[0]==='p')delete D.personalDiscountsSatang[k];else{delete D.items[+k].discountBp;delete D.items[+k].discountSatang}render(true)},
+ assign:function(){S.edit=S.hl=null;if(S.draft.people.indexOf(S.brush)<0)S.brush=S.draft.people[0];to('assign')},
+ brush:function(a){S.brush=a;render(true)},
+ give:function(a){var x=S.draft.items[+a],P=S.draft.people;if(S.brush==='all'){var all=P.every(function(p){return x.shares[p]>0});x.shares={};if(!all)P.forEach(function(p){x.shares[p]=1})}else if(x.shares[S.brush])delete x.shares[S.brush];else x.shares[S.brush]=1;render(true)},
+ even:function(){var o=clone(S.draft);evenAll(S.draft);toast(L('หารเท่ากันทุกรายการแล้ว','Every item is split equally'),function(){S.draft=o});render(true)},
+ ratio:function(a,b){openSheet({t:'ratio',i:+a},b)},step:function(a,b){var s=S.draft.items[S.sheet.i].shares,n=(s[a]||0)+Number(b.dataset.c);if(n>0)s[a]=Math.min(99,n);else delete s[a];render(true)},evenitem:function(){var x=S.draft.items[S.sheet.i];x.shares={};S.draft.people.forEach(function(p){x.shares[p]=1});render(true)},
+ people:function(a,b){openSheet({t:'people'},b)},
+ person:function(a){var D=S.draft,i=D.people.indexOf(a);if(i<0)D.people.push(a);else if(D.people.length>1){D.people.splice(i,1);D.items.forEach(function(x){delete x.shares[a]});delete D.personalDiscountsSatang[a];if(S.brush===a)S.brush=D.people[0];if(D.paidBy===a&&a!=='me')D.paidBy='me'}render(true)},
+ newperson:function(){var n=(S.sheet.name||'').trim();if(!n)return dev.querySelector('[data-s=name]').focus();var k=Object.keys(PEOPLE).filter(function(p){return PEOPLE[p].n===n||PEOPLE[p].n.indexOf&&Array.isArray(PEOPLE[p].n)&&PEOPLE[p].n.indexOf(n)>=0})[0];if(!k){k='p'+Date.now();PEOPLE[k]={n:n,c:COLORS[Object.keys(PEOPLE).length%COLORS.length]}}if(S.draft.people.indexOf(k)<0)S.draft.people.push(k);S.sheet.name='';render(true)},
+ findopen:function(){var i=Split.calc(S.draft).open[0],e=dev.querySelector('[data-dish="'+i+'"]');e.scrollIntoView({block:'center'});e.querySelector('.hit').focus({preventScroll:true})},
+ payer:function(){to('payer')},setpayer:function(a){S.draft.paidBy=a;S.choice=null;render(true)},choice:function(a){S.choice=a;render(true)},
+ save:function(){var D=S.draft,t=linkCand(),i=S.bills.map(function(b){return b.id}).indexOf(D.id),was=i>=0;D.link=t&&S.choice==='same'?t.id:'new';if(!T(D.name))D.name=['บิลไม่มีชื่อ','Untitled bill'];if(was)S.bills[i]=D;else S.bills.push(D);S.view=D.id;S.draft=null;S.editing=false;S.open={};
+  var m=Split.money(D,'me').expense;toast(m?(was?L('แก้รายจ่ายเป็น ','Expense changed to '):L('บันทึกรายจ่าย ','Saved expense of '))+f(m):L('บันทึกบิลแล้ว','Bill saved'));to('bill')},
+ open:function(a){S.open[a]=!S.open[a];render(true)},math:function(){S.math=!S.math;render(true)},
+ editbill:function(a){S.draft=clone(bill(a));S.editing=true;S.edit=S.hl=null;S.choice=S.draft.link&&S.draft.link!=='new'?'same':null;to('check')},
+ paid:function(a,b){var d=b.dataset,x=owedIn(a).filter(function(z){return z.from===d.c&&z.to===d.d})[0];if(x)openSheet({t:'paid',key:a,from:x.from,to:x.to,satang:x.satang},b)},usetx:function(a){S.sheet.use=a!=='no';render(true)},
+ okpaid:function(a){var s=S.sheet;S.pays.push({key:s.key,from:s.from,to:s.to,satang:s.satang,tx:s.use?a:null});S.sheet=null;var n=S.pays.length-1;toast(L('ทำเครื่องหมายว่าจ่ายแล้ว','Marked as paid'),function(){S.pays.splice(n,1)});render(true)},
+ unpay:function(a){S.pays.splice(+a,1);toast(L('ยกเลิกเครื่องหมายแล้ว','Mark removed'));render(true)},notsame:function(a){S.notSame[a]=1;render(true)},
+ copy:function(a){copy(a)},share:function(a,b){openSheet({t:'text',k:a},b)},
+ askdel:function(a,b){openSheet({t:'del',id:a,opt:'slip'},b)},delopt:function(a){S.sheet.opt=a;render(true)},
+ okdel:function(){var s=S.sheet,b=bill(s.id),o=clone({bills:S.bills,tx:S.tx}),g=b.gid,ex=Split.money(b,'me').expense;if(s.opt==='keep')S.tx.forEach(function(t){if(t.id===b.link)t.satang=ex});S.bills=S.bills.filter(function(z){return z!==b});S.view=g;toast(L('ลบบิลแล้ว','Bill deleted'),function(){S.bills=o.bills;S.tx=o.tx});to(g?'group':'hub')},
+ undo:function(){var u=S.undo;S.toast=S.undo=null;if(u)u();render(true)},close:closeSheet
+};
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest('button,[data-act]');if(!b||b.getAttribute('aria-disabled')==='true')return;var d=b.dataset;
+ if(d.lang){lang=d.lang;render(true);return}if(d.i!==undefined){jump(+d.i);return}
+ if(d.st!==undefined){jump(cur,+d.st);var x=$$('[data-st="'+d.st+'"]').filter(function(e){return e.offsetParent})[0];if(x)x.focus();return}
+ if(d.act==='scrim'){if(ev.target===b)closeSheet();return}
+ if(A[d.act])A[d.act](d.a,b)});
+/* typing updates only the numbers, so the field and keyboard stay put */
+document.addEventListener('input',function(e){var d=e.target.dataset,v=e.target.value,ok=true;
+ if(d.s){S.sheet[d.s]=v;e.target.removeAttribute('aria-invalid');return}if(!d.b)return;
+ if(d.t==='money'){v=v.trim()===''?(d.b==='printedTotalSatang'?null:0):Split.parse(v);ok=(v!==null||e.target.value.trim()==='')&&(d.b==='roundingSatang'||!(v<0))}
+ if(d.t==='int'){ok=/^\d{1,3}$/.test(v)&&+v>0;v=+v}if(d.t==='bp'){v=Split.parse(v);ok=v!==null&&v>0&&v<=10000}
+ e.target.setAttribute('aria-invalid',!ok);if(!ok)return;
+ var o=S.draft,p=d.b.split('.');while(p.length>1)o=o[p.shift()];o[p[0]]=v;if(o.unsure)delete o.unsure;live()});
+document.addEventListener('focusin',function(e){var h=e.target.dataset&&e.target.dataset.hl;if(h&&S.scr==='check'){S.hl=h;mark()}});
+document.addEventListener('focusout',function(e){var d=e.target.dataset;if(d&&d.t==='money'&&e.target.value.trim()){var v=Split.parse(e.target.value);if(v!==null)e.target.value=f(v)}});
+document.addEventListener('keydown',function(e){
+ if(S.sheet){if(e.key==='Escape')closeSheet();if(e.key==='Tab'){var fs=$$('.sheet button:not([aria-disabled=true]),.sheet input'),i=fs.indexOf(document.activeElement);e.preventDefault();fs[(i+(e.shiftKey?-1:1)+fs.length)%fs.length].focus()}return}
+ if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;if(e.key==='ArrowRight'&&cur<steps.length-1)jump(cur+1);if(e.key==='ArrowLeft'&&cur>0)jump(cur-1)});
+var q=new URLSearchParams(location.search);if(q.get('lang')==='en')lang='en';if(q.get('theme'))document.documentElement.dataset.theme=q.get('theme');
+var m=/^#(\d)(?:\.(\d))?$/.exec(location.hash);jump(m?m[1]-1:0,m&&m[2]?m[2]-1:0);
+})();
+</script>
+</body>
+</html>
