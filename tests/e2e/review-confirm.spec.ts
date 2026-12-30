@@ -96,7 +96,7 @@ test.describe('OMX-060a — confirm amounts before saving (single decision model
     await expect(status(page)).toHaveText('ยืนยันแล้ว 0 · ข้าม 0 · ยังไม่ตรวจ 3');
   });
 
-  test('AC3: editing the amount counts as confirmed', async ({ page }) => {
+  test('AC3 + BUG-046: an edited amount is saved once "ยอดตรง" confirms it', async ({ page }) => {
     const cards = await openFour(page);
     const misread = cards.nth(0);
     await misread.getByRole('button', { name: 'แก้ยอด — รายการ 1' }).click();
@@ -105,11 +105,14 @@ test.describe('OMX-060a — confirm amounts before saving (single decision model
     await input.fill('180');
     await expect(misread.getByTestId('verify-amount-value')).toContainText('180.00');
     await expect(misread.getByTestId('verify-amount')).toContainText('ยอดที่แก้แล้ว');
+    await expect(status(page)).toHaveText('ยืนยันแล้ว 0 · ข้าม 0 · ยังไม่ตรวจ 4');
+    await ok(page, 1).click();
 
     const empty = cards.nth(3);
     await showSlip(page, 3);
     await empty.getByRole('button', { name: 'กรอกยอด — รายการ 4' }).click();
     await empty.getByLabel('จำนวนเงิน (บาท)').fill('12000');
+    await ok(page, 4).click();
     await expect(empty.getByTestId('verify-amount')).toHaveAttribute('data-decision', 'confirmed');
 
     await expect(status(page)).toHaveText('ยืนยันแล้ว 2 · ข้าม 0 · ยังไม่ตรวจ 2');
@@ -583,6 +586,29 @@ test.describe('OMX-060b — one slip at a time below 1024px', () => {
     await expect(cards.nth(1)).toBeVisible();
     await expect(cards.nth(0)).toBeHidden();
     await expect(strip.getByRole('button', { name: 'ใบที่ 1 — ยืนยันแล้ว' })).toBeVisible();
+  });
+
+  test('BUG-037: Review opened while slips are still read — a slip with no amount opens its form', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, 'phone layout');
+    await setup(page, { fakeOcr: FAKE });
+    await page.goto('./#/add');
+    await page.getByTestId('file-input').setInputFiles(
+      Object.keys(FAKE).map((name, i) => ({
+        name,
+        mimeType: 'image/png',
+        buffer: makePng(40 + i, 24),
+      })),
+    );
+    await page.getByRole('button', { name: /ตรวจรายการ \([1-3]/ }).click(); // before slip 4 is read
+    const cards = page.getByTestId('review-card');
+    await expect(cards).toHaveCount(4);
+    await showSlip(page, 3);
+    await expect(cards.nth(3).getByLabel('จำนวนเงิน (บาท)')).toBeVisible();
+    await showSlip(page, 0);
+    await expect(cards.nth(0).getByLabel('จำนวนเงิน (บาท)')).toBeHidden();
   });
 
   test('keyboard: deciding from the footer keeps focus on a control, never <body>', async ({
