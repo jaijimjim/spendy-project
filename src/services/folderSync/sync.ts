@@ -5,7 +5,7 @@
  */
 import type {
   DirHandleLike,
-  FileHandleLike,
+  FileLike,
   FolderReport,
   FolderStatus,
   PermState,
@@ -15,14 +15,14 @@ import type {
   SyncState,
 } from './types';
 
-/** Slip folders seen on the product owner's phone (Internal storage/Pictures, 30 ธ.ค. 69). */
-export const DEFAULT_SLIP_FOLDERS = [
-  'K PLUS',
-  'Krungsri',
-  'Krungthai NEXT',
-  'MAKE by KBank',
-  'PaoTang',
-] as const;
+/** Ticked by default when found under `Pictures`. */
+export const DEFAULT_SLIP_FOLDERS = ['K PLUS', 'Krungthai NEXT', 'MAKE by KBank'] as const;
+
+/**
+ * Not ready for sync (QA, OMX-057 AC1b): PaoTang can read a wrong amount without a warning (BUG-040)
+ * and is counted twice together with top-ups (BUG-044). Never ticked, opened or added.
+ */
+export const LOCKED_FOLDERS = ['Krungsri', 'PaoTang'] as const;
 
 export const FIRST_SYNC_DAYS = 30;
 const DAY_MS = 86_400_000;
@@ -31,6 +31,11 @@ const IMAGE_EXT = /\.(jpe?g|png|webp)$/i;
 
 /** Case- and whitespace-insensitive folder key ("MAKE by KBank" = "makebykbank"). */
 export const folderKey = (name: string): string => name.toLowerCase().replace(/\s+/g, '');
+
+export function isLockedFolder(name: string): boolean {
+  const k = folderKey(name);
+  return LOCKED_FOLDERS.some((d) => folderKey(d) === k);
+}
 
 export function isDefaultSlipFolder(name: string): boolean {
   const k = folderKey(name);
@@ -88,9 +93,12 @@ function statusOf(e: unknown): FolderStatus {
 async function resolveSources(
   c: SyncConfig,
 ): Promise<{ name: string; dir: DirHandleLike | null; status: FolderStatus }[]> {
-  if (c.mode === 'folders') return c.folders.map((dir) => ({ name: dir.name, dir, status: 'ok' }));
+  if (c.mode === 'folders')
+    return c.folders
+      .filter((dir) => !isLockedFolder(dir.name))
+      .map((dir) => ({ name: dir.name, dir, status: 'ok' }));
   const out = [];
-  for (const name of c.selected) {
+  for (const name of c.selected.filter((n) => !isLockedFolder(n))) {
     try {
       out.push({ name, dir: await c.root.getDirectoryHandle(name), status: 'ok' as const });
     } catch (e) {
@@ -100,23 +108,42 @@ async function resolveSources(
   return out;
 }
 
-const fileKey = (f: { name: string; size: number; lastModified: number }) =>
-  `${f.name}|${f.size}|${f.lastModified}`;
+const fileKey = (folder: string, f: { name: string; size: number; lastModified: number }) =>
+  `${folderKey(folder)}|${f.name}|${f.size}|${f.lastModified}`;
+const keyTime = (key: string) => Number(key.slice(key.lastIndexOf('|') + 1));
+const keyFolder = (key: string) => key.slice(0, key.indexOf('|'));
+
+/** Mark files as finished: they are never pulled again. */
+export function markDone(
+  state: SyncState,
+  items: readonly { key: string; hash: string }[],
+): SyncState {
+  return {
+    ...state,
+    done: [...new Set([...state.done, ...items.map((i) => i.key)])],
+    hashes: [...new Set([...state.hashes, ...items.map((i) => i.hash)])].slice(-MAX_KNOWN_HASHES),
+  };
+}
 
 export interface ScanOptions {
   now: number;
   /** How many slips the queue can take right now (MAX_QUEUE − items already queued). */
   limit: number;
-  /** Hashes of saved transactions (slip.imageHash) — never queued again. */
-  knownHashes?: ReadonlySet<string>;
+  /** Hashes of saved transactions (slip.imageHash) — finished, never queued again. */
+  savedHashes?: ReadonlySet<string>;
+  /** Files pulled earlier that still wait in the queue / Review — skipped, but not finished. */
+  queuedKeys?: ReadonlySet<string>;
+  /** Hashes of everything in the queue, incl. images the user picked by hand. */
+  queuedHashes?: ReadonlySet<string>;
   hash(data: ArrayBuffer): Promise<string>;
   firstSyncDays?: number;
 }
 
 /**
  * One sync round. Per folder: list images, keep those with lastModified ≥ the folder cursor
- * (first sync: the last 30 days) that were not handled yet — only these are read and hashed.
- * Oldest first, up to `limit`; the rest stay for the next round (`remaining`).
+ * (first sync: the last 30 days) that are not finished or queued — only these are read and hashed.
+ * Newest first, up to `limit`; the rest stay for the next round (`remaining`). Pulled files are
+ * not finished yet: if the tab closes before Review, the next open pulls them again.
  */
 export async function scanForNew(
   config: SyncConfig,
@@ -125,81 +152,78 @@ export async function scanForNew(
 ): Promise<ScanResult> {
   const firstSince = opts.now - (opts.firstSyncDays ?? FIRST_SYNC_DAYS) * DAY_MS;
   const reports: FolderReport[] = [];
-  const candidates: { key: string; folder: string; handle: FileHandleLike; lm: number }[] = [];
-  const files = new Map<FileHandleLike, Awaited<ReturnType<FileHandleLike['getFile']>>>();
+  const candidates: { key: string; folder: string; file: FileLike }[] = [];
+  const done = new Set(state.done);
+  const since = { ...state.since };
 
   for (const src of await resolveSources(config)) {
     const report: FolderReport = { name: src.name, status: src.status, images: 0, candidates: 0 };
     reports.push(report);
     if (!src.dir) continue;
-    const cursor = state.folders[folderKey(src.name)];
-    const since = cursor?.since ?? firstSince;
-    const seen = new Set(cursor?.seen ?? []);
+    const k = folderKey(src.name);
+    const from = (since[k] ??= firstSince);
+    let newest = from;
+    let waiting = false;
     try {
       for await (const entry of src.dir.values()) {
         if (entry.kind !== 'file' || !IMAGE_EXT.test(entry.name)) continue;
         report.images++;
-        const f = await entry.getFile(); // metadata only; bytes are read for candidates below
-        if (f.lastModified < since || seen.has(fileKey(f))) continue;
+        const file = await entry.getFile(); // metadata only; bytes are read for candidates below
+        if (file.lastModified < from) continue;
+        // a wrong future date must not hide every later slip
+        newest = Math.max(newest, Math.min(file.lastModified, opts.now));
+        const key = fileKey(src.name, file);
+        if (done.has(key)) continue;
+        waiting = true;
+        if (opts.queuedKeys?.has(key)) continue;
         report.candidates++;
-        files.set(entry, f);
-        candidates.push({ key: fileKey(f), folder: src.name, handle: entry, lm: f.lastModified });
+        candidates.push({ key, folder: src.name, file });
       }
+      if (!waiting) since[k] = newest;
     } catch (e) {
       report.status = statusOf(e);
     }
   }
 
-  candidates.sort((a, b) => a.lm - b.lm || a.key.localeCompare(b.key));
-  const known = new Set([...(opts.knownHashes ?? []), ...state.hashes]);
+  candidates.sort(
+    (a, b) => b.file.lastModified - a.file.lastModified || a.key.localeCompare(b.key),
+  );
+  const finished = new Set([...(opts.savedHashes ?? []), ...state.hashes]);
+  const queued = new Set(opts.queuedHashes);
   const batch: PickedSlip[] = [];
-  const handled: typeof candidates = [];
-  const newHashes: string[] = [];
-  let duplicates = 0;
-  for (const c of candidates) {
+  const duplicates: { key: string; hash: string }[] = [];
+  let handled = 0;
+  for (const { key, folder, file } of candidates) {
     if (batch.length >= opts.limit) break;
-    const file = files.get(c.handle)!;
-    handled.push(c);
-    let hash = '';
+    let hash: string;
     try {
       hash = await opts.hash(await file.arrayBuffer());
     } catch {
-      // unreadable now (moved/deleted mid-scan) — skip it this round
-      handled.pop();
+      continue; // unreadable now (moved/deleted mid-scan) — try again next round
+    }
+    handled++;
+    if (finished.has(hash) || queued.has(hash)) {
+      duplicates.push({ key, hash });
       continue;
     }
-    if (known.has(hash)) {
-      duplicates++;
-      continue;
-    }
-    known.add(hash);
-    newHashes.push(hash);
-    batch.push({ file, name: c.handle.name, folder: c.folder, hash });
+    queued.add(hash);
+    batch.push({ file, name: file.name, folder, hash, key });
   }
 
-  // Advance each folder's cursor over what was handled (a prefix of the oldest-first list, so every
-  // unhandled candidate is at/after the new `since`).
-  const next: SyncState = {
-    folders: { ...state.folders },
-    hashes: [...state.hashes, ...newHashes].slice(-MAX_KNOWN_HASHES),
-  };
-  for (const r of reports) {
-    if (r.status !== 'ok') continue;
-    const k = folderKey(r.name);
-    const prev = state.folders[k] ?? { since: firstSince, seen: [] };
-    const mine = handled.filter((h) => h.folder === r.name);
-    const since = Math.max(prev.since, ...mine.map((h) => h.lm));
-    const seen = [...prev.seen, ...mine.map((h) => h.key)].filter(
-      (key) => Number(key.slice(key.lastIndexOf('|') + 1)) >= since,
-    );
-    next.folders[k] = { since, seen };
-  }
-
+  // A copy of a queued slip is not finished: its original may still be lost with the tab.
+  const next = markDone(
+    state,
+    duplicates.filter((d) => finished.has(d.hash)),
+  );
   return {
     batch,
     folders: reports,
-    duplicates,
-    remaining: candidates.length - handled.length,
-    state: next,
+    duplicates: duplicates.length,
+    remaining: candidates.length - handled,
+    state: {
+      ...next,
+      since,
+      done: next.done.filter((key) => keyTime(key) >= (since[keyFolder(key)] ?? 0)),
+    },
   };
 }

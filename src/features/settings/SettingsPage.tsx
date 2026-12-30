@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import {
   ChevronRight,
   Download,
-  FolderSync,
   FileUp,
   Languages,
   SunMoon,
@@ -19,6 +18,7 @@ import { LangSwitch } from '../../components/LangSwitch';
 import { Button } from '../../components/Button';
 import { ConfirmDialog, Modal } from '../../components/Modal';
 import { useAppStore } from '../../store/appStore';
+import { useFolderSyncStore } from '../../store/folderSyncStore';
 import { useQueueStore } from '../../store/queueStore';
 import { useUiStore } from '../../store/uiStore';
 import {
@@ -351,16 +351,6 @@ export function SettingsPage() {
                 </span>
                 <ChevronRight size={20} aria-hidden="true" />
               </button>
-              <button type="button" className={s.rowBtn} onClick={() => navigate('/sync')}>
-                <span className={s.rowIcon} aria-hidden="true">
-                  <FolderSync size={20} />
-                </span>
-                <span className={s.rowText}>
-                  <span className={s.rowTitle}>{t('folderSync.title')}</span>
-                  <span className={s.rowHint}>{t('folderSync.setupCard')}</span>
-                </span>
-                <ChevronRight size={20} aria-hidden="true" />
-              </button>
               <p id="set-count" className={s.info}>
                 {t('settings.transactionCount', { count })} · {t('settings.storageInfo')}
               </p>
@@ -429,6 +419,7 @@ export function SettingsPage() {
         cancelLabel={t('common.cancel')}
         onConfirm={() => {
           setConfirmDelete(false);
+          void useFolderSyncStore.getState().reset(); // OMX-066a: folder access + sync history
           clearQueue();
           deleteAll();
           showToast({ message: t('settings.deletedAll'), variant: 'success' });

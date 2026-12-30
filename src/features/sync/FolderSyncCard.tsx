@@ -1,8 +1,8 @@
 /**
- * OMX-066a spike — Home card. Not set up → link to setup. Permission `prompt` → one big
+ * OMX-066a spike — Home card. Hidden until set up at #/sync. Permission `prompt` → one big
  * "ดึงสลิปใหม่" button (one tap; no folder picking again). Otherwise the last result.
  */
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FolderSync, RefreshCw } from 'lucide-react';
 import { Button } from '../../components/Button';
@@ -39,25 +39,10 @@ export function SyncResult() {
 
 export function FolderSyncCard() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const phase = useFolderSyncStore((st) => st.phase);
   const sync = useFolderSyncStore((st) => st.sync);
-  if (phase === 'unsupported' || phase === 'loading') return null;
-
-  if (phase === 'notSetUp')
-    return (
-      <section className={`${ui.card} ${s.card}`} data-testid="sync-card">
-        <p className={s.head}>
-          <FolderSync size={20} aria-hidden="true" />
-          {t('folderSync.setupCard')}
-        </p>
-        <div className={s.actions}>
-          <Button variant="secondary" size="sm" onClick={() => navigate('/sync')}>
-            {t('folderSync.setupAction')}
-          </Button>
-        </div>
-      </section>
-    );
+  // Shown only after set-up at #/sync: everyone else sees Home exactly as before.
+  if (phase === 'unsupported' || phase === 'loading' || phase === 'notSetUp') return null;
 
   return (
     <section className={`${ui.card} ${s.card}`} data-testid="sync-card">
@@ -65,10 +50,7 @@ export function FolderSyncCard() {
         <FolderSync size={20} aria-hidden="true" />
         {t('folderSync.title')}
       </p>
-      {phase === 'needsGesture' ||
-      phase === 'queueFull' ||
-      phase === 'idle' ||
-      phase === 'error' ? (
+      {phase !== 'scanning' ? (
         <Button
           block={phase === 'needsGesture'}
           className={phase === 'needsGesture' ? s.big : undefined}

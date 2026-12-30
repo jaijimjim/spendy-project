@@ -4,6 +4,7 @@ import {
   defaultSelection,
   folderKey,
   listSubfolders,
+  markDone,
   scanForNew,
   type ScanOptions,
 } from './sync';
@@ -95,7 +96,6 @@ describe('folder sync — choosing folders (OMX-066a)', () => {
     expect(defaultSelection(['k plus', 'KrungThaiNext', 'LINE', 'Paotang', 'Messenger'])).toEqual([
       'k plus',
       'KrungThaiNext',
-      'Paotang',
     ]);
   });
 
@@ -104,13 +104,7 @@ describe('folder sync — choosing folders (OMX-066a)', () => {
     const names = await listSubfolders(t.root);
     expect(names).toContain('LINE');
     expect(names).not.toContain('screenshot.png');
-    expect(defaultSelection(names)).toEqual([
-      'K PLUS',
-      'Krungsri',
-      'Krungthai NEXT',
-      'MAKE by KBank',
-      'PaoTang',
-    ]);
+    expect(defaultSelection(names)).toEqual(['K PLUS', 'Krungthai NEXT', 'MAKE by KBank']);
     expect(t.listed).toEqual(['Pictures']);
     expect(t.opened).toEqual([]);
   });
@@ -123,9 +117,8 @@ describe('folder sync — choosing folders (OMX-066a)', () => {
     expect(t.listed.sort()).toEqual([...selected].sort());
     expect(t.opened.some((p) => /LINE|Messenger|KTC/.test(p))).toBe(false);
     expect(r.batch.map((b) => `${b.folder}/${b.name}`)).toEqual([
-      'Krungsri/ks1.jpg', // oldest first
+      'MAKE by KBank/mk1.png', // newest first
       'K PLUS/kp1.jpg',
-      'MAKE by KBank/mk1.png',
     ]);
   });
 });
@@ -148,24 +141,54 @@ describe('folder sync — new files, limits, dedupe (OMX-066a)', () => {
     expect(r.folders[0]).toMatchObject({ name: 'K PLUS', status: 'ok', images: 2, candidates: 1 });
   });
 
-  it('feeds a big backlog in queue-sized rounds, oldest first, without repeats', async () => {
+  it('feeds a big backlog in queue-sized rounds, newest first, without losing or repeating', async () => {
     const many = Array.from({ length: 45 }, (_, i) => ({
       name: `s${String(i).padStart(2, '0')}.jpg`,
       ageDays: 20 - i * 0.1,
     }));
     const t = fakeTree({ 'MAKE by KBank': many });
     const config = { mode: 'root' as const, root: t.root, selected: ['MAKE by KBank'] };
-    const r1 = await scanForNew(config, EMPTY_STATE, opts({ limit: 20 }));
-    expect(r1.batch).toHaveLength(20);
-    expect(r1.remaining).toBe(25);
-    const r2 = await scanForNew(config, r1.state, opts({ limit: 20 }));
-    const r3 = await scanForNew(config, r2.state, opts({ limit: 20 }));
-    const r4 = await scanForNew(config, r3.state, opts({ limit: 20 }));
-    const all = [...r1.batch, ...r2.batch, ...r3.batch].map((b) => b.name);
-    expect(new Set(all).size).toBe(45);
-    expect(all).toEqual(many.map((m) => m.name));
-    expect(r4.batch).toEqual([]);
-    expect(r4.remaining).toBe(0);
+    let state = EMPTY_STATE;
+    const all: string[] = [];
+    for (const [size, left] of [
+      [20, 25],
+      [20, 5],
+      [6, 0], // 5 old ones + a slip that arrived in between, which comes first
+    ] as const) {
+      if (size === 6) many.push({ name: 'fresh.jpg', ageDays: 0.1 });
+      const r = await scanForNew(config, state, opts({ limit: 20 }));
+      expect(r.batch).toHaveLength(size);
+      expect(r.remaining).toBe(left);
+      all.push(...r.batch.map((b) => b.name));
+      state = markDone(r.state, r.batch);
+    }
+    const names = many.map((m) => m.name).reverse();
+    expect(all).toEqual([...names.slice(1, 41), 'fresh.jpg', ...names.slice(41)]);
+    const last = await scanForNew(config, state, opts());
+    expect(last.batch).toEqual([]);
+    expect(last.state.since.makebykbank).toBe(NOW - 0.1 * DAY); // cursor moves once all is done
+    expect(last.state.done).toHaveLength(1); // older keys are pruned
+  });
+
+  it('a slip that was pulled but never reviewed comes back after the tab closes', async () => {
+    const t = fakeTree({ 'K PLUS': [{ name: 'a.jpg', ageDays: 1 }] });
+    const config = { mode: 'root' as const, root: t.root, selected: ['K PLUS'] };
+    const r1 = await scanForNew(config, EMPTY_STATE, opts());
+    const queuedKeys = new Set(r1.batch.map((b) => b.key));
+    const same = await scanForNew(config, r1.state, opts({ queuedKeys }));
+    expect(same.batch).toEqual([]); // still in the queue: not pulled twice
+    const reopened = await scanForNew(config, same.state, opts());
+    expect(reopened.batch.map((b) => b.name)).toEqual(['a.jpg']);
+    const after = await scanForNew(config, markDone(reopened.state, reopened.batch), opts());
+    expect(after.batch).toEqual([]);
+  });
+
+  it('never opens a locked folder, even from an older set-up', async () => {
+    const t = fakeTree(PHONE);
+    const selected = ['krungsri', 'PaoTang', 'K PLUS'];
+    const r = await scanForNew({ mode: 'root', root: t.root, selected }, EMPTY_STATE, opts());
+    expect(t.listed).toEqual(['K PLUS']);
+    expect(r.folders.map((f) => f.name)).toEqual(['K PLUS']);
   });
 
   it('later syncs filter by lastModified before reading bytes', async () => {
@@ -179,7 +202,7 @@ describe('folder sync — new files, limits, dedupe (OMX-066a)', () => {
     files.push({ name: 'c.jpg', ageDays: 0.5 });
     t.read.length = 0;
     const spy = vi.fn(hash);
-    const r2 = await scanForNew(config, r1.state, opts({ hash: spy }));
+    const r2 = await scanForNew(config, markDone(r1.state, r1.batch), opts({ hash: spy }));
     expect(r2.batch.map((b) => b.name)).toEqual(['c.jpg']);
     expect(t.read).toEqual(['K PLUS/c.jpg']); // a.jpg / b.jpg were not read again
     expect(spy).toHaveBeenCalledTimes(1);
@@ -188,39 +211,39 @@ describe('folder sync — new files, limits, dedupe (OMX-066a)', () => {
   it('skips images whose hash is already saved or was queued from another folder', async () => {
     const t = fakeTree({
       'K PLUS': [{ name: 'x.jpg', ageDays: 1, bytes: 'SAME' }],
-      PaoTang: [
+      'MAKE by KBank': [
         { name: 'copy.jpg', ageDays: 0.5, bytes: 'SAME' },
         { name: 'saved.jpg', ageDays: 0.4, bytes: 'SAVED' },
       ],
     });
     const r = await scanForNew(
-      { mode: 'root', root: t.root, selected: ['K PLUS', 'PaoTang'] },
+      { mode: 'root', root: t.root, selected: ['K PLUS', 'MAKE by KBank'] },
       EMPTY_STATE,
-      opts({ knownHashes: new Set(['SAVED']) }),
+      opts({ savedHashes: new Set(['SAVED']) }),
     );
-    expect(r.batch.map((b) => b.name)).toEqual(['x.jpg']);
+    expect(r.batch.map((b) => b.name)).toEqual(['copy.jpg']);
     expect(r.duplicates).toBe(2);
   });
 
   it('a ticked folder that disappeared is reported, the others still sync', async () => {
     const t = fakeTree({ 'K PLUS': [{ name: 'a.jpg', ageDays: 1 }] });
     const r = await scanForNew(
-      { mode: 'root', root: t.root, selected: ['K PLUS', 'Krungsri'] },
+      { mode: 'root', root: t.root, selected: ['K PLUS', 'Krungthai NEXT'] },
       EMPTY_STATE,
       opts(),
     );
-    expect(r.folders.find((f) => f.name === 'Krungsri')?.status).toBe('missing');
+    expect(r.folders.find((f) => f.name === 'Krungthai NEXT')?.status).toBe('missing');
     expect(r.batch).toHaveLength(1);
   });
 
   it('works with several individually picked folders (fallback mode)', async () => {
     const t = fakeTree(PHONE);
     const r = await scanForNew(
-      { mode: 'folders', folders: [t.dir('K PLUS'), t.dir('Krungsri')] },
+      { mode: 'folders', folders: [t.dir('K PLUS'), t.dir('MAKE by KBank'), t.dir('PaoTang')] },
       EMPTY_STATE,
       opts(),
     );
-    expect(r.batch.map((b) => b.folder).sort()).toEqual(['K PLUS', 'Krungsri']);
+    expect(r.batch.map((b) => b.folder).sort()).toEqual(['K PLUS', 'MAKE by KBank']);
   });
 });
 

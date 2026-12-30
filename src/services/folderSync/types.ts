@@ -36,21 +36,20 @@ export type SyncConfig =
   | { mode: 'root'; root: DirHandleLike; selected: string[] }
   | { mode: 'folders'; folders: DirHandleLike[] };
 
-export interface FolderCursor {
-  /** Files older than this (ms) are ignored without being opened for hashing. */
-  since: number;
-  /** `name|size|lastModified` of files at/after `since` already handled (same-ms safety). */
-  seen: string[];
-}
-
 export interface SyncState {
-  /** Per folder (normalised name). Missing ⇒ first sync of that folder (last 30 days only). */
-  folders: Record<string, FolderCursor>;
-  /** SHA-256 of images already handed to the queue (bounded). */
+  /**
+   * Per folder (normalised name): files older than this (ms) are ignored without being hashed.
+   * Missing ⇒ first sync of that folder (last 30 days only). Only moves forward when nothing in
+   * the folder is waiting, so newest-first rounds never lose an older slip.
+   */
+  since: Record<string, number>;
+  /** `folder|name|size|lastModified` of finished files (saved, discarded or duplicate). */
+  done: string[];
+  /** SHA-256 of finished images (bounded). */
   hashes: string[];
 }
 
-export const EMPTY_STATE: SyncState = { folders: {}, hashes: [] };
+export const EMPTY_STATE: SyncState = { since: {}, done: [], hashes: [] };
 
 export type FolderStatus = 'ok' | 'missing' | 'denied' | 'error';
 
@@ -59,7 +58,7 @@ export interface FolderReport {
   status: FolderStatus;
   /** Image files listed in the folder. */
   images: number;
-  /** Images newer than the cursor (before hashing). */
+  /** New images: newer than the cursor, not finished and not in the queue (before hashing). */
   candidates: number;
 }
 
@@ -69,6 +68,8 @@ export interface PickedSlip {
   /** Source folder name — kept as a bank hint (parser does not use it yet). */
   folder: string;
   hash: string;
+  /** Identifies the file in `SyncState.done`. */
+  key: string;
 }
 
 export interface ScanResult {
@@ -76,7 +77,7 @@ export interface ScanResult {
   folders: FolderReport[];
   /** Candidates whose hash was already known (saved or queued before). */
   duplicates: number;
-  /** Candidates left for the next round because of the queue limit. */
+  /** Candidates left for the next round (queue limit, or unreadable just now). */
   remaining: number;
   state: SyncState;
 }

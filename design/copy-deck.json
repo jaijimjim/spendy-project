@@ -478,11 +478,11 @@
       "folderMissing": "ไม่พบโฟลเดอร์",
       "folderDenied": "ไม่มีสิทธิ์อ่าน",
       "folderError": "อ่านไม่ได้",
-      "setupCard": "ให้แอปดึงสลิปให้ทุกครั้งที่เปิด",
-      "setupAction": "ตั้งค่า",
       "open": "ตั้งค่าซิงก์",
       "diagTitle": "วินิจฉัย",
-      "diag": "รองรับ {{supported}} · สิทธิ์ตอนเปิดแอป {{permAtOpen}} · ตอนนี้ {{permNow}} · เห็น {{seen}} รูป · ใหม่ {{candidates}} · เข้าคิว {{queued}} · ค้าง {{remaining}} · ซ้ำ {{duplicates}} · {{trigger}} {{time}}"
+      "diag": "รองรับ {{supported}} · สิทธิ์ตอนเปิดแอป {{permAtOpen}} · ตอนนี้ {{permNow}} · เห็น {{seen}} รูป · ใหม่ {{candidates}} · เข้าคิว {{queued}} · ค้าง {{remaining}} · ซ้ำ {{duplicates}} · {{trigger}} {{time}}",
+      "locked": "กำลังทดสอบ",
+      "lockedPicked": "{{name}} ยังอยู่ระหว่างทดสอบ ยังดึงสลิปไม่ได้"
     }
   },
   "en": {
@@ -964,11 +964,11 @@
       "folderMissing": "Folder not found",
       "folderDenied": "No access",
       "folderError": "Can’t read",
-      "setupCard": "Get new slips every time you open the app",
-      "setupAction": "Set up",
       "open": "Folder sync settings",
       "diagTitle": "Diagnostics",
-      "diag": "supported {{supported}} · permission at open {{permAtOpen}} · now {{permNow}} · seen {{seen}} · new {{candidates}} · queued {{queued}} · left {{remaining}} · dup {{duplicates}} · {{trigger}} {{time}}"
+      "diag": "supported {{supported}} · permission at open {{permAtOpen}} · now {{permNow}} · seen {{seen}} · new {{candidates}} · queued {{queued}} · left {{remaining}} · dup {{duplicates}} · {{trigger}} {{time}}",
+      "locked": "In testing",
+      "lockedPicked": "{{name}} is still in testing and can’t be used yet."
     }
   }
 }

@@ -12,7 +12,7 @@ import {
   syncedFolderNames,
   useFolderSyncStore,
 } from '../../store/folderSyncStore';
-import { folderKey } from '../../services/folderSync/sync';
+import { folderKey, isLockedFolder } from '../../services/folderSync/sync';
 import type { FolderReport } from '../../services/folderSync/types';
 import type { TFunction } from 'i18next';
 import { SyncDiagnostics } from './Diagnostics';
@@ -59,9 +59,13 @@ export function FolderSyncPage() {
                       <input
                         type="checkbox"
                         checked={st.pendingRoot!.selected.includes(n)}
+                        disabled={isLockedFolder(n)}
                         onChange={() => st.toggleSelected(n)}
                       />
                       {n}
+                      {isLockedFolder(n) && (
+                        <span className={s.muted}>{t('folderSync.locked')}</span>
+                      )}
                     </label>
                   </li>
                 ))}
@@ -137,6 +141,11 @@ export function FolderSyncPage() {
                 {t('folderSync.addFolder')}
               </Button>
               <p className={s.muted}>{t('folderSync.addFolderHint')}</p>
+              {st.lockedName && (
+                <p className={s.warn} role="alert">
+                  {t('folderSync.lockedPicked', { name: st.lockedName })}
+                </p>
+              )}
               {names.length > 0 && (
                 <Button
                   variant="dangerGhost"

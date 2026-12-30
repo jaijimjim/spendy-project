@@ -12,7 +12,9 @@ import { idbKv, memoryKv, type Kv } from '../services/folderSync/kv';
 import {
   checkPermission,
   defaultSelection,
+  isLockedFolder,
   listSubfolders,
+  markDone,
   scanForNew,
 } from '../services/folderSync/sync';
 import {
@@ -68,6 +70,8 @@ interface FolderSyncState {
   permNow: PermState | null;
   last: LastRun | null;
   errorText: string | null;
+  /** The user picked a folder that is not ready for sync yet (Krungsri, PaoTang). */
+  lockedName: string | null;
   /** Picker closed with AbortError (cancel, refuse and an Android-blocked folder all look the same). */
   pickerAborts: number;
   /** requestPermission outcomes this page load, e.g. ['prompt→denied', 'prompt→granted'] — does Chrome ask again after a refusal? */
@@ -94,9 +98,39 @@ const kv = (): Kv => (kvInstance ??= typeof indexedDB === 'undefined' ? memoryKv
 const picker = (): PickerWindow['showDirectoryPicker'] =>
   (window as PickerWindow).showDirectoryPicker;
 
+/**
+ * "Folder sync is set up on this device". Without it the app never touches IndexedDB and shows
+ * nothing, so people who never open #/sync see the app exactly as before.
+ */
+const FLAG = 'spendy.folder-sync';
+const isSetUp = (): boolean => {
+  try {
+    return localStorage.getItem(FLAG) === '1';
+  } catch {
+    return false;
+  }
+};
+const setSetUp = (on: boolean): void => {
+  try {
+    if (on) localStorage.setItem(FLAG, '1');
+    else localStorage.removeItem(FLAG);
+  } catch {
+    // storage blocked: sync works until the tab closes
+  }
+};
+
 const isAbort = (e: unknown) => (e as { name?: string } | null)?.name === 'AbortError';
 
 let running = false;
+let state: SyncState = EMPTY_STATE;
+const saveState = (next: SyncState): Promise<void> => {
+  state = next;
+  return kv().set(STATE_KEY, next);
+};
+const saveConfig = async (config: SyncConfig): Promise<void> => {
+  await kv().set(CONFIG_KEY, config);
+  setSetUp(true);
+};
 
 export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
   phase: folderSyncSupported() ? 'loading' : 'unsupported',
@@ -105,6 +139,7 @@ export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
   permNow: null,
   last: null,
   errorText: null,
+  lockedName: null,
   pickerAborts: 0,
   requests: [],
   pendingRoot: null,
@@ -112,7 +147,9 @@ export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
   async init() {
     if (!folderSyncSupported()) return set({ phase: 'unsupported' });
     try {
+      if (!isSetUp()) return set({ phase: 'notSetUp' });
       const config = (await kv().get<SyncConfig>(CONFIG_KEY)) ?? null;
+      state = (await kv().get<SyncState>(STATE_KEY)) ?? EMPTY_STATE;
       set({ config, phase: config ? 'idle' : 'notSetUp' });
     } catch (e) {
       set({ phase: 'error', errorText: String(e) });
@@ -134,8 +171,7 @@ export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
       const limit = MAX_QUEUE - queue.items.filter((i) => i.status !== 'cancelled').length;
       if (limit <= 0) return set({ phase: 'queueFull' });
       set({ phase: 'scanning', errorText: null });
-      const state = (await kv().get<SyncState>(STATE_KEY)) ?? EMPTY_STATE;
-      const knownHashes = new Set(
+      const savedHashes = new Set(
         useAppStore
           .getState()
           .transactions.map((t) => t.slip?.imageHash)
@@ -144,14 +180,38 @@ export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
       const r = await scanForNew(config, state, {
         now: Date.now(), // real time: file mtimes are real, not the app's (test) clock
         limit,
-        knownHashes,
+        savedHashes,
+        queuedKeys: new Set(queue.items.flatMap((i) => i.syncKey ?? [])),
+        queuedHashes: new Set(queue.items.map((i) => i.hash)),
         hash: sha256Hex,
       });
-      await kv().set(STATE_KEY, r.state);
-      if (r.batch.length)
-        await queue.enqueue(
-          r.batch.map((b) => ({ blob: b.file as unknown as Blob, name: b.name, folder: b.folder })),
+      if (get().config !== config) {
+        // set-up changed or cleared while scanning: drop this round
+        if (get().config) set({ phase: 'idle' });
+        return;
+      }
+      // keep what was saved or discarded in Review while we were scanning
+      await saveState({
+        since: r.state.since,
+        done: [...new Set([...r.state.done, ...state.done])],
+        hashes: [...new Set([...r.state.hashes, ...state.hashes])],
+      });
+      if (r.batch.length) {
+        const res = await queue.enqueue(
+          r.batch.map((b) => ({
+            blob: b.file as unknown as Blob,
+            name: b.name,
+            folder: b.folder,
+            syncKey: b.key,
+          })),
         );
+        if (!res.skipped.limit) {
+          // refused by the queue (not an image, > 10 MB): don't offer it again on every open
+          const inQueue = new Set(useQueueStore.getState().items.map((i) => i.syncKey));
+          const refused = r.batch.filter((b) => !inQueue.has(b.key));
+          if (refused.length) await saveState(markDone(state, refused));
+        }
+      }
       set({
         phase: 'idle',
         last: {
@@ -188,7 +248,7 @@ export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
 
   toggleSelected(name) {
     const p = get().pendingRoot;
-    if (!p) return;
+    if (!p || isLockedFolder(name)) return;
     const selected = p.selected.includes(name)
       ? p.selected.filter((n) => n !== name)
       : [...p.selected, name];
@@ -199,8 +259,8 @@ export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
     const p = get().pendingRoot;
     if (!p || !p.selected.length) return;
     const config: SyncConfig = { mode: 'root', root: p.root, selected: p.selected };
-    await kv().set(CONFIG_KEY, config);
-    await kv().set(STATE_KEY, EMPTY_STATE);
+    await saveConfig(config);
+    await saveState(EMPTY_STATE);
     set({ config, pendingRoot: null, phase: 'idle', last: null });
     await get().sync('tap');
   },
@@ -210,13 +270,14 @@ export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
   async addFolder() {
     try {
       const dir = await picker()!({ mode: 'read', id: 'spendy-slip-folder', startIn: 'pictures' });
+      if (isLockedFolder(dir.name)) return set({ lockedName: dir.name });
       const prev = get().config;
       const folders = prev?.mode === 'folders' ? prev.folders : [];
       if (folders.some((f) => f.name === dir.name)) return;
       const config: SyncConfig = { mode: 'folders', folders: [...folders, dir] };
-      await kv().set(CONFIG_KEY, config);
-      if (prev?.mode !== 'folders') await kv().set(STATE_KEY, EMPTY_STATE);
-      set({ config, phase: 'idle', errorText: null });
+      await saveConfig(config);
+      if (prev?.mode !== 'folders') await saveState(EMPTY_STATE);
+      set({ config, phase: 'idle', errorText: null, lockedName: null });
       await get().sync('tap');
     } catch (e) {
       if (!isAbort(e))
@@ -233,16 +294,29 @@ export const useFolderSyncStore = create<FolderSyncState>((set, get) => ({
         : { mode: 'folders', folders: c.folders.filter((f) => f.name !== name) };
     const empty = config.mode === 'root' ? !config.selected.length : !config.folders.length;
     if (empty) return get().reset();
-    await kv().set(CONFIG_KEY, config);
+    await saveConfig(config);
     set({ config });
   },
 
   async reset() {
+    // synchronous part first: "delete all data" clears the queue right after this call
+    set({ config: null, phase: 'notSetUp', last: null, pendingRoot: null, permNow: null });
+    state = EMPTY_STATE;
+    if (!isSetUp()) return;
+    setSetUp(false);
     await kv().del(CONFIG_KEY);
     await kv().del(STATE_KEY);
-    set({ config: null, phase: 'notSetUp', last: null, pendingRoot: null, permNow: null });
   },
 }));
+
+/** A pulled slip that leaves the queue was saved or discarded → never pull that file again. */
+useQueueStore.subscribe((now, before) => {
+  if (now.items === before.items || !useFolderSyncStore.getState().config) return;
+  const left = before.items.flatMap((i) =>
+    i.syncKey && !now.items.some((n) => n.id === i.id) ? [{ key: i.syncKey, hash: i.hash }] : [],
+  );
+  if (left.length) void saveState(markDone(state, left)).catch(() => undefined);
+});
 
 /** Folder names the current config syncs. */
 export function syncedFolderNames(c: SyncConfig | null): string[] {
