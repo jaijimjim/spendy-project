@@ -3,6 +3,8 @@
 > Owner: QA · 2026-11-13 (Sprint 1 Day 4) · **Final — re-test after Dev fixes `a1249eb..8c779d0`** · Build: local `main` (ไม่ได้ push — B1) served by `vite preview`, Chromium 1243, TZ Asia/Bangkok
 > อ้างอิง: [`test-plan.md`](test-plan.md) · [`test-cases.md`](test-cases.md) · [`bug-report.md`](bug-report.md) · UAT criteria: [`grooming/sprint-1-qa.md` §5](../agile/grooming/sprint-1-qa.md)
 
+> **อัปเดต 2026-12-30 (Sprint 3 — QA ของ PR #5 @ `68af4a5`):** → [§19](#19-sprint-3--qa-ของ-pr-5-062058060b) (**Pass 207 / Fail 6 / Blocked 7 / Not run 2**, 222 TC) · **OMX-062 ✅ Pass** · **OMX-058 ✅ Pass** (BUG-039 Medium follow-up) · **OMX-060b ❌ Fail — BUG-036 High** (ยอดที่จะบันทึกอยู่ใต้ footer เมื่อเปิดสลิปบนมือถือ) · สลิปจริง category 11/16, field อื่นไม่ถอย
+
 > **อัปเดต 2026-12-17 (Sprint 3 — ยืนยัน BUG-033/034 @ `3af5ff0`):** → [§18](#18-sprint-3--ยืนยัน-bug-033034) (**Pass 194 / Fail 2 / Blocked 7 / Not run 2**, 205 TC) · CI ✅ · **OMX-060a ✅ พร้อม merge** · 061/064 ✅ คงเดิม · BUG-035 (Low, มีก่อนแล้ว) ไม่ block
 
 > **อัปเดต 2026-11-23 (Sprint 2 Day 0):** re-run 12 TC ที่ Blocked → ดู [§7](#7-sprint-2-day-0--blocked-re-run-2026-11-23) — ตัวเลขล่าสุด **Pass 120 / Fail 2 / Blocked 9 / Not run 1**; recommendation เปลี่ยนเป็น **NOT READY for UAT** (BUG-009/010 High + B3). §1–§6 ด้านล่างคงไว้เป็นผล Sprint 1 (2026-11-13)
@@ -867,3 +869,63 @@ UAT readiness จะประเมินใหม่เมื่อ #1, #2, #4 
 - `npm run ci` ✓ — Vitest **494 + 1 skipped**, build, size 176.0 KB gz
 - `PW_CHROMIUM_PATH=/usr/bin/google-chrome npx playwright test` ✓ **179 passed / 65 skipped / 0 failed** (ไม่มี `test.fail` เหลือใน `qa.spec`)
 - GitHub CI run `49872982282` (HEAD `3af5ff0`) ✓ 5 job
+
+## 19. Sprint 3 — QA ของ PR #5 (062/058/060b)
+
+> Owner: QA · 2026-12-30 · `main` @ `68af4a5` (PR #5 merge, deploy + post-deploy `50949019990` ✓ เมื่อ 22 ธ.ค. — ทำใน session อื่น ยังไม่ผ่าน QA ของทีมและไม่มี screenshot) · worktree `s3-qa-wt` (โค้ด = `main`) · `vite preview :4177` + system Chrome · fake OCR + ภาพสลิปสังเคราะห์ · **ไม่ใช้สลิปจริงใน UI** (สลิปจริงวัดผ่าน redacted text) · สมมติฐาน A-DQ1..6 ตาม sprint planning §2 (ผู้ใช้ยังไม่ตอบ DQ)
+
+### 19.1 ผลตัดสินต่อ ticket
+
+| Ticket | ผล | เหตุผล |
+|---|---|---|
+| **OMX-062** | ✅ **Pass** | AC1 placeholder light 5.96 / dark 6.70:1 (เดิม dark 3.74) + token ตาม audit §4.1 · AC2 `contrast:check` 80 คู่ใน CI (ต่ำสุด 4.64) · AC3 อัตโนมัติ/สว่าง/มืด ทำงานทั้ง device light/dark, จำหลัง reload, อีกแท็บตาม, envelope เก่าโหลดได้ · AC4 badge มี icon, forced-colors outline 2px · axe 0 · ภาพสองธีมตรวจแล้ว |
+| **OMX-058** | ✅ **Pass** (มี follow-up) | AC1/AC2/AC3/AC8 picker/รายการ/Dashboard/filter/CSV TH-EN/backup round-trip ✓ · icon + tint ตาม A-DQ4/5 ทั้งสองธีม · AC5 สลิปจริง r10 = donation, r14 = travel, **11/16** · AC4 negatives ใน fixture ผ่าน แต่ exploratory พบ false positive แบบ High → **BUG-039 (Medium)** — ไม่กระทบยอดเงิน, ไม่ block (แนวเดียวกับ BUG-017) แต่ควรแก้ก่อน UAT |
+| **OMX-060b** | ❌ **Fail** | AC1/AC3/AC4/AC5 + desktop list ✓ · focus ไม่ตก body · BUG-026/030/031/033 ไม่ถอย · **AC2: ภาพอยู่เหนือกล่องจริง แต่ดันยอดที่อ่านได้ลงไปใต้ footer** — กด "ยอดตรง ไปใบถัดไป" ได้โดยไม่เห็นยอดที่จะบันทึก (390: เห็น 2/5 ใบ, 320: 0/5, 200%: 0/5) → **BUG-036 (High)** · BUG-037 (Low) ใบเสี่ยงที่อ่านเสร็จหลังเปิด Review ไม่เปิดฟอร์ม |
+
+### 19.2 OMX-060b — flow ทีละใบ (320 / 390 / 768 × light/dark, 1280 list)
+
+| ตรวจ | ผล |
+|---|---|
+| แถบสถานะ | ปุ่มต่อใบ 48–50×44 · รูปทรง ○ ยังไม่ตรวจ / △ ต้องตรวจ / ✓ ยืนยันแล้ว / ↷ ข้าม + เลข · ชื่อ "ใบที่ n — สถานะ" · `aria-current="step"` · > 8 ใบ → ก่อนหน้า/ถัดไป/สรุป (ก่อนหน้า disabled ที่ใบ 1) |
+| "ใบที่ x จาก n" | `aria-live="polite"` atomic เฉพาะตำแหน่ง ✓ · *สังเกต:* สรุปใน footer (060a AC7) ก็ live → TalkBack จะอ่าน 2 ข้อความต่อการตัดสินใจ (ตรวจใน OMX-043) |
+| Footer | 2 ปุ่ม 175×56 / ปุ่มเดียว 358×48 · ยืนยัน/ข้าม → ใบที่ยังไม่ตรวจถัดไป (วนกลับได้) → ครบแล้วไปสรุป · ใบซ้ำ "บันทึกซ้ำ ยอดตรง" · ไม่มียอด = ข้าม + "กรอกยอด" ในกล่อง |
+| Focus | หลังตัดสินใจ focus อยู่ที่ปุ่มของใบถัดไป · ใบสุดท้าย → h2 "สรุปก่อนบันทึก" · ไม่ตก `<body>` ทุกชุด |
+| สรุป + บันทึก | "ยืนยันแล้ว 3 · ข้าม 0" · แถวกดกลับไปใบได้ · บันทึกเฉพาะที่ยืนยัน (ใบบริจาคเก็บ `donation`) |
+| ยอดบนจอเมื่อเปิดใบ | **❌ BUG-036** (ตารางใน bug-report) |
+| ใบเสี่ยงเปิดฟอร์ม | ✓ เมื่อ OCR ครบก่อนเปิด Review · ❌ เมื่อเปิดระหว่างอ่าน (BUG-037) |
+| 200% | h-scroll 0 · ปุ่มอยู่ในจอ · บรรทัดหมวด/วันที่ในการ์ดถูกตัด → BUG-038 (Low, น่าจะมีก่อนแล้ว) |
+| Desktop 1280 | ไม่มีแถบ · list + footer เดิม · axe 0 |
+| axe | 0 violations ที่ใบ + สรุป (320/390/768 × light/dark) |
+
+### 19.3 สลิปจริง (n = 16, redacted OCR text — `realSlips.test.ts`)
+
+| Field | ผล | BASELINE | เทียบก่อน PR #5 |
+|---|---|---|---|
+| type | 16/16 | 16 | = |
+| amount | 15/16 (r14 = BUG-012) | 15 | = |
+| ยอดผิดแบบเงียบ | 0/16 | 0 | = |
+| date / time | 16/16 / 16/16 | 16 / 16 | = |
+| payee | 12/16 | 12 | = |
+| category | **11/16** (r10 donation ✓, r14 travel ✓) | 11 (เดิม 9/14) | +2 · ที่เหลือ r06/r09 (BUG-018), r08 (OMX-039), r11 (BUG-017), r15 (OCR) |
+
+ไม่มีการ copy รูปจริงเข้า worktree · `ocr-raw.local.json` ไม่มีในเครื่อง → เคส "redaction ไม่เปลี่ยนผล" skip (เหมือน CI)
+
+### 19.4 Automated
+
+- `npm run ci` ✓ — typecheck, lint, i18n 397 keys, contrast 80 คู่, actions, Vitest **570 passed + 1 skipped** (26 files, statements 98.1%), build, size **179.6 KB gz** (≤ 300)
+- `PW_CHROMIUM_PATH=/usr/bin/google-chrome npx playwright test` (config ชั่วคราว port 4179 เพราะ Dev ใช้ preview อีกพอร์ต — ลบแล้ว) ✓ **180 passed / 72 skipped / 0 failed** (mobile, desktop, screens, real-ocr) · e2e ที่มีอยู่ไม่จับ BUG-036
+
+### 19.5 ภาพสำหรับผู้ใช้ (นอก repo `/tmp/qa-s3b/`)
+
+- `step-390-light-slip1.png` — Review ทีละใบ 390 light (เห็นปัญหา BUG-036: รูปบอก 65.00 แต่ยอดที่อ่านได้ 13.00 ถูก footer ตัด)
+- `step-390-dark-slip1.png` — เหมือนกันใน dark
+- `settings-theme-390-dark.png` — Settings → ธีม (มืด)
+- (สำรอง) `summary-390-light.png`, `settings-theme-390-light.png`, `picker-390-dark.png`
+
+### 19.6 Recommendation
+
+- **060b:** Dev/Designer แก้ BUG-036 ก่อนถือว่า Done — ทางที่เล็กที่สุดคือใส่ยอดในปุ่ม ("ยอดตรง 13.00 บาท") + จำกัดความสูงภาพ · ตามด้วย BUG-037 · QA re-test ด้วย harness เดิม (`/tmp/qa-s3b-scripts/fold.mjs`) และขอเพิ่ม e2e "ยอดอยู่เหนือ footer เมื่อเปิดใบ"
+- **058:** BUG-039 แก้ใน PR ถัดไป (keyword guard + negative fixtures) — ไม่ต้อง revert
+- **062:** พร้อม · ตรวจบน S25 Ultra กลางแจ้งใน U-2/OMX-043
+- live (`https://jaijimjim.github.io/spendy-project/`) มีโค้ดชุดนี้แล้ว → BUG-036 อยู่บน production · แนะนำ PO แจ้งผู้ใช้ให้เลื่อนดูยอดก่อนกด "ยอดตรง" จนกว่าจะแก้
+
