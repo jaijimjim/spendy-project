@@ -1,6 +1,5 @@
 /**
  * QA — BUG-044: slips of other banks, PaoTang lottery and memos. Synthetic text only.
- * `it.fails` = an open bug; when it is fixed the test turns red: change it to a plain `it`.
  */
 import { describe, expect, it } from 'vitest';
 import { parseSlip } from './parseSlip';
@@ -27,7 +26,7 @@ describe('QA BUG-044 — an expense is never skipped', () => {
     ['phone top-up', ['เติมเงินสำเร็จ', WHEN, 'มือถือทดสอบ', '08x-xxx-0000', AMOUNT]],
   ])('%s', (_name, lines) => expect(flagged(...lines)).toBe(false));
 
-  it.fails('BUG-050: MAKE, Rabbit card, scan line unread, memo "เติมเงิน G-Wallet"', () =>
+  it('BUG-050: MAKE, Rabbit card, scan line unread, memo "เติมเงิน G-Wallet"', () =>
     expect(
       flagged(
         'make by KBank',
@@ -39,8 +38,7 @@ describe('QA BUG-044 — an expense is never skipped', () => {
         'เลขที่รายการ: 000000000000TEST',
         'เติมเงิน G-Wallet',
       ),
-    ).toBe(false),
-  );
+    ).toBe(false));
 });
 
 describe('QA BUG-044 — a top-up with a memo is still skipped', () => {
@@ -49,8 +47,8 @@ describe('QA BUG-044 — a top-up with a memo is still skipped', () => {
   it.each(['ค่าข้าว', 'G-Wallet', 'เติมเงิน G-Wallet'])('memo "%s"', (memo) =>
     expect(withMemo(memo)).toBe(true),
   );
-  // The memo is part of the printed header / payee, so those lines are dropped as "memo".
-  it.fails.each(['เติมเงิน', 'เติม', '-'])('BUG-049: memo "%s"', (memo) =>
+  // The memo repeats part of the printed header / payee: those lines must still count.
+  it.each(['เติมเงิน', 'เติม', '-'])('BUG-049: memo "%s"', (memo) =>
     expect(withMemo(memo)).toBe(true),
   );
 });

@@ -1,5 +1,6 @@
 /** BUG-044 — G-Wallet top-up detection. Synthetic OCR text only (fake names and numbers). */
 import { describe, expect, it } from 'vitest';
+import { categoryNeedsCheck } from './needsReview';
 import { parseSlip } from './parseSlip';
 
 const TODAY = '2026-11-23';
@@ -86,6 +87,43 @@ describe('BUG-044 AC1b — anything else is left alone', () => {
     ['bill payment', pay('จ่ายบิลสำเร็จ', 'การไฟฟ้าทดสอบ')],
     ['empty', ''],
   ])('%s', (_name, text) => expect(flagged(text)).toBe(false));
+});
+
+describe('BUG-049 — the memo never hides a real top-up', () => {
+  it.each([
+    ['label, value on the same line', 'บันทึกช่วยจำ เติมเงิน'],
+    ['label, value on the next line', 'หมายเหตุ\nเติมเงิน'],
+    ['memo that looks like the payer wallet', 'บันทึกช่วยจำ G-Wallet: ค่าข้าว'],
+    ['no label (make by KBank)', 'สแกนเพื่อตรวจสอบ\nเลขที่รายการ: 000000000000TEST\nเติมเงิน'],
+  ])('%s', (_name, tail) => expect(flagged(topUp({ tail }))).toBe(true));
+});
+
+describe('BUG-050 — a memo alone is never evidence', () => {
+  const MEMO = 'เติมเงิน G-Wallet';
+  const REF = 'เลขที่รายการ: 000000000000TEST';
+  it.each([
+    [
+      'memo label misread, memo on the next line',
+      ['เติมเงินสำเร็จ', 'Rabbit Card', '50.00 บาท', 'บนทกชวยจา', MEMO],
+    ],
+    [
+      'transfer, header unread, memo on two lines',
+      ['~~', 'นาย ทดสอบ สอง', '50.00 บาท', REF, MEMO, '(G-WALLET)'],
+    ],
+    ['amount label and unit unread', ['เติมเงินสำเร็จ', 'Rabbit Card', '50.00', REF, MEMO]],
+    ['no amount line at all: not sure', ['เติมเงินสำเร็จ', 'Rabbit Card', REF, MEMO]],
+    [
+      'another payee, wallet text above the amount',
+      ['เติมเงินสำเร็จ', 'นาย ทดสอบ หนึ่ง', 'XXX-X-XX111-1', 'Rabbit Card', MEMO, '50.00 บาท'],
+    ],
+  ])('%s', (_name, lines) => expect(flagged(lines.join('\n'))).toBe(false));
+
+  it('partial evidence is not skipped but still asks for a check (existing review flags)', () => {
+    const p = parseSlip(['เติมเงินสำเร็จ', '50.00 บาท', MEMO, '(G-WALLET)'].join('\n'), TODAY);
+    expect(p.flags.walletTopUp).toBe(false);
+    expect(p.confidence).not.toBe('high');
+    expect(categoryNeedsCheck(p)).toBe(true);
+  });
 });
 
 it('BUG-044: of the 16 redacted slips only r13 is a G-Wallet top-up', () => {

@@ -132,7 +132,7 @@ export function parseSlip(rawText: string, today: string): ParsedSlip {
       noDate,
       lowType: typeResult.confidence === 'low',
       noPayee: expense && !payee,
-      walletTopUp: isWalletTopUp(lines, memo),
+      walletTopUp: isWalletTopUp(lines, { name: expensePayee, extra: arrow.payeeExtra }),
     },
     rawText: rawText.trim().slice(0, RAW_TEXT_LIMIT),
   };
