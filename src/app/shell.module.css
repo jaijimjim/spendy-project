@@ -124,7 +124,8 @@
 @media (min-width: 1024px) {
   .layout {
     display: grid;
-    grid-template-columns: var(--omx-side-nav-w) 1fr;
+    /* BUG-035: the sidebar widens with text size (up to 28vw) so its labels fit at 200% */
+    grid-template-columns: clamp(var(--omx-side-nav-w), 15.5rem, 28vw) minmax(0, 1fr);
   }
   .bottomNav {
     display: none;
@@ -140,9 +141,13 @@
     flex-direction: column;
     gap: var(--omx-space-4);
     height: 100dvh;
+    overflow-y: auto; /* BUG-035: scroll when large text is taller than the screen */
     padding: var(--omx-space-6) var(--omx-space-4);
     border-right: 1px solid var(--omx-color-border);
     background: var(--omx-color-surface);
+  }
+  .sideNav > * {
+    flex-shrink: 0; /* BUG-035: never squeeze a button below its label */
   }
   .sideNav ul {
     display: grid;
