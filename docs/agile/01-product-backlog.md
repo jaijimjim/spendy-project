@@ -1,6 +1,6 @@
 # 01 — Product Backlog: Spendy Money (MVP_0001) — เดิมชื่อ Omnitrix Money
 
-> Owner: PO/PM · Last updated: 2026-12-30 (แบบบอร์ดรอบ 4 อนุมัติแล้ว) · Version: **v15**
+> Owner: PO/PM · Last updated: 2026-12-30 (แบบบอร์ดรอบ 4 อนุมัติแล้ว) · Version: **v17** (31 ธ.ค.: เตรียม Sprint 4, + BUG-047 AC, OMX-075)
 > **v15 (2026-12-30):** ผู้ใช้อนุมัติแบบบอร์ด 4 แท็บรอบ 4 → OMX-067 Done, OMX-068–074 Ready **ทำขนานนอก commit S3** หลัง bug High ของแอป · เพิ่ม lane "รอฉัน" + ส่งกลับ To do, เลข ticket กดได้ทุกหน้า, ถัดไปใน sprint นี้ · ข้อมูล ticket = `board/tickets.json`
 > **v14 (2026-12-30):** ผล QA PR #5 — 062 รับ AC ครบแต่ DoD #1/#3 ยังขาด · 058 ยังไม่รับ (AC4, BUG-039) · 060b ไม่ผ่าน (BUG-036 High) · แผน BUG-037/038/039 ใน `sprints/sprint-3/02-sprint-planning.md` §10 · แบบ **066b อนุมัติแล้ว** → แก้ AC1b/1d/2 · OMX-067–074 ตามแบบรอบ 2 (รออนุมัติ) · 070 2 → 3 pts รวมบอร์ด v2 = 21 pts
 > **v13 (2026-12-30, FB-020):** epic **E10 Team tools** + **OMX-067–074** (20 pts) board 4 แท็บ + แก้ prompt ของ sub-agent · ทั้งหมด `backlog` รออนุมัติดีไซน์ · เสนอ S4 = 067–070, 073 (12) และ S5 = 071, 072, 074 (8) · 066b ยังเป็นอันดับ 1 ของ S4 · S3 ไม่เปลี่ยน
@@ -1097,6 +1097,25 @@
 - **AC7 (sync, ใช้กับ OMX-066b)** — Given ใบเติมถูกข้ามอัตโนมัติ, When sync รอบถัดไป, Then ถือเป็น "ใบที่ข้าม" ตาม 066b AC2 ไม่ดึงซ้ำ
 - **ข้อจำกัดที่รับไว้:** ถ้าไม่ได้นำเข้าสลิป PaoTang ยอดรายจ่ายจะต่ำกว่าจริง (ข้อความ AC5 เตือนไว้)
 
+#### BUG-047 — คำเตือนสลิปซ้ำถูกบังบนจอเล็กหรือตัวอักษร 200% *(v17)*
+**Priority:** Could (Low) · **Pts:** 1 · **Owner:** Dev 2 · Designer (copy) · **Sprint:** S4
+- **AC1** — Given จอ 320 หรือตัวอักษร 200%, When เปิดใบซ้ำหรือใบเสี่ยง, Then เห็นป้าย "อาจซ้ำ" / "ไม่แน่ใจ" (TH/EN) โดยไม่ต้องเลื่อน ก่อนกดยืนยัน
+- **AC2** — Given ใบเดียวกัน, When เลื่อน, Then อ่านข้อความเตือนฉบับเต็มได้ ไม่ถูก footer บังถาวร
+- **AC3** — Given ใบไม่ซ้ำและอ่านมั่นใจ, Then ไม่มีป้าย
+- **AC4** — Given screen reader, When โฟกัสปุ่มยืนยัน, Then ได้ยินคำเตือน
+
+#### OMX-075 — เว็บทดลองแยก (staging) *(new v17, candidate)*
+**Priority:** Should · **Pts:** 3 (คร่าว) · **Owner:** Dev 2 · **Status:** New — รอผู้ใช้เลือกวิธี · **Sprint:** —
+**Story:** As the product owner, I want to try changes on a separate site so that the live app only gets what I have checked.
+- **AC1** — Given branch ทดลอง, When deploy, Then มี URL แยก มีป้าย "เว็บทดลอง" และเว็บจริงไม่เปลี่ยน
+- **AC2** — Given บันทึกรายการบนเว็บทดลอง, When เปิดเว็บจริง, Then ข้อมูลไม่ปน (localStorage และ IndexedDB)
+- **AC3** — Given repo, Then ไม่มี secret ในโค้ด · ขึ้นเว็บจริงยังต้องผู้ใช้อนุมัติ
+
+| ทางเลือก | ข้อดี | ข้อควรระวัง |
+|---|---|---|
+| โฟลเดอร์ย่อย/repo ที่สองบน GitHub Pages | ไม่ต้องสมัครบริการ | origin เดียวกับเว็บจริง → ต้องแยกชื่อที่เก็บข้อมูล ไม่งั้นข้อมูลจริงโดนแก้ได้ |
+| โฮสต์อื่น (preview ต่อ PR) | ข้อมูลแยกเองตาม origin | ผู้ใช้ต้องสมัครและใส่ token เป็น secret |
+
 ##### แผน bug ของตัวอ่านสลิป (S4)
 
 | ลำดับ | ID | Pts | Owner | หมายเหตุ |
@@ -1105,10 +1124,10 @@
 | 2 | OMX-066b | 5 | Dev 1 | หลังผ่าน gate 066a |
 | 3 | BUG-042 | 3 | Dev 1 | วันที่ PaoTang |
 | 4 | BUG-043 | 2 | Dev 1 | ชื่อร้าน PaoTang + OMX-057 AC1c |
-| 5 | BUG-041 | 2 | Dev 1 | วันที่ Krungsri |
+| 5 | BUG-041 | 2 | Dev 2 | วันที่ Krungsri · เริ่มหลัง 042 |
 | 6 | BUG-045 | 1 | Dev 1 | stretch |
 
-ไม่ดันเข้า S3 (ปิด ส. 2 ม.ค.) · S4: commit 15 pts (ลำดับ 1–5) + stretch 1 · Dev 2 ทำ UI/บอร์ดต่อ และ review งานนี้
+ไม่ดันเข้า S3 (ปิด ส. 2 ม.ค.) · S4: commit 17 pts (ลำดับ 1–5 + BUG-038, 047) + stretch 2 · ดู `sprints/sprint-4/02-sprint-planning.md` · Dev 2 ทำ UI/บอร์ดต่อ และ review งานนี้
 
 #### Won't (this release)
 
