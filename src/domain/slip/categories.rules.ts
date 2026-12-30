@@ -31,6 +31,12 @@ export interface CategoryRule {
    * a space or "(" — and never when followed by one of `notBefore`. Not listed in `keywords`.
    */
   anchored?: readonly AnchoredKeyword[];
+  /**
+   * BUG-039: keywords (also listed in `keywords`) that are the start of an unrelated longer word,
+   * e.g. "ทัวร์" vs "ทัวร์นาเมนต์". Value = regex source of what must not follow. Exact match only:
+   * do not list such a keyword in `fuzzy`.
+   */
+  notFollowedBy?: Readonly<Record<string, string>>;
 }
 
 export interface AnchoredKeyword {
@@ -44,6 +50,8 @@ export const CATEGORY_RULES: readonly CategoryRule[] = [
     priority: 50,
     keywords: [
       'ร้านอาหาร',
+      // BUG-039: longer than "โรงแรม", so a hotel's dining room is food
+      'ห้องอาหาร',
       'อาหาร',
       'ข้าว',
       'ก๋วยเตี๋ยว',
@@ -340,6 +348,10 @@ export const CATEGORY_RULES: readonly CategoryRule[] = [
       'Booking.com',
       'ที่พัก',
     ],
+    notFollowedBy: {
+      ทัวร์: '\\s*นาเม', // ทัวร์นาเมนต์ / ทัวร์นาเมนท์
+      ที่พัก: 'ใจ(?!กลาง)|ผ่อน', // ที่พักใจ, ที่พักผ่อน — but "ที่พักใจกลางเมือง" is lodging
+    },
     fuzzy: ['ท่องเที่ยว', 'วิสาหกิจชุมชนท่องเที่ยว', 'โรงแรม', 'รีสอร์ท'],
   },
 ];
