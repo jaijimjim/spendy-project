@@ -22,7 +22,6 @@ const item = (over: Partial<QueueItem> = {}): QueueItem => ({
   blob: new Blob(),
   url: 'blob:x',
   hash: 'a'.repeat(64),
-  origin: 'upload',
   status: 'done',
   progress: 100,
   text: 'x'.repeat(800),

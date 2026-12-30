@@ -24,7 +24,6 @@ function q(id: string, text: string, over: Partial<QueueItem> = {}): QueueItem {
     blob: new Blob(),
     url: '',
     hash: id,
-    origin: 'upload',
     status: 'done',
     progress: 100,
     text,

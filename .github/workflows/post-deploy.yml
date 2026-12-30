@@ -74,12 +74,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # Same projects as ci.yml, but against Pages. Excluded: Google Photos journeys (048 AC1
-      # "non-Google"; the live build may have a Client ID) and the 20-min Layer B benchmark.
+      # Same projects as ci.yml, but against Pages. Excluded: the 20-min Layer B benchmark.
+      # (Google Photos journeys no longer exist — OMX-065.)
       - name: Playwright → live
         run: >-
           npx playwright test --project=mobile --project=desktop --project=real-ocr
-          --grep-invert "Google Photos|Layer B"
+          --grep-invert "Layer B"
         env:
           E2E_BASE_URL: ${{ env.BASE_URL }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
