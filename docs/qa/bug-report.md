@@ -601,3 +601,10 @@ Regression หลัง fix: lint/typecheck/format/i18n ✅ · Vitest 209/209 ·
 - **O4** — ชื่อธนาคาร/แอปจริงปรากฏเฉพาะเป็น *ข้อความ* ใน Dev fixtures/fake OCR (จำเป็นสำหรับ bank detection OMX-009) — ไม่มีโลโก้/branding; QA Layer B ใช้ธนาคารสมมติทั้งหมด → OK
 - **O5** — ที่ 320px placeholder ค้นหา (TH และ EN, 197px) ยาวกว่าพื้นที่ (178px) จึงถูกตัดเล็กน้อย — ต่ำกว่า scope ของ BUG-008 (375px), cosmetic → Designer พิจารณา backlog ได้
 - **O6** *(2026-11-23)* — Lighthouse Best Practices = 96 เพราะ audit `inspector-issues`: CSP บล็อก `eval` (script-src, `kEvalViolation`) จาก bundle `assets/index-*.js` — มาจาก **zod v4** ที่ probe ความสามารถ JIT ด้วย `new Function("")` ใน `try/catch` แล้ว fallback เอง → ไม่มีผลต่อการทำงาน, ไม่มี console error (`errors-in-console` ว่าง), CSP ยังทำงานถูกต้อง · ถ้าอยากให้ BP = 100 และไม่มี issue ใน DevTools: Dev ตั้ง `z.config({ jitless: true })` ตอน bootstrap → backlog Low ไม่ต้องเปิด bug
+
+## BUG-048 — MAKE slip amount unread or misread
+
+- **Severity:** High · **Status:** Open → Sprint 4 (Dev 1) · **Found by:** ผู้ใช้บน S25 Ultra, 2026-12-31
+- **Steps:** อัปโหลดสลิป MAKE ยอด 120.00 → แอปแสดง "อ่านยอดไม่ได้"
+- **Repro:** ภาพเดียวกัน 22 ขนาด: ถูก 19 · ไม่ออก 1 · ผิด 2 (5.00 มีคำเตือน `amountFallback` · 9,120.00 ไม่มีคำเตือน)
+- **Note:** ทดสอบจากภาพตัดหน้าจอ ไม่ใช่ไฟล์สลิปต้นฉบับ · ผลเหมือนกันในตัวอ่านก่อนและหลัง PR #6
