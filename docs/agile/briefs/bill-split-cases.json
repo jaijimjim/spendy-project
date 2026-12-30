@@ -1,0 +1,1312 @@
+{
+ "rules": {
+  "unit": "satang (จำนวนเต็ม); อัตราเป็น basis point 1000 = 10%",
+  "order": "แจกรายการ (หักส่วนลดเฉพาะรายการ) -> คูปองส่วนตัว -> ส่วนลดทั้งบิลตามลำดับที่ใส่ (% คิดจากยอดคงเหลือ) -> SC -> VAT -> เศษปัดร้าน",
+  "percentRounding": "half-up ที่ 1 สตางค์ ทีละขั้น (ส่วนลด %, SC, VAT)",
+  "largestRemainder": "เศษเหลือให้คนที่เศษมากสุด เท่ากันให้ตามลำดับชื่อใน people; ใช้กับรายการที่หารกันและยอดสุทธิ",
+  "weight": "w = ค่าอาหารสุทธิของคน (หลังส่วนลดเฉพาะรายการและคูปองส่วนตัว); น้ำหนักยอดสุทธิ = afterDiscount*w/sum(w) + SC*s/sum(s), s = w (afterDiscount) หรือค่าอาหารก่อนส่วนลด (beforeDiscount)",
+  "scBeforeDiscount": "ฐาน SC = ยอดรายการก่อนส่วนลดทุกชนิด",
+  "vatIncluded": "SC คิดจากราคาที่รวม VAT แล้ว ไม่บวก VAT เพิ่ม; vatSatang แสดงเฉย ๆ",
+  "me": "ฉัน",
+  "status": "ข้อเสนอ PO ส่วนที่ brief ไม่ได้ระบุ รอ Dev/QA ยืนยันตอน grooming"
+ },
+ "cases": [
+  {
+   "id": "C01",
+   "title": "หารเท่า 3 คน มีเศษ ไม่มี SC/VAT",
+   "input": {
+    "people": [
+     "ฉัน",
+     "เอ",
+     "บี"
+    ],
+    "paidBy": "ฉัน",
+    "items": [
+     {
+      "name": "หม้อไฟ",
+      "unitPriceSatang": 10000,
+      "qty": 1,
+      "shares": {
+       "ฉัน": 1,
+       "เอ": 1,
+       "บี": 1
+      }
+     }
+    ],
+    "vatMode": "none"
+   },
+   "expected": {
+    "subtotalSatang": 10000,
+    "itemDiscountSatang": 0,
+    "personalDiscountSatang": 0,
+    "billDiscountsSatang": [],
+    "afterDiscountSatang": 10000,
+    "serviceChargeSatang": 0,
+    "vatSatang": 0,
+    "vatIncludedInPrices": false,
+    "roundingSatang": 0,
+    "totalSatang": 10000,
+    "canConfirm": true,
+    "shares": {
+     "ฉัน": {
+      "foodGrossSatang": 3334,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 0,
+      "chargesAndRoundingSatang": 0,
+      "totalSatang": 3334
+     },
+     "เอ": {
+      "foodGrossSatang": 3333,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 0,
+      "chargesAndRoundingSatang": 0,
+      "totalSatang": 3333
+     },
+     "บี": {
+      "foodGrossSatang": 3333,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 0,
+      "chargesAndRoundingSatang": 0,
+      "totalSatang": 3333
+     }
+    },
+    "owes": [
+     {
+      "from": "เอ",
+      "to": "ฉัน",
+      "satang": 3333
+     },
+     {
+      "from": "บี",
+      "to": "ฉัน",
+      "satang": 3333
+     }
+    ],
+    "myExpenseSatang": 3334,
+    "receivableSatang": 6666
+   }
+  },
+  {
+   "id": "C02",
+   "title": "ใบเสร็จไทยมาตรฐาน SC 10% แล้ว VAT 7% หารไม่เท่ากัน",
+   "input": {
+    "people": [
+     "ฉัน",
+     "เอ",
+     "บี"
+    ],
+    "paidBy": "ฉัน",
+    "items": [
+     {
+      "name": "ข้าวผัด",
+      "unitPriceSatang": 8000,
+      "qty": 1,
+      "shares": {
+       "ฉัน": 1
+      }
+     },
+     {
+      "name": "ต้มยำ",
+      "unitPriceSatang": 22000,
+      "qty": 1,
+      "shares": {
+       "ฉัน": 1,
+       "เอ": 1,
+       "บี": 1
+      }
+     },
+     {
+      "name": "สเต๊ก",
+      "unitPriceSatang": 35000,
+      "qty": 1,
+      "shares": {
+       "เอ": 1
+      }
+     },
+     {
+      "name": "น้ำเปล่า",
+      "unitPriceSatang": 2000,
+      "qty": 3,
+      "shares": {
+       "ฉัน": 1,
+       "เอ": 1,
+       "บี": 1
+      }
+     }
+    ],
+    "serviceChargeBp": 1000
+   },
+   "expected": {
+    "subtotalSatang": 71000,
+    "itemDiscountSatang": 0,
+    "personalDiscountSatang": 0,
+    "billDiscountsSatang": [],
+    "afterDiscountSatang": 71000,
+    "serviceChargeSatang": 7100,
+    "vatSatang": 5467,
+    "vatIncludedInPrices": false,
+    "roundingSatang": 0,
+    "totalSatang": 83567,
+    "canConfirm": true,
+    "shares": {
+     "ฉัน": {
+      "foodGrossSatang": 17334,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 0,
+      "chargesAndRoundingSatang": 3068,
+      "totalSatang": 20402
+     },
+     "เอ": {
+      "foodGrossSatang": 44333,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 0,
+      "chargesAndRoundingSatang": 7847,
+      "totalSatang": 52180
+     },
+     "บี": {
+      "foodGrossSatang": 9333,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 0,
+      "chargesAndRoundingSatang": 1652,
+      "totalSatang": 10985
+     }
+    },
+    "owes": [
+     {
+      "from": "เอ",
+      "to": "ฉัน",
+      "satang": 52180
+     },
+     {
+      "from": "บี",
+      "to": "ฉัน",
+      "satang": 10985
+     }
+    ],
+    "myExpenseSatang": 20402,
+    "receivableSatang": 63165
+   }
+  },
+  {
+   "id": "C03",
+   "title": "ส่วนลดหลายแบบ: เฉพาะรายการ + คูปองส่วนตัว + 10% ทั้งบิล + 50 บาททั้งบิล",
+   "input": {
+    "people": [
+     "ฉัน",
+     "เอ",
+     "บี",
+     "ซี"
+    ],
+    "paidBy": "ฉัน",
+    "items": [
+     {
+      "name": "พิซซ่า",
+      "unitPriceSatang": 39900,
+      "qty": 1,
+      "shares": {
+       "ฉัน": 1,
+       "เอ": 1,
+       "บี": 1,
+       "ซี": 1
+      },
+      "discountSatang": 9900
+     },
+     {
+      "name": "พาสต้า",
+      "unitPriceSatang": 18900,
+      "qty": 1,
+      "shares": {
+       "ฉัน": 1
+      }
+     },
+     {
+      "name": "สลัด",
+      "unitPriceSatang": 14500,
+      "qty": 1,
+      "shares": {
+       "เอ": 1,
+       "บี": 1
+      }
+     },
+     {
+      "name": "สเต๊ก",
+      "unitPriceSatang": 45900,
+      "qty": 1,
+      "shares": {
+       "ซี": 1
+      }
+     }
+    ],
+    "personalDiscountsSatang": {
+     "ซี": 10000
+    },
+    "billDiscounts": [
+     {
+      "percentBp": 1000
+     },
+     {
+      "satang": 5000
+     }
+    ],
+    "serviceChargeBp": 1000
+   },
+   "expected": {
+    "subtotalSatang": 119200,
+    "itemDiscountSatang": 9900,
+    "personalDiscountSatang": 10000,
+    "billDiscountsSatang": [
+     9930,
+     5000
+    ],
+    "afterDiscountSatang": 84370,
+    "serviceChargeSatang": 8437,
+    "vatSatang": 6496,
+    "vatIncludedInPrices": false,
+    "roundingSatang": 0,
+    "totalSatang": 99303,
+    "canConfirm": true,
+    "shares": {
+     "ฉัน": {
+      "foodGrossSatang": 28875,
+      "itemDiscountSatang": 2475,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 3969,
+      "chargesAndRoundingSatang": 3970,
+      "totalSatang": 26401
+     },
+     "เอ": {
+      "foodGrossSatang": 17225,
+      "itemDiscountSatang": 2475,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 2218,
+      "chargesAndRoundingSatang": 2219,
+      "totalSatang": 14751
+     },
+     "บี": {
+      "foodGrossSatang": 17225,
+      "itemDiscountSatang": 2475,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 2218,
+      "chargesAndRoundingSatang": 2218,
+      "totalSatang": 14750
+     },
+     "ซี": {
+      "foodGrossSatang": 55875,
+      "itemDiscountSatang": 2475,
+      "personalDiscountSatang": 10000,
+      "billDiscountSatang": 6525,
+      "chargesAndRoundingSatang": 6526,
+      "totalSatang": 43401
+     }
+    },
+    "owes": [
+     {
+      "from": "เอ",
+      "to": "ฉัน",
+      "satang": 14751
+     },
+     {
+      "from": "บี",
+      "to": "ฉัน",
+      "satang": 14750
+     },
+     {
+      "from": "ซี",
+      "to": "ฉัน",
+      "satang": 43401
+     }
+    ],
+    "myExpenseSatang": 26401,
+    "receivableSatang": 72902
+   }
+  },
+  {
+   "id": "C04",
+   "title": "ราคารวม VAT แล้ว มี SC 10%",
+   "input": {
+    "people": [
+     "ฉัน",
+     "เอ",
+     "บี"
+    ],
+    "paidBy": "เอ",
+    "items": [
+     {
+      "name": "ชุดอาหาร ก",
+      "unitPriceSatang": 21400,
+      "qty": 1,
+      "shares": {
+       "ฉัน": 1
+      }
+     },
+     {
+      "name": "ชุดอาหาร ข",
+      "unitPriceSatang": 32100,
+      "qty": 1,
+      "shares": {
+       "เอ": 1
+      }
+     },
+     {
+      "name": "ของหวาน",
+      "unitPriceSatang": 9900,
+      "qty": 1,
+      "shares": {
+       "ฉัน": 1,
+       "เอ": 1,
+       "บี": 1
+      }
+     }
+    ],
+    "vatMode": "included",
+    "serviceChargeBp": 1000
+   },
+   "expected": {
+    "subtotalSatang": 63400,
+    "itemDiscountSatang": 0,
+    "personalDiscountSatang": 0,
+    "billDiscountsSatang": [],
+    "afterDiscountSatang": 63400,
+    "serviceChargeSatang": 6340,
+    "vatSatang": 4562,
+    "vatIncludedInPrices": true,
+    "roundingSatang": 0,
+    "totalSatang": 69740,
+    "canConfirm": true,
+    "shares": {
+     "ฉัน": {
+      "foodGrossSatang": 24700,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 0,
+      "chargesAndRoundingSatang": 2470,
+      "totalSatang": 27170
+     },
+     "เอ": {
+      "foodGrossSatang": 35400,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 0,
+      "chargesAndRoundingSatang": 3540,
+      "totalSatang": 38940
+     },
+     "บี": {
+      "foodGrossSatang": 3300,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 0,
+      "chargesAndRoundingSatang": 330,
+      "totalSatang": 3630
+     }
+    },
+    "owes": [
+     {
+      "from": "ฉัน",
+      "to": "เอ",
+      "satang": 27170
+     },
+     {
+      "from": "บี",
+      "to": "เอ",
+      "satang": 3630
+     }
+    ],
+    "myExpenseSatang": 27170,
+    "receivableSatang": 0
+   }
+  },
+  {
+   "id": "C05a",
+   "title": "SC คิดหลังส่วนลด (ค่าเริ่มต้น)",
+   "input": {
+    "people": [
+     "ฉัน",
+     "เอ"
+    ],
+    "paidBy": "ฉัน",
+    "items": [
+     {
+      "name": "เมนู ก",
+      "unitPriceSatang": 30000,
+      "qty": 1,
+      "shares": {
+       "ฉัน": 1
+      }
+     },
+     {
+      "name": "เมนู ข",
+      "unitPriceSatang": 70000,
+      "qty": 1,
+      "shares": {
+       "เอ": 1
+      }
+     }
+    ],
+    "serviceChargeBase": "afterDiscount",
+    "billDiscounts": [
+     {
+      "satang": 20000
+     }
+    ],
+    "personalDiscountsSatang": {
+     "เอ": 10000
+    },
+    "serviceChargeBp": 1000
+   },
+   "expected": {
+    "subtotalSatang": 100000,
+    "itemDiscountSatang": 0,
+    "personalDiscountSatang": 10000,
+    "billDiscountsSatang": [
+     20000
+    ],
+    "afterDiscountSatang": 70000,
+    "serviceChargeSatang": 7000,
+    "vatSatang": 5390,
+    "vatIncludedInPrices": false,
+    "roundingSatang": 0,
+    "totalSatang": 82390,
+    "canConfirm": true,
+    "shares": {
+     "ฉัน": {
+      "foodGrossSatang": 30000,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 6667,
+      "chargesAndRoundingSatang": 4130,
+      "totalSatang": 27463
+     },
+     "เอ": {
+      "foodGrossSatang": 70000,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 10000,
+      "billDiscountSatang": 13333,
+      "chargesAndRoundingSatang": 8260,
+      "totalSatang": 54927
+     }
+    },
+    "owes": [
+     {
+      "from": "เอ",
+      "to": "ฉัน",
+      "satang": 54927
+     }
+    ],
+    "myExpenseSatang": 27463,
+    "receivableSatang": 54927
+   }
+  },
+  {
+   "id": "C05b",
+   "title": "บิลเดียวกับ C05a แต่ SC คิดก่อนส่วนลด",
+   "input": {
+    "people": [
+     "ฉัน",
+     "เอ"
+    ],
+    "paidBy": "ฉัน",
+    "items": [
+     {
+      "name": "เมนู ก",
+      "unitPriceSatang": 30000,
+      "qty": 1,
+      "shares": {
+       "ฉัน": 1
+      }
+     },
+     {
+      "name": "เมนู ข",
+      "unitPriceSatang": 70000,
+      "qty": 1,
+      "shares": {
+       "เอ": 1
+      }
+     }
+    ],
+    "serviceChargeBase": "beforeDiscount",
+    "billDiscounts": [
+     {
+      "satang": 20000
+     }
+    ],
+    "personalDiscountsSatang": {
+     "เอ": 10000
+    },
+    "serviceChargeBp": 1000
+   },
+   "expected": {
+    "subtotalSatang": 100000,
+    "itemDiscountSatang": 0,
+    "personalDiscountSatang": 10000,
+    "billDiscountsSatang": [
+     20000
+    ],
+    "afterDiscountSatang": 70000,
+    "serviceChargeSatang": 10000,
+    "vatSatang": 5600,
+    "vatIncludedInPrices": false,
+    "roundingSatang": 0,
+    "totalSatang": 85600,
+    "canConfirm": true,
+    "shares": {
+     "ฉัน": {
+      "foodGrossSatang": 30000,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 6667,
+      "chargesAndRoundingSatang": 4844,
+      "totalSatang": 28177
+     },
+     "เอ": {
+      "foodGrossSatang": 70000,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 10000,
+      "billDiscountSatang": 13333,
+      "chargesAndRoundingSatang": 10756,
+      "totalSatang": 57423
+     }
+    },
+    "owes": [
+     {
+      "from": "เอ",
+      "to": "ฉัน",
+      "satang": 57423
+     }
+    ],
+    "myExpenseSatang": 28177,
+    "receivableSatang": 57423
+   }
+  },
+  {
+   "id": "C06",
+   "title": "สัดส่วนกำหนดเอง 2:1:1 และร้านปัดเศษลง",
+   "input": {
+    "people": [
+     "ฉัน",
+     "เอ",
+     "บี"
+    ],
+    "paidBy": "บี",
+    "items": [
+     {
+      "name": "ชุดหมูกระทะ",
+      "unitPriceSatang": 59900,
+      "qty": 1,
+      "shares": {
+       "ฉัน": 2,
+       "เอ": 1,
+       "บี": 1
+      }
+     },
+     {
+      "name": "น้ำอัดลม",
+      "unitPriceSatang": 2500,
+      "qty": 3,
+      "shares": {
+       "เอ": 1,
+       "บี": 1
+      }
+     }
+    ],
+    "serviceChargeBp": 1000,
+    "roundingSatang": -5,
+    "printedTotalSatang": 79325
+   },
+   "expected": {
+    "subtotalSatang": 67400,
+    "itemDiscountSatang": 0,
+    "personalDiscountSatang": 0,
+    "billDiscountsSatang": [],
+    "afterDiscountSatang": 67400,
+    "serviceChargeSatang": 6740,
+    "vatSatang": 5190,
+    "vatIncludedInPrices": false,
+    "roundingSatang": -5,
+    "totalSatang": 79325,
+    "canConfirm": true,
+    "shares": {
+     "ฉัน": {
+      "foodGrossSatang": 29950,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 0,
+      "chargesAndRoundingSatang": 5299,
+      "totalSatang": 35249
+     },
+     "เอ": {
+      "foodGrossSatang": 18725,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 0,
+      "chargesAndRoundingSatang": 3313,
+      "totalSatang": 22038
+     },
+     "บี": {
+      "foodGrossSatang": 18725,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountSatang": 0,
+      "chargesAndRoundingSatang": 3313,
+      "totalSatang": 22038
+     }
+    },
+    "owes": [
+     {
+      "from": "ฉัน",
+      "to": "บี",
+      "satang": 35249
+     },
+     {
+      "from": "เอ",
+      "to": "บี",
+      "satang": 22038
+     }
+    ],
+    "myExpenseSatang": 35249,
+    "receivableSatang": 0
+   }
+  },
+  {
+   "id": "C07",
+   "title": "คนเดียว (ฉัน) จ่าย 3 บิลในกลุ่ม",
+   "input": {
+    "bills": [
+     {
+      "people": [
+       "ฉัน",
+       "เอ",
+       "บี"
+      ],
+      "paidBy": "ฉัน",
+      "items": [
+       {
+        "name": "มื้อเช้า",
+        "unitPriceSatang": 25000,
+        "qty": 1,
+        "shares": {
+         "ฉัน": 1,
+         "เอ": 1,
+         "บี": 1
+        }
+       }
+      ],
+      "vatMode": "none"
+     },
+     {
+      "people": [
+       "ฉัน",
+       "เอ",
+       "บี"
+      ],
+      "paidBy": "ฉัน",
+      "items": [
+       {
+        "name": "มื้อกลางวัน",
+        "unitPriceSatang": 48000,
+        "qty": 1,
+        "shares": {
+         "ฉัน": 1,
+         "เอ": 1,
+         "บี": 1
+        }
+       },
+       {
+        "name": "กาแฟ",
+        "unitPriceSatang": 6500,
+        "qty": 1,
+        "shares": {
+         "เอ": 1
+        }
+       }
+      ],
+      "serviceChargeBp": 1000
+     },
+     {
+      "people": [
+       "ฉัน",
+       "บี"
+      ],
+      "paidBy": "ฉัน",
+      "items": [
+       {
+        "name": "ขนม",
+        "unitPriceSatang": 9999,
+        "qty": 1,
+        "shares": {
+         "ฉัน": 1,
+         "บี": 1
+        }
+       }
+      ],
+      "vatMode": "none"
+     }
+    ]
+   },
+   "expected": {
+    "bills": [
+     {
+      "subtotalSatang": 25000,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountsSatang": [],
+      "afterDiscountSatang": 25000,
+      "serviceChargeSatang": 0,
+      "vatSatang": 0,
+      "vatIncludedInPrices": false,
+      "roundingSatang": 0,
+      "totalSatang": 25000,
+      "canConfirm": true,
+      "shares": {
+       "ฉัน": {
+        "foodGrossSatang": 8334,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 0,
+        "totalSatang": 8334
+       },
+       "เอ": {
+        "foodGrossSatang": 8333,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 0,
+        "totalSatang": 8333
+       },
+       "บี": {
+        "foodGrossSatang": 8333,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 0,
+        "totalSatang": 8333
+       }
+      },
+      "owes": [
+       {
+        "from": "เอ",
+        "to": "ฉัน",
+        "satang": 8333
+       },
+       {
+        "from": "บี",
+        "to": "ฉัน",
+        "satang": 8333
+       }
+      ],
+      "myExpenseSatang": 8334,
+      "receivableSatang": 16666
+     },
+     {
+      "subtotalSatang": 54500,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountsSatang": [],
+      "afterDiscountSatang": 54500,
+      "serviceChargeSatang": 5450,
+      "vatSatang": 4197,
+      "vatIncludedInPrices": false,
+      "roundingSatang": 0,
+      "totalSatang": 64147,
+      "canConfirm": true,
+      "shares": {
+       "ฉัน": {
+        "foodGrossSatang": 16000,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 2832,
+        "totalSatang": 18832
+       },
+       "เอ": {
+        "foodGrossSatang": 22500,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 3983,
+        "totalSatang": 26483
+       },
+       "บี": {
+        "foodGrossSatang": 16000,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 2832,
+        "totalSatang": 18832
+       }
+      },
+      "owes": [
+       {
+        "from": "เอ",
+        "to": "ฉัน",
+        "satang": 26483
+       },
+       {
+        "from": "บี",
+        "to": "ฉัน",
+        "satang": 18832
+       }
+      ],
+      "myExpenseSatang": 18832,
+      "receivableSatang": 45315
+     },
+     {
+      "subtotalSatang": 9999,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountsSatang": [],
+      "afterDiscountSatang": 9999,
+      "serviceChargeSatang": 0,
+      "vatSatang": 0,
+      "vatIncludedInPrices": false,
+      "roundingSatang": 0,
+      "totalSatang": 9999,
+      "canConfirm": true,
+      "shares": {
+       "ฉัน": {
+        "foodGrossSatang": 5000,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 0,
+        "totalSatang": 5000
+       },
+       "บี": {
+        "foodGrossSatang": 4999,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 0,
+        "totalSatang": 4999
+       }
+      },
+      "owes": [
+       {
+        "from": "บี",
+        "to": "ฉัน",
+        "satang": 4999
+       }
+      ],
+      "myExpenseSatang": 5000,
+      "receivableSatang": 4999
+     }
+    ],
+    "group": {
+     "paidSatang": {
+      "ฉัน": 99146,
+      "เอ": 0,
+      "บี": 0
+     },
+     "shareSatang": {
+      "ฉัน": 32166,
+      "เอ": 34816,
+      "บี": 32164
+     },
+     "netSatang": {
+      "ฉัน": 66980,
+      "เอ": -34816,
+      "บี": -32164
+     },
+     "transfers": [
+      {
+       "from": "เอ",
+       "to": "ฉัน",
+       "satang": 34816
+      },
+      {
+       "from": "บี",
+       "to": "ฉัน",
+       "satang": 32164
+      }
+     ],
+     "totalSatang": 99146,
+     "myExpenseSatang": 32166
+    }
+   }
+  },
+  {
+   "id": "C08",
+   "title": "กลุ่มหลายบิล คนจ่ายต่างกัน หักกลบ",
+   "input": {
+    "bills": [
+     {
+      "people": [
+       "ฉัน",
+       "เอ",
+       "บี",
+       "ซี"
+      ],
+      "paidBy": "ฉัน",
+      "items": [
+       {
+        "name": "ที่พักมื้อเย็น",
+        "unitPriceSatang": 120000,
+        "qty": 1,
+        "shares": {
+         "ฉัน": 1,
+         "เอ": 1,
+         "บี": 1,
+         "ซี": 1
+        }
+       }
+      ],
+      "serviceChargeBp": 1000
+     },
+     {
+      "people": [
+       "ฉัน",
+       "เอ",
+       "บี",
+       "ซี"
+      ],
+      "paidBy": "เอ",
+      "items": [
+       {
+        "name": "อาหารเช้า",
+        "unitPriceSatang": 42800,
+        "qty": 1,
+        "shares": {
+         "ฉัน": 1,
+         "เอ": 1,
+         "บี": 1,
+         "ซี": 1
+        }
+       }
+      ],
+      "vatMode": "included"
+     },
+     {
+      "people": [
+       "เอ",
+       "บี",
+       "ซี"
+      ],
+      "paidBy": "บี",
+      "items": [
+       {
+        "name": "คาเฟ่",
+        "unitPriceSatang": 10000,
+        "qty": 3,
+        "shares": {
+         "เอ": 1,
+         "บี": 1,
+         "ซี": 1
+        }
+       }
+      ],
+      "vatMode": "none"
+     }
+    ]
+   },
+   "expected": {
+    "bills": [
+     {
+      "subtotalSatang": 120000,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountsSatang": [],
+      "afterDiscountSatang": 120000,
+      "serviceChargeSatang": 12000,
+      "vatSatang": 9240,
+      "vatIncludedInPrices": false,
+      "roundingSatang": 0,
+      "totalSatang": 141240,
+      "canConfirm": true,
+      "shares": {
+       "ฉัน": {
+        "foodGrossSatang": 30000,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 5310,
+        "totalSatang": 35310
+       },
+       "เอ": {
+        "foodGrossSatang": 30000,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 5310,
+        "totalSatang": 35310
+       },
+       "บี": {
+        "foodGrossSatang": 30000,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 5310,
+        "totalSatang": 35310
+       },
+       "ซี": {
+        "foodGrossSatang": 30000,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 5310,
+        "totalSatang": 35310
+       }
+      },
+      "owes": [
+       {
+        "from": "เอ",
+        "to": "ฉัน",
+        "satang": 35310
+       },
+       {
+        "from": "บี",
+        "to": "ฉัน",
+        "satang": 35310
+       },
+       {
+        "from": "ซี",
+        "to": "ฉัน",
+        "satang": 35310
+       }
+      ],
+      "myExpenseSatang": 35310,
+      "receivableSatang": 105930
+     },
+     {
+      "subtotalSatang": 42800,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountsSatang": [],
+      "afterDiscountSatang": 42800,
+      "serviceChargeSatang": 0,
+      "vatSatang": 2800,
+      "vatIncludedInPrices": true,
+      "roundingSatang": 0,
+      "totalSatang": 42800,
+      "canConfirm": true,
+      "shares": {
+       "ฉัน": {
+        "foodGrossSatang": 10700,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 0,
+        "totalSatang": 10700
+       },
+       "เอ": {
+        "foodGrossSatang": 10700,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 0,
+        "totalSatang": 10700
+       },
+       "บี": {
+        "foodGrossSatang": 10700,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 0,
+        "totalSatang": 10700
+       },
+       "ซี": {
+        "foodGrossSatang": 10700,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 0,
+        "totalSatang": 10700
+       }
+      },
+      "owes": [
+       {
+        "from": "ฉัน",
+        "to": "เอ",
+        "satang": 10700
+       },
+       {
+        "from": "บี",
+        "to": "เอ",
+        "satang": 10700
+       },
+       {
+        "from": "ซี",
+        "to": "เอ",
+        "satang": 10700
+       }
+      ],
+      "myExpenseSatang": 10700,
+      "receivableSatang": 0
+     },
+     {
+      "subtotalSatang": 30000,
+      "itemDiscountSatang": 0,
+      "personalDiscountSatang": 0,
+      "billDiscountsSatang": [],
+      "afterDiscountSatang": 30000,
+      "serviceChargeSatang": 0,
+      "vatSatang": 0,
+      "vatIncludedInPrices": false,
+      "roundingSatang": 0,
+      "totalSatang": 30000,
+      "canConfirm": true,
+      "shares": {
+       "เอ": {
+        "foodGrossSatang": 10000,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 0,
+        "totalSatang": 10000
+       },
+       "บี": {
+        "foodGrossSatang": 10000,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 0,
+        "totalSatang": 10000
+       },
+       "ซี": {
+        "foodGrossSatang": 10000,
+        "itemDiscountSatang": 0,
+        "personalDiscountSatang": 0,
+        "billDiscountSatang": 0,
+        "chargesAndRoundingSatang": 0,
+        "totalSatang": 10000
+       }
+      },
+      "owes": [
+       {
+        "from": "เอ",
+        "to": "บี",
+        "satang": 10000
+       },
+       {
+        "from": "ซี",
+        "to": "บี",
+        "satang": 10000
+       }
+      ]
+     }
+    ],
+    "group": {
+     "paidSatang": {
+      "ฉัน": 141240,
+      "เอ": 42800,
+      "บี": 30000,
+      "ซี": 0
+     },
+     "shareSatang": {
+      "ฉัน": 46010,
+      "เอ": 56010,
+      "บี": 56010,
+      "ซี": 56010
+     },
+     "netSatang": {
+      "ฉัน": 95230,
+      "เอ": -13210,
+      "บี": -26010,
+      "ซี": -56010
+     },
+     "transfers": [
+      {
+       "from": "ซี",
+       "to": "ฉัน",
+       "satang": 56010
+      },
+      {
+       "from": "บี",
+       "to": "ฉัน",
+       "satang": 26010
+      },
+      {
+       "from": "เอ",
+       "to": "ฉัน",
+       "satang": 13210
+      }
+     ],
+     "totalSatang": 214040,
+     "myExpenseSatang": 46010
+    }
+   }
+  },
+  {
+   "id": "C09",
+   "title": "ยอดบนบิลไม่ตรงยอดคำนวณ ยืนยันไม่ได้",
+   "input": {
+    "people": [
+     "ฉัน",
+     "เอ"
+    ],
+    "paidBy": "ฉัน",
+    "items": [
+     {
+      "name": "ข้าว",
+      "unitPriceSatang": 50000,
+      "qty": 1,
+      "shares": {
+       "ฉัน": 1,
+       "เอ": 1
+      }
+     }
+    ],
+    "serviceChargeBp": 1000,
+    "printedTotalSatang": 58900
+   },
+   "expected": {
+    "subtotalSatang": 50000,
+    "itemDiscountSatang": 0,
+    "personalDiscountSatang": 0,
+    "billDiscountsSatang": [],
+    "afterDiscountSatang": 50000,
+    "serviceChargeSatang": 5000,
+    "vatSatang": 3850,
+    "vatIncludedInPrices": false,
+    "roundingSatang": 0,
+    "totalSatang": 58850,
+    "canConfirm": false,
+    "reason": "totalMismatch",
+    "differenceSatang": 50
+   }
+  },
+  {
+   "id": "C10",
+   "title": "มีรายการที่ยังไม่มีคนรับ สรุปไม่ได้",
+   "input": {
+    "people": [
+     "ฉัน",
+     "เอ"
+    ],
+    "paidBy": "ฉัน",
+    "items": [
+     {
+      "name": "ข้าว",
+      "unitPriceSatang": 6000,
+      "qty": 1,
+      "shares": {
+       "ฉัน": 1
+      }
+     },
+     {
+      "name": "ไข่ดาว",
+      "unitPriceSatang": 1500,
+      "qty": 1,
+      "shares": {}
+     }
+    ],
+    "vatMode": "none"
+   },
+   "expected": {
+    "canConfirm": false,
+    "reason": "unassigned",
+    "unassigned": [
+     "ไข่ดาว"
+    ],
+    "subtotalSatang": 7500,
+    "assignedSatang": 6000,
+    "unassignedSatang": 1500
+   }
+  }
+ ]
+}
