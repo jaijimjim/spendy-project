@@ -112,6 +112,19 @@ Story ถือว่า Done เมื่อ:
 - PO/orchestrator อ่านผลอนุมัติจากบอร์ดก่อน Planning และก่อนเริ่มแต่ละ ticket ที่มี UI แล้วสะท้อนเป็นสถานะ ticket
 - ไฟล์ทดสอบอยู่แท็บ **"ไฟล์ทดสอบ"** (collection `files`) QA ดึงไปใช้ในเครื่องที่ `tests/fixtures/real-slips/images/` · **ห้าม commit สลิปจริง** และห้ามแชร์บอร์ดต่อขณะมีสลิปจริงอยู่
 
+### 6.3 รุ่น model และการประหยัดโควตา *(ผู้ใช้อนุมัติ · 31 ธ.ค. 69)*
+
+| คน | Model | หมายเหตุ |
+|---|---|---|
+| PO (Hermione) | Sonnet | |
+| Designer (Luna) | Sonnet | ออกแบบหน้าใหม่ทั้งชุด = Opus |
+| Dev 2 (Ron) | Sonnet สำหรับ bug Medium/Low และงานบอร์ด · Opus สำหรับ High/Critical | |
+| Dev 1 (Harry) | Opus | ตัวอ่านสลิป, sync |
+| QA (Neville) | Opus | ด่านสุดท้ายก่อนขึ้นเว็บ |
+
+- เปลี่ยนเมื่อจบงานที่ทำอยู่ ไม่เปลี่ยนกลาง bug High/Critical · งานใหม่ = เปิด agent ใหม่พร้อมสรุปสั้น ไม่ resume ประวัติยาว
+- งานของ agent ที่ลดรุ่นต้องพลาดหรือแก้ซ้ำ → กลับเป็น Opus และแจ้งผู้ใช้
+
 ## 7. Feedback Intake Process
 ช่องทาง: Sprint Review/Demo, GitHub Issues, ข้อความจากลูกค้า/ผู้ใช้, ผลการทดสอบของ QA, ข้อเสนอจากทีม
 
