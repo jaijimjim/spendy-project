@@ -15,7 +15,7 @@ import { Button, IconButton } from '../../components/Button';
 import { AmountText } from '../../components/AmountText';
 import { parseMoneyInput } from '../../domain/money';
 import { useFormat } from '../../i18n/format';
-import type { QueueItem } from '../../store/queueStore';
+import { isSkippedTopUp, type QueueItem } from '../../store/queueStore';
 import { cn } from '../../components/cn';
 import ui from '../../components/ui.module.css';
 import s from './review.module.css';
@@ -238,11 +238,12 @@ export function StepSummary({ items, confirmed, skipped, pending, onGo }: Summar
           const Icon = STATE_ICON[st];
           const money = parseMoneyInput(item.draft?.amount ?? '');
           const payee = item.draft?.payee.trim();
+          const topUp = isSkippedTopUp(item); // BUG-044
           return (
             <li key={item.id}>
               <button
                 type="button"
-                className={s.sumRow}
+                className={cn(s.sumRow, topUp && s.sumRowReason)}
                 data-state={st}
                 onClick={() => onGo(item.id)}
               >
@@ -257,6 +258,7 @@ export function StepSummary({ items, confirmed, skipped, pending, onGo }: Summar
                   </span>
                   <span className={s.sumState}>{t(`review.state.${st}`)}</span>
                 </span>
+                {topUp && <span className={s.sumReason}>{t('review.walletTopUpShort')}</span>}
               </button>
             </li>
           );

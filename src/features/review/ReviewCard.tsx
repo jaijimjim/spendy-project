@@ -21,7 +21,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import type { QueueItem } from '../../store/queueStore';
-import { isRiskySlip, useQueueStore } from '../../store/queueStore';
+import { isRiskySlip, isSkippedTopUp, useQueueStore } from '../../store/queueStore';
 import { useUiStore } from '../../store/uiStore';
 import { validateDraft, type Draft, type DraftErrors } from '../../domain/validation';
 import { parseMoneyInput } from '../../domain/money';
@@ -147,6 +147,7 @@ export function ReviewCard({
   const decision = item.decision === 'confirmed' && !amountOk ? 'pending' : item.decision; // BUG-028
   const confirmed = decision === 'confirmed';
   const skipped = decision === 'skipped';
+  const topUp = isSkippedTopUp(item); // BUG-044
   const dup = !!item.duplicate;
   // BUG-026: "edited" means the value differs from what was read — not that the field was visited
   const edited = money.ok && money.satang !== p.amountSatang;
@@ -163,7 +164,7 @@ export function ReviewCard({
   const verifyText = confirmed
     ? t('review.verifyConfirmed')
     : skipped
-      ? t('review.verifySkipped')
+      ? t(topUp ? 'review.verifyWalletTopUp' : 'review.verifySkipped')
       : !amountOk
         ? t('review.verifyNoAmount')
         : dup
@@ -336,11 +337,11 @@ export function ReviewCard({
         {skipped ? (
           <Button
             variant="secondary"
-            aria-label={t('review.unskipItem', { index })}
+            aria-label={t(topUp ? 'review.countAsExpenseItem' : 'review.unskipItem', { index })}
             icon={<Undo2 size={20} aria-hidden="true" />}
             onClick={() => decide('pending')}
           >
-            {t('review.unskip')}
+            {t(topUp ? 'review.countAsExpense' : 'review.unskip')}
           </Button>
         ) : (
           <>

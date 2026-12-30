@@ -296,3 +296,43 @@ describe('ReviewPage one slip at a time on a phone (OMX-060b)', () => {
     expect(position()).toHaveTextContent('Slip 1 of 9');
   });
 });
+
+describe('BUG-044 — G-Wallet top-up on the phone', () => {
+  const TOP_UP =
+    'เติมเงินสำเร็จ\nXXX-X-XX111-1\nเติมเงิน G-Wallet\n(G-WALLET)\nจำนวนเงิน 100.00 บาท\nวันที่ทำรายการ 05 พ.ย. 2569 - 12:41';
+  const top = q('t', TOP_UP, { decision: 'skipped' });
+  const show = (items: QueueItem[]) => act(() => useQueueStore.setState({ items }));
+  beforeEach(() => {
+    setDesktop(false);
+    setup();
+  });
+
+  it('the summary row says why it is skipped; a slip the user skipped has no such reason', () => {
+    show([top, q('m', slip('จำนวน: 20.00 บาท', 'GrabFood'), { decision: 'skipped' })]);
+    renderPage();
+    const summary = within(screen.getByTestId('review-summary'));
+    expect(summary.getByTestId('review-summary-counts')).toHaveTextContent(
+      '0 confirmed · 2 skipped',
+    );
+    expect(summary.getByRole('button', { name: /Slip 1/ })).toHaveTextContent(
+      'G-Wallet top-up — not an expense',
+    );
+    expect(summary.getByRole('button', { name: /Slip 2/ })).not.toHaveTextContent('top-up');
+  });
+
+  it('a top-up read first does not hold Review on the summary while other slips are still read', () => {
+    show([top]);
+    renderPage();
+    expect(screen.getByTestId('review-summary')).toBeInTheDocument();
+    show([top, q('m', slip('จำนวน: 20.00 บาท', 'GrabFood'))]);
+    expect(screen.getByTestId('review-position')).toHaveTextContent('Slip 2 of 2');
+  });
+
+  it('a summary the user opened stays open when another slip finishes', () => {
+    show([top]);
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Summary' }));
+    show([top, q('m', slip('จำนวน: 20.00 บาท', 'GrabFood'))]);
+    expect(screen.getByTestId('review-summary')).toBeInTheDocument();
+  });
+});
