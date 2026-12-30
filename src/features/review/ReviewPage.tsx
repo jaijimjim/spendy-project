@@ -285,7 +285,9 @@ export function ReviewPage() {
         </div>
       ) : (
         <>
-          <p className={s.intro}>{t('review.intro')}</p>
+          {/* BUG-036: with a slip on a phone its amount box says what to do; the space goes to the
+              slip image and the amount */}
+          {!currentItem && <p className={s.intro}>{t('review.intro')}</p>}
           {stillProcessing > 0 && (
             <p className={s.processing} aria-live="polite">
               <span className={ui.spinner} aria-hidden="true" />

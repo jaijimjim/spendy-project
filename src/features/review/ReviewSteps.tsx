@@ -144,6 +144,7 @@ interface ActionsProps {
 /** AC3: "ข้ามไว้ก่อน" + "ยอดตรง ไปใบถัดไป" full width in the footer (thumb zone), ≥ 48px. */
 export function StepActions({ item, index, othersPending, onDecide, onNext }: ActionsProps) {
   const { t } = useTranslation();
+  const f = useFormat();
   const money = parseMoneyInput(item.draft?.amount ?? '');
   const amountOk = money.ok && money.satang > 0;
   const decided = item.decision === 'skipped' || (item.decision === 'confirmed' && amountOk);
@@ -165,6 +166,10 @@ export function StepActions({ item, index, othersPending, onDecide, onNext }: Ac
     : othersPending
       ? 'review.confirmAndNext'
       : 'review.confirmAmount';
+  // BUG-036: the button says the amount it confirms, so it is seen (and heard) even when large text
+  // leaves no room for the amount box next to it. The name keeps the visible text whole (WCAG 2.5.3).
+  const amount = money.ok ? `${f.money(money.satang)} ${t('app.currency')}` : '';
+  const confirmText = t(confirmKey);
   return (
     <div className={s.stepActions}>
       <Button
@@ -180,12 +185,21 @@ export function StepActions({ item, index, othersPending, onDecide, onNext }: Ac
       {amountOk && (
         <Button
           variant={dup ? 'secondary' : 'primary'}
-          aria-label={t(`${confirmKey}Item`, { index })}
+          aria-label={t(`${confirmKey}Item`, { index }).replace(
+            confirmText,
+            () => `${confirmText} ${amount}`,
+          )}
           icon={<Check size={20} aria-hidden="true" />}
           onClick={() => onDecide(item, 'confirmed')}
           data-testid="step-confirm"
         >
-          {t(confirmKey)}
+          <span className={s.confirmLabel}>
+            <span>{confirmText} </span>
+            <span className={cn(s.confirmAmount, 'omx-amount')}>
+              {money.ok && <AmountText text={f.money(money.satang)} />}{' '}
+              <span className={s.confirmUnit}>{t('app.currency')}</span>
+            </span>
+          </span>
         </Button>
       )}
     </div>
