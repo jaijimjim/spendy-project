@@ -6,6 +6,7 @@ import { TransactionFormPage } from '../features/transactions/TransactionFormPag
 import { AddSlipPage } from '../features/add/AddSlipPage';
 import { ReviewPage } from '../features/review/ReviewPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
+import { FolderSyncPage } from '../features/sync/FolderSyncPage';
 
 /** HashRouter — GitHub Pages has no SPA fallback, so deep links use #/… (OMX-025 AC4). */
 export const router = createHashRouter([
@@ -20,6 +21,7 @@ export const router = createHashRouter([
       { path: 'add', element: <AddSlipPage /> },
       { path: 'add/review', element: <ReviewPage /> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'sync', element: <FolderSyncPage /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

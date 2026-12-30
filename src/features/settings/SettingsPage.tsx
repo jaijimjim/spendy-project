@@ -18,6 +18,7 @@ import { LangSwitch } from '../../components/LangSwitch';
 import { Button } from '../../components/Button';
 import { ConfirmDialog, Modal } from '../../components/Modal';
 import { useAppStore } from '../../store/appStore';
+import { useFolderSyncStore } from '../../store/folderSyncStore';
 import { useQueueStore } from '../../store/queueStore';
 import { useUiStore } from '../../store/uiStore';
 import {
@@ -418,6 +419,7 @@ export function SettingsPage() {
         cancelLabel={t('common.cancel')}
         onConfirm={() => {
           setConfirmDelete(false);
+          void useFolderSyncStore.getState().reset(); // OMX-066a: folder access + sync history
           clearQueue();
           deleteAll();
           showToast({ message: t('settings.deletedAll'), variant: 'success' });

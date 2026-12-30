@@ -30,6 +30,7 @@ import { MINUS } from '../../domain/money';
 import { useFormat } from '../../i18n/format';
 import { ACCEPT_ATTR, filesFromList, useEnqueueFiles } from '../add/useEnqueue';
 import { CategoryBars, TrendChart } from './charts';
+import { FolderSyncCard } from '../sync/FolderSyncCard';
 import { AmountText } from '../../components/AmountText';
 import ui from '../../components/ui.module.css';
 import s from './dashboard.module.css';
@@ -104,6 +105,7 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader title={t('dashboard.title')} />
+      <FolderSyncCard />
       {all.length === 0 ? (
         <FirstUseEmpty />
       ) : (

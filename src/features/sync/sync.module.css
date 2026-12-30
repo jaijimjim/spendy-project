@@ -1,0 +1,60 @@
+.card {
+  display: grid;
+  gap: var(--omx-space-3);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--omx-space-2);
+  font-weight: var(--omx-font-weight-semibold);
+}
+.text {
+  font-size: var(--omx-text-sm);
+}
+.muted {
+  color: var(--omx-color-text-muted);
+  font-size: var(--omx-text-sm);
+}
+.warn {
+  color: var(--omx-color-warning);
+  font-size: var(--omx-text-sm);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--omx-space-2);
+}
+.big {
+  min-height: 56px;
+}
+.list {
+  display: grid;
+  gap: var(--omx-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--omx-space-2);
+  min-height: 44px;
+}
+.check input {
+  width: 22px;
+  height: 22px;
+}
+.folderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--omx-space-2);
+  min-height: 44px;
+}
+.diag {
+  margin: 0;
+  color: var(--omx-color-text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--omx-text-xs, 12px);
+  overflow-wrap: anywhere;
+}
