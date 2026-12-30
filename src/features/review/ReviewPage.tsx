@@ -33,7 +33,7 @@ import { useBeforeUnload } from '../add/useBeforeUnload';
 import { ReviewCard } from './ReviewCard';
 import { categoryNeedsCheck } from '../../domain/slip/needsReview';
 import { cn } from '../../components/cn';
-import { DESKTOP_QUERY, useIsDesktop } from '../../app/useMediaQuery';
+import { useIsDesktop } from '../../app/useMediaQuery';
 import { StepActions, StepStrip, StepSummary, SUMMARY_TITLE_ID } from './ReviewSteps';
 import { SUMMARY, nextStep, resolveStep } from './stepModel';
 import ui from '../../components/ui.module.css';
@@ -165,23 +165,11 @@ export function ReviewPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
-  const [expanded, setExpanded] = useState<Set<string>>(() =>
-    // OMX-060b (audit §6): on a phone, a slip with no / an unusual amount or low confidence opens
-    // its edit form; the rest need one tap. Desktop keeps the first card needing attention open.
-    isDesktopNow()
-      ? new Set(firstAttention ? [firstAttention] : [])
-      : new Set(
-          reviewable
-            .filter(
-              (i) =>
-                i.parsed &&
-                (i.parsed.flags.noAmount ||
-                  i.parsed.flags.amountUnusual ||
-                  i.parsed.confidence === 'low'),
-            )
-            .map((i) => i.id),
-        ),
-  );
+  // Forms the user opened or closed; every other form follows opensForm(). BUG-037: that is worked
+  // out per slip, not once on mount, so a slip still being read when Review opened is covered too.
+  const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const isExpanded = (item: QueueItem) =>
+    toggled.get(item.id) ?? (stepMode ? opensForm(item) : item.id === firstAttention);
   const [showErrors, setShowErrors] = useState(false);
   const [viewer, setViewer] = useState<QueueItem | null>(null);
   const [toDiscard, setToDiscard] = useState<QueueItem | null>(null);
@@ -320,16 +308,12 @@ export function ReviewPage() {
                 item={item}
                 index={i + 1}
                 total={reviewable.length}
-                expanded={expanded.has(item.id)}
+                expanded={isExpanded(item)}
                 showErrors={showErrors}
-                onToggle={() =>
-                  setExpanded((prev) => {
-                    const next = new Set(prev);
-                    if (next.has(item.id)) next.delete(item.id);
-                    else next.add(item.id);
-                    return next;
-                  })
-                }
+                onToggle={() => {
+                  const open = !isExpanded(item);
+                  setToggled((prev) => new Map(prev).set(item.id, open));
+                }}
                 onOpenImage={setViewer}
                 onDiscard={setToDiscard}
                 onViewExisting={setExisting}
@@ -444,6 +428,12 @@ export function ReviewPage() {
   );
 }
 
-function isDesktopNow(): boolean {
-  return typeof window !== 'undefined' && !!window.matchMedia?.(DESKTOP_QUERY).matches;
+/**
+ * OMX-060b (audit §6): on a phone, a slip with no / an unusual amount or low confidence opens its
+ * edit form; the rest need one tap. Desktop opens the first card needing attention instead.
+ */
+function opensForm({ parsed }: QueueItem): boolean {
+  return (
+    !!parsed && (parsed.flags.noAmount || parsed.flags.amountUnusual || parsed.confidence === 'low')
+  );
 }

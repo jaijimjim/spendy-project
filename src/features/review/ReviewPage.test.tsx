@@ -261,6 +261,24 @@ describe('ReviewPage one slip at a time on a phone (OMX-060b)', () => {
     expect(bodies[2]!.hidden).toBe(false);
   });
 
+  it('BUG-037: a risky slip read after Review opened opens its form; a form the user closed stays closed', () => {
+    const items = useQueueStore.getState().items;
+    const body = (i: number) =>
+      screen.getAllByTestId('review-card')[i]!.querySelector<HTMLElement>('[data-expanded]')!;
+    act(() => useQueueStore.setState({ items: items.slice(0, 2) }));
+    renderPage();
+    act(() => useQueueStore.setState({ items })); // slip 3 (no amount) finishes reading
+    expect(body(0).hidden).toBe(true);
+    expect(body(2).hidden).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Slip 3 — Needs a check' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse' }));
+    expect(body(2).hidden).toBe(true);
+    act(() => useQueueStore.setState({ items: [...items, q('d', slip('จำนวน:', 'นาย ทดสอบ สี่'))] }));
+    expect(body(2).hidden).toBe(true);
+    expect(body(3).hidden).toBe(false);
+  });
+
   it('more than 8 slips: previous / next instead of one button per slip', () => {
     act(() =>
       useQueueStore.setState({
