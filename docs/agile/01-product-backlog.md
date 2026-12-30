@@ -156,7 +156,7 @@
 | OMX-054 | E2 | Thai month look-alike `w.g.` → พ.ย. on make slips (BUG-013) *(new v8)* | Should | 1 | **Done** (v10 — date 16/16) | S2 |
 | OMX-055 | E2 | Spike: re-OCR amount crop when the amount is split across lines (BUG-012) *(new v8)* | Could | 2 | New | S4 candidate |
 | OMX-056 | E2 | Secondary fields on real slips: make memo, bank disclaimer, bank id, "เติมเงิน" type rule (BUG-015, BUG-014 r12) *(new v8)* | Should | 3 | New | S4 candidate |
-| OMX-057 | E2 | Real-slip measurement round 2: bank mix + UAT correction rate (split from 042) *(new v8)* | Should | 2 | New (needs UQ10 slips) | S4 candidate |
+| OMX-057 | E2 | Real-slip measurement round 2: bank mix + UAT correction rate (split from 042) *(new v8)* | Should | 2 | New — *(v12)* + Krungsri/PaoTang (AC1b) ก่อนเปิด 066b ให้ 2 โฟลเดอร์นี้ · รอสลิปแอปละ 3–5 ใบ | S4 candidate (AC1b ก่อน 066b) |
 | OMX-058 | E2 | New expense categories: บริจาค / Donation + ท่องเที่ยว / Travel (taxonomy v2) *(new v9, FB-015)* + *(v10)* icon/สีกลุ่มหมวด (OMX-059) | Should | **4** *(v10: 3 → 4)* | **In QA** *(v12)* — PR #5 merge + deploy 22 ธ.ค. (post-deploy `50949019990` ✓) แต่**ยังไม่ผ่าน QA ของทีม** (QA ตรวจ 30 ธ.ค.) | **S3** |
 | OMX-059 | E7 | Spike: UI/UX audit ด้วย Impeccable *(คำขอผู้ใช้ 14 ธ.ค., FB-018)* | Should | (5) | **Done — spike** (v10, 15 ธ.ค.) · ไม่นับ velocity · แตกเป็น 060a/060b/061/062/063 + 058+ | — |
 | OMX-060a | E3 | Review: don't pre-select risky slips + confirm amount before save *(new v10)* | Must (High) | 2 | **Done** *(v12, 30 ธ.ค.)* — QA pass ก่อน merge (QA §17–§18) · PR #4 → deploy `50090502343` + post-deploy `50092267414` ✓ · ผู้ใช้ re-test / TalkBack อยู่ใน 043 | **S3** |
@@ -849,6 +849,7 @@
 **Priority:** Should · **Pts:** 2 · **Status:** New (needs UQ10 slips / UAT) · **Sprint:** S4 candidate *(v11)* · **Owner:** QA / PO · **Source:** OMX-042 AC1 (bank mix not covered) + AC4
 **Story:** As the PO, I want accuracy measured on the banks and slip types we have not seen yet, and the correction rate from UAT, so that the MVP metrics hold beyond the first user's three apps.
 - **AC1** — Given additional redacted slips (≥ 2 SCB EASY, ≥ 1 more Krungthai NEXT, salary slips in 3 formats, ≥ 2 received-transfer slips), When added to `tests/fixtures/real-slips` under the same privacy rules, Then `realSlips.test.ts` reports per app/format and gaps are logged as FB/bugs.
+- **AC1b** *(v12, FB-019)* — Given 3–5 real slips each from **Krungsri** and **PaoTang** (never in the real-slip set; r13 is a G-Wallet top-up made in Krungthai NEXT, not a PaoTang slip), When measured under the same privacy rules (images local-only, redacted text committed), Then type/amount/date/payee/category are reported per app, silent wrong amounts = 0, and gaps become bugs. **ลำดับที่เสนอ:** AC1b ต้องเสร็จ**ก่อนเปิด 066b ให้ 2 โฟลเดอร์นี้** (066b เริ่มกับ K PLUS / MAKE / Krungthai NEXT ก่อนได้) · รอสลิปตัวอย่างจากผู้ใช้
 - **AC2** — = OMX-042 AC4: UAT participants report correction counts (fields edited on Review) from their own devices; no data leaves the device.
 
 #### OMX-058 — New expense categories: บริจาค / Donation + ท่องเที่ยว / Travel (taxonomy v2) *(new v9, FB-015)*
@@ -936,8 +937,9 @@
 **คำถามที่ spike ต้องตอบ (ผลเป็นเอกสาร + prototype branch, ไม่ merge):**
 - **Q1** — สิทธิ์ถาวร ("Allow on every visit" / `queryPermission` = `granted` หลังปิด-เปิดแอป) ใช้บน Chrome Android ของ S25 Ultra ได้ไหม หรือต้องกดอนุญาตทุกครั้ง (1 tap ต่อการเปิดแอป = ยังรับได้ไหม → ถามผู้ใช้)
 - **Q2** — Samsung Internet รองรับไหม (ถ้าไม่ → ใช้ Chrome เท่านั้น / fallback ปุ่มเลือกรูป)
-- **Q3** — แอป make / K PLUS / Krungthai บันทึกสลิปไว้ที่โฟลเดอร์ไหนบน S25 Ultra (เช่น `Pictures/…`, `DCIM/…`) และ picker เลือกโฟลเดอร์นั้นได้ไหม (Android จำกัดบางโฟลเดอร์ เช่น root/Download)
-- **Q4** — สแกนโฟลเดอร์ที่มีรูป ~500 รูป ใช้เวลาเท่าไร (อ่าน `lastModified` ก่อน hash) · กรองรูปไม่ใช่สลิปได้ด้วยอะไร (ขนาด/อัตราส่วน/OCR keyword)
+- **Q3** — ~~แอปบันทึกสลิปไว้ที่โฟลเดอร์ไหน~~ **ตอบแล้ว 30 ธ.ค. (screenshot ผู้ใช้):** ใต้ `Pictures/` — K PLUS 85 · Krungsri 51 · Krungthai NEXT 5 · MAKE by KBank 432 · PaoTang 72 (~645 รูป) · **เหลือพิสูจน์:** picker บน S25 เลือก `Pictures` ทั้งโฟลเดอร์ได้ไหม (Android อาจจำกัดบางโฟลเดอร์) · ถ้าไม่ได้ → fallback เลือกทีละโฟลเดอร์ และสิทธิ์ของหลาย handle อยู่ถาวรไหม
+- **Q3b** — เลือก `Pictures` แล้วแสดงรายชื่อโฟลเดอร์ย่อยให้ติ๊กได้โดย**ไม่อ่านไฟล์**ในโฟลเดอร์ที่ไม่ได้ติ๊กไหม · หมายเหตุ: สิทธิ์ของเบราว์เซอร์ครอบคลุมทั้ง `Pictures` การจำกัดจึงเป็นของแอปเอง → ต้องบอกผู้ใช้ตรง ๆ ใน copy
+- **Q4** — สแกน ~645 รูปจริง (โฟลเดอร์ใหญ่สุด 432) ใช้เวลาเท่าไร (อ่าน `lastModified` ก่อน hash) · กรองรูปไม่ใช่สลิปได้ด้วยอะไร (ขนาด/อัตราส่วน/OCR keyword)
 - **Gate:** Q1 + Q3 ผ่านบน Chrome Android → 066b เข้า S4 · ไม่ผ่าน → PO เสนอทางเลือกให้ผู้ใช้ตัดสิน: (a) คงปุ่มเลือกรูป (b) **แอป Android native** (sync เบื้องหลังจริง — ยังไม่ commit, ต้องประเมินใหม่ทั้ง stack)
 - **Process:** Dev ทำ prototype บน Chrome desktop ก่อน → พิสูจน์บนเครื่องผู้ใช้ใน session เดียวกับ OMX-043 (ผู้ใช้กดเอง, ไม่ส่งรูปออกจากเครื่อง — รายงานเป็นผล ใช่/ไม่ใช่ + ชื่อโฟลเดอร์)
 
@@ -945,13 +947,18 @@
 **Priority:** Must · **Pts:** 5 (PO est. — re-estimate หลัง 066a) · **Owner:** Dev / Designer (flow + copy) / QA · **Status:** New (รอ gate 066a) · **Sprint:** S4 candidate #1
 **Story:** As a user who doesn't want to pick slips every time, I want the app to pick up new slip images from my slip folder by itself whenever I open it, so that I only confirm amounts.
 - **AC1** — Given เบราว์เซอร์รองรับ `showDirectoryPicker`, When ผู้ใช้กด "เชื่อมโฟลเดอร์สลิป" **ครั้งเดียว**, Then handle ถูกเก็บใน IndexedDB และขอสิทธิ์แบบ**อ่านอย่างเดียว** (`mode: 'read'`) — แอปไม่เขียน/ลบไฟล์
+- **AC1b (โฟลเดอร์ย่อย)** — Given ผู้ใช้เลือก `Pictures` ครั้งเดียว, When เชื่อมสำเร็จ, Then แสดงรายชื่อโฟลเดอร์ย่อยให้ติ๊ก (ค่าเริ่ม = ไม่ติ๊ก) และ sync เฉพาะที่ติ๊ก
+- **AC1c (ขอบเขตการอ่าน)** — Given โฟลเดอร์ที่ไม่ได้ติ๊ก (เช่น LINE, Messenger, KTC Mobile, MWAonMobile), When sync, Then แอป**ไม่เปิดหรืออ่านไฟล์ในนั้นเลย** (unit test ด้วย fake handle ที่ throw เมื่อถูกอ่าน) · copy บอกว่าเบราว์เซอร์ให้สิทธิ์ทั้ง `Pictures` แต่แอปอ่านเฉพาะที่ติ๊ก
+- **AC1d (fallback)** — Given เลือก `Pictures` ไม่ได้, When เชื่อม, Then เลือกทีละโฟลเดอร์และเพิ่มได้หลายโฟลเดอร์
+- **AC1e (แอปที่ยังไม่วัด)** — Given OMX-057 ยังไม่วัด Krungsri / PaoTang, When แสดงรายชื่อโฟลเดอร์, Then 2 โฟลเดอร์นี้ยังเปิด sync ไม่ได้ พร้อมข้อความอธิบาย (ใช้ปุ่มเลือกรูปแทนได้)
 - **AC2** — Given โฟลเดอร์เชื่อมแล้ว, When เปิดแอปครั้งต่อไป, Then สแกน**เฉพาะรูปใหม่** — ไม่ซ้ำกับรายการที่บันทึกแล้วหรือที่ผู้ใช้ข้าม/ลบออกจากคิว (ใช้ SHA-256 เดิมของ OMX-011 + รายการ hash ที่ข้าม) · ถ้าต้องขอสิทธิ์ใหม่ แสดงปุ่ม 1 tap (ไม่ขึ้น prompt เอง)
 - **AC3** — Given รูปในโฟลเดอร์, When สแกน, Then กรองรูปที่ไม่ใช่สลิปออก (MIME/magic bytes เดิม + เกณฑ์จาก 066a Q4) และแสดงจำนวนที่ข้าม
-- **AC4** — Given sync ครั้งแรก, When เริ่ม, Then จำกัดช่วงวันที่ (ค่าเริ่ม = 30 วันล่าสุดตาม `lastModified`, เลือกได้) เพื่อไม่ดึงรูปเก่าทั้งโฟลเดอร์
+- **AC4** — Given sync ครั้งแรก, When เริ่ม, Then จำกัดช่วงวันที่ (ค่าเริ่ม = 30 วันล่าสุดตาม `lastModified`, เลือกได้) เพื่อไม่ดึงรูปเก่าทั้งโฟลเดอร์ (ของผู้ใช้ ~645 รูป) · แสดงจำนวนรูปก่อนเริ่ม · คิวรับได้ครั้งละ 20 ใบ (`MAX_QUEUE`) → แบ่งเป็นชุดและบอกจำนวนที่เหลือ ไม่ทิ้งรูปเงียบ ๆ
 - **AC5** — Given รูปใหม่ถูกดึง, When อ่าน OCR เสร็จ, Then เข้า **Review** ตามกฎ 060a/060b — **ยังต้องยืนยันยอดทุกใบ ห้ามบันทึกเอง**
 - **AC6** — Given Settings, When ผู้ใช้ต้องการ, Then หยุด sync / เปลี่ยนโฟลเดอร์ / ล้างประวัติ sync ได้ · "ลบข้อมูลทั้งหมด" (OMX-030 AC4) ลบ handle ด้วย
 - **AC7** — Given เบราว์เซอร์ไม่รองรับ (Samsung Internet?, iOS, Firefox), When เปิดหน้า Add, Then ไม่มีปุ่ม sync หรือมีคำอธิบาย และ**ใช้ปุ่มเลือกรูปเดิม** (OMX-001) ได้ตามปกติ
 - **AC8** — Given HAR, When sync, Then รูปไม่ออกจากเครื่อง (ไม่มี request นอก self — OMX-030) · TH/EN ครบ · a11y (สถานะ sync ประกาศผ่าน `aria-live`)
+- **Risk:** sync ดึงสลิป Krungsri/PaoTang มาเองทั้งที่ยังไม่รู้ว่าอ่านถูกแค่ไหน (และ Krungthai NEXT วัดแค่ 1 ใบ) → AC1e + ยืนยันยอดทุกใบ (AC5)
 - **Out of scope:** sync เบื้องหลังตอนปิดแอป (เว็บทำไม่ได้ → แอป Android native = การตัดสินใจของผู้ใช้)
 
 #### Won't (this release)
