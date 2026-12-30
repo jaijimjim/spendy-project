@@ -1,6 +1,6 @@
 # 00 — Team Charter: Omnitrix Money (MVP_0001)
 
-> Owner: PO/PM · Last updated: 2026-11-13 · Status: Active
+> Owner: PO/PM · Last updated: 2026-12-30 · Status: Active
 
 ## 1. Product & Mission
 
@@ -30,6 +30,16 @@
 | **QA** | Test plan/test cases จาก AC (Given/When/Then), ชุดสลิปตัวอย่าง (test fixtures), exploratory/regression/a11y/cross-browser test, รายงาน bug, ยืนยัน DoD | Pass/Fail ของ story ต่อ AC & DoD |
 
 ทุกคนร่วมกัน estimate (story points, Fibonacci 1,2,3,5,8; >8 ต้องแตก story)
+
+### 2.1 ขนาดทีมและการแบ่งงาน Dev *(คำสั่งผู้ใช้ · 30 ธ.ค. 69, FB-020)*
+
+**ทีม 5 agent:** PO/PM 1 · **Dev 2 (Dev 1, Dev 2)** · Designer 1 · QA 1 — หน้าที่ของ Dev ทั้งสองคนเหมือนกันตามตารางด้านบน
+
+- **เจ้าของเดียวต่อ ticket:** PO ระบุ Dev 1 หรือ Dev 2 ตอน Planning · งานที่ต่อเนื่องกัน (เช่น spike → ฟีเจอร์) ให้คนเดิมทำ
+- **แยก worktree และ branch:** คนละ worktree, หนึ่ง branch ต่อ ticket · ไม่แก้ใน worktree ของคนอื่น
+- **ไม่แก้ไฟล์เดียวกันพร้อมกัน:** ก่อนเริ่มให้บอกไฟล์หลักที่จะแก้ · ถ้าทับกัน PO เรียงลำดับ คนที่สองเริ่มจาก branch ที่ merge แล้ว · ไฟล์ร่วม (`data.json`, copy deck, tokens) แก้เป็น commit เล็กและ rebase ก่อนส่ง
+- **Review กันเอง:** PR ของ Dev 1 ให้ Dev 2 review และกลับกัน ก่อนส่ง QA (DoD #1) · ผู้ใช้เป็นคนอนุมัติ merge เข้า `main`
+- **WIP** ≤ 2 ticket ต่อคนตาม §6
 
 ## 3. Definition of Ready (DoR)
 Story จะถูกดึงเข้า Sprint Planning ได้เมื่อ:
@@ -93,6 +103,13 @@ Story ถือว่า Done เมื่อ:
 - หลังอัปเดต ผู้ประสานงาน (orchestrator) รัน `board.mjs build` แล้ว publish `docs/agile/board/dist/index.html` ไปที่ artifact "Spendy Sprint 2 Board" เดิม
 - Daily stand-up และ DoD อ้างสถานะจากบอร์ดนี้
 
+### 6.2 ดีไซน์ต้องผ่านการอนุมัติบนบอร์ดก่อนทำ *(กฎจากผู้ใช้ · 30 ธ.ค. 69)*
+
+- หน้าจอใหม่หรือหน้าจอที่เปลี่ยนชัดเจน: Designer ส่งภาพและ mockup ที่กดดูได้ → orchestrator ใส่ในแท็บ **"ดีไซน์รออนุมัติ"** ของ Spendy board (collection `designs`, สถานะ `pending`)
+- **Dev เริ่มได้เมื่อสถานะเป็น `approved`** ซึ่งผู้ใช้กดเองเท่านั้น ทีมไม่กดแทน · `changes` = Designer แก้ตามความเห็นแล้วส่งใหม่ · ขึ้นเว็บจริงแล้ว = `shipped`
+- PO/orchestrator อ่านผลอนุมัติจากบอร์ดก่อน Planning และก่อนเริ่มแต่ละ ticket ที่มี UI แล้วสะท้อนเป็นสถานะ ticket
+- ไฟล์ทดสอบอยู่แท็บ **"ไฟล์ทดสอบ"** (collection `files`) QA ดึงไปใช้ในเครื่องที่ `tests/fixtures/real-slips/images/` · **ห้าม commit สลิปจริง** และห้ามแชร์บอร์ดต่อขณะมีสลิปจริงอยู่
+
 ## 7. Feedback Intake Process
 ช่องทาง: Sprint Review/Demo, GitHub Issues, ข้อความจากลูกค้า/ผู้ใช้, ผลการทดสอบของ QA, ข้อเสนอจากทีม
 
@@ -134,6 +151,7 @@ Feedback เข้ามา
 | 2026-11-13 | New status `Accepted (pending deploy)`; DoR #7 "Environment access verified"; DoR #6 fixture-first for parser stories; half-day checkpoint rule | Sprint 1 Review/Retro: deploy blocked all sprint (B1), late fixtures, container restart | Sprint 1 stories recorded as Accepted (pending deploy), 0 pts Done until Pages verification (OMX-048) | PO + Team |
 | 2026-11-13 | Sprint 2 planned at measured velocity (~40) minus UAT/hotfix buffer; AI-assisted throughput tracked separately | Retro AI-3: the 77 pts overcommit worked only thanks to AI agents | Sprint 2 candidate list in backlog §9 | PO + Team |
 | 2026-11-23 | Sprint 2 mid-sprint scope change (Day 1): +OMX-053 (2, BUG-011 High) +OMX-054 (1, BUG-013) · re-estimate 049 3→5, 050b 2→3, 048 2→3 · เลื่อน 040/045/046 (4) → Sprint 3 · commit 26 → **29** | OMX-042 วัดสลิปจริง n=16: ยอดผิดแบบเงียบ 2/16 (High), payee 0/16, category ใบชัด 0/9 — Sprint Goal (อ่านสลิปจริงให้ถูก) เสี่ยงถ้าไม่ขยาย scope | trade-off ตาม §8 ข้อ 4: เอา Could 4 pts ออก, commit ≤ ~30 + buffer ~10 ≤ velocity ~40 · `sprints/sprint-2/02-sprint-planning.md` §9 | PO (Dev ยืนยัน estimate Day 2) |
+| 2026-12-30 | ทีมเป็น 5 agent: PO 1, Dev 2, Designer 1, QA 1 + กติกาแบ่งงาน Dev (§2.1) | คำสั่งผู้ใช้ (FB-020) | ทำงานขนานได้ · ยังใช้ velocity 24 จนกว่าจะวัดจริงใน S4 | ผู้ใช้ |
 
 ## 9. Risks & Assumptions (initial)
 | Risk | Mitigation |

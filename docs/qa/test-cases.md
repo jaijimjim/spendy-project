@@ -7,6 +7,7 @@
 > **v1.5 (2026-12-14 — PR #3 re-test):** Dev แก้ตาม §11 (`37a77e0`, `ca79e2c`, `82094ca`, `b562566`) · ผู้ใช้ยืนยันหมวดสลิปจริงทั้ง 16 ใบ (FB-015) → ground truth ใหม่ · หลักฐาน live ก่อน PR #3 จากผู้ใช้ (S25 Ultra) → TC-008, 163, 175, 176, 180, 185 · สรุป [`test-summary-report.md` §12](test-summary-report.md#12-pr-3-re-test-และหมวดที่ผู้ใช้ยืนยัน-2026-12-14)
 > **v1.6 (2026-12-15 — Sprint 2 final QA):** PR #3 @ `2999f61` (050a re-test `857f356`) + OMX-048 บน live (post-deploy run `49238028553`) → TC-135 (Lighthouse Pages), 139, 163, 180 อัปเดต · ใหม่ TC-186–191 · สรุป [`test-summary-report.md` §13](test-summary-report.md#13-sprint-2--final-qa-15-ธค)
 > **v1.7 (2026-12-16 — Sprint 3 Day 1):** QA ตรวจ `feat/s3-dev-061-064` @ `76a1766` (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586` → TC-191 Fail → **Pass** · ใหม่ TC-192–201 · สรุป [`test-summary-report.md` §14](test-summary-report.md#14-sprint-3-day-1--061064)
+> **v2.1 (2026-12-30 — QA ของ PR #5: OMX-062/058/060b):** `main` @ `68af4a5` (merge + deploy แล้ว 22 ธ.ค. แต่ยังไม่ผ่าน QA ของทีม) → ใหม่ TC-243–259 · TC-249 → BUG-039 (Medium), TC-252 → **BUG-036 (High)**, TC-255 → BUG-037 (Low), TC-258 → BUG-038 (Low) · สรุป [`test-summary-report.md` §19](test-summary-report.md#19-sprint-3--qa-ของ-pr-5-062058060b)
 > **v2.0 (2026-12-17 — ยืนยัน BUG-033/034):** `feat/s3-dev-061-064` @ `3af5ff0` (BUG-033 `49fe89a`, BUG-034 `3af5ff0`) + CI run `49872982282` → TC-236, 237 Fail → **Pass** · ใหม่ TC-241 (Pass), TC-242 (→ BUG-035 Low, มีก่อนแล้ว) · สรุป [`test-summary-report.md` §18](test-summary-report.md#18-sprint-3--ยืนยัน-bug-033034)
 > **v1.9 (2026-12-16 ดึก — Sprint 3 final QA before merge):** `feat/s3-dev-061-064` @ `523cece` (BUG-031 `c54ff40`, BUG-032 `11ebf0c`, BUG-023 `81c262b`, BUG-030 `523cece`) + CI run `49864934371` → TC-194, 224, 225, 226 Fail → **Pass** · ใหม่ TC-231–240 (TC-236 → BUG-033, TC-237 → BUG-034) · สรุป [`test-summary-report.md` §17](test-summary-report.md#17-sprint-3--final-qa-before-merge)
 > ครอบคลุม: ทุก **Must** story + **Should** ที่ Dev ทำเสร็จ (002, 009, 011, 015, 019, 020, 022, 023, 029 บางส่วน, 031)
@@ -328,7 +329,63 @@
 
 ---
 
-## Execution totals (2026-12-17 — ยืนยัน BUG-033/034 @ `3af5ff0`)
+## Sprint 3 — QA ของ PR #5 (062/058/060b) @ `68af4a5`
+
+> Build `main` @ `68af4a5` (PR #5 merge) ใน worktree `s3-qa-wt` (โค้ดเท่ากับ `main`, ต่างแค่ `docs/`) · **X** = QA exploratory: Playwright + system Chrome บน `vite preview :4177` (QA เริ่มเองและปิดเมื่อเสร็จ) — fake OCR + ภาพสลิป**สังเคราะห์** `tests/fixtures/slips/images/b0x` + seed localStorage, **ไม่ใช้สลิปจริงใน UI** · script/ภาพชั่วคราวนอก repo (`/tmp/qa-s3b-scripts`, `/tmp/qa-s3b`) · สลิปจริงวัดผ่าน `realSlips.test.ts` (redacted text) เท่านั้น
+
+| ID | Story | Title | Preconditions | Steps | Expected | Prio | Type | Automated | Result | Run date |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TC-243 | OMX-062 AC3 | Settings → ธีม อัตโนมัติ/สว่าง/มืด ทำงาน + จำค่า | envelope เดิมไม่มี `theme` · device light และ dark | X: เลือกทีละค่า → `html[data-theme]`, พื้นหลัง body, localStorage → reload · ArrowDown ระหว่าง radio · เปลี่ยนจากอีกแท็บ | ค่าเริ่ม = อัตโนมัติ · บังคับธีมได้ทั้งสองทาง · จำหลัง reload · อีกแท็บตาม | P1 | exploratory | `theme.test.ts` | **Pass** — envelope เก่าโหลดได้ (checked = auto, ไม่มี attr) · dark/light/auto ถูกทั้ง device light และ dark, reload คงค่า (`settings.theme`) · radio สูง 52–54px, `fieldset/legend` + `aria-describedby` hint · อีกแท็บเปลี่ยนตาม · ภาพ `settings-theme-390-{light,dark}.png` ตรวจด้วยตาแล้ว | 2026-12-30 |
+| TC-244 | OMX-062 AC1 | Placeholder ≥ 4.5:1 ทั้ง 2 ธีม | ธีมบังคับ light / dark | X: computed `::placeholder` vs พื้นหลังจริงของช่อง: ฟอร์มเพิ่มรายการ (ยอด, ผู้รับ, บันทึก), ค้นหา | ≥ 4.5:1 | P1 | exploratory | contrast:check | **Pass** — light `#5D6378` บน `#FFF` = **5.96:1** · dark `#9AA1B8` บน `#161A2C` = **6.70:1** (เดิม dark 3.74) ตรงกับ audit §4.1 | 2026-12-30 |
+| TC-245 | OMX-062 AC2 | สคริปต์ contrast ใน CI | — | `npm run contrast:check` (อยู่ใน `npm run ci` + `ci.yml`) | ทุกคู่ ≥ เกณฑ์ · fail เมื่อสอง dark block ไม่ตรงกัน | P1 | CI | node test | **Pass** — 80 คู่ light + dark · ใกล้เกณฑ์สุด cat-amber บน cat-amber-subtle 4.64:1 | 2026-12-30 |
+| TC-246 | OMX-062 AC4 | badge "ไม่ครบ" มี icon · focus ring ใน forced-colors | — | อ่านโค้ด + X: `forcedColors: 'active'` Tab ใน Settings | icon + คำ · outline มองเห็น | P2 | exploratory | — | **Pass** — `CircleAlert` + คำ · forced-colors: outline 2px solid (Highlight) | 2026-12-30 |
+| TC-247 | OMX-058 AC1/AC3/AC8 | หมวดใหม่ใน picker / รายการ / Dashboard + icon + tint 6 กลุ่ม | seed บริจาค/ท่องเที่ยว/อาหาร/อื่น ๆ/โอน | X: 390 light/dark: sheet เลือกหมวด (12 หมวด), แถวรายการ, รายจ่ายตามหมวด · อ่าน `data-group` + icon + สี · axe | บริจาค/ท่องเที่ยว อยู่ก่อน "อื่น ๆ" · icon ตาม A-DQ4 · tint ตาม audit §4.3 · ชื่อคู่ icon | P1 | exploratory | `taxonomyV2.test.ts` | **Pass** — ลำดับ …โอนให้บุคคล, **บริจาค**, **ท่องเที่ยว**, อื่น ๆ · Soup/UserRound/HandHeart/Luggage/CircleEllipsis ✓ · tint: light berry `#A3195B`/`#FBE3EE`, blue `#1C3A8C`/`#E3E9F8` …, dark ตามตาราง audit ✓ · ชื่อหมวดแสดงคู่ทุกที่ · axe 0 (ฟอร์ม, รายการ) · 320 EN h-scroll 0 | 2026-12-30 |
+| TC-248 | OMX-058 AC2/AC6 | CSV + backup round-trip + filter | seed 5 รายการ | X: ส่งออก CSV TH/EN · ส่งออก JSON → นำเข้าในแอปเปล่า · ตัวกรองหมวด "Donation" | CSV ใช้ชื่อตามภาษา · import ได้ไม่เสีย · filter มีหมวดใหม่ | P1 | exploratory | `taxonomyV2.test.ts` | **Pass** — CSV TH "บริจาค"/"ท่องเที่ยว", EN "Donation"/"Travel" · backup 5 รายการ import กลับได้ categoryId เดิม · filter EN Donation → 1 แถว · envelope เก่า (ไม่มี theme) โหลดได้ | 2026-12-30 |
+| TC-249 | OMX-058 AC4 | Negative/positive keyword นอก fixture | — | X: `parseSlip` ข้อความสังเคราะห์ 35 แบบ (ชื่อบุคคลมี "วัด", วัดผล/ขนาด/สายตา, ทัวร์นาเมนต์, ที่พักใจ, ห้องอาหารโรงแรม, Starbucks Hotel, Wattana …) | 0 false positive | P1 | exploratory | `donationTravel.test.ts` (45) | **Fail → BUG-039 (Medium)** — positives 12/12 ✓ · FP แบบ High: บุคคล "…วัดแก้ว/วัดทอง" → บริจาค, "ทัวร์นาเมนต์" → ท่องเที่ยว, "ที่พักใจ" → ท่องเที่ยว, "ห้องอาหาร โรงแรม…" → ท่องเที่ยว · negative อื่นผ่าน | 2026-12-30 |
+| TC-250 | OMX-058 AC5 | สลิปจริง n = 16 ratchet ใหม่ | redacted text | `npx vitest run src/domain/slip/realSlips.test.ts` | r10 = donation, r14 = travel · category ≥ 11/16 · field อื่นไม่ถอย | P1 | unit | realSlips.test | **Pass** — type 16/16 · amount 15/16 · ยอดผิดแบบเงียบ 0 · date 16/16 · time 16/16 · payee 12/16 · **category 11/16** (เดิม 9/14) · เท่ากับ BASELINE ทุก field | 2026-12-30 |
+| TC-251 | OMX-060b AC1/AC4 | แถบสถานะ + "ใบที่ x จาก n" | 5 สลิป · 10 สลิป | X: ปุ่มต่อใบ (shape + เลข, ชื่อ "ใบที่ n — สถานะ"), `aria-current="step"`, `aria-live` · > 8 ใบ → ก่อนหน้า/ถัดไป/สรุป · axe | ไม่พึ่งสี · ≥ 44px · live เฉพาะตำแหน่ง | P1 | exploratory | RC 060b | **Pass** — ปุ่ม 48–50×44 · ○/△/✓/↷ + เลข · aria-current ย้ายตามใบ · `review-position` polite atomic · 10 ใบ: "ใบก่อนหน้า" disabled ที่ใบ 1, ถัดไป/ก่อนหน้า focus คงที่ปุ่ม · axe 0 (ใบ + สรุป) 320/390/768 × light/dark · *สังเกต:* footer `confirm-status` (060a) ก็ live → ทุกการตัดสินใจประกาศ 2 ข้อความ | 2026-12-30 |
+| TC-252 | OMX-060b AC2 | ภาพสลิปเหนือกล่องยอด และเห็นยอดตอนเปิดใบ | 5 สลิปสังเคราะห์ (ภาพสัดส่วน 1.07–1.41) | X: เปิดแต่ละใบทางแถบสถานะ · วัดสัดส่วนของ `verify-amount-value` ที่อยู่เหนือ footer · 320×568/640, 360, 390, 412, 768 × 100/200% · ภาพ | ภาพเหนือกล่อง · ยอดที่จะบันทึกมองเห็นพร้อมปุ่ม "ยอดตรง" | P1 | exploratory | — | **Fail → BUG-036 (High)** — ภาพอยู่เหนือกล่อง ✓ (fit-width, ไม่ crop — ไม่มี bbox) แต่ยอดมองเห็นเมื่อเปิด: 390 = 2/5 ใบ, 360 = 1/5, 320 = 0/5, 200% = 0/5 ทุกขนาด, 768 = 5/5 | 2026-12-30 |
+| TC-253 | OMX-060b AC3 (A-DQ1/6) | Footer "ข้ามไว้ก่อน" + "ยอดตรง ไปใบถัดไป" · ไปใบถัดไป · focus | 5 สลิป (ปกติ, บริจาค, ท่องเที่ยว, ไม่มียอด, ใบซ้ำ) | X: คีย์บอร์ด/แตะ ยืนยัน-ข้ามทีละใบ · ใบซ้ำ · ใบไม่มียอด · ย้อนกลับทางแถบ · อ่าน activeElement | ≥ 48px เต็มความกว้าง · ไปใบที่ยังไม่ตรวจถัดไป · focus ไม่ตก body | P1 | exploratory | RC 060b keyboard | **Pass** — ปุ่ม 175×56 (2 ปุ่ม) / 358×48 (ปุ่มเดียว) · ยืนยัน/ข้าม → ใบที่ยังไม่ตรวจถัดไป (วนกลับ) · ใบซ้ำ: "บันทึกซ้ำ ยอดตรง" + ข้าม · ไม่มียอด: มีแค่ข้าม + "กรอกยอด" ในกล่อง · ใบที่ตัดสินแล้ว: "ไปใบถัดไป"/"ดูสรุปก่อนบันทึก" · focus อยู่ที่ปุ่มของใบถัดไป / h2 สรุป, ไม่ตก body 320/390/768 × light/dark | 2026-12-30 |
+| TC-254 | OMX-060b AC5 | สรุป "ยืนยันแล้ว x · ข้าม y" ก่อนบันทึก | 3 สลิป (65.00, วัด 300.00, 1,200,000.00) | X: ยืนยันครบ → สรุป → บันทึก → localStorage | สรุปถูก · แถวกลับไปใบได้ · บันทึกเฉพาะที่ยืนยัน | P1 | exploratory | RC 060b AC5 | **Pass** — "ยืนยันแล้ว 3 · ข้าม 0" · แถว ✓ + ยอด + ผู้รับ · "บันทึก 3 รายการ" → toast "บันทึกแล้ว 3 รายการ" · เก็บ 6500/food, 30000/**donation**, 120000000/transfer | 2026-12-30 |
+| TC-255 | OMX-060b (audit §6) | ใบเสี่ยงเปิดฟอร์มให้เอง | ใบไม่มียอด · Low 180.00 · ยอดผิดปกติ | X: (ก) รอ OCR ครบแล้วเปิด Review · (ข) เปิด Review ระหว่าง "กำลังอ่านอีก 2 รายการ" · อ่าน `aria-expanded` | ฟอร์มเปิดทั้งสองกรณี | P2 | exploratory | — | **Fail → BUG-037 (Low)** — (ก) ✓ เปิด · (ข) ใบที่อ่านเสร็จหลัง mount ไม่เปิด | 2026-12-30 |
+| TC-256 | OMX-060b · BUG-026/030/031/033 regression | Step mode ไม่ทำให้ bug เดิมกลับมา | Low 180.00 (ฟอร์มเปิด), 99,999,999.00, 13.00 | X: แตะช่องยอด→แตะที่อื่น · พิมพ์ค่าเดิม · Tab ทั้งใบ 24 stops · 390, 320, 390/200%, 768 | ยัง pending · focus ไม่อยู่ใต้ footer · ไม่ตก body · h-scroll 0 | P1 | exploratory | RC BUG-026/030/033 | **Pass** — pending ทุกทาง · ใต้ footer 0 · body 0 · h-scroll 0 · 200% light/dark ปุ่มอยู่ในจอ | 2026-12-30 |
+| TC-257 | OMX-060b AC5 (desktop) | ≥ 1024px คง list | 5 สลิป | X: 1280×900 light/dark · axe | ไม่มีแถบ · ทุกใบบนจอ · footer เดิม | P1 | exploratory | RC "desktop keeps the list" | **Pass** — strip ไม่แสดง · การ์ดแสดงพร้อมกัน · footer "ไปใบที่ยังไม่ตรวจ (n)" + "บันทึก 0 รายการ" · axe 0 | 2026-12-30 |
+| TC-258 | OMX-012a / 061 AC3 | การ์ด Review ไม่ตัดข้อความที่ 200% | 5 สลิป | X: `scrollWidth > clientWidth` ของ `.metaLine` × 320/360/390/1280 × 100/200% × TH/EN | ไม่มีบรรทัดถูกตัด | P3 | exploratory | — | **Fail → BUG-038 (Low)** — 200% ที่ 320–390: หมวด + วันที่·เวลา ถูกตัดแข็ง (เวลาหาย) · 100% และ 1280 ผ่าน · น่าจะมีก่อน PR #5 | 2026-12-30 |
+| TC-259 | OMX-062/058/060b | CI + local ทั้งหมด @ `68af4a5` | — | `npm run ci` · `PW_CHROMIUM_PATH=/usr/bin/google-chrome npx playwright test` (config ชั่วคราว port 4179 แล้วลบ) | ✓ | P1 | CI | ทั้งหมด | **Pass** — `npm run ci` ✓ (Vitest 570 + 1 skipped, contrast 80 คู่, size 179.6 KB gz) · e2e ทุก project **180 passed / 72 skipped / 0 failed** (11.3 นาที, รวม real-ocr + screens) · หมายเหตุ: e2e ไม่จับ BUG-036 (ไม่มี assertion ว่ายอดมองเห็นเมื่อเปิดใบ) | 2026-12-30 |
+
+## OMX-057 AC1b — สลิปจริงรอบ 2 (n = 17) @ `68af4a5`
+
+> รูป, OCR ดิบ และ ground truth อยู่ในเครื่องเท่านั้น (git-ignored) · OCR ด้วย engine + preprocess ของแอปใน Chrome แล้วเข้า `parseSlip` · ไม่ผ่าน UI
+
+| ID | Story | Title | Expected | Prio | Type | Result | Run date |
+|---|---|---|---|---|---|---|---|
+| TC-260 | OMX-057 AC1b | Krungthai NEXT 5 ใบ (เติม G-Wallet ทั้งหมด) | ยอดผิด 0 · field ถูก | P1 | real slip | **Pass** — type/amount/date/time/payee/category 5/5 ทุก field | 2026-12-30 |
+| TC-261 | OMX-057 AC1b | PaoTang 9 ใบ (ร้านค้า 8, สลาก 1) | ยอดผิด 0 · field ถูก | P1 | real slip | **Fail → BUG-040/042/043** — amount 8/9 (ผิด 1), date 4/9, time 6/9, payee 0/9, category 9/9 | 2026-12-30 |
+| TC-262 | OMX-057 AC1b | Krungsri 3 ใบ (โอน) | ยอดผิด 0 · field ถูก | P1 | real slip | **Fail → BUG-041/045** — amount 3/3, date 0/3, payee 3/3, category 1/3 | 2026-12-30 |
+| TC-263 | OMX-057 / 066 | เติมเงินแล้วจ่ายข้ามแอปไม่ถูกนับซ้ำ | นับเป็นรายจ่ายครั้งเดียว | P1 | วิเคราะห์จากผล parse | **Fail → BUG-044** | 2026-12-30 |
+| TC-264 | OMX-057 | Control: OCR ใหม่จากรูป r01–r16 ด้วย harness เดียวกัน | เท่ากับ BASELINE | P1 | real slip | **Pass** — amount 15/16, ยอดผิด 0, date 16/16 | 2026-12-30 |
+
+## Execution totals (2026-12-30 — หลัง OMX-057 AC1b)
+
+| Result | Count | Δ จาก QA ของ PR #5 |
+|---|---|---|
+| Pass | **209** | +2 — TC-260, 264 |
+| Fail | **9** | +3 — TC-261, 262, 263 |
+| Blocked | **7** | 0 |
+| Not run | **2** | 0 |
+| **Total** | **227** | +5 |
+
+### Execution totals (2026-12-30 — QA ของ PR #5 @ `68af4a5`)
+
+| Result | Count | Δ จาก 17 ธ.ค. (`3af5ff0`) |
+|---|---|---|
+| Pass | **207** | +13 — ใหม่ TC-243–248, 250, 251, 253, 254, 256, 257, 259 |
+| Fail | **6** — TC-045 (BUG-007) · TC-242 (BUG-035) · TC-249 (BUG-039 Medium) · TC-252 (**BUG-036 High**) · TC-255 (BUG-037) · TC-258 (BUG-038) | +4 |
+| Blocked | **7** — เหมือนเดิม | 0 |
+| Not run | **2** — TC-142 · TC-201 | 0 |
+| **Total** | **222** | +17 (TC-243–259) |
+
+### Execution totals (2026-12-17 — ยืนยัน BUG-033/034 @ `3af5ff0`)
 
 | Result | Count | Δ จาก 16 ธ.ค. ดึก (`523cece`) |
 |---|---|---|
