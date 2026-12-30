@@ -119,28 +119,27 @@
   white-space: normal;
 }
 @media (min-width: 1024px) {
+  /* BUG-035: 6+6 and 7+5 of 12 columns, but a card that would get narrower than 10.5rem (large text
+     on a small desktop) takes a full row, so the balance is never cut off */
   .grid {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
+    --col: calc((100% - 11 * var(--omx-space-4)) / 12);
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--omx-space-4);
   }
-  .grid > .heroCell {
-    grid-column: span 6;
+  .grid > * {
+    flex: 1 1 100%;
+    min-width: min(100%, 10.5rem);
   }
+  .grid > .heroCell,
   .grid > .tilesCell {
-    grid-column: span 6;
+    flex-basis: calc(6 * var(--col) + 5 * var(--omx-space-4));
   }
   .grid > .catCell {
-    grid-column: span 7;
+    flex-basis: calc(7 * var(--col) + 6 * var(--omx-space-4));
   }
   .grid > .recentCell {
-    grid-column: span 5;
-  }
-  .grid > .trendCell {
-    grid-column: 1 / -1;
-  }
-  .tiles {
-    height: 100%;
+    flex-basis: calc(5 * var(--col) + 4 * var(--omx-space-4));
   }
 }
 @media (max-width: 1023px) {

@@ -1,11 +1,17 @@
 /**
- * BUG-035 (TC-242, WCAG 1.4.4) — desktop sidebar at 1280×900 with text at 100/150/200%, TH + EN.
+ * BUG-035 (TC-242, WCAG 1.4.4) — desktop sidebar at 1280×900 with text at 100/150/200%, and at
+ * 1024/1100 px (narrowest desktop layout) with 150/200%, TH + EN.
  * Labels are never clipped by their own control, and every control plus the privacy line can be
  * reached by keyboard and by scrolling. Text size is emulated with a root font-size, as in
  * reflow.spec.ts. Runs in the `desktop` project only (the sidebar is hidden below 1024px).
  */
 import { expect, test, type Locator } from '@playwright/test';
-import { setup } from './helpers';
+import { SAMPLE, seed, setup } from './helpers';
+
+const CASES = [
+  ...[100, 150, 200].map((scale) => ({ width: 1280, scale })),
+  ...[1024, 1100].flatMap((width) => [150, 200].map((scale) => ({ width, scale }))),
+];
 
 /**
  * How far the visible label sticks out of its control or of the sidebar, in px. Measures the text
@@ -36,12 +42,14 @@ const labelOverflow = (el: Locator) =>
     return out;
   });
 
-for (const scale of [100, 150, 200])
+for (const { width, scale } of CASES)
   for (const lang of ['th', 'en'] as const)
-    test.describe(`BUG-035 — sidebar at ${scale}% text, ${lang}`, () => {
+    test.describe(`BUG-035 — sidebar at ${width}px, ${scale}% text, ${lang}`, () => {
       test.beforeEach(async ({ page, isMobile }) => {
         test.skip(isMobile, 'desktop sidebar only');
+        await page.setViewportSize({ width, height: 900 });
         await setup(page, {}, lang);
+        await seed(page, SAMPLE, lang);
         await page.goto('./#/');
         await page.evaluate((pct) => {
           document.documentElement.style.fontSize = `${pct}%`;
@@ -75,5 +83,50 @@ for (const scale of [100, 150, 200])
         await aside.hover({ position: { x: 20, y: 400 } });
         await page.mouse.wheel(0, 3000);
         await expect(aside.locator('p').last()).toBeInViewport({ ratio: 0.99 });
+      });
+
+      test('no page overflows sideways and the content stays wider than the sidebar', async ({
+        page,
+      }) => {
+        for (const path of ['', 'transactions', 'transactions/new', 'add', 'settings']) {
+          await page.evaluate((h) => (window.location.hash = `#/${h}`), path);
+          await expect(page.locator('main [data-page-title]')).toBeVisible();
+          const m = await page.evaluate(() => {
+            const over = (e: Element) => e.scrollWidth - e.clientWidth;
+            const aside = document.querySelector('aside')!;
+            const main = document.querySelector('main')!;
+            const css = getComputedStyle(main);
+            const padding = parseFloat(css.paddingLeft) + parseFloat(css.paddingRight);
+            return {
+              // body hides overflow-x, so check main as well as the document
+              overflow: {
+                page: over(document.documentElement),
+                aside: over(aside),
+                main: over(main),
+              },
+              content: main.clientWidth - padding,
+              sidebar: aside.offsetWidth,
+            };
+          });
+          expect.soft(m.overflow, `#/${path}`).toEqual({ page: 0, aside: 0, main: 0 });
+          expect.soft(m.content, `#/${path} content width`).toBeGreaterThan(m.sidebar);
+        }
+      });
+
+      test('Home amounts are not cut off and menu icons keep their size', async ({ page }) => {
+        await expect(page.getByTestId('balance')).toBeVisible();
+        for (const id of ['balance', 'total-income', 'total-expense']) {
+          const cut = await page.getByTestId(id).evaluate((e) => {
+            const range = document.createRange();
+            range.selectNodeContents(e);
+            return (
+              range.getBoundingClientRect().right -
+              e.closest('section')!.getBoundingClientRect().right
+            );
+          });
+          expect.soft(cut, id).toBeLessThanOrEqual(0);
+        }
+        for (const icon of await page.locator('aside nav svg').all())
+          expect.soft((await icon.boundingBox())!.width).toBeCloseTo(22, 0);
       });
     });

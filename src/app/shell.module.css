@@ -124,8 +124,9 @@
 @media (min-width: 1024px) {
   .layout {
     display: grid;
-    /* BUG-035: the sidebar widens with text size (up to 28vw) so its labels fit at 200% */
-    grid-template-columns: clamp(var(--omx-side-nav-w), 15.5rem, 28vw) minmax(0, 1fr);
+    /* BUG-035: the sidebar widens with text size so its labels fit at 200%; it stops at 28vw, but
+       not below 312px, which "Transactions" needs at 200% on a 1024px screen */
+    grid-template-columns: clamp(var(--omx-side-nav-w), 15.5rem, max(28vw, 312px)) minmax(0, 1fr);
   }
   .bottomNav {
     display: none;
@@ -159,14 +160,17 @@
   .sideLink {
     display: flex;
     align-items: center;
-    gap: var(--omx-space-3);
+    gap: 12px; /* px: at 200% text the room goes to the label (BUG-035) */
     min-height: 48px;
-    padding: 0 var(--omx-space-3);
+    padding: 0 12px;
     border-radius: var(--omx-radius-md);
     color: var(--omx-color-text);
     text-decoration: none;
     font-weight: var(--omx-font-weight-medium);
     position: relative;
+  }
+  .sideLink svg {
+    flex: none;
   }
   .sideLink:hover {
     background: var(--omx-color-surface-2);
