@@ -15,6 +15,7 @@
   <a href="#board-view" data-v="board-view">บอร์ด</a>
   <a href="#designs" data-v="designs">ดีไซน์รออนุมัติ <span class="badge" id="dBadge" hidden></span></a>
   <a href="#test-files" data-v="test-files">ไฟล์ทดสอบ</a>
+  <a href="#report" data-v="report">รายงานทีม</a>
 </nav>
 <div class="view" data-view="board-view">
 <div class="bar" role="toolbar" aria-label="ตัวกรอง">
@@ -44,6 +45,18 @@
   </form>
   <p class="msg" id="fMsg" role="status">กำลังโหลดไฟล์…</p>
   <div id="fList"></div>
+</section>
+<section class="view pane" data-view="report" hidden>
+  <h2>รายงานทีม</h2>
+  <p class="lead" id="rHead">ใครทำอะไรอยู่ และทำไปถึงไหน เปอร์เซ็นต์เป็นค่าประมาณ</p>
+  <p class="msg" id="rMsg">กำลังโหลดรายงาน…</p>
+  <div class="rep" id="rList"></div>
+  <h2>ตั้งค่ารายงาน</h2>
+  <p class="lead">Claude ส่งรายงานในแชตตามรอบนี้ ค่าใหม่เริ่มใช้หลังรายงานรอบถัดไป</p>
+  <form class="cfg" id="cF" hidden>
+    <label class="fld" for="cM">ส่งรายงาน<select id="cM"><option value="0">ปิด</option><option value="5">ทุก 5 นาที</option><option value="10">ทุก 10 นาที</option><option value="15">ทุก 15 นาที</option><option value="30">ทุก 30 นาที</option><option value="60">ทุก 1 ชั่วโมง</option></select></label>
+    <button class="btn pri" id="cB">บันทึก</button><span class="saved" id="cS" role="status"></span>
+  </form>
 </section>
 <dialog id="zoom" aria-label="ภาพขยาย"><button class="btn" id="zoomX" type="button">ปิด</button><img id="zoomI" alt=""></dialog>
 <script>
@@ -118,7 +131,7 @@ board.addEventListener('drop',e=>{const col=e.target.closest('.col');if(!col||!d
 render();
 
 /* tabs */
-const VIEWS=['board-view','designs','test-files'];
+const VIEWS=['board-view','designs','test-files','report'];
 function show(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'board-view';document.body.classList.toggle('sub',v!=='board-view');
  document.querySelectorAll('.view').forEach(n=>{n.hidden=n.dataset.view!==v});
  document.querySelectorAll('.tabs a').forEach(n=>n.dataset.v===v?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'))}
@@ -196,15 +209,28 @@ $('upF').addEventListener('submit',async e=>{e.preventDefault();const fs=[...$('
   catch(err){bad.push(f.name+': '+(err&&err.message||'อัปโหลดไม่สำเร็จ'))}}
  busy=false;$('upB').disabled=false;$('upI').value='';if(!bad.length)$('upN').value='';
  msg('fMsg','อัปโหลดแล้ว '+done+' ไฟล์'+(bad.length?' · ไม่สำเร็จ '+bad.join(', '):''),bad.length)});
+const RST={working:'กำลังทำ',idle:'ว่าง',help:'ต้องการความช่วยเหลือ'};
+let cDirty=false;$('cM').addEventListener('change',()=>{cDirty=true;$('cS').textContent=''});
+$('cF').addEventListener('submit',async e=>{e.preventDefault();const m=Number($('cM').value);$('cB').disabled=true;
+ try{await db.doc('config/report').set({minutes:m,enabled:m>0,updatedAt:new Date().toISOString()});cDirty=false;$('cS').textContent='บันทึกแล้ว'}catch(x){$('cS').textContent='บันทึกไม่สำเร็จ ลองอีกครั้ง'}
+ $('cB').disabled=false});
+function onReport(s){const g=Object.fromEntries(s.docs.map(x=>[x.id,x.data()||{}]));
+ $('cF').hidden=false;if(!cDirty&&g.report)$('cM').value=String(g.report.enabled===false?0:g.report.minutes);
+ const l=g.latest;msg('rMsg',l?'':'ยังไม่มีรายงาน');if(!l)return;
+ $('rHead').textContent=(l.status||'')+' · ทำอยู่ '+l.working+' · เสร็จ '+l.done+' · ทั้งหมด '+l.total+' ticket · รายงานเมื่อ '+day(l.at)+' · เปอร์เซ็นต์เป็นค่าประมาณ';
+ $('rList').replaceChildren(...(Array.isArray(l.team)?l.team:[]).map(t=>{const n=el('div','rp'),h=el('div','h');const has=typeof t.pct==='number';
+  h.append(el('b','',t.name),el('span','',t.doing||''),el('span','',(RST[t.state]||'')+(has?' '+t.pct+'%':'')));n.append(h);
+  if(t.needs)n.append(el('div','n','ต้องการ: '+t.needs));
+  if(has){const p=el('progress');p.max=100;p.value=t.pct;p.setAttribute('aria-label','ความคืบหน้า '+t.name);n.append(p)}return n}))}
 (async()=>{
  const off='เปิดส่วนนี้ในมุมมองนี้ไม่ได้ ลองเปิดบอร์ดบน claude.ai ด้วยบัญชีเจ้าของ';
  const use=async n=>{try{return window.claude?await window.claude.use(n):null}catch(e){return null}};
  [db,assets]=await Promise.all([use('db'),use('assets')]);
- if(!db){msg('dMsg',off,1);msg('fMsg',off,1);return}
+ if(!db){msg('dMsg',off,1);msg('fMsg',off,1);msg('rMsg',off,1);return}
  $('upF').hidden=!assets;
  const sub=(c,m,fn)=>{const t=setTimeout(()=>msg(m,'ยังโหลดข้อมูลไม่ได้ กำลังลองต่อ…',1),10000);
   db.collection(c).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(t);if(s.docs.length||!s.metadata.fromCache)fn(s)},()=>{clearTimeout(t);msg(m,'โหลดข้อมูลไม่สำเร็จ ลองเปิดหน้านี้ใหม่',1)})};
- sub('designs','dMsg',onDesigns);sub('files','fMsg',onFiles);
+ sub('designs','dMsg',onDesigns);sub('files','fMsg',onFiles);sub('config','rMsg',onReport);
 })();
 }
 </script>
