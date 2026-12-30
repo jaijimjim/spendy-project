@@ -142,7 +142,7 @@ export function ReviewCard({
   const titleId = `${idp}-title`;
   const bank = p.bank ? BANK_LABEL[p.bank] : null;
 
-  // OMX-060a + BUG-029 single decision model: pending → confirmed ("ยอดตรง" / an edit) or skipped.
+  // OMX-060a + BUG-029 single decision model: pending → confirmed ("ยอดตรง" only, BUG-046) or skipped.
   const amountOk = money.ok && money.satang > 0;
   const decision = item.decision === 'confirmed' && !amountOk ? 'pending' : item.decision; // BUG-028
   const confirmed = decision === 'confirmed';

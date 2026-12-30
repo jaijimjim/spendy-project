@@ -96,7 +96,7 @@ test.describe('OMX-060a — confirm amounts before saving (single decision model
     await expect(status(page)).toHaveText('ยืนยันแล้ว 0 · ข้าม 0 · ยังไม่ตรวจ 3');
   });
 
-  test('AC3: editing the amount counts as confirmed', async ({ page }) => {
+  test('AC3 + BUG-046: an edited amount is saved once "ยอดตรง" confirms it', async ({ page }) => {
     const cards = await openFour(page);
     const misread = cards.nth(0);
     await misread.getByRole('button', { name: 'แก้ยอด — รายการ 1' }).click();
@@ -105,11 +105,14 @@ test.describe('OMX-060a — confirm amounts before saving (single decision model
     await input.fill('180');
     await expect(misread.getByTestId('verify-amount-value')).toContainText('180.00');
     await expect(misread.getByTestId('verify-amount')).toContainText('ยอดที่แก้แล้ว');
+    await expect(status(page)).toHaveText('ยืนยันแล้ว 0 · ข้าม 0 · ยังไม่ตรวจ 4');
+    await ok(page, 1).click();
 
     const empty = cards.nth(3);
     await showSlip(page, 3);
     await empty.getByRole('button', { name: 'กรอกยอด — รายการ 4' }).click();
     await empty.getByLabel('จำนวนเงิน (บาท)').fill('12000');
+    await ok(page, 4).click();
     await expect(empty.getByTestId('verify-amount')).toHaveAttribute('data-decision', 'confirmed');
 
     await expect(status(page)).toHaveText('ยืนยันแล้ว 2 · ข้าม 0 · ยังไม่ตรวจ 2');

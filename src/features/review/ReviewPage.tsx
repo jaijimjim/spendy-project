@@ -1,5 +1,5 @@
 /** Review screen (OMX-012a/b): edit, select, save atomically; image viewer; leave guard. */
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -130,6 +130,11 @@ export function ReviewPage() {
   const currentItem =
     current && current !== SUMMARY ? reviewable.find((i) => i.id === current) : undefined;
   const moved = useRef(false);
+  // BUG-046: the slip on screen changes only when the user moves on (or it is saved / discarded).
+  // Without this, "first slip still to check" is worked out again on every edit and can jump away.
+  useEffect(() => {
+    if (current) setChosen(current);
+  }, [current]);
   const goTo = (step: string) => {
     moved.current = true;
     setChosen(step);

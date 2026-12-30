@@ -39,13 +39,14 @@ test.describe('slip journey', () => {
     await page.getByRole('button', { name: confirmName(1) }).click();
     await showSlip(page, 1);
     await page.getByRole('button', { name: confirmName(2) }).click();
-    // no amount ⇒ no "ยอดตรง"; entering the amount confirms it (AC3)
+    // no amount ⇒ no "ยอดตรง"; an amount typed in still needs "ยอดตรง" (BUG-046)
     const incomplete = cards.nth(2);
     await showSlip(page, 2);
     await expect(incomplete).toContainText('ยังไม่ครบ');
     await expect(incomplete.getByRole('button', { name: /^ยอดตรง/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: confirmName(3) })).toHaveCount(0);
     await incomplete.getByLabel('จำนวนเงิน (บาท)').fill('99');
+    await page.getByRole('button', { name: confirmName(3) }).click();
     await showSlip(page, 'summary');
     await expect(save).toHaveText('บันทึก 3 รายการ');
     // an incomplete confirmed item blocks saving until fixed (OMX-012a AC5)

@@ -40,7 +40,7 @@ export interface QueueItem {
   draft: Draft | null;
   /**
    * OMX-060a (A-DQ1) + BUG-029 single decision model: every slip starts `pending` and is saved only
-   * once its amount is confirmed ("ยอดตรง" or an edit of the amount) — OCR can misread with High
+   * once its amount is confirmed ("ยอดตรง"; editing the amount never confirms it — BUG-046) — OCR can misread with High
    * confidence (180.00 → 13.00, FB-017). `skipped` = keep it in Review, don't save this time.
    */
   decision: Decision;
@@ -321,17 +321,11 @@ export const useQueueStore = create<QueueState>((set, get) => {
         items: s.items.map((i) => {
           if (i.id !== id || !i.draft) return i;
           let decision = i.decision;
-          if (p.amount !== undefined) {
-            // OMX-060a AC3: changing the amount to another valid amount is itself a confirmation —
-            // except on a duplicate, which needs the explicit "บันทึกซ้ำ ยอดตรง" (BUG-029).
-            // BUG-026: the same amount re-written (blur reformat "13" → "13.00") is not a change.
-            if (!isPositive(p.amount)) {
-              // BUG-028: an empty / invalid amount can never stay confirmed
-              if (decision === 'confirmed') decision = 'pending';
-            } else if (amountChanged(i.draft.amount, p.amount) && !i.duplicate) {
-              decision = 'confirmed';
-            }
-          }
+          // BUG-046: a new amount always waits for an explicit "ยอดตรง" — while "180" is being typed
+          // it reads 1, then 18, and neither may count as confirmed. BUG-026: the same amount
+          // re-written (blur reformat "13" → "13.00") is not a change.
+          if (p.amount !== undefined && amountChanged(i.draft.amount, p.amount))
+            decision = 'pending';
           return { ...i, draft: { ...i.draft, ...p }, decision };
         }),
       }));
