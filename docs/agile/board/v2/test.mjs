@@ -48,20 +48,27 @@ function seed() {
   for (const a of ['po', 'dev1', 'dev2', 'des', 'qa']) d['agents/' + a] = { prompt: file(a), defaultPrompt: file(a), version: 1, updatedAt: ago(500) };
   return d;
 }
-// in-memory db kept in sessionStorage so that a reload sees what was saved
+// Fake db in localStorage: a reload and a second window of the same context see what was saved. The page itself may not use localStorage.
+// Like the real one: last writer wins, no transactions, and leases only bind windows that ask for one.
+// __delay: ms per write · __fail: path prefix that is refused · __hang: path prefix that never answers · __lands: a hanging write is still stored
 function mock({ data, mode }) {
   if (window.top !== window) return;
   const KEY = '__db';
-  if (!sessionStorage.getItem(KEY)) sessionStorage.setItem(KEY, JSON.stringify(data));
-  const read = () => JSON.parse(sessionStorage.getItem(KEY));
-  const subs = [];
-  window.__subs = {}; window.__fail = null; window.__deleted = [];
-  const snap = (id, v) => ({ id, exists: v !== undefined, data: () => (v === undefined ? undefined : Object.freeze(structuredClone(v))), metadata: { fromCache: false } });
-  const col = (c) => { const d = read(); return { docs: Object.keys(d).filter((k) => k.startsWith(c + '/') && k.split('/').length === c.split('/').length + 1).map((k) => snap(k.split('/').pop(), d[k])), metadata: { fromCache: false } }; };
+  if (!localStorage.getItem(KEY)) localStorage.setItem(KEY, JSON.stringify(data));
+  const read = () => JSON.parse(localStorage.getItem(KEY));
+  const subs = [], never = new Promise(() => {});
+  window.__subs = {}; window.__fail = null; window.__hang = null; window.__deleted = []; window.__writes = [];
+  const snap = (id, v) => ({ id, exists: v !== undefined, data: () => (v === undefined ? undefined : Object.freeze(structuredClone(v))), metadata: { fromCache: false, hasPendingWrites: false } });
+  const col = (c) => { const d = read(); return { docs: Object.keys(d).filter((k) => k.startsWith(c + '/') && k.split('/').length === c.split('/').length + 1).map((k) => snap(k.split('/').pop(), d[k])), metadata: { fromCache: false, hasPendingWrites: false } }; };
+  window.addEventListener('storage', (e) => { if (e.key === KEY) subs.forEach((s) => s.cb(col(s.c))); });
   const write = async (path, f) => {
+    const hang = window.__hang && path.startsWith(window.__hang);
+    window.__writes.push(path);
     await new Promise((r) => setTimeout(r, window.__delay || 15));
     if (window.__fail && path.startsWith(window.__fail)) throw new Error('denied');
-    const d = read(); f(d); sessionStorage.setItem(KEY, JSON.stringify(d));
+    if (hang && !window.__lands) return never;
+    const d = read(); f(d); localStorage.setItem(KEY, JSON.stringify(d));
+    if (hang) return never;
     subs.filter((s) => path.startsWith(s.c + '/')).forEach((s) => s.cb(col(s.c)));
   };
   window.__write = write; window.__read = read;
@@ -71,7 +78,8 @@ function mock({ data, mode }) {
       onSnapshot: (cb, err) => { window.__subs[c] = (window.__subs[c] || 0) + 1; if (mode === 'error') { setTimeout(() => err(new Error('no')), 5); return; } if (mode === 'hang') return; subs.push({ c, cb }); setTimeout(() => cb(col(c)), 5); },
     }),
     doc: (p) => ({
-      get: async () => snap(p.split('/').pop(), read()[p]),
+      acquire: async ({ holder, ttlMs }) => { if (window.__hangLease) return never; return window.__lease(p, holder, ttlMs); },
+      get: async () => { await new Promise((r) => setTimeout(r, 15)); return snap(p.split('/').pop(), read()[p]); },
       set: (v) => write(p, (d) => { d[p] = v; }),
       update: (v) => write(p, (d) => { if (!d[p]) throw new Error('not found'); d[p] = { ...d[p], ...v }; }),
       delete: () => write(p, (d) => { delete d[p]; }),
@@ -89,12 +97,24 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('  FAIL', m); }
 const eq = (a, b, m) => ok(a === b, `${m}: got ${JSON.stringify(a)}, want ${JSON.stringify(b)}`);
 let fonts = '';
 try { fonts = [400, 500, 600, 700].flatMap((w) => [['thai', 'U+0E01-0E5B,U+200C-200D'], ['latin', 'U+0000-00FF,U+2000-206F']].map(([k, u]) => `@font-face{font-family:"IBM Plex Sans Thai";font-weight:${w};src:url(data:font/woff2;base64,${readFileSync(join(dirname(require.resolve('@fontsource/ibm-plex-sans-thai/package.json')), `files/ibm-plex-sans-thai-${k}-${w}-normal.woff2`)).toString('base64')});unicode-range:${u}}`)).join(''); } catch { /* system font is fine */ }
-async function open({ hash = '', width = 1280, scheme = 'light', mode = '', data = seed(), clock = false } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: 'reduce' });
+// pass ctx to open a second window on the same data
+async function open({ hash = '', width = 1280, scheme = 'light', mode = '', data = seed(), clock = false, ctx = null } = {}) {
+  if (!ctx) {
+    ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: 'reduce' });
+    const leases = ctx.leases = new Map(); // outside the documents, granted one at a time
+    await ctx.exposeFunction('__lease', (path, holder, ttlMs) => {
+      if (!holder || !(ttlMs >= 1000 && ttlMs <= 600000)) throw new Error('bad lease request');
+      const l = leases.get(path), t = Date.now();
+      if (l && l.holder !== holder && l.expiresAt > t) return { acquired: false, expiresAt: l.expiresAt };
+      const n = { holder, expiresAt: t + ttlMs, version: (l?.version || 0) + 1 }; leases.set(path, n);
+      return { acquired: true, ...n };
+    });
+  }
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(String(e)));
-  page.on('dialog', (d) => { page.errors.push('native dialog'); d.dismiss(); });
+  page.asked = 0;
+  page.on('dialog', (d) => { if (d.type() === 'beforeunload') { page.asked++; return d.accept(); } page.errors.push('native dialog'); d.dismiss(); });
   await page.route('**/*', (r) => { const u = r.request().url(); if (u.includes('fonts.googleapis')) return r.fulfill({ contentType: 'text/css', body: fonts }); return u.split('#')[0] === BASE + 'index.html' ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: readFileSync(join(dir, 'index.html')) }) : r.abort(); });
   if (clock) await page.clock.install();
   await page.addInitScript(mock, { data, mode });
@@ -104,9 +124,6 @@ async function open({ hash = '', width = 1280, scheme = 'light', mode = '', data
 }
 const lane = (p, k) => p.locator(`.lane.${k} .tk`).evaluateAll((l) => l.map((n) => n.dataset.id).join());
 const closes = async (p, where) => { ok(p.errors.length === 0, `${where}: ${p.errors}`); ok(!(await p.evaluate(() => window.__pwn)), where + ': injected HTML ran'); await p.context().close(); };
-// open bugs from QA (docs/agile/sprints/sprint-3/qa-board-v2.md): printed, never counted as pass or fail.
-// f returns true when the page behaves correctly; then move the case into a normal test.
-const known = async (id, name, f) => { let good; try { good = await f(); } catch (e) { good = String(e).split('\n')[0]; } console.log(good === true ? `  FIXED? ${id} ${name}: move it to a normal test` : `  KNOWN BUG ${id} ${name}${good ? ': ' + good : ''}`); };
 const test = async (name, f) => { console.log(name); try { await f(); } catch (e) { fail++; console.log('  FAIL', String(e).split('\n').slice(0, 3).join(' ')); } };
 
 await test('source rules', async () => {
@@ -325,40 +342,138 @@ await test('phone, keyboard only: four tabs, search and prompt typed key by key'
   eq(await p.inputValue('#prompt'), 'น้ำใจ ผู้ที่' + file('qa'), 'typed at the start, caret does not jump');
   await closes(p, 'keyboard');
 });
-await test('known bugs (reported, not counted)', async () => {
-  const card = (p) => p.locator('#dList .ds').first();
-  let p = await open({ hash: '#assets' });
-  await known('B1', 'design note from another window is overwritten without warning', async () => {
-    await card(p).locator('textarea').focus();
-    await p.evaluate(() => window.__write('designs/a', (d) => { d['designs/a'] = { ...d['designs/a'], status: 'changes', note: 'จากอีกหน้าต่าง' }; }));
-    await card(p).locator('.tag', { hasText: 'ขอให้แก้' }).waitFor();
-    await card(p).getByRole('button', { name: 'อนุมัติให้ทำ' }).click(); await p.waitForTimeout(200);
-    return p.evaluate(() => window.__read()['designs/a'].note === 'จากอีกหน้าต่าง');
-  });
-  await known('B4', 'upload failure message disappears', async () => {
-    await p.evaluate(() => { window.__fail = 'files/'; });
-    await p.setInputFiles('#upI', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('x') }); await p.click('#upB');
-    await p.locator('#fMsg', { hasText: 'ไม่สำเร็จ' }).waitFor(); await p.evaluate(() => { window.__fail = null; return window.__write('files/f', () => {}); }); await p.waitForTimeout(100);
-    return (await p.textContent('#fMsg')).includes('ไม่สำเร็จ');
-  });
+// B1 to B6: docs/agile/sprints/sprint-3/qa-board-v2.md
+const dsg = (p) => p.locator('#dList .ds').first();
+const press = (p, n) => dsg(p).getByRole('button', { name: n, exact: true }).click();
+const other = (p, v) => p.evaluate((x) => window.__write('designs/a', (d) => { d['designs/a'] = { ...d['designs/a'], ...x }; }), v);
+const doc = (p, k) => p.evaluate((x) => window.__read()[x], k);
+const focus = (p) => p.evaluate(() => { const a = document.activeElement; return a === document.body ? 'body' : a.id || a.getAttribute('aria-label') || a.textContent; });
+await test('B1 a design note from another window is never overwritten silently', async () => {
+  const a = await open({ hash: '#assets' }), b = await open({ hash: '#assets', ctx: a.context() });
+  await dsg(b).locator('textarea').focus();
+  await dsg(a).locator('textarea').fill('จาก A'); await press(a, 'ขอให้แก้'); await dsg(a).locator('.tag', { hasText: 'ขอให้แก้' }).waitFor();
+  await dsg(b).locator('.tag', { hasText: 'ขอให้แก้' }).waitFor();
+  await b.waitForTimeout(1100); // the lease of A runs out
+  await press(b, 'อนุมัติให้ทำ'); await dsg(b).locator('.warnbox').waitFor();
+  let d = await doc(b, 'designs/a'); ok(d.note === 'จาก A' && d.status === 'changes', 'untouched box: warned, nothing written');
+  ok((await dsg(b).locator('.warnbox').textContent()).includes('จาก A'), 'shows the other note'); ok(await dsg(b).getByRole('button', { name: 'อนุมัติให้ทำ' }).isDisabled(), 'blocked until answered');
+  await press(b, 'ใช้ของใหม่ ทิ้งที่พิมพ์'); eq(await dsg(b).locator('textarea').inputValue(), 'จาก A', 'takes the new note');
+  await press(b, 'อนุมัติให้ทำ'); await dsg(b).locator('.tag', { hasText: 'อนุมัติแล้ว' }).waitFor(); eq((await doc(b, 'designs/a')).note, 'จาก A', 'approved with the note kept');
+  await dsg(b).locator('textarea').fill('ร่างของ B'); await other(b, { note: 'รอบสอง', decidedAt: ago(0) });
+  await dsg(b).locator('.warnbox').waitFor(); eq(await dsg(b).locator('textarea').inputValue(), 'ร่างของ B', 'typed text kept');
+  await press(b, 'เก็บที่ฉันพิมพ์'); await press(b, 'ขอให้แก้'); await dsg(b).locator('.tag', { hasText: 'ขอให้แก้' }).waitFor();
+  d = await doc(b, 'designs/a'); eq(d.note, 'ร่างของ B', 'own text saved after choosing it');
+  ok(!Object.keys(d).some((k) => /lease|holder|expires/i.test(k)), 'no lease in the document');
+  eq(a.errors.join(), '', 'window A'); await closes(b, 'B1');
+});
+await test('B1 the change is caught even when this window has not received it', async () => {
+  const p = await open({ hash: '#assets' });
+  await p.evaluate(() => { const d = window.__read(); d['designs/a'] = { ...d['designs/a'], note: 'ยังมาไม่ถึง' }; localStorage.setItem('__db', JSON.stringify(d)); });
+  await press(p, 'อนุมัติให้ทำ'); await dsg(p).locator('.warnbox', { hasText: 'ยังมาไม่ถึง' }).waitFor();
+  eq((await doc(p, 'designs/a')).status, 'pending', 'not written'); await closes(p, 'B1 stale');
+});
+await test('B2 two windows save a prompt at the same moment', async () => {
+  const a = await open({ hash: '#agents' }), b = await open({ hash: '#agents', ctx: a.context() }), w = [[a, 'ของ A'], [b, 'ของ B']];
+  for (const [p, t] of w) { await p.evaluate(() => { window.__delay = 80; }); await p.fill('#prompt', t); }
+  await Promise.all(w.map(([p]) => p.evaluate(() => document.getElementById('pr-s').click())));
+  for (const [p] of w) await p.waitForFunction(() => !/กำลังบันทึก…/.test(document.getElementById('pr-m').textContent));
+  const saved = await doc(a, 'agents/qa'), win = w.findIndex(([, t]) => t === saved.prompt), [lp, lt] = w[1 - win];
+  ok(win >= 0 && saved.version === 2, 'one window saved v2');
+  ok(!(await lp.textContent('#pr-m')).includes('บันทึกเป็น'), 'the other is not told it saved: ' + await lp.textContent('#pr-m'));
+  await lp.locator('#pr-c').waitFor(); eq(await lp.inputValue('#prompt'), lt, 'its text is kept'); eq(await lp.textContent('#pr-cp'), saved.prompt, 'it sees the other text');
+  await lp.waitForTimeout(1100); await lp.click('#pr-mine'); await lp.click('#pr-s'); await lp.locator('#pr-m', { hasText: 'v3' }).waitFor();
+  eq((await doc(a, 'agents/qa/versions/2')).prompt, saved.prompt, 'first text is in the history'); eq((await doc(a, 'agents/qa')).prompt, lt, 'second text is in use');
+  eq(a.errors.join(), '', 'window A'); await closes(b, 'B2');
+});
+await test('B2 another window holds the lease: say so, write nothing, keep the text', async () => {
+  const p = await open({ hash: '#agents' }), L = p.context().leases, hold = (k) => L.set(k, { holder: 'other', expiresAt: Date.now() + 60000, version: 1 });
+  hold('agents/qa'); hold('designs/a');
+  await p.fill('#prompt', 'รอก่อน'); await p.click('#pr-s'); await p.locator('#pr-m', { hasText: 'มีอีกหน้าต่างกำลังบันทึก' }).waitFor();
+  eq(await p.inputValue('#prompt'), 'รอก่อน', 'prompt text kept'); eq((await doc(p, 'agents/qa')).version, 1, 'prompt not written');
+  await p.goto(p.url().replace('#agents', '#assets')); await dsg(p).locator('textarea').fill('รอด้วย'); await press(p, 'ขอให้แก้');
+  await dsg(p).locator('[role=status]', { hasText: 'มีอีกหน้าต่างกำลังบันทึก' }).waitFor(); eq(await dsg(p).locator('textarea').inputValue(), 'รอด้วย', 'note kept');
+  eq((await p.evaluate(() => window.__writes)).join(), '', 'no writes'); L.clear();
+  await press(p, 'ขอให้แก้'); await dsg(p).locator('.tag', { hasText: 'ขอให้แก้' }).waitFor(); ok(true, 'works once the lease is gone');
+  await closes(p, 'busy');
+});
+await test('B3 unsaved text survives a reload, with a warning first', async () => {
+  const p = await open({ hash: '#agents' });
+  await p.click('#prompt'); await p.reload(); eq(p.asked, 0, 'nothing typed, no question');
+  await p.locator('#pr-v', { hasText: 'v1' }).waitFor();
+  await p.click('#prompt'); await p.keyboard.press('Control+Home'); await p.keyboard.type('ยังไม่บันทึก');
+  await p.evaluate(() => { window.__fail = 'agents/'; }); await p.click('#pr-s'); await p.locator('#pr-m', { hasText: 'ไม่สำเร็จ' }).waitFor();
+  await p.reload(); eq(p.asked, 1, 'prompt: asked before leaving'); await p.locator('#pr-m', { hasText: 'ยังไม่ได้บันทึก' }).waitFor();
+  eq(await p.inputValue('#prompt'), 'ยังไม่บันทึก' + file('qa'), 'prompt draft is back');
+  await p.evaluate(() => window.__write('agents/qa', (d) => { d['agents/qa'] = { ...d['agents/qa'], prompt: 'คนอื่นแก้', version: 2 }; }));
+  await p.reload(); await p.locator('#pr-c').waitFor(); ok((await p.inputValue('#prompt')).startsWith('ยังไม่บันทึก'), 'a draft older than the db is a conflict');
+  await p.click('#pr-new'); await p.goto(p.url().replace('#agents', '#assets'));
+  await dsg(p).locator('textarea').fill('ร่างความเห็น'); const n = p.asked; await p.reload(); eq(p.asked, n + 1, 'design: asked before leaving');
+  await dsg(p).locator('[role=status]', { hasText: 'ยังไม่ได้บันทึก' }).waitFor(); eq(await dsg(p).locator('textarea').inputValue(), 'ร่างความเห็น', 'design draft is back');
+  await press(p, 'ขอให้แก้'); await dsg(p).locator('.tag', { hasText: 'ขอให้แก้' }).waitFor();
+  await p.reload(); eq(p.asked, n + 1, 'saved, no question'); eq(await p.evaluate(() => sessionStorage.length), 0, 'no draft left behind');
   await p.context().close();
-  p = await open({ hash: '#agents' });
-  await known('B2', 'two windows save a prompt at the same moment', async () => {
-    await p.evaluate(() => { window.__delay = 200; }); await p.fill('#prompt', 'ของฉัน'); await p.click('#pr-s');
-    // the other window's v2 lands after this window has checked the version, while it archives v1
-    await p.waitForTimeout(80); await p.evaluate(() => { const k = '__db', d = window.__read(); d['agents/qa'] = { ...d['agents/qa'], prompt: 'ของอีกหน้าต่าง', version: 2 }; sessionStorage.setItem(k, JSON.stringify(d)); });
-    await p.waitForFunction(() => !document.querySelector('#pr-m').textContent.includes('กำลังบันทึก'));
-    return p.evaluate(() => JSON.stringify(window.__read()).includes('ของอีกหน้าต่าง'));
-  });
-  await known('B3', 'unsaved text is lost on reload without warning', async () => {
-    await p.evaluate(() => { window.__delay = 0; }); await p.click('#prompt'); await p.keyboard.type('ยังไม่บันทึก'); const n = p.errors.length; await p.reload({ timeout: 5000 }).catch(() => {}); await p.waitForFunction(() => document.getElementById('prompt').value);
-    return p.errors.length > n || (await p.inputValue('#prompt')).includes('ยังไม่บันทึก');
-  });
-  await p.context().close();
-  p = await open({ hash: '#agents', width: 320 });
-  await known('B5', 'the current tab is outside the screen at 320 px', async () => { await p.evaluate(() => document.fonts.ready); const r = await p.locator('.tabs [aria-current]').evaluate((n) => [n.getBoundingClientRect(), n.parentNode.getBoundingClientRect()].map((b) => Math.round(b.right))); return r[0] <= r[1] + 1 || r.join(' > '); });
-  await known('B6', 'keyboard focus is lost after saving a prompt', async () => { await p.fill('#prompt', 'x'); await p.focus('#pr-s'); await p.keyboard.press('Enter'); await p.locator('#pr-m', { hasText: 'v2' }).waitFor(); return p.evaluate(() => document.activeElement !== document.body); });
-  await p.context().close();
+  const q = await open({ hash: '#agents', mode: 'live' }); await q.addInitScript(() => { Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('blocked'); } }); });
+  await q.reload(); await q.locator('#pr-v', { hasText: 'v1' }).waitFor(); await q.fill('#prompt', 'x'); await q.click('#pr-s'); await q.locator('#pr-m', { hasText: 'v2' }).waitFor(); ok(true, 'works without sessionStorage');
+  await closes(q, 'B3');
+});
+await test('B3 no answer in 10 s: unconfirmed, never written again by itself', async () => {
+  for (const lands of [true, false]) {
+    const p = await open({ hash: '#agents', clock: true });
+    await p.fill('#prompt', 'เน็ตช้า');
+    // the archive of the old version goes through, the prompt itself gets no answer
+    await p.evaluate((l) => { const w = window.__writes; window.__lands = l; w.push = (x) => { delete w.push; window.__hang = 'agents/qa'; return w.push(x); }; }, lands);
+    await p.click('#pr-s'); await p.waitForFunction(() => window.__writes.includes('agents/qa')); await p.clock.runFor(10500);
+    await p.locator('#pr-m', { hasText: 'ยังไม่ยืนยัน' }).waitFor(); eq(await p.inputValue('#prompt'), 'เน็ตช้า', 'text kept');
+    await p.clock.runFor(60000); eq((await p.evaluate(() => window.__writes.filter((x) => x === 'agents/qa'))).length, 1, 'sent once');
+    await p.evaluate(() => { window.__hang = null; }); await p.click('#pr-s', { timeout: 3000 }); await p.locator('#pr-m', { hasText: 'v2' }).waitFor({ timeout: 5000 });
+    const a = await doc(p, 'agents/qa'); ok(a.version === 2 && a.prompt === 'เน็ตช้า', `retry by hand gives one v2 (landed: ${lands})`);
+    await closes(p, 'slow prompt');
+  }
+  let p = await open({ hash: '#agents', clock: true });
+  await p.evaluate(() => { window.__hangLease = true; }); await p.fill('#prompt', 'ไม่ตอบ'); await p.click('#pr-s'); await p.clock.runFor(10500);
+  await p.locator('#pr-m', { hasText: 'ไม่สำเร็จ' }).waitFor(); eq((await p.evaluate(() => window.__writes)).length, 0, 'no lease, no write'); await closes(p, 'slow lease');
+  p = await open({ hash: '#assets', clock: true });
+  await p.evaluate(() => { window.__hang = 'designs/'; window.__lands = true; }); await dsg(p).locator('textarea').fill('เน็ตช้า'); await press(p, 'ขอให้แก้');
+  await p.waitForFunction(() => window.__writes.length === 1); await p.clock.runFor(10500); await dsg(p).locator('[role=status]', { hasText: 'ยังไม่ยืนยัน' }).waitFor();
+  await p.evaluate(() => { window.__hang = null; return window.__write('designs/b', () => {}); }); await p.clock.runFor(100);
+  await dsg(p).locator('[role=status]', { hasText: 'ขอให้แก้เมื่อ' }).waitFor(); ok(await dsg(p).locator('.warnbox').isHidden(), 'own late write is not a conflict'); await closes(p, 'slow design');
+  p = await open({ hash: '#board', clock: true });
+  await p.evaluate(() => { window.__hang = 'tickets/'; }); await p.getByRole('button', { name: 'ส่ง OMX-901 กลับ To do' }).click(); await p.clock.runFor(10500); await p.locator('#bd-m', { hasText: 'ยังไม่ยืนยัน' }).waitFor(); ok(true, 'ticket'); await closes(p, 'slow ticket');
+  p = await open({ hash: '#report', clock: true });
+  await p.evaluate(() => { window.__hang = 'config/'; }); await p.locator('#rp button', { hasText: '30' }).click(); await p.clock.runFor(10500); await p.locator('#rp-m', { hasText: 'ยังไม่ยืนยัน' }).waitFor(); ok(true, 'report interval'); await closes(p, 'slow report');
+});
+await test('B4 failure messages stay after the list updates', async () => {
+  const p = await open({ hash: '#assets' }), png = (name) => ({ name, mimeType: 'image/png', buffer: Buffer.from('x') });
+  await p.evaluate(() => { window.__fail = 'files/'; }); await p.setInputFiles('#upI', [png('a.png'), png('b.png')]); await p.click('#upB');
+  await p.locator('#fMsg', { hasText: 'ไม่สำเร็จ' }).waitFor(); await p.evaluate(() => { window.__fail = null; return window.__write('files/f', () => {}); }); await p.waitForTimeout(100);
+  const m = await p.textContent('#fMsg'); ok(m.includes('a.png') && m.includes('b.png') && await p.isVisible('#fMsg'), 'names the files: ' + m);
+  eq(await p.locator('#upI').evaluate((n) => [...n.files].map((f) => f.name).join()), 'a.png,b.png', 'failed files stay selected');
+  await p.click('#upB'); await p.locator('.fl', { hasText: 'b.png' }).waitFor(); await p.waitForFunction(() => !document.getElementById('fMsg').textContent.includes('ไม่สำเร็จ')); eq(await p.locator('#upI').evaluate((n) => n.files.length), 0, 'cleared after success');
+  await p.evaluate(() => { window.__fail = 'designs/'; }); await dsg(p).locator('textarea').fill('แก้สี'); await press(p, 'ขอให้แก้');
+  await dsg(p).locator('[role=status]', { hasText: 'ไม่สำเร็จ' }).waitFor(); await p.evaluate(() => { window.__fail = null; return window.__write('designs/b', () => {}); }); await p.waitForTimeout(100);
+  ok((await dsg(p).locator('[role=status]').textContent()).includes('ไม่สำเร็จ'), 'design failure stays'); eq(await dsg(p).locator('textarea').inputValue(), 'แก้สี', 'design text stays');
+  await closes(p, 'B4');
+});
+await test('B5 the current tab is on screen at 320 px and more tabs are hinted', async () => {
+  for (const tab of ['summary', 'board', 'assets', 'agents']) {
+    const p = await open({ hash: '#' + tab, width: 320 }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(100);
+    const r = await p.locator('.tabs [aria-current]').evaluate((n) => { const a = n.getBoundingClientRect(), t = n.parentNode, b = t.getBoundingClientRect(); return { in: a.left >= b.left - 1 && a.right <= b.right + 1, l: t.scrollLeft > 1 === t.classList.contains('l'), r: t.scrollLeft + t.clientWidth < t.scrollWidth - 1 === t.classList.contains('r'), fade: getComputedStyle(t).maskImage !== 'none' }; });
+    ok(r.in && r.l && r.r && r.fade, tab + ' ' + JSON.stringify(r)); await closes(p, 'B5');
+  }
+  const p = await open({ width: 1280 }); eq(await p.locator('.tabs').getAttribute('class'), 'tabs', 'no fade when all tabs fit'); await closes(p, 'B5 wide');
+});
+await test('B6 keyboard focus is kept after saving', async () => {
+  const p = await open({ hash: '#agents' });
+  await p.fill('#prompt', 'x'); await p.focus('#pr-s'); await p.keyboard.press('Enter'); ok(await focus(p) !== 'body', 'while saving'); await p.locator('#pr-m', { hasText: 'v2' }).waitFor(); eq(await focus(p), 'pr-m', 'prompt saved');
+  await p.evaluate(() => { window.__fail = 'agents/'; }); await p.fill('#prompt', 'y'); await p.focus('#pr-s'); await p.keyboard.press('Enter'); await p.locator('#pr-m', { hasText: 'ไม่สำเร็จ' }).waitFor(); eq(await focus(p), 'pr-s', 'failed: back on the button');
+  await p.focus('#pr-u'); await p.keyboard.press('Enter'); eq(await focus(p), 'pr-m', 'cancel');
+  await p.goto(p.url().replace('#agents', '#board'));
+  await p.getByRole('button', { name: 'ส่ง OMX-901 กลับ To do' }).focus(); await p.keyboard.press('Enter'); await p.locator('.lane.todo [data-id="OMX-901"]').waitFor(); await p.waitForTimeout(50); eq(await focus(p), 'bd-u', 'sent back');
+  await p.keyboard.press('Enter'); await p.locator('.lane.wait [data-id="OMX-901"]').waitFor(); await p.waitForTimeout(50); eq(await focus(p), 'ส่ง OMX-901 กลับ To do', 'undone');
+  await p.goto(p.url().replace('#board', '#assets'));
+  const b = dsg(p).getByRole('button', { name: 'อนุมัติให้ทำ' }); await b.focus(); await p.keyboard.press('Enter'); await dsg(p).locator('.tag', { hasText: 'อนุมัติแล้ว' }).waitFor(); await p.waitForTimeout(50);
+  ok((await focus(p)).startsWith('อนุมัติแล้วเมื่อ'), 'design: ' + await focus(p)); await p.keyboard.press('Shift+Tab'); eq(await focus(p), 'กลับเป็นรออนุมัติ', 'next stop is in the same card');
+  await closes(p, 'B6');
 });
 await test('layout, contrast and accessibility at 1280 / 390 / 360 / 320', async () => {
   for (const width of [1280, 390, 360, 320]) for (const scheme of ['light', 'dark']) for (const tab of ['summary', 'board', 'assets', 'agents']) {
