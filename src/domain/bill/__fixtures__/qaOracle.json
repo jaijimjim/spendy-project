@@ -1,0 +1,1589 @@
+[
+  {
+    "tag": "plain",
+    "input": {
+      "people": ["p0", "p1", "p2"],
+      "paidBy": "p1",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 2, "qty": 1, "shares": { "p0": 1, "p2": 1, "p1": 1 } },
+        { "name": "i1", "unitPriceSatang": 9609, "qty": 2, "shares": { "p2": 1, "p0": 7, "p1": 6 } }
+      ],
+      "serviceChargeBp": 1000,
+      "serviceChargeBase": "beforeDiscount",
+      "vatBp": 333
+    },
+    "expected": {
+      "totalSatang": 21846,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 1922,
+      "vatSatang": 704,
+      "people": [10923, 9362, 1561]
+    }
+  },
+  {
+    "tag": "n20",
+    "input": {
+      "people": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8",
+        "p9",
+        "p10",
+        "p11",
+        "p12",
+        "p13",
+        "p14",
+        "p15",
+        "p16",
+        "p17",
+        "p18",
+        "p19"
+      ],
+      "paidBy": "p10",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 43300,
+          "qty": 2,
+          "shares": {
+            "p0": 2,
+            "p1": 1,
+            "p2": 6,
+            "p3": 1,
+            "p4": 1,
+            "p5": 1,
+            "p6": 1,
+            "p7": 4,
+            "p8": 2,
+            "p9": 9,
+            "p10": 4,
+            "p11": 3,
+            "p12": 5,
+            "p13": 1,
+            "p14": 4,
+            "p15": 8,
+            "p16": 6,
+            "p17": 1,
+            "p18": 6,
+            "p19": 1
+          },
+          "discountSatang": 76908
+        },
+        {
+          "name": "i1",
+          "unitPriceSatang": 0,
+          "qty": 1,
+          "shares": {
+            "p7": 4,
+            "p4": 3,
+            "p14": 1,
+            "p18": 1,
+            "p12": 1,
+            "p16": 1,
+            "p15": 2,
+            "p10": 1,
+            "p0": 7,
+            "p19": 1,
+            "p5": 1,
+            "p13": 1,
+            "p2": 7,
+            "p1": 6,
+            "p3": 2,
+            "p9": 2
+          }
+        },
+        {
+          "name": "i2",
+          "unitPriceSatang": 43100,
+          "qty": 3,
+          "shares": {
+            "p0": 1,
+            "p1": 7,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "p5": 6,
+            "p6": 3,
+            "p7": 1,
+            "p8": 1,
+            "p9": 1,
+            "p10": 1,
+            "p11": 4,
+            "p12": 1,
+            "p13": 6,
+            "p14": 1,
+            "p15": 1,
+            "p16": 1,
+            "p17": 1,
+            "p18": 6,
+            "p19": 1
+          },
+          "discountSatang": 35294
+        },
+        { "name": "i3", "unitPriceSatang": 0, "qty": 7, "shares": {}, "discountBp": 1187 }
+      ],
+      "personalDiscountsSatang": { "p17": 11211, "p2": 12752 },
+      "serviceChargeBp": 500,
+      "vatMode": "none"
+    },
+    "expected": {
+      "totalSatang": 83722,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 3987,
+      "vatSatang": 0,
+      "people": [
+        1981, 12270, 0, 1858, 1858, 10534, 5329, 2227, 1981, 2841, 2227, 7309, 2349, 10534, 2227,
+        2718, 2472, 0, 11149, 1858
+      ]
+    }
+  },
+  {
+    "tag": "zero",
+    "input": {
+      "people": ["p0"],
+      "paidBy": "p0",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 48600, "qty": 1, "shares": { "p0": 9 } },
+        { "name": "i1", "unitPriceSatang": 0, "qty": 2, "shares": { "p0": 4 } },
+        {
+          "name": "i2",
+          "unitPriceSatang": 29100,
+          "qty": 1,
+          "shares": { "p0": 3 },
+          "discountSatang": 24996
+        },
+        { "name": "i3", "unitPriceSatang": 2700, "qty": 7, "shares": { "p0": 1 } }
+      ],
+      "personalDiscountsSatang": { "p0": 16782 },
+      "serviceChargeBp": 1000,
+      "vatMode": "none"
+    },
+    "expected": {
+      "totalSatang": 60304,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 5482,
+      "vatSatang": 0,
+      "people": [60304]
+    }
+  },
+  {
+    "tag": "plain",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3", "p4", "p5"],
+      "paidBy": "p4",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 25200, "qty": 1, "shares": { "p4": 1, "p2": 6 } }
+      ],
+      "serviceChargeBp": 1380,
+      "vatMode": "excluded",
+      "roundingSatang": 51
+    },
+    "expected": {
+      "totalSatang": 30736,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 3478,
+      "vatSatang": 2007,
+      "people": [0, 0, 26345, 0, 4391, 0]
+    }
+  },
+  {
+    "tag": "multi",
+    "input": {
+      "people": ["p0", "p1", "p2"],
+      "paidBy": "p1",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 38300,
+          "qty": 1,
+          "shares": { "p0": 1, "p1": 1, "p2": 5 }
+        }
+      ],
+      "billDiscounts": [
+        { "percentBp": 777 },
+        { "percentBp": 1630 },
+        { "satang": 10188 },
+        { "percentBp": 574 }
+      ],
+      "serviceChargeBp": 1000,
+      "serviceChargeBase": "afterDiscount",
+      "vatMode": "none",
+      "vatBp": 700
+    },
+    "expected": {
+      "totalSatang": 20093,
+      "billDiscountsSatang": [2976, 5758, 10188, 1112],
+      "serviceChargeSatang": 1827,
+      "vatSatang": 0,
+      "people": [2871, 2870, 14352]
+    }
+  },
+  {
+    "tag": "plain",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3"],
+      "paidBy": "p3",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 16900,
+          "qty": 7,
+          "shares": { "p2": 5, "p3": 1 },
+          "discountSatang": 49967
+        },
+        {
+          "name": "i1",
+          "unitPriceSatang": 22600,
+          "qty": 7,
+          "shares": { "p2": 1, "p1": 1, "p3": 4 },
+          "discountBp": 5000
+        }
+      ],
+      "billDiscounts": [{ "percentBp": 5000 }, { "percentBp": 4414 }],
+      "serviceChargeBp": 1000,
+      "vatMode": "excluded",
+      "vatBp": 700
+    },
+    "expected": {
+      "totalSatang": 48467,
+      "billDiscountsSatang": [73717, 32538],
+      "serviceChargeSatang": 4118,
+      "vatSatang": 3171,
+      "people": [0, 4334, 23054, 21079]
+    }
+  },
+  {
+    "tag": "plain",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p1",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 30843, "qty": 2, "shares": { "p0": 1, "p1": 5 } },
+        { "name": "i1", "unitPriceSatang": 57323, "qty": 1, "shares": { "p0": 1, "p1": 6 } }
+      ],
+      "serviceChargeBp": 1113,
+      "vatMode": "excluded"
+    },
+    "expected": {
+      "totalSatang": 141513,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 13246,
+      "vatSatang": 9258,
+      "people": [21963, 119550]
+    }
+  },
+  {
+    "tag": "incl",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p1",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 12, "qty": 1, "shares": { "p1": 7 } },
+        { "name": "i1", "unitPriceSatang": 16500, "qty": 3, "shares": { "p1": 1, "p0": 4 } },
+        { "name": "i2", "unitPriceSatang": 30571, "qty": 2, "shares": { "p0": 3, "p1": 6 } },
+        { "name": "i3", "unitPriceSatang": 16997, "qty": 1, "shares": { "p0": 1, "p1": 1 } }
+      ],
+      "personalDiscountsSatang": { "p1": 9942, "p0": 24167 },
+      "billDiscounts": [{ "satang": 3273 }],
+      "serviceChargeBase": "afterDiscount",
+      "vatMode": "included"
+    },
+    "expected": {
+      "totalSatang": 90269,
+      "billDiscountsSatang": [3273],
+      "serviceChargeSatang": 0,
+      "vatSatang": 5905,
+      "people": [42762, 47507]
+    }
+  },
+  {
+    "tag": "plain",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3"],
+      "paidBy": "p2",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 34800,
+          "qty": 1,
+          "shares": { "p1": 1, "p0": 1, "p3": 6, "p2": 1 }
+        },
+        {
+          "name": "i1",
+          "unitPriceSatang": 51400,
+          "qty": 2,
+          "shares": { "p2": 1, "p0": 1, "p3": 1 }
+        },
+        {
+          "name": "i2",
+          "unitPriceSatang": 6421,
+          "qty": 3,
+          "shares": { "p3": 3, "p0": 1, "p1": 5 },
+          "discountSatang": 2166
+        }
+      ],
+      "personalDiscountsSatang": { "p0": 28689, "p3": 5433, "p2": 7771 },
+      "vatMode": "none"
+    },
+    "expected": {
+      "totalSatang": 112804,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 0,
+      "vatSatang": 0,
+      "people": [11344, 13365, 30362, 57733]
+    }
+  },
+  {
+    "tag": "zero",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3"],
+      "paidBy": "p1",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 29,
+          "qty": 1,
+          "shares": { "p2": 6, "p3": 3, "p0": 1, "p1": 1 },
+          "discountSatang": 16
+        },
+        { "name": "i1", "unitPriceSatang": 3400, "qty": 1, "shares": { "p2": 1 } },
+        { "name": "i2", "unitPriceSatang": 0, "qty": 2, "shares": {}, "discountBp": 5000 }
+      ],
+      "serviceChargeBp": 1225,
+      "serviceChargeBase": "afterDiscount",
+      "vatMode": "none",
+      "roundingSatang": -80
+    },
+    "expected": {
+      "totalSatang": 3751,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 418,
+      "vatSatang": 0,
+      "people": [1, 1, 3745, 4]
+    }
+  },
+  {
+    "tag": "multi",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3", "p4"],
+      "paidBy": "p2",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 12479,
+          "qty": 1,
+          "shares": { "p2": 1, "p4": 3, "p1": 1, "p3": 1 }
+        },
+        {
+          "name": "i1",
+          "unitPriceSatang": 37830,
+          "qty": 1,
+          "shares": { "p3": 1, "p2": 3, "p0": 1, "p4": 1 }
+        },
+        {
+          "name": "i2",
+          "unitPriceSatang": 26098,
+          "qty": 1,
+          "shares": { "p1": 1, "p4": 1, "p2": 6 }
+        }
+      ],
+      "billDiscounts": [
+        { "satang": 5660 },
+        { "percentBp": 777 },
+        { "satang": 2770 },
+        { "percentBp": 777 }
+      ],
+      "vatBp": 0,
+      "roundingSatang": -55
+    },
+    "expected": {
+      "totalSatang": 57570,
+      "billDiscountsSatang": [5660, 5497, 2770, 4855],
+      "serviceChargeSatang": 0,
+      "vatSatang": 0,
+      "people": [4750, 4025, 30567, 6318, 11910]
+    }
+  },
+  {
+    "tag": "err",
+    "input": {
+      "people": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8",
+        "p9",
+        "p10",
+        "p11",
+        "p12",
+        "p13",
+        "p14",
+        "p15",
+        "p16",
+        "p17",
+        "p18",
+        "p19"
+      ],
+      "paidBy": "p13",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 24,
+          "qty": 7,
+          "shares": {
+            "p0": 1,
+            "p1": 7,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "p5": 4,
+            "p6": 1,
+            "p7": 1,
+            "p8": 9,
+            "p9": 1,
+            "p10": 1,
+            "p11": 1,
+            "p12": 6,
+            "p13": 1,
+            "p14": 8,
+            "p15": 1,
+            "p16": 3,
+            "p17": 9,
+            "p18": 4,
+            "p19": 8
+          }
+        },
+        {
+          "name": "i1",
+          "unitPriceSatang": 26049,
+          "qty": 1,
+          "shares": {
+            "p0": 6,
+            "p1": 5,
+            "p2": 1,
+            "p3": 6,
+            "p4": 8,
+            "p5": 9,
+            "p6": 1,
+            "p7": 1,
+            "p8": 1,
+            "p9": 1,
+            "p10": 2,
+            "p11": 1,
+            "p12": 1,
+            "p13": 8,
+            "p14": 1,
+            "p15": 1,
+            "p16": 1,
+            "p17": 1,
+            "p18": 1,
+            "p19": 1
+          }
+        }
+      ],
+      "personalDiscountsSatang": { "p2": 15677, "p6": 11574 },
+      "serviceChargeBp": 500,
+      "serviceChargeBase": "beforeDiscount",
+      "vatMode": "included"
+    },
+    "expected": { "error": "discountExceedsAmount" }
+  },
+  {
+    "tag": "err",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3", "p4", "p5"],
+      "paidBy": "p4",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 0,
+          "qty": 2,
+          "shares": { "p0": 5, "p1": 1, "p2": 5, "p3": 1, "p4": 1, "p5": 9 }
+        },
+        { "name": "i1", "unitPriceSatang": 34, "qty": 3, "shares": { "p4": 1 } }
+      ],
+      "personalDiscountsSatang": { "p3": 12917, "p2": 17975 },
+      "billDiscounts": [{ "percentBp": 500 }, { "percentBp": 5000 }, { "percentBp": 1500 }],
+      "serviceChargeBp": 1000,
+      "serviceChargeBase": "beforeDiscount",
+      "vatMode": "excluded",
+      "roundingSatang": 28
+    },
+    "expected": { "error": "discountExceedsAmount" }
+  },
+  {
+    "tag": "err",
+    "input": {
+      "people": ["p0", "p1", "p2"],
+      "paidBy": "p0",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 47, "qty": 1, "shares": { "p0": 1, "p1": 1, "p2": 1 } },
+        { "name": "i1", "unitPriceSatang": 1, "qty": 7, "shares": { "p2": 1 } }
+      ],
+      "personalDiscountsSatang": { "p0": 29667, "p2": 16667, "p1": 26040 },
+      "billDiscounts": [{ "percentBp": 1500 }, { "percentBp": 777 }],
+      "serviceChargeBp": 1387,
+      "vatMode": "excluded",
+      "vatBp": 963,
+      "roundingSatang": 15
+    },
+    "expected": { "error": "discountExceedsAmount" }
+  },
+  {
+    "tag": "plain",
+    "input": {
+      "people": ["p0", "p1", "p2"],
+      "paidBy": "p1",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 87596281,
+          "qty": 2,
+          "shares": { "p0": 1, "p1": 1, "p2": 1 }
+        },
+        {
+          "name": "i1",
+          "unitPriceSatang": 188807658,
+          "qty": 1,
+          "shares": { "p0": 9, "p1": 1, "p2": 1 }
+        }
+      ],
+      "vatMode": "excluded"
+    },
+    "expected": {
+      "totalSatang": 389480235,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 0,
+      "vatSatang": 25480015,
+      "people": [227777869, 80851183, 80851183]
+    }
+  },
+  {
+    "tag": "multi",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p1",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 39300,
+          "qty": 2,
+          "shares": { "p0": 1, "p1": 1 },
+          "discountBp": 162
+        }
+      ],
+      "billDiscounts": [
+        { "satang": 14403 },
+        { "percentBp": 500 },
+        { "percentBp": 500 },
+        { "percentBp": 500 }
+      ],
+      "serviceChargeBp": 1000,
+      "vatMode": "none",
+      "roundingSatang": -64
+    },
+    "expected": {
+      "totalSatang": 59281,
+      "billDiscountsSatang": [14403, 3146, 2989, 2839],
+      "serviceChargeSatang": 5395,
+      "vatSatang": 0,
+      "people": [29641, 29640]
+    }
+  },
+  {
+    "tag": "zero",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p1",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 39596, "qty": 1, "shares": { "p0": 1, "p1": 1 } },
+        { "name": "i1", "unitPriceSatang": 0, "qty": 1, "shares": { "p1": 1, "p0": 1 } }
+      ],
+      "personalDiscountsSatang": { "p1": 14784 },
+      "serviceChargeBp": 1250,
+      "serviceChargeBase": "beforeDiscount",
+      "vatMode": "included",
+      "vatBp": 0
+    },
+    "expected": {
+      "totalSatang": 29762,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 4950,
+      "vatSatang": 0,
+      "people": [22273, 7489]
+    }
+  },
+  {
+    "tag": "n20",
+    "input": {
+      "people": [
+        "p0",
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8",
+        "p9",
+        "p10",
+        "p11",
+        "p12",
+        "p13",
+        "p14",
+        "p15",
+        "p16",
+        "p17",
+        "p18",
+        "p19"
+      ],
+      "paidBy": "p10",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 25438,
+          "qty": 1,
+          "shares": {
+            "p0": 2,
+            "p1": 1,
+            "p2": 1,
+            "p3": 2,
+            "p4": 1,
+            "p5": 1,
+            "p6": 1,
+            "p7": 1,
+            "p8": 7,
+            "p9": 6,
+            "p10": 6,
+            "p11": 1,
+            "p12": 1,
+            "p13": 1,
+            "p14": 1,
+            "p15": 9,
+            "p16": 1,
+            "p17": 9,
+            "p18": 1,
+            "p19": 1
+          }
+        },
+        {
+          "name": "i1",
+          "unitPriceSatang": 12600,
+          "qty": 7,
+          "shares": {
+            "p5": 1,
+            "p18": 4,
+            "p15": 1,
+            "p8": 1,
+            "p0": 1,
+            "p6": 6,
+            "p11": 1,
+            "p1": 1,
+            "p7": 1,
+            "p16": 5,
+            "p17": 1,
+            "p9": 1,
+            "p3": 1,
+            "p19": 1
+          }
+        }
+      ],
+      "vatMode": "included",
+      "roundingSatang": 19
+    },
+    "expected": {
+      "totalSatang": 113657,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 0,
+      "vatSatang": 7434,
+      "people": [
+        4335, 3864, 471, 4335, 471, 3864, 20829, 3864, 6691, 6220, 2827, 3864, 471, 471, 471, 7633,
+        17436, 7633, 14043, 3864
+      ]
+    }
+  },
+  {
+    "tag": "incl",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p1",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 37, "qty": 2, "shares": { "p0": 1, "p1": 1 } },
+        {
+          "name": "i1",
+          "unitPriceSatang": 50754,
+          "qty": 3,
+          "shares": { "p0": 1, "p1": 4 },
+          "discountBp": 1250
+        }
+      ],
+      "personalDiscountsSatang": { "p1": 17109 },
+      "serviceChargeBp": 500,
+      "serviceChargeBase": "afterDiscount",
+      "vatMode": "included"
+    },
+    "expected": {
+      "totalSatang": 122004,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 5810,
+      "vatSatang": 7982,
+      "people": [28017, 93987]
+    }
+  },
+  {
+    "tag": "err",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p0",
+      "items": [{ "name": "i0", "unitPriceSatang": 21, "qty": 1, "shares": { "p0": 1, "p1": 1 } }],
+      "personalDiscountsSatang": { "p1": 27697, "p0": 20233 },
+      "vatMode": "excluded"
+    },
+    "expected": { "error": "discountExceedsAmount" }
+  },
+  {
+    "tag": "err",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11"],
+      "paidBy": "p0",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 16300,
+          "qty": 1,
+          "shares": { "p11": 1 },
+          "discountBp": 1143
+        }
+      ],
+      "billDiscounts": [
+        { "percentBp": 5000 },
+        { "satang": 19608 },
+        { "satang": 7981 },
+        { "percentBp": 500 }
+      ],
+      "serviceChargeBp": 1250,
+      "serviceChargeBase": "afterDiscount",
+      "vatMode": "excluded"
+    },
+    "expected": { "error": "discountExceedsAmount" }
+  },
+  {
+    "tag": "multi",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p1",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 50500, "qty": 2, "shares": { "p0": 1, "p1": 1 } }
+      ],
+      "billDiscounts": [{ "percentBp": 777 }, { "percentBp": 500 }, { "percentBp": 5000 }],
+      "serviceChargeBase": "afterDiscount",
+      "vatMode": "included"
+    },
+    "expected": {
+      "totalSatang": 44247,
+      "billDiscountsSatang": [7848, 4658, 44247],
+      "serviceChargeSatang": 0,
+      "vatSatang": 2895,
+      "people": [22124, 22123]
+    }
+  },
+  {
+    "tag": "incl",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p0",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 43, "qty": 1, "shares": { "p0": 5 } },
+        { "name": "i1", "unitPriceSatang": 53729, "qty": 1, "shares": { "p0": 1, "p1": 3 } },
+        { "name": "i2", "unitPriceSatang": 26500, "qty": 3, "shares": { "p0": 4, "p1": 1 } },
+        { "name": "i3", "unitPriceSatang": 19177, "qty": 1, "shares": { "p1": 1 } }
+      ],
+      "billDiscounts": [{ "percentBp": 1500 }, { "satang": 18257 }],
+      "serviceChargeBp": 1250,
+      "serviceChargeBase": "beforeDiscount",
+      "vatMode": "included"
+    },
+    "expected": {
+      "totalSatang": 130381,
+      "billDiscountsSatang": [22867, 18257],
+      "serviceChargeSatang": 19056,
+      "vatSatang": 8530,
+      "people": [65918, 64463]
+    }
+  },
+  {
+    "tag": "multi",
+    "input": {
+      "people": ["p0", "p1", "p2"],
+      "paidBy": "p2",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 89334073, "qty": 7, "shares": { "p0": 1, "p2": 1 } },
+        {
+          "name": "i1",
+          "unitPriceSatang": 19975324,
+          "qty": 7,
+          "shares": { "p0": 1, "p1": 1, "p2": 1 }
+        },
+        { "name": "i2", "unitPriceSatang": 152326112, "qty": 3, "shares": { "p1": 1 } },
+        {
+          "name": "i3",
+          "unitPriceSatang": 4621902,
+          "qty": 7,
+          "shares": { "p0": 1, "p1": 1, "p2": 8 },
+          "discountSatang": 20123816
+        }
+      ],
+      "billDiscounts": [{ "percentBp": 777 }, { "percentBp": 777 }, { "satang": 19327 }],
+      "serviceChargeBase": "afterDiscount",
+      "vatMode": "none"
+    },
+    "expected": {
+      "totalSatang": 1049984898,
+      "billDiscountsSatang": [95910830, 88458558, 19327],
+      "serviceChargeSatang": 0,
+      "vatSatang": 0,
+      "people": [306650200, 429402625, 313932073]
+    }
+  },
+  {
+    "tag": "zero",
+    "input": {
+      "people": ["p0", "p1", "p2"],
+      "paidBy": "p0",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 16818,
+          "qty": 7,
+          "shares": { "p0": 1, "p1": 3, "p2": 1 }
+        },
+        {
+          "name": "i1",
+          "unitPriceSatang": 43628,
+          "qty": 7,
+          "shares": { "p0": 1, "p1": 1, "p2": 5 }
+        },
+        { "name": "i2", "unitPriceSatang": 0, "qty": 1, "shares": {} }
+      ],
+      "serviceChargeBp": 1000,
+      "serviceChargeBase": "afterDiscount",
+      "roundingSatang": -31
+    },
+    "expected": {
+      "totalSatang": 497983,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 42312,
+      "vatSatang": 32580,
+      "people": [79058, 134480, 284445]
+    }
+  },
+  {
+    "tag": "spread",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p1",
+      "items": [{ "name": "i0", "unitPriceSatang": 40900, "qty": 3, "shares": { "p1": 1 } }],
+      "personalDiscountsSatang": { "p0": 6763, "p1": 26742 },
+      "serviceChargeBp": 1000,
+      "serviceChargeBase": "beforeDiscount",
+      "vatMode": "included"
+    },
+    "expected": {
+      "totalSatang": 101465,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 12270,
+      "vatSatang": 6638,
+      "people": [0, 101465]
+    }
+  },
+  {
+    "tag": "multi",
+    "input": {
+      "people": ["p0", "p1", "p2"],
+      "paidBy": "p1",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 50100, "qty": 1, "shares": { "p2": 4, "p1": 1 } }
+      ],
+      "billDiscounts": [
+        { "satang": 539 },
+        { "percentBp": 5119 },
+        { "percentBp": 5000 },
+        { "percentBp": 4033 }
+      ],
+      "vatMode": "included"
+    },
+    "expected": {
+      "totalSatang": 7217,
+      "billDiscountsSatang": [539, 25370, 12096, 4878],
+      "serviceChargeSatang": 0,
+      "vatSatang": 472,
+      "people": [0, 1443, 5774]
+    }
+  },
+  {
+    "tag": "err",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3"],
+      "paidBy": "p3",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 6300, "qty": 1, "shares": { "p2": 1, "p1": 2 } }
+      ],
+      "personalDiscountsSatang": { "p3": 11090 },
+      "billDiscounts": [{ "percentBp": 6968 }, { "satang": 6081 }, { "percentBp": 671 }],
+      "serviceChargeBp": 1000,
+      "serviceChargeBase": "beforeDiscount",
+      "vatMode": "excluded"
+    },
+    "expected": { "error": "discountExceedsAmount" }
+  },
+  {
+    "tag": "zero",
+    "input": {
+      "people": ["p0", "p1", "p2"],
+      "paidBy": "p1",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 50203, "qty": 1, "shares": { "p2": 1, "p1": 1 } },
+        { "name": "i1", "unitPriceSatang": 21, "qty": 1, "shares": { "p2": 5 } },
+        { "name": "i2", "unitPriceSatang": 1, "qty": 3, "shares": { "p1": 1, "p2": 9, "p0": 1 } },
+        { "name": "i3", "unitPriceSatang": 0, "qty": 7, "shares": { "p0": 8 }, "discountBp": 1000 }
+      ],
+      "personalDiscountsSatang": { "p2": 21331 },
+      "serviceChargeBp": 1000,
+      "serviceChargeBase": "beforeDiscount",
+      "vatMode": "none"
+    },
+    "expected": {
+      "totalSatang": 33919,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 5023,
+      "vatSatang": 0,
+      "people": [0, 27612, 6307]
+    }
+  },
+  {
+    "tag": "zero",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3", "p4"],
+      "paidBy": "p2",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 0, "qty": 3, "shares": {} },
+        {
+          "name": "i1",
+          "unitPriceSatang": 32475418,
+          "qty": 7,
+          "shares": { "p0": 1, "p1": 1, "p2": 1, "p3": 1, "p4": 1 }
+        }
+      ],
+      "serviceChargeBp": 1126
+    },
+    "expected": {
+      "totalSatang": 270629804,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 25597124,
+      "vatSatang": 17704754,
+      "people": [54125961, 54125961, 54125961, 54125961, 54125960]
+    }
+  },
+  {
+    "tag": "spread",
+    "input": {
+      "people": ["p0", "p1", "p2"],
+      "paidBy": "p0",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 28706, "qty": 1, "shares": { "p0": 1 } },
+        {
+          "name": "i1",
+          "unitPriceSatang": 47290,
+          "qty": 1,
+          "shares": { "p0": 4, "p1": 2, "p2": 1 },
+          "discountBp": 8120
+        },
+        { "name": "i2", "unitPriceSatang": 59618, "qty": 1, "shares": { "p2": 4, "p0": 3 } }
+      ],
+      "personalDiscountsSatang": { "p0": 29954, "p1": 5606, "p2": 20739 },
+      "billDiscounts": [
+        { "percentBp": 500 },
+        { "percentBp": 500 },
+        { "percentBp": 5000 },
+        { "percentBp": 500 }
+      ],
+      "serviceChargeBp": 500,
+      "roundingSatang": -86
+    },
+    "expected": {
+      "totalSatang": 19620,
+      "billDiscountsSatang": [2046, 1944, 18463, 923],
+      "serviceChargeSatang": 877,
+      "vatSatang": 1289,
+      "people": [13108, 0, 6512]
+    }
+  },
+  {
+    "tag": "incl",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p0",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 18, "qty": 3, "shares": { "p0": 1 } },
+        { "name": "i1", "unitPriceSatang": 39, "qty": 2, "shares": { "p1": 1, "p0": 8 } }
+      ],
+      "serviceChargeBp": 1000,
+      "vatMode": "included",
+      "roundingSatang": 47
+    },
+    "expected": {
+      "totalSatang": 192,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 13,
+      "vatSatang": 9,
+      "people": [179, 13]
+    }
+  },
+  {
+    "tag": "incl",
+    "input": {
+      "people": ["p0", "p1", "p2"],
+      "paidBy": "p0",
+      "items": [{ "name": "i0", "unitPriceSatang": 15, "qty": 1, "shares": { "p1": 8, "p0": 8 } }],
+      "serviceChargeBp": 500,
+      "serviceChargeBase": "afterDiscount",
+      "vatMode": "included"
+    },
+    "expected": {
+      "totalSatang": 16,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 1,
+      "vatSatang": 1,
+      "people": [8, 8, 0]
+    }
+  },
+  {
+    "tag": "spread",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p0",
+      "items": [{ "name": "i0", "unitPriceSatang": 31014, "qty": 2, "shares": { "p1": 8 } }],
+      "personalDiscountsSatang": { "p0": 11017 },
+      "billDiscounts": [{ "satang": 2063 }, { "satang": 6907 }, { "satang": 16427 }],
+      "serviceChargeBp": 1090,
+      "serviceChargeBase": "afterDiscount",
+      "vatMode": "excluded",
+      "roundingSatang": -21
+    },
+    "expected": {
+      "totalSatang": 30373,
+      "billDiscountsSatang": [2063, 6907, 16427],
+      "serviceChargeSatang": 2792,
+      "vatSatang": 1988,
+      "people": [0, 30373]
+    }
+  },
+  {
+    "tag": "incl",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3", "p4"],
+      "paidBy": "p3",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 38977,
+          "qty": 1,
+          "shares": { "p1": 1, "p2": 5, "p4": 1 },
+          "discountBp": 10000
+        },
+        {
+          "name": "i1",
+          "unitPriceSatang": 5200,
+          "qty": 3,
+          "shares": { "p1": 1, "p0": 3, "p4": 1 },
+          "discountSatang": 8019
+        },
+        {
+          "name": "i2",
+          "unitPriceSatang": 20400,
+          "qty": 1,
+          "shares": { "p0": 1, "p3": 5, "p4": 1 }
+        }
+      ],
+      "serviceChargeBp": 1250,
+      "vatMode": "included"
+    },
+    "expected": {
+      "totalSatang": 31479,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 3498,
+      "vatSatang": 2059,
+      "people": [8396, 1706, 0, 16393, 4984]
+    }
+  },
+  {
+    "tag": "spread",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p0",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 30, "qty": 2, "shares": { "p0": 1, "p1": 1 } },
+        { "name": "i1", "unitPriceSatang": 0, "qty": 7, "shares": {}, "discountSatang": 0 },
+        { "name": "i2", "unitPriceSatang": 10, "qty": 1, "shares": { "p0": 2, "p1": 1 } },
+        {
+          "name": "i3",
+          "unitPriceSatang": 48600,
+          "qty": 7,
+          "shares": { "p1": 1 },
+          "discountBp": 500
+        }
+      ],
+      "personalDiscountsSatang": { "p0": 17927, "p1": 18421 },
+      "billDiscounts": [
+        { "percentBp": 500 },
+        { "satang": 1246 },
+        { "satang": 829 },
+        { "satang": 11872 }
+      ],
+      "serviceChargeBp": 1751,
+      "vatMode": "none"
+    },
+    "expected": {
+      "totalSatang": 303903,
+      "billDiscountsSatang": [14346, 1246, 829, 11872],
+      "serviceChargeSatang": 45284,
+      "vatSatang": 0,
+      "people": [0, 303903]
+    }
+  },
+  {
+    "tag": "before",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3", "p4"],
+      "paidBy": "p4",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 40200, "qty": 1, "shares": { "p0": 1, "p3": 1 } },
+        {
+          "name": "i1",
+          "unitPriceSatang": 20,
+          "qty": 7,
+          "shares": { "p3": 3, "p2": 1, "p4": 1, "p0": 2, "p1": 1 }
+        },
+        {
+          "name": "i2",
+          "unitPriceSatang": 54698,
+          "qty": 2,
+          "shares": { "p3": 1, "p2": 3 },
+          "discountBp": 500
+        }
+      ],
+      "billDiscounts": [{ "percentBp": 1000 }],
+      "serviceChargeBp": 1000,
+      "serviceChargeBase": "beforeDiscount"
+    },
+    "expected": {
+      "totalSatang": 154950,
+      "billDiscountsSatang": [14427],
+      "serviceChargeSatang": 14974,
+      "vatSatang": 10137,
+      "people": [21544, 19, 83858, 49510, 19]
+    }
+  },
+  {
+    "tag": "full",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3"],
+      "paidBy": "p1",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 10, "qty": 1, "shares": { "p0": 8 } },
+        {
+          "name": "i1",
+          "unitPriceSatang": 24818,
+          "qty": 1,
+          "shares": { "p3": 9, "p2": 1, "p0": 9 }
+        },
+        {
+          "name": "i2",
+          "unitPriceSatang": 55600,
+          "qty": 1,
+          "shares": { "p2": 1 },
+          "discountSatang": 41687
+        },
+        {
+          "name": "i3",
+          "unitPriceSatang": 50164,
+          "qty": 3,
+          "shares": { "p0": 9, "p1": 1, "p2": 9, "p3": 1 }
+        }
+      ],
+      "billDiscounts": [
+        { "satang": 8606 },
+        { "satang": 7392 },
+        { "satang": 6944 },
+        { "percentBp": 10000 }
+      ],
+      "serviceChargeBp": 1000
+    },
+    "expected": {
+      "totalSatang": 0,
+      "billDiscountsSatang": [8606, 7392, 6944, 166291],
+      "serviceChargeSatang": 0,
+      "vatSatang": 0,
+      "people": [0, 0, 0, 0]
+    }
+  },
+  {
+    "tag": "spread",
+    "input": {
+      "people": ["p0", "p1", "p2"],
+      "paidBy": "p1",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 19, "qty": 1, "shares": { "p0": 1, "p2": 1, "p1": 1 } },
+        { "name": "i1", "unitPriceSatang": 49200, "qty": 1, "shares": { "p1": 5 } }
+      ],
+      "personalDiscountsSatang": { "p2": 2491 },
+      "billDiscounts": [{ "percentBp": 726 }, { "satang": 3028 }],
+      "serviceChargeBase": "beforeDiscount",
+      "vatMode": "none"
+    },
+    "expected": {
+      "totalSatang": 40308,
+      "billDiscountsSatang": [3392, 3028],
+      "serviceChargeSatang": 0,
+      "vatSatang": 0,
+      "people": [5, 40303, 0]
+    }
+  },
+  {
+    "tag": "full",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3", "p4", "p5"],
+      "paidBy": "p0",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 43, "qty": 3, "shares": { "p1": 6 } },
+        {
+          "name": "i1",
+          "unitPriceSatang": 14572,
+          "qty": 7,
+          "shares": { "p0": 6, "p3": 1, "p1": 2 }
+        }
+      ],
+      "billDiscounts": [
+        { "percentBp": 1500 },
+        { "percentBp": 10000 },
+        { "percentBp": 8200 },
+        { "percentBp": 1000 }
+      ],
+      "serviceChargeBp": 1000,
+      "vatMode": "excluded"
+    },
+    "expected": {
+      "totalSatang": 0,
+      "billDiscountsSatang": [15320, 86813, 0, 0],
+      "serviceChargeSatang": 0,
+      "vatSatang": 0,
+      "people": [0, 0, 0, 0, 0, 0]
+    }
+  },
+  {
+    "tag": "spread",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3"],
+      "paidBy": "p0",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 6600,
+          "qty": 7,
+          "shares": { "p0": 1, "p1": 9, "p2": 8, "p3": 1 },
+          "discountSatang": 4682
+        },
+        {
+          "name": "i1",
+          "unitPriceSatang": 48076,
+          "qty": 1,
+          "shares": { "p2": 1, "p0": 8 },
+          "discountSatang": 16751
+        }
+      ],
+      "personalDiscountsSatang": { "p2": 28591 },
+      "billDiscounts": [{ "satang": 4949 }, { "satang": 7527 }, { "percentBp": 777 }],
+      "serviceChargeBp": 1000,
+      "vatMode": "excluded",
+      "roundingSatang": -74
+    },
+    "expected": {
+      "totalSatang": 34421,
+      "billDiscountsSatang": [4949, 7527, 2469],
+      "serviceChargeSatang": 2931,
+      "vatSatang": 2257,
+      "people": [19923, 13048, 0, 1450]
+    }
+  },
+  {
+    "tag": "before",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p0",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 28500,
+          "qty": 7,
+          "shares": { "p0": 2 },
+          "discountBp": 6904
+        },
+        { "name": "i1", "unitPriceSatang": 24, "qty": 7, "shares": { "p1": 1, "p0": 1 } },
+        { "name": "i2", "unitPriceSatang": 8, "qty": 2, "shares": { "p0": 1, "p1": 5 } },
+        { "name": "i3", "unitPriceSatang": 12800, "qty": 7, "shares": { "p1": 1, "p0": 1 } }
+      ],
+      "billDiscounts": [{ "percentBp": 1500 }],
+      "serviceChargeBp": 1489,
+      "serviceChargeBase": "beforeDiscount",
+      "vatMode": "excluded",
+      "vatBp": 1000,
+      "roundingSatang": 71
+    },
+    "expected": {
+      "totalSatang": 189151,
+      "billDiscountsSatang": [22732],
+      "serviceChargeSatang": 43074,
+      "vatSatang": 17189,
+      "people": [139800, 49351]
+    }
+  },
+  {
+    "tag": "full",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p0",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 0, "qty": 1, "shares": {} },
+        {
+          "name": "i1",
+          "unitPriceSatang": 9267,
+          "qty": 1,
+          "shares": { "p0": 1, "p1": 1 },
+          "discountBp": 10000
+        }
+      ],
+      "serviceChargeBp": 500,
+      "vatMode": "none"
+    },
+    "expected": {
+      "totalSatang": 0,
+      "billDiscountsSatang": [],
+      "serviceChargeSatang": 0,
+      "vatSatang": 0,
+      "people": [0, 0]
+    }
+  },
+  {
+    "tag": "before",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3"],
+      "paidBy": "p3",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 22, "qty": 3, "shares": { "p2": 1, "p0": 1, "p3": 1 } }
+      ],
+      "billDiscounts": [{ "percentBp": 5000 }, { "percentBp": 5000 }],
+      "serviceChargeBp": 1959,
+      "serviceChargeBase": "beforeDiscount",
+      "vatMode": "none"
+    },
+    "expected": {
+      "totalSatang": 29,
+      "billDiscountsSatang": [33, 17],
+      "serviceChargeSatang": 13,
+      "vatSatang": 0,
+      "people": [10, 0, 10, 9]
+    }
+  },
+  {
+    "tag": "before",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3"],
+      "paidBy": "p3",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 14335,
+          "qty": 1,
+          "shares": { "p0": 1, "p1": 1, "p2": 8, "p3": 1 }
+        },
+        {
+          "name": "i1",
+          "unitPriceSatang": 10400,
+          "qty": 7,
+          "shares": { "p1": 1, "p0": 4, "p2": 6 },
+          "discountSatang": 59510
+        },
+        {
+          "name": "i2",
+          "unitPriceSatang": 2792,
+          "qty": 1,
+          "shares": { "p2": 8, "p1": 2, "p0": 1, "p3": 9 }
+        },
+        { "name": "i3", "unitPriceSatang": 5, "qty": 1, "shares": { "p2": 4, "p1": 1 } }
+      ],
+      "billDiscounts": [{ "percentBp": 500 }],
+      "serviceChargeBp": 1250,
+      "serviceChargeBase": "beforeDiscount",
+      "vatMode": "excluded",
+      "vatBp": 1000
+    },
+    "expected": {
+      "totalSatang": 44157,
+      "billDiscountsSatang": [1521],
+      "serviceChargeSatang": 11242,
+      "vatSatang": 4014,
+      "people": [10396, 4045, 26689, 3027]
+    }
+  },
+  {
+    "tag": "before",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p1",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 27900, "qty": 7, "shares": { "p1": 1, "p0": 7 } }
+      ],
+      "personalDiscountsSatang": { "p0": 27360, "p1": 18621 },
+      "billDiscounts": [{ "satang": 18332 }, { "percentBp": 1500 }],
+      "serviceChargeBp": 1498,
+      "serviceChargeBase": "beforeDiscount"
+    },
+    "expected": {
+      "totalSatang": 150437,
+      "billDiscountsSatang": [18332, 19648],
+      "serviceChargeSatang": 29256,
+      "vatSatang": 9842,
+      "people": [141903, 8534]
+    }
+  },
+  {
+    "tag": "before",
+    "input": {
+      "people": ["p0", "p1", "p2"],
+      "paidBy": "p2",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 18942,
+          "qty": 2,
+          "shares": { "p0": 1, "p1": 1, "p2": 5 }
+        },
+        { "name": "i1", "unitPriceSatang": 1700, "qty": 1, "shares": { "p1": 1 } },
+        { "name": "i2", "unitPriceSatang": 6628, "qty": 7, "shares": { "p0": 1 } }
+      ],
+      "billDiscounts": [{ "percentBp": 500 }],
+      "serviceChargeBp": 530,
+      "serviceChargeBase": "beforeDiscount"
+    },
+    "expected": {
+      "totalSatang": 92275,
+      "billDiscountsSatang": [4299],
+      "serviceChargeSatang": 4557,
+      "vatSatang": 6037,
+      "people": [55601, 7633, 29041]
+    }
+  },
+  {
+    "tag": "full",
+    "input": {
+      "people": ["p0"],
+      "paidBy": "p0",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 158188229, "qty": 7, "shares": { "p0": 2 } },
+        { "name": "i1", "unitPriceSatang": 33252048, "qty": 1, "shares": { "p0": 2 } },
+        { "name": "i2", "unitPriceSatang": 45094089, "qty": 3, "shares": { "p0": 1 } }
+      ],
+      "personalDiscountsSatang": { "p0": 7095 },
+      "billDiscounts": [{ "percentBp": 7210 }, { "satang": 12368 }, { "percentBp": 10000 }],
+      "serviceChargeBp": 1250,
+      "serviceChargeBase": "beforeDiscount",
+      "vatMode": "excluded"
+    },
+    "expected": {
+      "totalSatang": 170645194,
+      "billDiscountsSatang": [919884117, 12368, 355948338],
+      "serviceChargeSatang": 159481490,
+      "vatSatang": 11163704,
+      "people": [170645194]
+    }
+  },
+  {
+    "tag": "full",
+    "input": {
+      "people": ["p0", "p1", "p2", "p3"],
+      "paidBy": "p2",
+      "items": [
+        {
+          "name": "i0",
+          "unitPriceSatang": 23600,
+          "qty": 1,
+          "shares": { "p0": 1, "p1": 1 },
+          "discountSatang": 13042
+        },
+        {
+          "name": "i1",
+          "unitPriceSatang": 1600,
+          "qty": 1,
+          "shares": { "p0": 7, "p1": 1, "p2": 1, "p3": 4 }
+        }
+      ],
+      "billDiscounts": [{ "percentBp": 10000 }, { "percentBp": 777 }],
+      "serviceChargeBp": 1000,
+      "serviceChargeBase": "beforeDiscount",
+      "vatMode": "included"
+    },
+    "expected": {
+      "totalSatang": 2520,
+      "billDiscountsSatang": [12158, 0],
+      "serviceChargeSatang": 2520,
+      "vatSatang": 165,
+      "people": [1266, 1193, 12, 49]
+    }
+  },
+  {
+    "tag": "full",
+    "input": {
+      "people": ["p0", "p1"],
+      "paidBy": "p1",
+      "items": [
+        { "name": "i0", "unitPriceSatang": 6, "qty": 2, "shares": { "p0": 7, "p1": 5 } },
+        { "name": "i1", "unitPriceSatang": 0, "qty": 2, "shares": { "p1": 1 } },
+        { "name": "i2", "unitPriceSatang": 15400, "qty": 2, "shares": { "p1": 6, "p0": 1 } },
+        {
+          "name": "i3",
+          "unitPriceSatang": 53956,
+          "qty": 1,
+          "shares": { "p0": 9, "p1": 1 },
+          "discountSatang": 31210
+        }
+      ],
+      "billDiscounts": [
+        { "satang": 18850 },
+        { "satang": 18451 },
+        { "satang": 11565 },
+        { "percentBp": 10000 }
+      ],
+      "serviceChargeBp": 1250,
+      "serviceChargeBase": "beforeDiscount"
+    },
+    "expected": {
+      "totalSatang": 11338,
+      "billDiscountsSatang": [18850, 18451, 11565, 4692],
+      "serviceChargeSatang": 10596,
+      "vatSatang": 742,
+      "people": [7085, 4253]
+    }
+  }
+]

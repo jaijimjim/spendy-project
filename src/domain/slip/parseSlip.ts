@@ -4,7 +4,7 @@
  */
 import type { BankId, CategoryId, Confidence, TxType } from '../types';
 import { addYears } from '../date';
-import { extractAmount, isUnusualAmount } from './amount';
+import { checkWithReread, isUnusualAmount, locateAmount } from './amount';
 import { categorize, type CategoryResult } from './categorize';
 import { extractArrowPayee, extractTrailingMemo } from './arrowPayee';
 import { hasThai, normalizeText, toColumnLines, toLines } from './normalize';
@@ -39,6 +39,8 @@ export interface ParsedSlip {
     amountUnusual: boolean;
     amountFallback: boolean;
     noDate: boolean;
+    /** BUG-041: a date was read but may be wrong */
+    dateUnsure: boolean;
     lowType: boolean;
     /** OMX-049 AC6 (D1): expense (not salary/income) slip without a payee — info only */
     noPayee: boolean;
@@ -52,14 +54,28 @@ const RANK: Record<Confidence, number> = { low: 0, medium: 1, high: 2 };
 const minConfidence = (...cs: Confidence[]): Confidence =>
   cs.reduce((a, b) => (RANK[b] < RANK[a] ? b : a), 'high' as Confidence);
 
-export function parseSlip(rawText: string, today: string): ParsedSlip {
+/**
+ * @param amountReread BUG-048: second OCR read of the amount only; undefined = none was needed,
+ *   null = it failed (BUG-057), so the amount is kept with a warning
+ * @param rereadConfidence BUG-056: 0..100, how sure OCR was of that second read
+ */
+export function parseSlip(
+  rawText: string,
+  today: string,
+  amountReread?: string | null,
+  rereadConfidence?: number,
+): ParsedSlip {
   const text = normalizeText(rawText);
   const lines = toLines(text);
   const thai = hasThai(text);
 
   // Amount depends on salary-ness, and type confidence depends on amount: resolve in two passes.
   const preType = detectType(text, false);
-  const amount = extractAmount(lines, preType.isSalary);
+  const first = locateAmount(lines, preType.isSalary);
+  const amount =
+    amountReread === undefined
+      ? first
+      : checkWithReread(first, amountReread ?? '', rereadConfidence);
   const typeResult = detectType(text, amount.satang !== null);
 
   const parties = extractParties(lines, text);
@@ -84,9 +100,9 @@ export function parseSlip(rawText: string, today: string): ParsedSlip {
 
   const minDate = addYears(today, -5);
   const accept = (d: string) => d <= today && d >= minDate;
-  const date = typeResult.isSalary
-    ? findSalaryDate(lines, thai, accept)
-    : (findDates(text, thai).find((c) => accept(c.date))?.date ?? null);
+  const found = typeResult.isSalary ? null : findDates(text, thai).find((c) => accept(c.date));
+  const date = typeResult.isSalary ? findSalaryDate(lines, thai, accept) : (found?.date ?? null);
+  const dateUnsure = !!found?.unsure;
   const time = findTime(text);
 
   const categoryResult = categorize({
@@ -107,7 +123,7 @@ export function parseSlip(rawText: string, today: string): ParsedSlip {
     typeResult.confidence,
     categoryResult.confidence,
     noAmount || amountUnusual ? 'low' : amountFallback ? 'medium' : 'high',
-    noDate ? 'medium' : 'high',
+    noDate || dateUnsure ? 'medium' : 'high',
   );
 
   return {
@@ -130,6 +146,7 @@ export function parseSlip(rawText: string, today: string): ParsedSlip {
       amountUnusual,
       amountFallback,
       noDate,
+      dateUnsure,
       lowType: typeResult.confidence === 'low',
       noPayee: expense && !payee,
       walletTopUp: isWalletTopUp(lines, { name: expensePayee, extra: arrow.payeeExtra }),

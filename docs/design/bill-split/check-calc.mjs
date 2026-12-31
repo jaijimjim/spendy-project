@@ -72,27 +72,32 @@ const add = (a, b) => F(a.n * b.d + b.n * a.d, a.d * b.d), mul = (a, b) => F(a.n
 const cmp = (a, b) => { const x = a.n * b.d - b.n * a.d; return x < 0n ? -1 : x > 0n ? 1 : 0; };
 const half = (f) => Number((2n * f.n + f.d) / (2n * f.d));
 const pct = (v, bp) => half(F(BigInt(v) * BigInt(bp), 10000));
-function lr(total, w) {
+function lr(total, w, cap) {
   const W = w.reduce(add, F(0)); if (!W.n) return w.map(() => 0);
   const q = w.map((x) => mul(F(total), F(x.n * W.d, x.d * W.n))), base = q.map((x) => Number(x.n / x.d)), frac = q.map((x, i) => add(x, F(-base[i])));
-  for (let left = total - sum(base); left > 0; left--) { let k = 0; frac.forEach((f, i) => { if (cmp(f, frac[k]) > 0) k = i; }); base[k]++; frac[k] = F(-1); }
+  for (let left = total - sum(base); left > 0; left--) {
+    let k = -1; frac.forEach((f, i) => { if ((!cap || base[i] < cap[i]) && (k < 0 || cmp(f, frac[k]) > 0)) k = i; });
+    base[k]++; frac[k] = F(-1);
+  }
   return base;
 }
 function oracle(b) {
-  const food = b.people.map(() => 0), net = b.people.map(() => 0);
+  // ส่วนแบ่งของทุกจานรวมเป็นเศษส่วนแท้ก่อน แล้วปัดครั้งเดียว (กติกาท้าย brief)
+  let exFood = b.people.map(() => F(0)), exNet = b.people.map(() => F(0)), gs = 0, vs = 0;
   for (const it of b.items) {
-    const w = b.people.map((p) => F(it.shares[p] ?? 0)), g = it.unitPriceSatang * it.qty, off = Math.min(g, it.discountSatang ?? (it.discountBp ? pct(g, it.discountBp) : 0));
-    lr(g, w).forEach((x, i) => { food[i] += x; }); lr(g - off, w).forEach((x, i) => { net[i] += x; });
+    const w = b.people.map((p) => it.shares[p] ?? 0), W = sum(w), g = it.unitPriceSatang * it.qty, off = Math.min(g, it.discountSatang ?? (it.discountBp ? pct(g, it.discountBp) : 0));
+    exFood = exFood.map((x, i) => add(x, F(BigInt(g) * BigInt(w[i]), W))); exNet = exNet.map((x, i) => add(x, F(BigInt(g - off) * BigInt(w[i]), W))); gs += g; vs += g - off;
   }
+  const food = lr(gs, exFood), net = lr(vs, exNet, food);   // เพดาน = ค่าอาหาร ส่วนลดรายคนจึงไม่ติดลบ
   const s0 = sum(food); let left = sum(net);
-  const w = b.people.map((p, i) => Math.max(0, net[i] - (b.personalDiscountsSatang[p] ?? 0)));
+  const w = b.people.map((p, i) => { const r = add(exNet[i], F(-Math.min(net[i], b.personalDiscountsSatang[p] ?? 0))); return r.n > 0n ? r : F(0); });
   left -= Math.min(left, sum(Object.values(b.personalDiscountsSatang)));
   for (const d of b.billDiscounts) left -= Math.min(left, d.percentBp ? pct(left, d.percentBp) : d.satang);
-  const before = b.serviceChargeBase === 'beforeDiscount', sc = pct(before ? s0 : left, b.serviceChargeBp), s = before ? food : w;
+  const before = b.serviceChargeBase === 'beforeDiscount', sc = pct(before ? s0 : left, b.serviceChargeBp), s = before ? exFood : w;
   const total = left + sc + (b.vatMode === 'excluded' ? pct(left + sc, 700) : 0) + b.roundingSatang;
-  const part = (amt, v) => (sum(v) ? v.map((x) => F(BigInt(amt) * BigInt(x), sum(v))) : v.map(() => F(0)));
+  const part = (amt, v) => { const T = v.reduce(add, F(0)); return T.n ? v.map((x) => mul(F(amt), F(x.n * T.d, x.d * T.n))) : v.map(() => F(0)); };
   const a = part(left, w), c = part(sc, s); let weight = a.map((x, i) => add(x, c[i]));
-  if (weight.every((x) => !x.n)) weight = food.map((x) => F(x));
+  if (weight.every((x) => !x.n)) weight = exFood;
   return { total, each: total < 0 ? null : lr(total, weight) };
 }
 
@@ -105,6 +110,7 @@ while (done < N) {
   assert.equal(c.total, o.total, 'ยอดบิล ' + tag); assert.deepEqual(each, o.each, 'ยอดต่อคน ' + tag);
   assert.equal(sum(each), c.total, 'ผลรวมทุกคน = ยอดบิล ' + tag);
   assert.ok(each.every((x) => Number.isSafeInteger(x) && x >= 0), 'จำนวนเต็ม ไม่ติดลบ ' + tag);
+  assert.ok(b.people.every((p) => c.by[p].item >= 0), 'ส่วนลดรายคนไม่ติดลบ ' + tag);
   const col = (k) => sum(b.people.map((p) => c.by[p][k])) + 0;
   assert.deepEqual([col('food'), col('item'), col('coupon') + col('disc'), col('sc'), col('vat'), col('round')],
     [c.subtotal, c.itemDisc, c.personal + sum(c.discs), c.sc, c.vatIncluded ? 0 : c.vat, c.round + 0], 'ที่มาแต่ละช่องรวมเท่าบิล ' + tag);

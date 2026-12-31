@@ -80,14 +80,31 @@ export function resolveYear(raw: string, thaiContext: boolean): number {
 export interface DateCandidate {
   date: string;
   index: number;
+  /** BUG-041: the day digits sit in OCR junk — the date may be wrong, ask the user to check. */
+  unsure?: boolean;
+}
+
+/** Words that may be glued to the day by OCR without making it doubtful ("วันที่5 ธ.ค."). */
+const DATE_LABEL_END = /(?:วันที่|เมื่อ|รายการ|โอน|จ่าย|date|on)\s*[:：]?\s*$/i;
+/** Krungsri reference number: its logo runs into the date line, so anything before the day is junk. */
+const KRUNGSRI_REF = /(?<![A-Za-z])KSA\d{14,}/;
+
+/**
+ * BUG-041: "1 ว07ธค.2569" is really the 17th — OCR turned part of the day into a letter. A day glued
+ * to a letter (or, on Krungsri, preceded by anything) cannot be trusted.
+ */
+function dayInJunk(text: string, index: number): boolean {
+  const before = text.slice(text.lastIndexOf('\n', index) + 1, index);
+  if (DATE_LABEL_END.test(before)) return false;
+  return /[\p{L}\p{M}]$/u.test(before) || (before.trim() !== '' && KRUNGSRI_REF.test(text));
 }
 
 /** All valid calendar dates found in the text, in order of appearance. */
 export function findDates(text: string, thaiContext: boolean): DateCandidate[] {
   const found: DateCandidate[] = [];
-  const push = (index: number, y: number, m: number, d: number) => {
+  const push = (index: number, y: number, m: number, d: number, unsure = false) => {
     const ymd = makeYmd(y, m, d);
-    if (ymd) found.push({ date: ymd, index });
+    if (ymd) found.push({ date: ymd, index, ...(unsure && { unsure }) });
   };
 
   const thaiRe = new RegExp(
@@ -96,7 +113,8 @@ export function findDates(text: string, thaiContext: boolean): DateCandidate[] {
   );
   for (const m of text.matchAll(thaiRe)) {
     const month = thaiMonthNumber(m[2]!.replace(/\s/g, ''));
-    if (month) push(m.index!, resolveYear(m[3]!, true), month, Number(m[1]));
+    if (month)
+      push(m.index!, resolveYear(m[3]!, true), month, Number(m[1]), dayInJunk(text, m.index!));
   }
 
   // OMX-054 (BUG-013): make by KBank OCR reads "พ.ย." as Latin "w.g." — accepted ONLY in the full

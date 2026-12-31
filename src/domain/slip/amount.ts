@@ -11,6 +11,8 @@
  *    reported with source 'fallback' so Review highlights the field.
  */
 import { containsKeyword } from './keywords';
+import { hasThai, normalizeText } from './normalize';
+import { findDates } from './slipDate';
 
 export const AMOUNT_LABELS = ['จำนวนเงิน', 'ยอดชำระ', 'ยอดโอน', 'จำนวน', 'Amount'] as const;
 export const NET_PAY_LABELS = [
@@ -119,7 +121,12 @@ export interface AmountResult {
   rejected?: boolean;
 }
 
-function firstLabelIndex(
+/** BUG-048: also where the value was read, so the engine can look at that spot again. */
+export interface LocatedAmount extends AmountResult {
+  at?: { line: number; raw: string };
+}
+
+export function firstLabelIndex(
   line: string,
   labels: readonly string[],
 ): { label: string; end: number } | null {
@@ -136,7 +143,7 @@ function firstLabelIndex(
 }
 
 /** Look for a value after `labelEnd` on line i, else on line i+1. */
-function valueNear(lines: string[], i: number, labelEnd: number): AmountResult | null {
+function valueNear(lines: string[], i: number, labelEnd: number): LocatedAmount | null {
   const sameLine = tokensIn((lines[i] ?? '').slice(labelEnd));
   const candidates = sameLine.length
     ? sameLine
@@ -148,7 +155,11 @@ function valueNear(lines: string[], i: number, labelEnd: number): AmountResult |
   const first = candidates[0];
   if (!first) return null;
   if (first.value === null) return { satang: null, source: 'none', rejected: true };
-  return { satang: first.value, source: 'label' };
+  return {
+    satang: first.value,
+    source: 'label',
+    at: { line: sameLine.length ? i : i + 1, raw: first.raw },
+  };
 }
 
 /** A real amount candidate: positive, not a split fragment. */
@@ -163,10 +174,38 @@ const LABEL_LOOKAHEAD = 3;
 const COUNT_LABEL = 'จำนวน';
 
 /**
+ * BUG-048: slips print 1,000 and more with a comma, so "9120.00" is likely 120.00 with a digit that
+ * OCR added in front (or a lost comma). Worth a look either way.
+ */
+const missingComma = (t: Token) => (t.value ?? 0) >= 100_000 && !t.raw.includes(',');
+
+/** BUG-048: decimals that are money, not a clock time ("12.41 น.", "5 พ.ย. 2569 12.41"). */
+function decimalAmounts(line: string): Token[] {
+  if (findDates(line, hasThai(line)).length) return [];
+  return tokensIn(line).filter(
+    (t) => usable(t) && t.hasTwoDecimals && !/^\s*น/.test(line.slice(t.index + t.raw.length)),
+  );
+}
+
+/** Amounts with decimals in the lines under a label, up to the fee/balance/ref line. */
+function decimalsBelow(lines: string[], i: number): LocatedAmount | null {
+  for (let k = i + 1; k <= i + LABEL_LOOKAHEAD && k < lines.length; k++) {
+    if (isExcludedLine(lines[k]!)) return null;
+    const t = decimalAmounts(lines[k]!)[0];
+    if (t) return { satang: t.value, source: 'fallback', at: { line: k, raw: t.raw } };
+  }
+  return null;
+}
+
+/** "๑ บาท" at line start = OCR split of "… บาท", when the decimals are on the line next to it. */
+const LONE_DIGIT_BAHT = /^\d\s*(บาท|฿)/;
+
+/**
  * BUG-040: is the value of a "จำนวน" label surely money? Not when the label goes on into another
  * word ("จำนวนสลากฯ …") or the number has neither two decimals nor a currency ("จำนวน 3").
  */
 function isSureAmount(label: string, afterLabel: string, value: Token): boolean {
+  if (missingComma(value)) return false;
   if (label !== COUNT_LABEL) return true;
   return !/^[ก-๙]/.test(afterLabel) && (value.hasTwoDecimals || value.hasCurrency);
 }
@@ -182,19 +221,30 @@ function valueAfterLabel(
   lines: string[],
   i: number,
   { label, end }: { label: string; end: number },
-): AmountResult | null {
+): LocatedAmount | null {
   const afterLabel = (lines[i] ?? '').slice(end);
   const sourceOf = (t: Token) => (isSureAmount(label, afterLabel, t) ? 'label' : 'fallback');
   const sameLine = tokensIn(afterLabel);
   if (sameLine.length) {
     const first = sameLine[0]!;
-    return first.value === null
-      ? { satang: null, source: 'none', rejected: true }
-      : { satang: first.value, source: sourceOf(first) };
+    if (first.value === null) return { satang: null, source: 'none', rejected: true };
+    // BUG-048: a bare number beside the label ("จำนวน   [EE 5]") loses to decimals below it
+    const below = first.hasTwoDecimals || first.hasCurrency ? null : decimalsBelow(lines, i);
+    return (
+      below ?? {
+        satang: first.value,
+        source: sourceOf(first),
+        at: { line: i, raw: first.raw },
+      }
+    );
   }
   for (let k = i + 1; k <= i + LABEL_LOOKAHEAD && k < lines.length; k++) {
     const line = lines[k]!;
     if (isExcludedLine(line)) return null;
+    if (LONE_DIGIT_BAHT.test(line)) {
+      const below = decimalsBelow(lines, k);
+      if (below) return below;
+    }
     const tokens = tokensIn(line);
     const money = tokens.filter((t) => moneyLike(t, line));
     if (!money.length) continue;
@@ -206,12 +256,42 @@ function valueAfterLabel(
     const twoDec = ok.filter((t) => t.hasTwoDecimals);
     const pick = twoDec[0] ?? ok.find((t) => t.hasCurrency) ?? ok[0]!;
     const conflict = new Set(twoDec.map((t) => t.value)).size > 1;
-    return { satang: pick.value, source: conflict ? 'fallback' : sourceOf(pick) };
+    return {
+      satang: pick.value,
+      source: conflict ? 'fallback' : sourceOf(pick),
+      at: { line: k, raw: pick.raw },
+    };
   }
   return null;
 }
 
+const FEE_OR_BALANCE = /ค่าธรรมเนียม|คงเหลือ|(?<![A-Za-z])(fee|balance)(?![A-Za-z])/i;
+
+/**
+ * BUG-058: lines that hold the value of a fee/balance label above them ("ค่าธรรมเนียม" / "10.00 บาท").
+ * When the amount line is lost they are the only money left, but they are never the amount.
+ */
+function feeValueLines(lines: string[]): Set<number> {
+  const out = new Set<number>();
+  const hasMoney = (line: string) => tokensIn(line).some((t) => t.hasCurrency || t.hasTwoDecimals);
+  lines.forEach((line, i) => {
+    if (!FEE_OR_BALANCE.test(line) || hasMoney(line)) return;
+    for (let k = i + 1; k <= i + LABEL_LOOKAHEAD && k < lines.length; k++) {
+      if (isExcludedLine(lines[k]!) || firstLabelIndex(lines[k]!, AMOUNT_LABELS)) return;
+      if (!hasMoney(lines[k]!)) continue;
+      out.add(k);
+      return;
+    }
+  });
+  return out;
+}
+
 export function extractAmount(lines: string[], isSalary: boolean): AmountResult {
+  const { at: _at, ...result } = locateAmount(lines, isSalary);
+  return result;
+}
+
+export function locateAmount(lines: string[], isSalary: boolean): LocatedAmount {
   if (isSalary) {
     for (const label of NET_PAY_LABELS) {
       for (let i = 0; i < lines.length; i++) {
@@ -232,7 +312,7 @@ export function extractAmount(lines: string[], isSalary: boolean): AmountResult 
     return { satang: null, source: 'none' };
   }
 
-  let unsure: AmountResult | null = null;
+  let unsure: LocatedAmount | null = null;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
     if (isExcludedLine(line)) continue;
@@ -246,22 +326,57 @@ export function extractAmount(lines: string[], isSalary: boolean): AmountResult 
   }
 
   // Fallback: money-looking tokens on non-excluded lines.
-  const pool: Token[] = [];
+  const pool: (Token & { line: number })[] = [];
+  const feeValues = feeValueLines(lines);
   lines.forEach((line, k) => {
-    if (isExcludedLine(line) || GROSS_LINE.test(line)) return;
-    // OMX-053 AC3: "๑ บาท" at line start under a 2-decimal amount = OCR split of "… บาท", not 1.
+    if (isExcludedLine(line) || GROSS_LINE.test(line) || feeValues.has(k)) return;
+    // OMX-053 AC3: "๑ บาท" at line start next to a 2-decimal amount = OCR split of "… บาท", not 1.
     const loneDigitBaht =
-      /^\d\s*(บาท|฿)/.test(line) && tokensIn(lines[k - 1] ?? '').some((t) => t.hasTwoDecimals);
+      LONE_DIGIT_BAHT.test(line) &&
+      (tokensIn(lines[k - 1] ?? '').some((t) => t.hasTwoDecimals) ||
+        decimalsBelow(lines, k) !== null);
     for (const t of tokensIn(line)) {
       if (loneDigitBaht && t.index === 0) continue;
-      if (usable(t) && (t.hasCurrency || t.hasTwoDecimals)) pool.push(t);
+      if (usable(t) && (t.hasCurrency || t.hasTwoDecimals)) pool.push({ ...t, line: k });
     }
   });
+  const found = (t: (typeof pool)[number]): LocatedAmount => ({
+    satang: t.value,
+    source: 'fallback',
+    at: { line: t.line, raw: t.raw },
+  });
   const withCurrency = pool.find((t) => t.hasCurrency);
-  const pick = withCurrency ?? pool.sort((a, b) => (b.value ?? 0) - (a.value ?? 0))[0];
-  if (withCurrency) return { satang: withCurrency.value, source: 'fallback' };
+  if (withCurrency) return found(withCurrency);
   if (unsure) return unsure;
-  return pick ? { satang: pick.value, source: 'fallback' } : { satang: null, source: 'none' };
+  const largest = pool.sort((a, b) => (b.value ?? 0) - (a.value ?? 0))[0];
+  return largest ? found(largest) : { satang: null, source: 'none' };
+}
+
+/**
+ * BUG-056: below this, two equal reads are not proof (dirt on a digit fools both the same way).
+ * Clean slips score higher; it catches only part of the dirty ones.
+ */
+const MIN_REREAD_CONFIDENCE = 80;
+
+/**
+ * BUG-048: compare with a second OCR read of the same spot. Same value → unchanged, unless
+ * that read was unsure (BUG-056). Otherwise the
+ * result always carries a warning; the second read's value is used when it is one clean amount
+ * (it sees the amount alone, without the QR code beside it).
+ */
+export function checkWithReread(
+  first: LocatedAmount,
+  reread: string,
+  confidence = 100,
+): AmountResult {
+  const tokens = tokensIn(normalizeText(reread)).filter(usable);
+  if (first.satang !== null && tokens.some((t) => t.value === first.satang))
+    return confidence < MIN_REREAD_CONFIDENCE ? { ...first, source: 'fallback' } : first;
+  const only = tokens.length === 1 ? tokens[0]! : null;
+  // "12000" for 120.00 is a lost dot: a whole number only replaces another whole number
+  const wholeBaht = !!first.at && !first.at.raw.includes('.');
+  if (only && (only.hasTwoDecimals || wholeBaht)) return { satang: only.value, source: 'fallback' };
+  return first.satang === null ? first : { ...first, source: 'fallback' };
 }
 
 /** AC6: outside (0, 10,000,000.00] ⇒ unusual. */

@@ -12,6 +12,13 @@ export interface OcrResult {
   text: string;
   /** Engine confidence 0..100. */
   confidence: number;
+  /**
+   * BUG-048: text of the second read of the amount only. BUG-057: null = it was needed but failed,
+   * so the amount is unchecked and needs a warning; undefined = no second read was needed.
+   */
+  amountReread?: string | null;
+  /** BUG-056: engine confidence 0..100 of that second read. */
+  amountRereadConfidence?: number;
 }
 
 export interface OcrEngine {

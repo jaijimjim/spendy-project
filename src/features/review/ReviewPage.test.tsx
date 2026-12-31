@@ -336,3 +336,26 @@ describe('BUG-044 — G-Wallet top-up on the phone', () => {
     expect(screen.getByTestId('review-summary')).toBeInTheDocument();
   });
 });
+
+/** BUG-054: the short word in the step strip (BUG-047) names the date when only the date is doubtful. */
+describe('step strip tag for a doubtful date (BUG-054)', () => {
+  const tagFor = (date: string, amount: string) => {
+    setDesktop(false);
+    setup();
+    act(() =>
+      useQueueStore.setState({
+        items: [q('d', `โอนเงินสำเร็จ\n${date}\nไปยัง\nGrabFood\n${amount}`)],
+      }),
+    );
+    renderPage();
+    return screen.getByTestId('review-warning-tag');
+  };
+
+  it('date only → "Check date"', () => {
+    expect(tagFor('ว05พ.ย. 69 14:35 น.', 'จำนวน: 99.00 บาท')).toHaveTextContent('Check date');
+  });
+
+  it('amount and date → still "Low confidence"', () => {
+    expect(tagFor('ว05พ.ย. 69 14:35 น.', '99.00')).toHaveTextContent('Low confidence');
+  });
+});

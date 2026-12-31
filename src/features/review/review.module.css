@@ -86,9 +86,9 @@
   gap: var(--omx-space-1);
   color: var(--omx-color-text-muted);
   font-size: var(--omx-text-sm);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* BUG-038: category, date and time wrap at large text instead of being cut off
+     (the payee keeps its own ellipsis below) */
+  overflow-wrap: anywhere;
 }
 .payeeName {
   min-width: 0;
@@ -313,6 +313,11 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* BUG-054: the date in doubt, on its own line under the warning */
+.verifyDate {
+  display: block;
+  color: var(--omx-color-text);
+}
 .verifyAmount {
   display: flex;
   flex-wrap: wrap;
@@ -411,6 +416,7 @@
 /* OMX-060b — phones (<1024px): one slip at a time. Status = icon shape + number/word, never colour
    alone; the current slip is marked by a thicker frame and an underline as well as aria-current. */
 .strip {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -474,6 +480,17 @@
 .position {
   color: var(--omx-color-text-muted);
   font-size: var(--omx-text-sm);
+}
+/* BUG-047: shown only where the strip is narrow in text units — a 320px screen or large text. A rem
+   container query follows the text size; 360px and wider at 100% keeps its old look. */
+.positionTag {
+  display: none;
+  margin-left: var(--omx-space-2);
+}
+@container (max-width: 20rem) {
+  .positionTag {
+    display: inline-flex;
+  }
 }
 .position > span:first-child {
   color: var(--omx-color-text);
