@@ -69,6 +69,7 @@
 }
 .iconBtn {
   display: inline-grid;
+  flex: none; /* keeps 44px next to a long title at 200% text */
   place-items: center;
   width: var(--omx-touch-min);
   height: var(--omx-touch-min);
@@ -217,9 +218,25 @@
   margin-top: 3px;
   flex: none;
 }
+/* BUG-059: at large text the date badge left the input 0px wide — the input keeps room for a date
+   and the badge (or the input) drops to the next line; one line as before whenever they fit */
+.dateControl {
+  flex-wrap: wrap;
+}
+.control.dateControl {
+  padding-inline: min(var(--omx-space-3), max(8px, 2.5vw));
+  padding-block-end: var(--omx-space-1); /* BUG-062: the badge does not sit on the bottom edge */
+}
+/* BUG-062: a native date field clips its year when narrow — on small screens its text stops
+   growing where the whole date still fits (never below the 16px of normal text) */
+.control.dateControl input {
+  flex: 1 1 min(100%, 8.9em);
+  min-height: 44px;
+  font-size: min(1em, max(16px, 6.25vw));
+}
 .dateBadge {
   flex: none;
-  white-space: nowrap;
+  max-width: 100%;
   padding: 2px var(--omx-space-2);
   border-radius: var(--omx-radius-sm);
   background: var(--omx-color-primary-subtle);
@@ -474,8 +491,8 @@
   /* OMX-061 AC4: above the bottom nav or a fixed action footer (ActionFooter), whichever is taller */
   bottom: calc(
     max(var(--omx-bottom-nav-h) + var(--omx-safe-bottom), var(--omx-action-footer-h, 0px)) +
-      var(--omx-space-3)
-  );
+      var(--omx-tray-h, 0px) + var(--omx-space-3)
+  ); /* the people tray of a bill sits on top of the footer (OMX-080) */
   z-index: var(--omx-z-toast);
   width: min(420px, calc(100vw - 32px));
   transform: translateX(-50%);
@@ -491,6 +508,7 @@
 }
 .toast {
   display: flex;
+  flex-wrap: wrap; /* large text on a small phone: the action goes below the message (BUG-071) */
   align-items: center;
   gap: var(--omx-space-3);
   padding: var(--omx-space-3) var(--omx-space-3) var(--omx-space-3) var(--omx-space-4);
@@ -503,7 +521,12 @@
   animation: slideUp var(--omx-duration-base) var(--omx-ease-enter);
 }
 .toast > span {
-  flex: 1;
+  flex: 1 1 5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.toast > button {
+  margin-left: auto;
 }
 .toastIcon {
   color: var(--omx-color-success);

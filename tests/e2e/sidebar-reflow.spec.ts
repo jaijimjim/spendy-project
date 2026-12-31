@@ -59,7 +59,7 @@ for (const { width, scale } of CASES)
 
       test('no label is clipped', async ({ page }) => {
         const controls = page.locator('aside').locator('button, a');
-        await expect(controls).toHaveCount(7); // add + 4 links + TH/EN
+        await expect(controls).toHaveCount(8); // add + 5 links + TH/EN
         for (const el of await controls.all())
           // 2px: a line's text box is a little taller than its line-height
           expect.soft(await labelOverflow(el), await el.innerText()).toBeLessThanOrEqual(2);
@@ -88,7 +88,7 @@ for (const { width, scale } of CASES)
       test('no page overflows sideways and the content stays wider than the sidebar', async ({
         page,
       }) => {
-        for (const path of ['', 'transactions', 'transactions/new', 'add', 'settings']) {
+        for (const path of ['', 'transactions', 'transactions/new', 'bills', 'add', 'settings']) {
           await page.evaluate((h) => (window.location.hash = `#/${h}`), path);
           await expect(page.locator('main [data-page-title]')).toBeVisible();
           const m = await page.evaluate(() => {

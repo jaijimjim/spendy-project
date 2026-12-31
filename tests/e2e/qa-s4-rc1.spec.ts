@@ -119,10 +119,9 @@ test('mixed batch: top-up and duplicate stay out; edited date and amount reach t
   await expect.poll(() => saved(page)).toEqual(want);
 });
 
-/** `test.fail` = open bug. When it is fixed the test goes red: remove the `test.fail` line. */
+/** Regressions for bugs found on the release candidate. */
 test('BUG-059: the date can be changed at 320px with 200% text', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
-  test.fail();
   await page.setViewportSize({ width: 320, height: 640 });
   await page.addInitScript(() => {
     document.addEventListener('DOMContentLoaded', () => {
@@ -141,7 +140,6 @@ test('BUG-060: the "check date" tag goes away once the date is changed', async (
   isMobile,
 }) => {
   test.skip(!isMobile, 'phone layout');
-  test.fail();
   await page.setViewportSize({ width: 320, height: 640 });
   await open(page, ['date.png']);
   const card = page.getByTestId('review-card');

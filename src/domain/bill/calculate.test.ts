@@ -75,30 +75,30 @@ const bill = (extra: Partial<BillInput> = {}): BillInput => ({
   ...extra,
 });
 
-describe('real bill (numbers only)', () => {
-  const real = bill({
-    items: [item(100000, { a: 1 }), item(155400, { b: 1 }), item(0, {})],
+describe('a bill the shop rounded without printing it (made up)', () => {
+  const rounded = bill({
+    items: [item(60000, { a: 1 }), item(74500, { b: 1 }), item(0, {})],
     vatMode: 'excluded',
     serviceChargeBp: 1000,
-    printedTotalSatang: 300600,
+    printedTotalSatang: 158300,
   });
 
   it('reports the unprinted rounding as a mismatch until the user enters it', () => {
-    const result = calc(real);
+    const result = calc(rounded);
     expect(result).toMatchObject({
-      subtotalSatang: 255400,
-      serviceChargeSatang: 25540,
-      vatSatang: 19666,
-      totalSatang: 300606,
+      subtotalSatang: 134500,
+      serviceChargeSatang: 13450,
+      vatSatang: 10357,
+      totalSatang: 158307,
       canConfirm: false,
-      reasons: [{ type: 'totalMismatch', differenceSatang: -6 }],
+      reasons: [{ type: 'totalMismatch', differenceSatang: -7 }],
     });
   });
 
-  it('confirms once the rounding of -0.06 is entered', () => {
-    const result = calc({ ...real, roundingSatang: -6 });
-    expect(result).toMatchObject({ totalSatang: 300600, canConfirm: true, reasons: [] });
-    expect(result.shares.a!.totalSatang + result.shares.b!.totalSatang).toBe(300600);
+  it('confirms once the rounding of -0.07 is entered', () => {
+    const result = calc({ ...rounded, roundingSatang: -7 });
+    expect(result).toMatchObject({ totalSatang: 158300, canConfirm: true, reasons: [] });
+    expect(result.shares.a!.totalSatang + result.shares.b!.totalSatang).toBe(158300);
   });
 });
 

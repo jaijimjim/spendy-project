@@ -9,6 +9,7 @@ import {
   LockKeyhole,
   PencilLine,
   Plus,
+  ReceiptText,
   Settings,
 } from 'lucide-react';
 import { LangSwitch } from '../components/LangSwitch';
@@ -19,7 +20,9 @@ import { useAppStore } from '../store/appStore';
 import { useUiStore } from '../store/uiStore';
 import { useOnline } from './useOnline';
 import { downloadText } from '../services/download';
-import { today } from '../services/clock';
+import { nowIso, today } from '../services/clock';
+import { buildBackup } from '../domain/schema';
+import { useBillStore } from '../store/billStore';
 import { ACCEPT_ATTR, filesFromList, useEnqueueFiles } from '../features/add/useEnqueue';
 import { ErrorBoundary } from './ErrorBoundary';
 import { useFolderAutoSync } from '../features/sync/useFolderAutoSync';
@@ -59,12 +62,8 @@ function AppBanners() {
     downloadText(
       `spendy-money-backup-${today().replace(/-/g, '')}.json`,
       JSON.stringify(
-        {
-          app: 'spendy-money',
-          schemaVersion: 1,
-          exportedAt: new Date().toISOString(),
-          transactions,
-        },
+        // The same file as in Settings, bills included (OMX-086).
+        buildBackup(transactions, nowIso(), useBillStore.getState().bills),
         null,
         2,
       ),
@@ -129,7 +128,7 @@ function AppBanners() {
   return <div className={s.banners}>{items}</div>;
 }
 
-/** Add action sheet (screens.md §1): Upload · Manual (Google Photos removed — OMX-065). */
+/** Add action sheet (screens.md §1): Upload · Split a bill · Manual (Google Photos removed — OMX-065). */
 function AddSheet() {
   const { t } = useTranslation();
   const open = useUiStore((st) => st.addSheetOpen);
@@ -173,6 +172,25 @@ function AddSheet() {
               <span className={s.sheetText}>
                 <span className={s.sheetTitle}>{t('addSheet.upload')}</span>
                 <span className={s.sheetHint}>{t('addSheet.uploadHint')}</span>
+              </span>
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className={s.sheetRow}
+              onClick={() => {
+                setOpen(false);
+                navigate('/bills/new');
+              }}
+            >
+              <span className={s.sheetIcon} aria-hidden="true">
+                <ReceiptText size={22} />
+              </span>
+              <span className={s.sheetText}>
+                <span className={s.sheetTitle}>{t('addSheet.bill')}</span>
+                <span className={s.sheetHint}>{t('addSheet.billHint')}</span>
               </span>
               <ChevronRight size={20} aria-hidden="true" />
             </button>
@@ -241,13 +259,14 @@ export function AppShell() {
   useRouteFocus();
   useFolderAutoSync();
   const focusedFlow =
-    location.pathname === '/add/review' || location.pathname.startsWith('/transactions/');
+    location.pathname === '/add/review' || /^\/(transactions|bills)\/./.test(location.pathname);
   const isAdd = location.pathname.startsWith('/add');
 
   const navItems = [
     { to: '/', label: t('nav.home'), Icon: House, end: true },
     { to: '/transactions', label: t('nav.transactions'), Icon: ListOrdered, end: false },
   ];
+  const bills = { to: '/bills', label: t('nav.bills'), Icon: ReceiptText, end: false };
 
   return (
     <div className={s.layout}>
@@ -278,6 +297,7 @@ export function AppShell() {
           <ul>
             {[
               ...navItems,
+              bills,
               { to: '/add', label: t('addSlip.title'), Icon: ImageUp, end: false },
               { to: '/settings', label: t('nav.settings'), Icon: Settings, end: false },
             ].map(({ to, label, Icon, end }) => (
@@ -313,7 +333,10 @@ export function AppShell() {
               <li key={to}>
                 <NavLink to={to} end={end} className={s.navItem}>
                   <Icon size={24} aria-hidden="true" />
-                  <span className={s.navLabel}>{label}</span>
+                  {/* "Transactions" does not fit one of five columns at 320px */}
+                  <span className={s.navLabel}>
+                    {to === '/transactions' ? t('nav.transactionsShort') : label}
+                  </span>
                 </NavLink>
               </li>
             ))}
@@ -331,6 +354,12 @@ export function AppShell() {
                 </span>
                 <span className={s.navLabel}>{t('nav.add')}</span>
               </button>
+            </li>
+            <li>
+              <NavLink to={bills.to} className={s.navItem}>
+                <bills.Icon size={24} aria-hidden="true" />
+                <span className={s.navLabel}>{bills.label}</span>
+              </NavLink>
             </li>
             <li>
               <NavLink to="/settings" className={s.navItem}>

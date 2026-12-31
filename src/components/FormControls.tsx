@@ -199,7 +199,7 @@ export function DateInput({
     formatted = '';
   }
   return (
-    <div className={controlClass(error, warning)}>
+    <div className={controlClass(error, warning, s.dateControl)}>
       {warning && !error && <TriangleAlert size={18} className={s.warnText} aria-hidden="true" />}
       <input
         id={id}

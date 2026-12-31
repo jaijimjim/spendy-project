@@ -2,9 +2,13 @@
 import { z } from 'zod';
 import { ALL_CATEGORIES } from './categories';
 import { isValidTime, isValidYmd } from './date';
+import { storedBillSchema } from './bill/schema';
+import type { StoredBill } from './bill/stored';
 import { THEME_PREFS, type StoreEnvelopeV1, type Transaction } from './types';
 
 export const SCHEMA_VERSION = 1;
+/** Backups that carry bills (OMX-086). Released builds answer "newer version" to these. */
+export const BACKUP_BILLS_VERSION = 2;
 
 const categoryEnum = z.enum(ALL_CATEGORIES as unknown as [string, ...string[]]);
 
@@ -54,14 +58,29 @@ export const BACKUP_APP_ID = 'spendy-money';
 export const LEGACY_BACKUP_APP_IDS = ['omnitrix-money'] as const;
 const backupAppId = z.enum([BACKUP_APP_ID, ...LEGACY_BACKUP_APP_IDS]);
 
-export const backupSchema = z.object({
+const backupBase = {
   app: backupAppId,
-  schemaVersion: z.number().int().positive(),
   exportedAt: z.string(),
   transactions: z.array(transactionSchema),
+};
+
+export const backupSchema = z.object({
+  ...backupBase,
+  schemaVersion: z.number().int().positive(),
 });
 
-export type BackupFile = z.infer<typeof backupSchema>;
+const billsBackupSchema = z.object({
+  ...backupBase,
+  schemaVersion: z.literal(BACKUP_BILLS_VERSION),
+  bills: z.array(storedBillSchema),
+  /** Empty until OMX-085. */
+  groups: z.array(z.unknown()),
+});
+
+export type BackupFile = z.infer<typeof backupSchema> & {
+  bills?: StoredBill[];
+  groups?: unknown[];
+};
 
 export function parseEnvelope(value: unknown): StoreEnvelopeV1 | null {
   const r = envelopeSchema.safeParse(value);
@@ -74,7 +93,9 @@ export const BACKUP_MAX_BYTES = 5 * 1024 * 1024;
 export function parseBackup(
   text: string,
   byteSize: number,
-): { ok: true; transactions: Transaction[] } | { ok: false; error: BackupParseError } {
+):
+  | { ok: true; transactions: Transaction[]; bills?: StoredBill[] }
+  | { ok: false; error: BackupParseError } {
   if (byteSize > BACKUP_MAX_BYTES) return { ok: false, error: 'errorSize' };
   let json: unknown;
   try {
@@ -84,18 +105,35 @@ export function parseBackup(
   }
   const head = z.object({ app: backupAppId, schemaVersion: z.number() }).safeParse(json);
   if (!head.success) return { ok: false, error: 'errorSchema' };
-  if (head.data.schemaVersion > SCHEMA_VERSION) return { ok: false, error: 'errorVersion' };
-  const full = backupSchema.safeParse(json);
-  if (!full.success) return { ok: false, error: 'errorSchema' };
-  return { ok: true, transactions: full.data.transactions as Transaction[] };
+  if (head.data.schemaVersion > BACKUP_BILLS_VERSION) return { ok: false, error: 'errorVersion' };
+  if (head.data.schemaVersion === BACKUP_BILLS_VERSION) {
+    const v2 = billsBackupSchema.safeParse(json);
+    if (!v2.success) return { ok: false, error: 'errorSchema' };
+    // Groups come from a build newer than this one: importing would drop them.
+    if (v2.data.groups.length) return { ok: false, error: 'errorVersion' };
+    return {
+      ok: true,
+      transactions: v2.data.transactions as Transaction[],
+      bills: v2.data.bills as StoredBill[],
+    };
+  }
+  const v1 = backupSchema.safeParse(json);
+  if (!v1.success) return { ok: false, error: 'errorSchema' };
+  return { ok: true, transactions: v1.data.transactions as Transaction[] };
 }
 
-export function buildBackup(transactions: readonly Transaction[], exportedAt: string): BackupFile {
+/** Without bills the file stays version 1, so builds released before bills can still read it. */
+export function buildBackup(
+  transactions: readonly Transaction[],
+  exportedAt: string,
+  bills: readonly StoredBill[] = [],
+): BackupFile {
   return {
     app: BACKUP_APP_ID,
-    schemaVersion: SCHEMA_VERSION,
+    schemaVersion: bills.length ? BACKUP_BILLS_VERSION : SCHEMA_VERSION,
     exportedAt,
     transactions: [...transactions],
+    ...(bills.length > 0 && { bills: [...bills], groups: [] }),
   };
 }
 

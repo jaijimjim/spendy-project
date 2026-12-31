@@ -18,6 +18,9 @@ import { LangSwitch } from '../../components/LangSwitch';
 import { Button } from '../../components/Button';
 import { ConfirmDialog, Modal } from '../../components/Modal';
 import { useAppStore } from '../../store/appStore';
+import { importBills, useBillStore } from '../../store/billStore';
+import { mergeBills } from '../../domain/bill/merge';
+import type { StoredBill } from '../../domain/bill/stored';
 import { useFolderSyncStore } from '../../store/folderSyncStore';
 import { useQueueStore } from '../../store/queueStore';
 import { useUiStore } from '../../store/uiStore';
@@ -39,6 +42,7 @@ import { cn } from '../../components/cn';
 function ExportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const transactions = useAppStore((st) => st.transactions);
+  const bills = useBillStore((st) => st.bills);
   const ym = useUiStore((st) => st.selectedMonth);
   const showToast = useUiStore((st) => st.showToast);
   const [format, setFormat] = useState<'json' | 'csv'>('json');
@@ -52,7 +56,7 @@ function ExportDialog({ open, onClose }: { open: boolean; onClose: () => void })
       filename = `spendy-money-backup-${stamp}.json`;
       downloadText(
         filename,
-        JSON.stringify(buildBackup(transactions, nowIso()), null, 2),
+        JSON.stringify(buildBackup(transactions, nowIso(), bills), null, 2),
         'application/json',
       );
     } else {
@@ -88,6 +92,9 @@ function ExportDialog({ open, onClose }: { open: boolean; onClose: () => void })
           </label>
         ))}
       </fieldset>
+      {format === 'json' && bills.length > 0 && (
+        <p className={ui.helper}>{t('exportDialog.bills', { count: bills.length })}</p>
+      )}
       {format === 'csv' && (
         <fieldset className={s.radioGroup}>
           <legend>{t('exportDialog.scope')}</legend>
@@ -121,11 +128,14 @@ function ExportDialog({ open, onClose }: { open: boolean; onClose: () => void })
 function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const current = useAppStore((st) => st.transactions);
+  const currentBills = useBillStore((st) => st.bills);
   const importMerge = useAppStore((st) => st.importMerge);
   const importReplace = useAppStore((st) => st.importReplace);
   const showToast = useUiStore((st) => st.showToast);
   const fileRef = useRef<HTMLInputElement>(null);
   const [parsed, setParsed] = useState<Transaction[] | null>(null);
+  /** null = a file without a bill list: saved bills are left alone. */
+  const [parsedBills, setParsedBills] = useState<StoredBill[] | null>(null);
   const [error, setError] = useState<BackupParseError | null>(null);
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
   const [confirmReplace, setConfirmReplace] = useState(false);
@@ -145,22 +155,30 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
     const r = parseBackup(text, file.size);
     if (r.ok) {
       setParsed(r.transactions);
+      setParsedBills(r.bills ?? null);
       setError(null);
     } else setError(r.error);
   };
 
   const doImport = () => {
     if (!parsed) return;
-    if (mode === 'replace') {
-      if (importReplace(parsed))
+    // Bills first, and put back if the transactions cannot be written.
+    const bills = parsedBills && importBills(parsedBills, mode);
+    if (!bills || bills.ok) {
+      const r =
+        mode === 'replace'
+          ? { ok: importReplace(parsed), added: parsed.length }
+          : importMerge(parsed);
+      if (!r.ok) bills?.undo();
+      else {
+        const message = t('importDialog.imported', { count: r.added });
         showToast({
-          message: t('importDialog.imported', { count: parsed.length }),
+          message: parsedBills?.length
+            ? `${message} · ${t('importDialog.importedBills', { count: parsedBills.length })}`
+            : message,
           variant: 'success',
         });
-    } else {
-      const r = importMerge(parsed);
-      if (r.ok)
-        showToast({ message: t('importDialog.imported', { count: r.added }), variant: 'success' });
+      }
     }
     onClose();
   };
@@ -200,6 +218,14 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
             <p aria-live="polite">
               {t('importDialog.preview', { total: parsed.length, duplicates: dupes })}
             </p>
+            {parsedBills && (
+              <p>
+                {t('importDialog.previewBills', {
+                  total: parsedBills.length,
+                  duplicates: mergeBills(currentBills, parsedBills).duplicates,
+                })}
+              </p>
+            )}
             <fieldset className={s.radioGroup}>
               {(['merge', 'replace'] as const).map((v) => (
                 <label key={v} className={s.radioCard}>
@@ -236,7 +262,15 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
         open={confirmReplace}
         destructive
         title={t('importDialog.replaceConfirmTitle')}
-        body={t('importDialog.replaceConfirmBody', { count: current.length })}
+        body={[
+          t('importDialog.replaceConfirmBody', { count: current.length }),
+          currentBills.length > 0 &&
+            t(parsedBills ? 'importDialog.replaceBills' : 'importDialog.keepBills', {
+              count: currentBills.length,
+            }),
+        ]
+          .filter(Boolean)
+          .join(' ')}
         confirmLabel={t('importDialog.replace')}
         cancelLabel={t('common.cancel')}
         onConfirm={() => {
@@ -293,6 +327,11 @@ export function SettingsPage() {
   const location = useLocation();
   const count = useAppStore((st) => st.transactions.length);
   const deleteAll = useAppStore((st) => st.deleteAll);
+  const billCount = useBillStore((st) => st.bills.length);
+  const deleteBills = useBillStore((st) => st.deleteAll);
+  const initBills = useBillStore((st) => st.init);
+  useEffect(() => initBills(), [initBills]);
+  const hasData = count > 0 || billCount > 0;
   const clearQueue = useQueueStore((st) => st.clear);
   const showToast = useUiStore((st) => st.showToast);
   const [exportOpen, setExportOpen] = useState(false);
@@ -328,9 +367,9 @@ export function SettingsPage() {
               <button
                 type="button"
                 className={s.rowBtn}
-                aria-disabled={count === 0 || undefined}
+                aria-disabled={!hasData || undefined}
                 aria-describedby="set-count"
-                onClick={() => count > 0 && setExportOpen(true)}
+                onClick={() => hasData && setExportOpen(true)}
               >
                 <span className={s.rowIcon} aria-hidden="true">
                   <Download size={20} />
@@ -352,7 +391,9 @@ export function SettingsPage() {
                 <ChevronRight size={20} aria-hidden="true" />
               </button>
               <p id="set-count" className={s.info}>
-                {t('settings.transactionCount', { count })} · {t('settings.storageInfo')}
+                {t('settings.transactionCount', { count })} ·{' '}
+                {billCount > 0 && `${t('settings.billCount', { count: billCount })} · `}
+                {t('settings.storageInfo')}
               </p>
             </div>
           </section>
@@ -414,13 +455,18 @@ export function SettingsPage() {
         open={confirmDelete}
         destructive
         title={t('dialog.deleteAllTitle')}
-        body={t('dialog.deleteAllBody')}
+        body={
+          billCount > 0
+            ? `${t('dialog.deleteAllBody')} ${t('dialog.deleteAllBills', { count: billCount })}`
+            : t('dialog.deleteAllBody')
+        }
         confirmLabel={t('dialog.deleteAllConfirm')}
         cancelLabel={t('common.cancel')}
         onConfirm={() => {
           setConfirmDelete(false);
           void useFolderSyncStore.getState().reset(); // OMX-066a: folder access + sync history
           clearQueue();
+          deleteBills();
           deleteAll();
           showToast({ message: t('settings.deletedAll'), variant: 'success' });
           navigate('/');
