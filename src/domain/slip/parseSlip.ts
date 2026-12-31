@@ -11,6 +11,7 @@ import { hasThai, normalizeText, toColumnLines, toLines } from './normalize';
 import { extractParties } from './parties';
 import { findDates, findSalaryDate, findTime } from './slipDate';
 import { detectType, type TypeResult } from './type';
+import { isWalletTopUp } from './walletTopUp';
 
 export const RAW_TEXT_LIMIT = 500;
 
@@ -41,6 +42,8 @@ export interface ParsedSlip {
     lowType: boolean;
     /** OMX-049 AC6 (D1): expense (not salary/income) slip without a payee — info only */
     noPayee: boolean;
+    /** BUG-044: tops up the user's G-Wallet — not an expense, starts skipped in Review */
+    walletTopUp: boolean;
   };
   rawText: string;
 }
@@ -129,6 +132,7 @@ export function parseSlip(rawText: string, today: string): ParsedSlip {
       noDate,
       lowType: typeResult.confidence === 'low',
       noPayee: expense && !payee,
+      walletTopUp: isWalletTopUp(lines, { name: expensePayee, extra: arrow.payeeExtra }),
     },
     rawText: rawText.trim().slice(0, RAW_TEXT_LIMIT),
   };

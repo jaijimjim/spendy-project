@@ -1,6 +1,6 @@
 # Bug Report — Omnitrix Money MVP_0001 (Sprint 1)
 
-> Owner: QA · อัปเดตล่าสุด **2026-12-30 (`7109d2c`: BUG-046 และ BUG-037 Fixed in branch, verified · ไม่มี bug ใหม่)** · *ก่อนหน้า:* **2026-12-30 (`dece712`: BUG-046 Critical, BUG-047 Low · BUG-035/036/039/040 Fixed in branch, verified)** · *ก่อนหน้า:* **2026-12-30 (OMX-057 AC1b — สลิปจริงรอบ 2: เพิ่ม BUG-040/044 High, 041/042/043 Medium, 045 Low)** · *ก่อนหน้า:* **2026-12-30 (Sprint 3 — QA ของ PR #5 (OMX-062/058/060b) บน `main` @ `68af4a5`** — เพิ่ม BUG-036 (**High**, 060b) · BUG-037 (Low) · BUG-038 (Low, น่าจะมีก่อนแล้ว) · BUG-039 (Medium, 058)) · *ก่อนหน้า: 2026-12-17 (Sprint 3 — ยืนยัน BUG-033/034 บน `feat/s3-dev-061-064` @ `3af5ff0`** + CI run `49872982282`: BUG-033/034 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-035 (Low, มีอยู่ก่อนแล้วบน `main`)) · *ก่อนหน้า: 2026-12-16 ดึก (Sprint 3 — final QA before merge บน `feat/s3-dev-061-064` @ `523cece`** + CI run `49864934371`: BUG-023/030/031/032 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-033 (Medium, desktop) / BUG-034 (Low)) · *ก่อนหน้า: 2026-12-16 ค่ำ (Sprint 3 — re-test 061/064/060a บน `feat/s3-dev-061-064` @ `786d22e`** + CI run `49854451658`: BUG-022/024/025/026/027/028/029 Fixed in branch, verified — รอ deploy · BUG-023 Partially fixed → Reopened (Low) · เพิ่ม BUG-030/031/032) · *ก่อนหน้า: 2026-12-16 (Sprint 3 Day 1 — QA ตรวจ `feat/s3-dev-061-064` @ `76a1766`** (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586`: BUG-019/020/021 Fixed in branch, verified locally + CI — รอ deploy · เพิ่ม BUG-022/023/024/025) · *ก่อนหน้า: 2026-12-15 (Sprint 2 final QA — PR #3 @ `2999f61` + OMX-048 live run `49238028553`: BUG-014/015/017/018 partially fixed, BUG-017 Medium → Low, เพิ่ม BUG-020/021)* · *ก่อนหน้า: 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
+> Owner: QA · อัปเดตล่าสุด **2026-12-31 (เพิ่ม BUG-048, 049, 050 ในตาราง ยังเปิด 16 ตัว ตรงกับบอร์ด)** · *ก่อนหน้า:* **2026-12-30 (`7109d2c`: BUG-046 และ BUG-037 Fixed in branch, verified · ไม่มี bug ใหม่)** · *ก่อนหน้า:* **2026-12-30 (`dece712`: BUG-046 Critical, BUG-047 Low · BUG-035/036/039/040 Fixed in branch, verified)** · *ก่อนหน้า:* **2026-12-30 (OMX-057 AC1b — สลิปจริงรอบ 2: เพิ่ม BUG-040/044 High, 041/042/043 Medium, 045 Low)** · *ก่อนหน้า:* **2026-12-30 (Sprint 3 — QA ของ PR #5 (OMX-062/058/060b) บน `main` @ `68af4a5`** — เพิ่ม BUG-036 (**High**, 060b) · BUG-037 (Low) · BUG-038 (Low, น่าจะมีก่อนแล้ว) · BUG-039 (Medium, 058)) · *ก่อนหน้า: 2026-12-17 (Sprint 3 — ยืนยัน BUG-033/034 บน `feat/s3-dev-061-064` @ `3af5ff0`** + CI run `49872982282`: BUG-033/034 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-035 (Low, มีอยู่ก่อนแล้วบน `main`)) · *ก่อนหน้า: 2026-12-16 ดึก (Sprint 3 — final QA before merge บน `feat/s3-dev-061-064` @ `523cece`** + CI run `49864934371`: BUG-023/030/031/032 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-033 (Medium, desktop) / BUG-034 (Low)) · *ก่อนหน้า: 2026-12-16 ค่ำ (Sprint 3 — re-test 061/064/060a บน `feat/s3-dev-061-064` @ `786d22e`** + CI run `49854451658`: BUG-022/024/025/026/027/028/029 Fixed in branch, verified — รอ deploy · BUG-023 Partially fixed → Reopened (Low) · เพิ่ม BUG-030/031/032) · *ก่อนหน้า: 2026-12-16 (Sprint 3 Day 1 — QA ตรวจ `feat/s3-dev-061-064` @ `76a1766`** (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586`: BUG-019/020/021 Fixed in branch, verified locally + CI — รอ deploy · เพิ่ม BUG-022/023/024/025) · *ก่อนหน้า: 2026-12-15 (Sprint 2 final QA — PR #3 @ `2999f61` + OMX-048 live run `49238028553`: BUG-014/015/017/018 partially fixed, BUG-017 Medium → Low, เพิ่ม BUG-020/021)* · *ก่อนหน้า: 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
 > *(ก่อนหน้า: 2026-11-23 Sprint 2 Day 0 — BUG-009/010 จาก FB-011, impediment B3, O6 · Build เดิม local `main` + `vite preview` (Chromium 1243) · CI run `43827185503`)*
 > Severity ตาม grooming §2.3 — **Critical** data loss/leak/XSS · **High** flow หลักใช้ไม่ได้/ยอดรวมผิด · **Medium** extraction ผิดบางรูปแบบ, UI ผิดบางขนาดจอ, AC ไม่ครบแต่มี workaround · **Low** cosmetic
 > Regression: ทุก bug มี automated test — ตัวที่ยัง Open รันเป็น `test.fail()` / `it.fails` (CI เขียว, จะแดงเมื่อแก้แล้ว → ลบ marker)
@@ -52,20 +52,26 @@
 | BUG-041 | Medium | OMX-057 AC1b / OMX-008 | Krungsri: วันที่ถูก 0/3 — 2 ใบไม่พบวันที่ (ตกเป็นวันนี้ + highlight), 1 ใบ**ผิดแบบเงียบ** (วันที่ 30 → 5) | **Open → Dev (block sync Krungsri)** | Dev |
 | BUG-042 | Medium | OMX-057 AC1b / OMX-008 | PaoTang: วันที่ถูก 4/9 — "ต.ค." OCR เป็นละติน 4 ใบ (ตกเป็นวันนี้), สลิปสลากได้**วันงวด**แทนวันทำรายการแบบเงียบ 1 ใบ · เวลาหาย 3 ใบ | **Open → Dev (block sync PaoTang)** | Dev |
 | BUG-043 | Medium | OMX-057 AC1b / OMX-009 | PaoTang: ชื่อร้านว่างทุกใบ (0/9) — layout ไม่มีป้าย "ไปยัง" และลูกศรไม่ถูก OCR | **Open → Dev** | Dev |
-| BUG-044 | **High** | OMX-057 / OMX-066 (sync) | **นับรายจ่ายซ้ำข้ามแอป:** เติม G-Wallet ใน Krungthai NEXT = รายจ่าย และการใช้จ่ายจาก G-Wallet ใน PaoTang = รายจ่ายอีกครั้ง | **Open → Dev 1 (S4)** — ตัดสินแล้ว 31 ธ.ค. (FB-022): ไม่นับเป็นรายจ่าย · AC ใน backlog · ยัง block เปิด 2 โฟลเดอร์พร้อมกันจนกว่าแก้ | Dev |
+| BUG-044 | **High** | OMX-057 / OMX-066 (sync) | **นับรายจ่ายซ้ำข้ามแอป:** เติม G-Wallet ใน Krungthai NEXT = รายจ่าย และการใช้จ่ายจาก G-Wallet ใน PaoTang = รายจ่ายอีกครั้ง | **Fixed in branch, verified** (QA รอบ 2, 31 ธ.ค., `6f4c667`) — รอ deploy · AC7 หลังปิดแล้วเปิดแอปใหม่ ทำต่อใน OMX-066b | Dev |
 | BUG-045 | Low | OMX-057 / OMX-010 | Krungsri: โอนให้บุคคลชื่อละตินไม่มีคำนำหน้า และโอนเข้าบัญชีตัวเอง → "อื่น ๆ" (Low, highlight) แทน "โอนให้บุคคล" · ไม่รู้จักธนาคาร | **Open → Dev** (บัญชีตัวเอง = OMX-039) | Dev |
 | BUG-046 | **Critical** | OMX-060b / OMX-060a AC3 | **มือถือ: พิมพ์แก้ยอดในใบที่เปิดอยู่ใบแรก แล้วเด้งไปใบถัดไปหลังตัวเลขตัวแรก** — 13.00 → พิมพ์ "180" ได้ **1.00** และนับว่ายืนยันแล้ว (อยู่บน live) | **Fixed in branch, verified** (QA 30 ธ.ค., `7109d2c`, TC-278/279) — **ยังอยู่บน live จนกว่าจะ deploy** | Dev 2 |
 | BUG-047 | Low | OMX-060b / OMX-011 | คำเตือน "อาจซ้ำ" / "ไม่แน่ใจยอดนี้" อยู่ใต้ footer เมื่อเปิดใบที่ 320px และที่ตัวอักษร 200% | **Open → Dev/Designer** | Dev |
+| BUG-048 | **High** | OMX-057 | สลิป MAKE อ่านยอดไม่ออกหรืออ่านผิด | **Open → Dev 1 (S4)** | Dev |
+| BUG-049 | **High** | BUG-044 | ใบเติม G-Wallet ที่มี memo สั้น (`เติมเงิน`, `เติม`, `-`) ไม่ถูกข้าม จึงนับเป็นรายจ่ายซ้ำ | **Fixed in branch, verified** (QA รอบ 2, 31 ธ.ค., `6f4c667`) — รอ deploy | Dev |
+| BUG-050 | Medium | BUG-044 | เติมบัตรอื่นใน MAKE ถูกข้ามผิด เมื่อ OCR อ่านบรรทัดสแกนไม่ออกและ memo เป็น "เติมเงิน G-Wallet" | **Fixed in branch, verified** (QA รอบ 2, 31 ธ.ค., `6f4c667`) — รอ deploy | Dev |
+| BUG-051 | Medium | BUG-044 | ใบเติม G-Wallet ไม่ถูกข้าม เมื่อ OCR อ่านไอคอนลูกศรเป็นคำ 3 ตัวอักษรขึ้นไป (ถอยจาก `6f4c667`) | **Open → Dev** — พบด้วยข้อความสังเคราะห์ · สลิปจริงยังไม่เจอ | Dev |
+| BUG-052 | Medium | BUG-044 | ใบเติม G-Wallet ไม่ถูกข้าม เมื่อมีตัวเลขแบบยอดเงินอยู่เหนือผู้รับ: ยอด, นาฬิกา "09.41", เวลา "12.41" (ถอยจาก `6f4c667`) | **Open → Dev** — พบด้วยข้อความสังเคราะห์ | Dev |
+| BUG-053 | Low | BUG-044 | ใบเติม G-Wallet ไม่ถูกข้าม เมื่อ memo อยู่คนละบรรทัดกับป้ายและเป็น "โอนเงินสำเร็จ" หรือ "G-Wallet: …" (มีก่อน `6f4c667`) | **Open → Dev** | Dev |
 
-**Totals (2026-12-30 — รอบ release candidate @ `7109d2c`):** 47 bugs · ตาม severity (ปัจจุบัน): **Critical 1 · High 8 · Medium 14 · Low 24** · *หมายเหตุ:* bug ที่เคยเป็น "Fixed in branch — รอ merge/deploy" ของ `feat/s3-dev-061-064` merge + deploy แล้วก่อน PR #5 (ไม่ได้ re-verify บน live ในรอบนี้ — คงสถานะเดิมในตาราง)
+**Totals (2026-12-31):** 53 bugs · ตาม severity (ปัจจุบัน): **Critical 1 · High 10 · Medium 17 · Low 25** · *หมายเหตุ:* bug ที่เคยเป็น "Fixed in branch — รอ merge/deploy" ของ `feat/s3-dev-061-064` merge + deploy แล้วก่อน PR #5 (ไม่ได้ re-verify บน live ในรอบนี้ — คงสถานะเดิมในตาราง)
 
 | Severity | ทั้งหมด | Closed | Fixed in branch (verified locally + CI) — รอ merge/deploy | **ยังเปิด** (รวม Partially fixed) |
 |---|---|---|---|---|
 | Critical | 1 | 0 | 1 (046) | **0** |
-| High | 8 | 1 (002) | 6 (009, 010, 011 — PR #3 · 026 — `feat/s3-dev-061-064` · 036, 040) | **1** — 044 |
-| Medium | 14 | 5 (001, 003, 004, 005, 006) | 6 (013 — PR #3 · 027, 030, 031, 033 · 039) | **3** — 041, 042, 043 |
-| Low | 24 | 2 (008, 016) | 13 (037, 035, 019, 020, 021, 022, 023, 024, 025, 028, 029, 032, 034 — `feat/s3-dev-061-064`) | **9** — 007, 012, 014*, 015*, 017*, 018*, 038 *(ใหม่, น่าจะมีก่อนแล้ว)*, 045, 047 |
-| **รวม** | **47** | **8** | **26** | **13** (* = partially fixed ใน PR #3) |
+| High | 10 | 1 (002) | 8 (009, 010, 011 — PR #3 · 026 — `feat/s3-dev-061-064` · 036, 040, 044, 049) | **1** — 048 |
+| Medium | 17 | 5 (001, 003, 004, 005, 006) | 7 (013 — PR #3 · 027, 030, 031, 033 · 039, 050) | **5** — 041, 042, 043, 051, 052 |
+| Low | 25 | 2 (008, 016) | 13 (037, 035, 019, 020, 021, 022, 023, 024, 025, 028, 029, 032, 034 — `feat/s3-dev-061-064`) | **10** — 007, 012, 014*, 015*, 017*, 018*, 038 *(ใหม่, น่าจะมีก่อนแล้ว)*, 045, 047, 053 |
+| **รวม** | **53** | **8** | **29** | **16** (* = partially fixed ใน PR #3) |
 
 > *Totals 2026-12-17 (ยืนยัน BUG-033/034 @ `3af5ff0`):* 35 bugs · High 5 · Medium 10 · Low 20 · ยังเปิด 7 (Low ทั้งหมด)
 
@@ -601,3 +607,45 @@ Regression หลัง fix: lint/typecheck/format/i18n ✅ · Vitest 209/209 ·
 - **O4** — ชื่อธนาคาร/แอปจริงปรากฏเฉพาะเป็น *ข้อความ* ใน Dev fixtures/fake OCR (จำเป็นสำหรับ bank detection OMX-009) — ไม่มีโลโก้/branding; QA Layer B ใช้ธนาคารสมมติทั้งหมด → OK
 - **O5** — ที่ 320px placeholder ค้นหา (TH และ EN, 197px) ยาวกว่าพื้นที่ (178px) จึงถูกตัดเล็กน้อย — ต่ำกว่า scope ของ BUG-008 (375px), cosmetic → Designer พิจารณา backlog ได้
 - **O6** *(2026-11-23)* — Lighthouse Best Practices = 96 เพราะ audit `inspector-issues`: CSP บล็อก `eval` (script-src, `kEvalViolation`) จาก bundle `assets/index-*.js` — มาจาก **zod v4** ที่ probe ความสามารถ JIT ด้วย `new Function("")` ใน `try/catch` แล้ว fallback เอง → ไม่มีผลต่อการทำงาน, ไม่มี console error (`errors-in-console` ว่าง), CSP ยังทำงานถูกต้อง · ถ้าอยากให้ BP = 100 และไม่มี issue ใน DevTools: Dev ตั้ง `z.config({ jitless: true })` ตอน bootstrap → backlog Low ไม่ต้องเปิด bug
+
+## BUG-048 — MAKE slip amount unread or misread
+
+- **Severity:** High · **Status:** Open → Sprint 4 (Dev 1) · **Found by:** ผู้ใช้บน S25 Ultra, 2026-12-31
+- **Steps:** อัปโหลดสลิป MAKE ยอด 120.00 → แอปแสดง "อ่านยอดไม่ได้"
+- **Repro:** ภาพเดียวกัน 22 ขนาด: ถูก 19 · ไม่ออก 1 · ผิด 2 (5.00 มีคำเตือน `amountFallback` · 9,120.00 ไม่มีคำเตือน)
+- **Note:** ทดสอบจากภาพตัดหน้าจอ ไม่ใช่ไฟล์สลิปต้นฉบับ · ผลเหมือนกันในตัวอ่านก่อนและหลัง PR #6
+
+## BUG-049 — G-Wallet top-up with a short memo is not skipped
+
+- **Severity:** High · **Status:** Fixed in branch, verified @ `6f4c667` · **Found by:** QA, 2026-12-31 @ `72739d6`
+- **Steps:** สลิป (สังเคราะห์) "เติมเงินสำเร็จ / เติมเงิน G-Wallet / (G-WALLET) / 100.00 บาท / บันทึกช่วยจำ เติมเงิน" → เปิด Review
+- **Expected:** ข้ามพร้อมเหตุผล · **Actual:** เป็นรายจ่ายปกติ ไม่มีคำเตือน
+- **รายละเอียด:** `docs/agile/sprints/sprint-4/qa-bug-044.md`
+
+## BUG-050 — Other MAKE top-ups are skipped by mistake
+
+- **Severity:** Medium · **Status:** Fixed in branch, verified @ `6f4c667` · **Found by:** QA, 2026-12-31 @ `72739d6`
+- **Steps:** สลิป (สังเคราะห์) MAKE "เติมเงินสำเร็จ / Rabbit Card" ที่บรรทัดสแกนอ่านไม่ออก และ memo "เติมเงิน G-Wallet" → เปิด Review
+- **Expected:** รายจ่ายปกติ · **Actual:** ถูกข้าม (มีเหตุผลแสดงและกดนับได้)
+- **รายละเอียด:** `docs/agile/sprints/sprint-4/qa-bug-044.md`
+
+## BUG-051 — G-Wallet top-up is not skipped when the arrow icon is read as a word
+
+- **Severity:** Medium · **Status:** Open → Dev · **Found by:** QA, 2026-12-31 @ `6f4c667` (ถอย: `6f4c667^` ข้ามถูก)
+- **Steps:** ข้อความ (สังเคราะห์) "เติมเงินสำเร็จ / ชื่อ / XXX-X-XX111-1 / WVV / เติมเงิน G-Wallet / (G-WALLET) / จำนวนเงิน 100.00 บาท" → เปิด Review
+- **Expected:** ข้ามพร้อมเหตุผล · **Actual:** เป็นรายจ่าย มีคำเตือนทั่วไป "ไม่แน่ใจยอดนี้" แต่ไม่บอกว่าเป็นใบเติม
+- **Cause:** parser ได้ผู้รับเป็น "WVV" · `isOtherPayee` ดูเฉพาะ "(G-WALLET)" ในบรรทัดถัดไป ไม่ดู "เติมเงิน G-Wallet"
+
+## BUG-052 — G-Wallet top-up is not skipped when a money-like number is above the payee
+
+- **Severity:** Medium · **Status:** Open → Dev · **Found by:** Dev (ข้อจำกัด) + QA, 2026-12-31 @ `6f4c667` (ถอย: `6f4c667^` ข้ามถูก)
+- **Steps:** ใบเติม (สังเคราะห์) ที่มี "จำนวนเงิน 100.00 บาท", "09.41" หรือ "05 พ.ย. 2569 12.41" อยู่เหนือผู้รับ → เปิด Review
+- **Expected:** ข้ามพร้อมเหตุผล · **Actual:** เหมือน BUG-051
+- **Cause:** `AMOUNT_RE` จับบรรทัดแรกที่เหมือนยอดเงิน แล้วไม่ดูบรรทัดที่อยู่ใต้ลงไป
+
+## BUG-053 — G-Wallet top-up is not skipped when the memo looks like another slip
+
+- **Severity:** Low · **Status:** Open → Dev · **Found by:** QA, 2026-12-31 @ `6f4c667` (มีก่อนแล้ว)
+- **Steps:** ใบเติม (สังเคราะห์) ที่ท้ายใบเป็น "บันทึกช่วยจำ" แล้วบรรทัดถัดไปเป็น "โอนเงินสำเร็จ" หรือ "G-Wallet: ค่าข้าว" → เปิด Review
+- **Expected:** ข้ามพร้อมเหตุผล · **Actual:** เหมือน BUG-051
+- **Cause:** `PAYER_RE` และ `OTHER_HEADER_RE` ตรวจทุกบรรทัด รวมบรรทัด memo ใต้ยอด

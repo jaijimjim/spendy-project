@@ -620,6 +620,20 @@
 .sumState {
   white-space: normal;
 }
+/* BUG-044: why a slip is skipped — a line of its own under the row, always read in full */
+.sumRowReason {
+  flex-wrap: wrap;
+}
+.sumRowReason > .sumMain {
+  flex-basis: 0;
+}
+.sumReason {
+  flex: 1 0 100%;
+  min-width: 0;
+  color: var(--omx-color-text-muted);
+  font-size: var(--omx-text-sm);
+  overflow-wrap: anywhere;
+}
 .sumAmount {
   font-weight: var(--omx-font-weight-bold);
   white-space: normal;

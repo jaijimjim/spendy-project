@@ -9,6 +9,7 @@ export default tseslint.config(
   {
     ignores: [
       'docs/agile/board/**', // internal team board, not part of the app
+      'docs/design/**', // clickable mockups, not part of the app
       'dist',
       'coverage',
       'public/tesseract',

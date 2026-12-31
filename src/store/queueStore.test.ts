@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   draftFromParsed,
   draftToTransaction,
@@ -223,5 +223,92 @@ describe('OMX-060a BUG-029 — single decision model: pending | confirmed | skip
     expect(useQueueStore.getState().items.map((i) => [i.id, i.decision])).toEqual([
       ['c', 'skipped'],
     ]);
+  });
+});
+
+// BUG-044 — synthetic OCR text only.
+describe('BUG-044 — G-Wallet top-up starts skipped', () => {
+  const TOP_UP = [
+    'เติมเงินสำเร็จ',
+    'นาย ทดสอบ หนึ่ง',
+    'XXX-X-XX111-1',
+    'เติมเงิน G-Wallet',
+    '(G-WALLET)',
+    'จำนวนเงิน 100.00 บาท',
+    'วันที่ทำรายการ 05 พ.ย. 2569 - 12:41',
+  ].join('\n');
+  const PAY =
+    'จ่ายเงินสำเร็จ\n13 พ.ย. 69 18:20 น.\nG-Wallet ID: 0000\nไปยัง GrabFood\nจำนวน: 40.00 บาท';
+  const png = (seed: number) => {
+    const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, seed]);
+    const read = { arrayBuffer: async () => bytes.buffer };
+    return { size: 9, type: 'image/png', slice: () => read, ...read } as unknown as Blob;
+  };
+  /** An expense saved before this fix: it must never be touched (AC6). */
+  const OLD = {
+    ...draftToTransaction(item(), 'old', '2026-11-01T00:00:00Z'),
+    payee: 'เติมเงิน G-Wallet',
+  };
+  const items = () => useQueueStore.getState().items;
+  const saved = () => useAppStore.getState().transactions;
+
+  beforeEach(async () => {
+    window.__OMX_TEST__ = { ocr: 'fake', fakeOcr: { 'top.png': TOP_UP, 'pay.png': PAY } };
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL() {} }),
+    );
+    useAppStore.setState({
+      ready: true,
+      transactions: [OLD],
+      settings: { language: 'th' },
+      storage: createMemoryStorage(),
+    });
+    useQueueStore.setState({ items: [] });
+    await useQueueStore.getState().enqueue([
+      { name: 'top.png', blob: png(1) },
+      { name: 'pay.png', blob: png(2) },
+    ]);
+    await vi.waitFor(() => expect(items().every((i) => i.status === 'done')).toBe(true), 5000);
+  });
+  afterEach(() => {
+    useQueueStore.getState().clear();
+    delete window.__OMX_TEST__;
+  });
+
+  it('AC2/AC3/AC6: only the PaoTang payment is saved; the top-up stays and old items are untouched', () => {
+    expect(items().map((i) => i.decision)).toEqual(['skipped', 'pending']);
+    useQueueStore.getState().setDecision(items()[1]!.id, 'confirmed');
+    expect(useQueueStore.getState().saveConfirmed()).toEqual({ ok: true, saved: 1 });
+    expect(
+      saved()
+        .filter((t) => t.id !== 'old')
+        .map((t) => t.amountSatang),
+    ).toEqual([4000]);
+    expect(saved().find((t) => t.id === 'old')).toEqual(OLD);
+    expect(items().map((i) => [i.name, i.decision])).toEqual([['top.png', 'skipped']]);
+  });
+
+  it('AC2: editing any field, the amount too, does not un-skip it', () => {
+    const id = items()[0]!.id;
+    useQueueStore.getState().updateDraft(id, { note: 'x' });
+    useQueueStore.getState().updateDraft(id, { amount: '250' });
+    expect(items()[0]).toMatchObject({ decision: 'skipped', draft: { amount: '250' } });
+  });
+
+  it('AC4: counted as an expense by the user, it needs a confirmed amount and is saved as "other"', () => {
+    const id = items()[0]!.id;
+    const st = useQueueStore.getState();
+    st.setDecision(id, 'pending');
+    expect(st.saveConfirmed().saved).toBe(0);
+    st.setDecision(id, 'confirmed');
+    st.updateDraft(id, { amount: '250' });
+    expect(items()[0]!.decision).toBe('pending'); // BUG-046 still applies
+    st.setDecision(id, 'confirmed');
+    expect(st.saveConfirmed().saved).toBe(1);
+    expect(saved().find((t) => t.amountSatang === 25000)).toMatchObject({
+      type: 'expense',
+      categoryId: 'other',
+    });
   });
 });
