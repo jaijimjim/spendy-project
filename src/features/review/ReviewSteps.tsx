@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Circle,
   CircleCheck,
+  CopyCheck,
   ListChecks,
   Redo2,
   TriangleAlert,
@@ -15,7 +16,7 @@ import { Button, IconButton } from '../../components/Button';
 import { AmountText } from '../../components/AmountText';
 import { parseMoneyInput } from '../../domain/money';
 import { useFormat } from '../../i18n/format';
-import { isSkippedTopUp, type QueueItem } from '../../store/queueStore';
+import { isRiskySlip, isSkippedTopUp, slipDoubt, type QueueItem } from '../../store/queueStore';
 import { cn } from '../../components/cn';
 import ui from '../../components/ui.module.css';
 import s from './review.module.css';
@@ -42,6 +43,7 @@ export function StepStrip({ items, current, pendingCount, onGo }: StripProps) {
   const { t } = useTranslation();
   const at = items.findIndex((i) => i.id === current);
   const onSummary = current === SUMMARY;
+  const tag = at >= 0 ? warningTag(items[at]!) : null;
   const prev = onSummary ? items[items.length - 1]?.id : at > 0 ? items[at - 1]!.id : null;
   const next = onSummary ? null : (items[at + 1]?.id ?? SUMMARY);
   return (
@@ -128,9 +130,40 @@ export function StepStrip({ items, current, pendingCount, onGo }: StripProps) {
             {t('review.toCheck', { count: pendingCount })}
           </span>
         )}
+        {tag && (
+          <span
+            className={cn(ui.badge, tag.dup ? ui.badgeInfo : ui.badgeWarning, s.positionTag)}
+            data-testid="review-warning-tag"
+          >
+            {tag.dup ? (
+              <CopyCheck size={12} aria-hidden="true" />
+            ) : (
+              <TriangleAlert size={12} aria-hidden="true" />
+            )}
+            {t(tag.key)}
+          </span>
+        )}
       </p>
     </nav>
   );
+}
+
+/**
+ * BUG-047: on a narrow screen or at large text the warning of the open slip is below the fold, so
+ * the strip repeats it as a short word until the slip is confirmed or skipped.
+ */
+function warningTag(item: QueueItem) {
+  const state = slipState(item);
+  if (state === 'confirmed' || state === 'skipped') return null;
+  if (item.duplicate)
+    return {
+      dup: true,
+      key: item.duplicate.kind === 'exact' ? 'review.duplicate' : 'review.possibleDuplicate',
+    };
+  if (!item.parsed || !isRiskySlip(item.parsed)) return null;
+  // BUG-054: a slip in doubt only for its date says so
+  const { amount, date } = slipDoubt(item.parsed);
+  return { dup: false, key: date && !amount ? 'review.dateTag' : 'review.confidence.low' };
 }
 
 interface ActionsProps {
@@ -149,6 +182,8 @@ export function StepActions({ item, index, othersPending, onDecide, onNext }: Ac
   const amountOk = money.ok && money.satang > 0;
   const decided = item.decision === 'skipped' || (item.decision === 'confirmed' && amountOk);
   const dup = !!item.duplicate;
+  // BUG-047: the full warning (in the amount box) is the description of the confirm button
+  const warned = dup || (!!item.parsed && isRiskySlip(item.parsed));
   if (decided)
     return (
       <div className={s.stepActions}>
@@ -191,6 +226,7 @@ export function StepActions({ item, index, othersPending, onDecide, onNext }: Ac
           )}
           icon={<Check size={20} aria-hidden="true" />}
           onClick={() => onDecide(item, 'confirmed')}
+          aria-describedby={warned ? `rv-${item.id}-verify-text` : undefined}
           data-testid="step-confirm"
         >
           <span className={s.confirmLabel}>

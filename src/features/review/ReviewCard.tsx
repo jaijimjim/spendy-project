@@ -21,7 +21,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import type { QueueItem } from '../../store/queueStore';
-import { isRiskySlip, isSkippedTopUp, useQueueStore } from '../../store/queueStore';
+import { isRiskySlip, isSkippedTopUp, slipDoubt, useQueueStore } from '../../store/queueStore';
 import { useUiStore } from '../../store/uiStore';
 import { validateDraft, type Draft, type DraftErrors } from '../../domain/validation';
 import { parseMoneyInput } from '../../domain/money';
@@ -126,7 +126,13 @@ export function ReviewCard({
         : p.flags.amountFallback
           ? t('review.checkField')
           : null;
-  const dateWarn = !touched.date && p.flags.noDate ? t('review.noDate') : null;
+  const dateWarn = touched.date
+    ? null
+    : p.flags.noDate
+      ? t('review.noDate')
+      : p.flags.dateUnsure
+        ? t('review.checkField')
+        : null;
   const typeWarn = !touched.type && p.flags.lowType ? t('review.lowTypeConfidence') : null;
   const catWarn = !touched.categoryId && categoryNeedsCheck(p) ? t('review.checkField') : null;
   // OMX-049 AC6 (D1): info — not a warning — when an expense slip had no payee; gone once typed.
@@ -161,23 +167,26 @@ export function ReviewCard({
         : isRiskySlip(p) || !amountOk
           ? TriangleAlert
           : Circle;
+  // BUG-054: name the field in doubt; a field the user has set is no longer in doubt
+  const doubt = slipDoubt(p);
+  const amountDoubt = doubt.amount && !touched.amount;
+  const dateDoubt = doubt.date && !touched.date;
+  const verifyKey = () => {
+    if (!amountOk) return dateDoubt ? 'review.verifyNoAmountDate' : 'review.verifyNoAmount';
+    if (dup)
+      return item.duplicate!.kind === 'exact'
+        ? 'review.verifyDuplicate'
+        : 'review.verifyPossibleDuplicate';
+    if (p.flags.amountUnusual && !touched.amount)
+      return dateDoubt ? 'review.verifyUnusualDate' : 'review.verifyUnusual';
+    if (amountDoubt) return dateDoubt ? 'review.verifyRiskyDate' : 'review.verifyRisky';
+    return dateDoubt ? 'review.verifyDate' : 'review.verifyAsk';
+  };
   const verifyText = confirmed
     ? t('review.verifyConfirmed')
     : skipped
       ? t(topUp ? 'review.verifyWalletTopUp' : 'review.verifySkipped')
-      : !amountOk
-        ? t('review.verifyNoAmount')
-        : dup
-          ? t(
-              item.duplicate!.kind === 'exact'
-                ? 'review.verifyDuplicate'
-                : 'review.verifyPossibleDuplicate',
-            )
-          : p.flags.amountUnusual && !touched.amount
-            ? t('review.verifyUnusual')
-            : isRiskySlip(p) && !touched.amount
-              ? t('review.verifyRisky')
-              : t('review.verifyAsk');
+      : t(verifyKey());
   // BUG-031 (WCAG 2.4.3): "ข้ามไว้ก่อน" / "ตรวจใบนี้" unmount the pressed button — move focus to the
   // first action that replaces it in the same box ("ตรวจใบนี้" after a skip; "ยอดตรง" or "กรอกยอด"
   // after un-skipping) instead of letting it fall back to <body>.
@@ -241,7 +250,7 @@ export function ReviewCard({
           </p>
         )}
         <p className={s.metaLine}>
-          {p.flags.noDate && !touched.date && <TriangleAlert size={14} aria-hidden="true" />}
+          {dateWarn && <TriangleAlert size={14} aria-hidden="true" />}
           {d.date ? f.date(d.date) : ''}
           {d.time ? ` · ${d.time}` : ''}
           {bank ? ` · ${bank}` : ''}
@@ -294,7 +303,16 @@ export function ReviewCard({
   const verifyHead = (
     <div id={`${verifyId}-text`} className={s.verifyHead}>
       <VerifyIcon size={20} aria-hidden="true" />
-      <span>{verifyText}</span>
+      <span>
+        {verifyText}
+        {dateDoubt && !confirmed && !skipped && d.date && (
+          // inside the description of the confirm button, so it is heard with the warning
+          <span className={s.verifyDate}>
+            {' '}
+            {t(p.flags.noDate ? 'review.dateToday' : 'review.dateRead', { date: f.date(d.date) })}
+          </span>
+        )}
+      </span>
     </div>
   );
   const verifyAmount = (
@@ -350,6 +368,9 @@ export function ReviewCard({
                 // confirmed = filled "✓ ยอดตรงแล้ว"; a duplicate's confirm is the secondary action
                 variant={dup && !confirmed ? 'secondary' : 'primary'}
                 aria-pressed={confirmed}
+                aria-describedby={
+                  !confirmed && (dup || isRiskySlip(p)) ? `${verifyId}-text` : undefined
+                }
                 aria-label={t(
                   confirmed
                     ? 'review.confirmedAmountItem'

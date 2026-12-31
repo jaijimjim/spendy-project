@@ -611,6 +611,32 @@ body{height:100dvh;overflow:hidden}
   .tbl{font-size:.5625rem}.tbl th,.tbl td{padding-left:3px}
   .per .row{flex-wrap:wrap}.big{font-size:1.625rem}.pane,.scan{padding-inline:8px}
 }
+/* crop step (OMX-088). The photo sits low, next to the buttons, within thumb reach */
+.cstage{flex:1 1 0;min-height:12rem;position:relative;display:flex;align-items:flex-end;justify-content:center;padding:26px;background:#2A2E3D;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cframe{position:relative;flex:none}
+.cframe>svg{display:block;width:100%;height:100%}
+.cframe>.cover{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.cover .dim{fill:rgb(10 12 24/.6);fill-rule:evenodd}
+.cover polygon{fill:none;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.cover .halo{stroke:#151A28;stroke-width:7}
+.cover .line{stroke:#fff;stroke-width:3}
+.hnd{position:absolute;z-index:2;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border:0;border-radius:50%;background:transparent;touch-action:none;cursor:grab}
+.hnd::after{content:'';position:absolute;inset:11px;border-radius:50%;background:#fff;border:5px solid #4433C4;box-shadow:0 0 0 2px #151A28}
+.hnd.on::after{inset:7px;background:rgb(255 255 255/.25)}
+.hnd:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 6px #151A28;border-radius:50%}
+.loupe{position:absolute;z-index:3;width:128px;height:128px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 0 0 2px #151A28,var(--omx-shadow-3);background:#2A2E3D;pointer-events:none}
+.loupe[hidden]{display:none}
+.loupe svg{display:block;width:100%;height:100%}
+.chint{flex:none;padding:0 16px 8px}
+.chint .warnl,.chint>p{margin:0}
+.foot .cbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:21em){.cbtns .btn{padding-inline:4px}.cbtns .btn svg{display:none}}
+@media (max-height:34em){
+  .device.cropping>*{flex:none}.device.cropping>.cstage{flex:1 0 200px;min-height:0;touch-action:auto}
+  .cropping .ph{min-height:48px;margin:0}
+  /* only the main button stays pinned, so the photo keeps the room */
+  .cropping>.foot{display:contents}.cropping .cbtns{padding:8px 12px 0}.cropping .foot>.p{position:sticky;bottom:6px;z-index:6;width:auto;margin:6px 12px;box-shadow:var(--omx-shadow-3)}
+}
 </style>
 </head>
 <body>
@@ -624,24 +650,33 @@ body{height:100dvh;overflow:hidden}
 var Split=(function(){
  var B=BigInt, sum=function(a){return a.reduce(function(x,y){return x+y},0)};
  function rate(amt,bp){return Number((B(amt)*B(bp)+5000n)/10000n)}            // ปัดครึ่งขึ้นที่ 1 สตางค์
- // largest remainder: เศษมากสุดได้ก่อน เท่ากันให้ตามลำดับชื่อ ผลรวม = total เสมอ
- function share(total,weights){
+ // largest remainder: เศษมากสุดได้ก่อน เท่ากันให้ตามลำดับชื่อ ผลรวม = total เสมอ · caps = เพดานรายคน (ถ้ามี)
+ function lcm(a,b){var x=a,y=b,t; while(y){t=x%y;x=y;y=t} return a/x*b}
+ function share(total,weights,caps){
   var w=weights.map(B), W=w.reduce(function(a,b){return a+b},0n), neg=total<0, t=B(Math.abs(total));
   if(W===0n) return weights.map(function(){return 0});
   var out=w.map(function(x){return Number(t*x/W)}), rem=w.map(function(x,i){return {i:i,r:t*x%W}});
   rem.sort(function(a,b){return a.r===b.r?a.i-b.i:(a.r>b.r?-1:1)});
-  for(var k=0,left=Math.abs(total)-sum(out);k<left;k++) out[rem[k].i]++;
+  for(var left=Math.abs(total)-sum(out);left>0;) rem.forEach(function(x){if(left>0&&!(caps&&out[x.i]>=caps[x.i])){out[x.i]++;left--}});
   return neg?out.map(function(x){return x?-x:0}):out;
  }
  function gross(it){return it.unitPriceSatang*it.qty}
  function itemOff(it){var g=gross(it);return Math.min(g,(it.discountSatang||0)+(it.discountBp?rate(g,it.discountBp):0))}
  function calc(b){
-  var P=b.people, n=P.length, O=n, food=Array(n+1).fill(0), net=Array(n+1).fill(0), open=[];   // ช่อง O = ส่วนที่ยังไม่มีคนรับ
+  var P=b.people, n=P.length, O=n, open=[];   // ช่อง O = ส่วนที่ยังไม่มีคนรับ
+  // ส่วนแบ่งของทุกจานเก็บเป็นเศษส่วนแท้ (ตัวส่วนร่วม unit) แล้วปัดเป็นสตางค์ครั้งเดียว
+  var W0=function(a){return a.reduce(function(x,y){return x+y},0n)};
+  var dw=b.items.map(function(it){return P.map(function(p){return B(it.shares[p]||0)})});
+  var unit=dw.map(W0).reduce(function(u,w){return w?lcm(u,w):u},1n);
+  var exFood=Array(n+1).fill(0n), exNet=Array(n+1).fill(0n), sumG=0, sumV=0;
   b.items.forEach(function(it,k){
-   var w=P.map(function(p){return it.shares[p]||0}), g=gross(it), v=g-itemOff(it);
-   if(!sum(w)){open.push(k);food[O]+=g;net[O]+=v;return}
-   share(g,w).forEach(function(x,i){food[i]+=x}); share(v,w).forEach(function(x,i){net[i]+=x});
+   var w=dw[k], W=W0(w), g=gross(it), v=g-itemOff(it);
+   if(!W&&!g) return;                                                     // ของราคา 0 ไม่ต้องมีคนรับ
+   sumG+=g; sumV+=v;
+   if(!W){open.push(k);exFood[O]+=B(g)*unit;exNet[O]+=B(v)*unit;return}
+   w.forEach(function(x,i){exFood[i]+=B(g)*x*(unit/W); exNet[i]+=B(v)*x*(unit/W)});
   });
+  var food=share(sumG,exFood), net=share(sumV,exNet,food);                 // เพดาน = ค่าอาหาร ส่วนลดรายคนจึงไม่ติดลบ
   var subtotal=sum(food), itemDisc=subtotal-sum(net), left=sum(net), over=[], asked=0;
   var mine=P.map(function(p,i){var v=(b.personalDiscountsSatang||{})[p]||0, use=Math.min(v,net[i]); asked+=v; if(v>use) over.push({p:p,satang:v-use}); return use});
   var personal=Math.min(asked,left), spill=personal-sum(mine); left-=personal;                 // คูปองเกินค่าอาหารของเจ้าตัว: ส่วนเกินลดให้ทั้งบิล
@@ -651,11 +686,11 @@ var Split=(function(){
   var mode=b.vatMode||'excluded', bp=b.vatBp===undefined?700:b.vatBp;
   var vat=mode==='excluded'?rate(after+sc,bp):mode==='included'?Number((2n*B(after+sc)*B(bp)+B(10000+bp))/(2n*B(10000+bp))):0;
   var vatAdd=mode==='excluded'?vat:0, round=b.roundingSatang||0, total=after+sc+vatAdd+round;
-  var w=net.map(function(x,i){return x-(mine[i]||0)}), W=sum(w), s=before?food:w, S=sum(s);
+  var w=exNet.map(function(x,i){var r=x-B(mine[i]||0)*unit; return r>0n?r:0n}), W=W0(w), s=before?exFood:w, S=W0(s);
   // น้ำหนัก = after*w/W + sc*s/S คูณไขว้ให้เป็นจำนวนเต็ม
-  var weight=w.map(function(x,i){return (W?B(after)*B(x)*B(S||1):0n)+(S?B(sc)*B(s[i])*B(W||1):0n)});
-  if(!weight.some(function(x){return x>0n})) weight=food.map(B);
-  var tot=share(Math.max(0,total),weight), disc=share(sum(discs)+spill,W?w:food), scs=share(sc,s), vats=share(vatAdd,weight), by={};
+  var weight=w.map(function(x,i){return (W?B(after)*x*(S||1n):0n)+(S?B(sc)*s[i]*(W||1n):0n)});
+  if(!weight.some(function(x){return x>0n})) weight=exFood;
+  var tot=share(Math.max(0,total),weight), disc=share(sum(discs)+spill,W?w:exFood), scs=share(sc,s), vats=share(vatAdd,weight), by={};
   function row(i){var r={food:food[i],item:food[i]-net[i],coupon:mine[i]||0,disc:disc[i],sc:scs[i],vat:vats[i],total:tot[i]};
    r.round=r.total-(r.food-r.item-r.coupon-r.disc+r.sc+r.vat); return r}                       // เศษปัดของร้าน + เศษที่หารไม่ลงตัว
   P.forEach(function(p,i){by[p]=row(i)});
@@ -685,7 +720,7 @@ var Split=(function(){
 })();
 /* ENGINE-END */
 
-var ICON={"camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","image-up":"<path d=\"M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21\"/><path d=\"m14 19.5 3-3 3 3\"/><path d=\"M17 22v-5.5\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/>","pencil-line":"<path d=\"M13 21h8\"/><path d=\"m15 5 4 4\"/><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","user-plus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","receipt-text":"<path d=\"M13 16H8\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","share-2":"<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","minus":"<path d=\"M5 12h14\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","list-ordered":"<path d=\"M11 5h10\"/><path d=\"M11 12h10\"/><path d=\"M11 19h10\"/><path d=\"M4 4h1v5\"/><path d=\"M4 9h2\"/><path d=\"M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","hand-coins":"<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\"/><path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/><path d=\"m2 16 6 6\"/><circle cx=\"16\" cy=\"9\" r=\"2.9\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","circle-alert":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>","lock-keyhole":"<circle cx=\"12\" cy=\"16\" r=\"1\"/><rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M7 10V7a5 5 0 0 1 10 0v3\"/>","link-2":"<path d=\"M9 17H7A5 5 0 0 1 7 7h2\"/><path d=\"M15 7h2a5 5 0 1 1 0 10h-2\"/><line x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\"/>","scan-text":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 8h8\"/><path d=\"M7 12h10\"/><path d=\"M7 16h6\"/>","zoom-in":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","soup":"<path d=\"M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62\"/><path d=\"M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62\"/><path d=\"M19.5 12 22 6\"/><path d=\"M4 12a1 1 0 00-.99 1.133A9 9 0 0012 21a9 9 0 008.99-7.867A1 1 0 0020 12z\"/><path d=\"M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62\"/><path d=\"M7 21h10\"/>","arrow-up-right":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","arrow-down-left":"<path d=\"M17 7 7 17\"/><path d=\"M17 17H7V7\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","sun-moon":"<path d=\"M12 2v2\"/><path d=\"M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715\"/><path d=\"M16 12a4 4 0 0 0-4-4\"/><path d=\"m19 5-1.256 1.256\"/><path d=\"M20 12h2\"/>"};
+var ICON={"rotate-cw":"<path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/>","maximize":"<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>","crop":"<path d=\"M6 2v14a2 2 0 0 0 2 2h14\"/><path d=\"M18 22V8a2 2 0 0 0-2-2H2\"/>","camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","image-up":"<path d=\"M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21\"/><path d=\"m14 19.5 3-3 3 3\"/><path d=\"M17 22v-5.5\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/>","pencil-line":"<path d=\"M13 21h8\"/><path d=\"m15 5 4 4\"/><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","user-plus":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","receipt-text":"<path d=\"M13 16H8\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","share-2":"<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","minus":"<path d=\"M5 12h14\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","list-ordered":"<path d=\"M11 5h10\"/><path d=\"M11 12h10\"/><path d=\"M11 19h10\"/><path d=\"M4 4h1v5\"/><path d=\"M4 9h2\"/><path d=\"M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02\"/>","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","hand-coins":"<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\"/><path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\"/><path d=\"m2 16 6 6\"/><circle cx=\"16\" cy=\"9\" r=\"2.9\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\"/><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\"/>","circle-alert":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>","lock-keyhole":"<circle cx=\"12\" cy=\"16\" r=\"1\"/><rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M7 10V7a5 5 0 0 1 10 0v3\"/>","link-2":"<path d=\"M9 17H7A5 5 0 0 1 7 7h2\"/><path d=\"M15 7h2a5 5 0 1 1 0 10h-2\"/><line x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\"/>","scan-text":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 8h8\"/><path d=\"M7 12h10\"/><path d=\"M7 16h6\"/>","zoom-in":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","soup":"<path d=\"M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62\"/><path d=\"M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62\"/><path d=\"M19.5 12 22 6\"/><path d=\"M4 12a1 1 0 00-.99 1.133A9 9 0 0012 21a9 9 0 008.99-7.867A1 1 0 0020 12z\"/><path d=\"M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62\"/><path d=\"M7 21h10\"/>","arrow-up-right":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","arrow-down-left":"<path d=\"M17 7 7 17\"/><path d=\"M17 17H7V7\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","sun-moon":"<path d=\"M12 2v2\"/><path d=\"M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715\"/><path d=\"M16 12a4 4 0 0 0-4-4\"/><path d=\"m19 5-1.256 1.256\"/><path d=\"M20 12h2\"/>"};
 (function(){
 'use strict';
 var lang='th', cur=0, st=0, S, timers=[], lastFocus=null, LIVE={}, f=Split.fmt;
@@ -779,11 +814,77 @@ function vHome(){var h=homeSums(),t=totals();
 /* ===== 2. add ===== */
 function groupPick(){return '<div class="pick" role="group" aria-label="'+L('เก็บบิลไว้ที่','Keep the bill in')+'"><button class="pill" data-act="gid" data-a="" aria-pressed="'+!S.newGid+'">'+L('บิลเดี่ยว','Single bill')+'</button>'+S.groups.map(function(g){return '<button class="pill" data-act="gid" data-a="'+g.id+'" aria-pressed="'+(S.newGid===g.id)+'">'+N(g.name)+'</button>'}).join('')+'<button class="pill" data-act="newgroup" data-a="pick">'+I('plus')+L('กลุ่มใหม่','New group')+'</button></div>'}
 function vAdd(){return '<div class="scroll">'+head(L('เพิ่มบิล','Add a bill'),'hub')+'<div class="stack" style="gap:16px"><section><h3 class="sech" style="margin:0 0 8px">'+L('เก็บบิลไว้ที่','Keep the bill in')+'</h3>'+groupPick()+'</section>'+
- '<div class="fr" aria-hidden="true"><div class="mini"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><p class="muted" style="text-align:center;text-wrap:balance">'+L('วางบิลให้เรียบ ถ่ายให้เห็นตั้งแต่ชื่อร้านถึงยอดรวม','Lay the bill flat. Include everything from the shop name to the total')+'</p>'+
+ '<div class="fr" aria-hidden="true"><div class="mini"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><p class="muted" style="text-align:center;text-wrap:balance">'+L('ให้เห็นกระดาษเต็มใบ วางเรียบ นิ้วไม่บังตัวเลข','Show the whole paper, lay it flat, keep fingers off the numbers')+'</p>'+
  '<p class="trust">'+I('lock-keyhole')+'<span>'+L('อ่านบิลในเครื่องนี้ รูปไม่ถูกส่งออก','Read on this phone. The photo is never sent anywhere')+'</span></p></div></div>'+
- '<div class="foot">'+btn('p w','read',L('ถ่ายรูปบิล','Take a photo'),'camera')+'<div class="two">'+btn('s','read',L('เลือกรูป','Choose a photo'),'image-up')+btn('s','manual',L('ใส่เอง','Enter it myself'),'pencil-line')+'</div></div>'}
-function vRead(){return '<div class="scroll">'+head(L('กำลังอ่านบิล','Reading the bill'),'add','')+'<div class="stack" style="gap:16px"><div class="scan">'+receipt()+'</div><div role="status"><p style="font-weight:600;margin-bottom:8px">'+L('กำลังอ่านรายการและยอดรวม','Reading the items and total')+'</p><div class="prog" role="progressbar" aria-label="'+L('กำลังอ่านบิล','Reading the bill')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><i style="width:62%"></i></div></div><p class="muted">'+L('ขั้นต่อไปคุณจะได้ตรวจและแก้ทุกช่อง','Next, you can check and change every field')+'</p></div></div><div class="foot"><div class="two">'+btn('s','add',L('ยกเลิก','Cancel'))+btn('s','manual',L('ใส่เองแทน','Enter it myself'),'pencil-line')+'</div></div>'}
-function vFail(){return '<div class="scroll">'+head(L('อ่านบิลไม่ออก','Can’t read this bill'),'add','')+'<div class="stack" style="gap:16px"><div class="scan blur" aria-hidden="true" style="height:15rem">'+receipt()+'</div><p style="font-weight:600">'+L('หารายการและยอดรวมในรูปนี้ไม่เจอ','No items or total found in this photo')+'</p><ul class="stack muted" style="gap:4px"><li>'+L('วางบิลให้เรียบ ไม่ให้มีเงาบัง','Lay the bill flat, away from shadows')+'</li><li>'+L('ถือมือถือให้ตรงและใกล้ขึ้น','Hold the phone straight and closer')+'</li><li>'+L('ถ้าหมึกจางแล้ว ใส่เองจะเร็วกว่า','If the ink has faded, entering it yourself is faster')+'</li></ul></div></div><div class="foot">'+btn('p w','read',L('ถ่ายใหม่','Take another photo'),'camera')+'<div class="two">'+btn('s','read',L('เลือกรูปอื่น','Choose another'),'image-up')+btn('s','manualphoto',L('ใส่เองคู่กับรูป','Enter with photo'),'pencil-line')+'</div></div>'}
+ '<div class="foot">'+btn('p w','shot',L('ถ่ายรูปบิล','Take a photo'),'camera')+'<div class="two">'+btn('s','shot',L('เลือกรูป','Choose a photo'),'image-up')+btn('s','manual',L('ใส่เอง','Enter it myself'),'pencil-line')+'</div></div>'}
+function vRead(){return '<div class="scroll">'+head(L('กำลังอ่านบิล','Reading the bill'),'recrop','')+'<div class="stack" style="gap:16px"><div class="scan">'+receipt()+'</div><div role="status"><p style="font-weight:600;margin-bottom:8px">'+L('กำลังอ่านรายการและยอดรวม','Reading the items and total')+'</p><div class="prog" role="progressbar" aria-label="'+L('กำลังอ่านบิล','Reading the bill')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><i style="width:62%"></i></div></div><p class="muted">'+L('ขั้นต่อไปคุณจะได้ตรวจและแก้ทุกช่อง','Next, you can check and change every field')+'</p></div></div><div class="foot"><div class="two">'+btn('s','recrop',L('ยกเลิก','Cancel'))+btn('s','manual',L('ใส่เองแทน','Enter it myself'),'pencil-line')+'</div></div>'}
+function vFail(){return '<div class="scroll">'+head(L('อ่านบิลไม่ออก','Can’t read this bill'),'add','')+'<div class="stack" style="gap:16px"><div class="scan blur" aria-hidden="true" style="height:15rem">'+receipt()+'</div><p style="font-weight:600">'+L('หารายการและยอดรวมในรูปนี้ไม่เจอ','No items or total found in this photo')+'</p><ul class="stack muted" style="gap:4px"><li>'+L('วางบิลให้เรียบ ไม่ให้มีเงาบัง','Lay the bill flat, away from shadows')+'</li><li>'+L('ถือมือถือให้ตรงและใกล้ขึ้น','Hold the phone straight and closer')+'</li><li>'+L('ถ้าหมึกจางแล้ว ใส่เองจะเร็วกว่า','If the ink has faded, entering it yourself is faster')+'</li></ul></div></div><div class="foot">'+btn('s w','recrop',L('ตัดขอบใหม่ ใช้รูปเดิม','Crop this photo again'),'crop')+btn('p w','shot',L('ถ่ายใหม่','Take another photo'),'camera')+'<div class="two">'+btn('s','shot',L('เลือกรูปอื่น','Choose another'),'image-up')+btn('s','manualphoto',L('ใส่เองคู่กับรูป','Enter with photo'),'pencil-line')+'</div></div>'}
+
+/* ===== 2b. crop (OMX-088) =====
+   corners are kept in photo coordinates (300×400, clockwise from top left); rot = quarter turns */
+var FOUND=[[62,48],[240,32],[262,344],[84,360]], FULL=[[0,0],[300,0],[300,400],[0,400]];
+function newCrop(found,from){return {pts:clone(found?FOUND:FULL),rot:0,found:found,from:from||'add'}}
+function photo(found){
+ var rows=PRINT.items.map(function(x,i){var y=78+i*19;return '<text x="10" y="'+y+'">'+x.qty+' '+esc(x.name[0])+'</text><text x="168" y="'+y+'" text-anchor="end">'+f(Split.gross(x))+'</text>'}).join(''),c=Split.calc(PRINT),
+  sum2=[['รวมค่าอาหาร',c.subtotal],['ส่วนลด',-c.discs[0]],['Service 10%',c.sc],['VAT 7%',c.vat],['ปัดเศษ',c.round]].map(function(r,i){var y=222+i*16;return '<text x="10" y="'+y+'">'+r[0]+'</text><text x="168" y="'+y+'" text-anchor="end">'+f(r[1])+'</text>'}).join('');
+ return '<rect width="300" height="400" fill="'+(found?'#8A5A36':'#CFCDC6')+'"/>'+
+  '<path d="M0 70H300M0 176H300M0 292H300" stroke="'+(found?'#6E4527':'#C6C4BD')+'" stroke-width="3"/>'+
+  (found?'<circle cx="292" cy="392" r="46" fill="#D9DDE4"/><circle cx="292" cy="392" r="32" fill="#F4F5F7"/>':'')+
+  '<g transform="translate(62 48) rotate(-5.1)"><rect width="179" height="313" fill="'+(found?'#FDFCF8':'#DCDAD4')+'"/>'+
+  '<g fill="#262930" font-size="10.5" font-family="IBM Plex Sans Thai,sans-serif"><text x="89" y="25" text-anchor="middle" font-size="13" font-weight="700">'+esc(PRINT.name[0])+'</text><text x="89" y="43" text-anchor="middle">30/12/2569 19:48 โต๊ะ 7</text>'+rows+sum2+
+  '<text x="10" y="306" font-size="13" font-weight="700">ยอดสุทธิ</text><text x="168" y="306" font-size="13" font-weight="700" text-anchor="end">'+f(c.total)+'</text></g>'+
+  '<path d="M8 56H171M8 204H171M8 290H171" stroke="#9A9EAC" stroke-dasharray="4 3"/></g>'+
+  /* a drawn hand holding the lower left corner */
+  '<g fill="#D9A07C" stroke="#A86F50" stroke-width="2"><path d="M-10 318C24 312 44 330 66 342c12 6 12 22-2 23-14 1-27-6-37-5 6 14 8 30 0 50H-10Z"/></g>';
+}
+function turn(p,r){var x=p[0],y=p[1];return r===1?[400-y,x]:r===2?[300-x,400-y]:r===3?[y,300-x]:[x,y]}
+function size(r){return r%2?[400,300]:[300,400]}
+function scene(){var C=S.crop;return '<g'+['',' transform="translate(400 0) rotate(90)"',' transform="translate(300 400) rotate(180)"',' transform="translate(0 300) rotate(270)"'][C.rot]+'>'+photo(C.found)+'</g>'}
+function quad(){return S.crop.pts.map(function(p){return turn(p,S.crop.rot)})}
+function cornerName(i){return [L('มุมบนซ้าย','Top left corner'),L('มุมบนขวา','Top right corner'),L('มุมล่างขวา','Bottom right corner'),L('มุมล่างซ้าย','Bottom left corner')][(i+S.crop.rot)%4]}
+function vCrop(){var C=S.crop,z=size(C.rot);
+ return '<div class="head">'+head(L('ตัดขอบบิล','Crop the bill'),'backcrop')+'</div><div class="chint">'+
+  (C.found?'<p class="sm" style="font-weight:600">'+L('ให้กรอบชิดขอบกระดาษ ลากใกล้มุมไหนก็ได้','Fit the frame to the paper. Drag near any corner')+'</p>':warn(L('หาขอบไม่เจอ ลากมุมให้ชิดกระดาษ','No edges found. Drag the corners to the paper')))+
+  (C.from==='check'?'<p class="sm muted">'+L('อ่านใหม่จะแทนรายการที่แก้ไว้','Reading again replaces your edits')+'</p>':'')+'</div>'+
+  '<div class="cstage"><div class="cframe"><svg viewBox="0 0 '+z[0]+' '+z[1]+'" role="img" aria-label="'+L('รูปบิลที่ถ่าย','Your bill photo')+'">'+scene()+'</svg>'+
+  '<svg class="cover" viewBox="0 0 '+z[0]+' '+z[1]+'" aria-hidden="true"><path class="dim"/><polygon class="halo"/><polygon class="line"/></svg>'+
+  C.pts.map(function(p,i){return '<button class="hnd" data-corner="'+i+'" aria-label="'+cornerName(i)+L(' ใช้ปุ่มลูกศรเลื่อน',', move with arrow keys')+'" aria-describedby="cpos"></button>'}).join('')+
+  '</div><div class="loupe" aria-hidden="true" hidden></div><p class="omx-visually-hidden" id="cpos" role="status"></p></div>'+
+  '<div class="foot"><div class="cbtns">'+btn('s','rotate',L('หมุน 90°','Rotate 90°'),'rotate-cw')+btn('s','readall',L('ใช้ทั้งรูป','Use whole photo'),'maximize')+'</div>'+btn('p w','readcrop',L('อ่านบิล','Read the bill'),'scan-text')+'</div>'}
+function fitCrop(){var st=dev.querySelector('.cstage');if(!st)return;var fr=st.querySelector('.cframe'),z=size(S.crop.rot),
+  k=Math.max(.1,Math.min((st.clientWidth-52)/z[0],(st.clientHeight-52)/z[1]));
+ fr.style.width=z[0]*k+'px';fr.style.height=z[1]*k+'px';drawCrop()}
+function drawCrop(){var fr=dev.querySelector('.cframe'),z=size(S.crop.rot),q=quad(),pts=q.join(' ');
+ fr.querySelectorAll('polygon').forEach(function(p){p.setAttribute('points',pts)});
+ fr.querySelector('.dim').setAttribute('d','M0 0H'+z[0]+'V'+z[1]+'H0ZM'+q.join('L')+'Z');
+ fr.querySelectorAll('.hnd').forEach(function(h){var p=q[h.dataset.corner];h.style.left=p[0]/z[0]*100+'%';h.style.top=p[1]/z[1]*100+'%'})}
+/* keep the frame a real four-sided shape: no crossed or collapsed corners */
+function convex(q){return q.every(function(a,i){var b=q[(i+1)%4],c=q[(i+2)%4];return (b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])>600})}
+function moveCorner(i,x,y){var C=S.crop,z=size(C.rot),p=turn([Math.max(0,Math.min(z[0],x)),Math.max(0,Math.min(z[1],y))],0),
+  back=[p,[p[1],400-p[0]],[300-p[0],400-p[1]],[300-p[1],p[0]]][C.rot],next=C.pts.slice();next[i]=back;
+ if(!convex(next))return;C.pts=next;drawCrop()}
+/* magnifier: shows what the finger is covering, placed above it (beside it near the top) */
+function loupe(i){var st=dev.querySelector('.cstage'),el=st.querySelector('.loupe'),q=quad(),p=q[i],z=size(S.crop.rot),
+  fr=st.querySelector('.cframe').getBoundingClientRect(),s=st.getBoundingClientRect(),
+  cx=fr.left-s.left+p[0]/z[0]*fr.width,cy=fr.top-s.top+p[1]/z[1]*fr.height,x=cx-64,y=cy-176;
+ if(y<4){y=Math.max(4,cy-64);x=cx>s.width/2?cx-184:cx+56}
+ el.style.left=Math.max(4,Math.min(s.width-132,x))+'px';el.style.top=y+'px';el.hidden=false;
+ el.innerHTML='<svg viewBox="'+(p[0]-24)+' '+(p[1]-24)+' 48 48">'+scene()+'<path d="M'+q[(i+3)%4]+'L'+p+'L'+q[(i+1)%4]+'" fill="none" stroke="#151A28" stroke-width="2.4"/><path d="M'+q[(i+3)%4]+'L'+p+'L'+q[(i+1)%4]+'" fill="none" stroke="#fff" stroke-width="1"/><path d="M'+(p[0]-6)+' '+p[1]+'h12M'+p[0]+' '+(p[1]-6)+'v12" stroke="#4433C4" stroke-width="1"/></svg>'}
+function endLoupe(){var el=dev.querySelector('.loupe');if(el)el.hidden=true;dev.querySelectorAll('.hnd').forEach(function(h){h.classList.remove('on')})}
+var drag=null;
+function grab(e){var st=e.target.closest&&e.target.closest('.cstage');if(!st||drag||e.button>0)return;
+ var h=e.target.closest('.hnd');if(!h&&getComputedStyle(st).touchAction!=='none')return;   // small screens: the photo scrolls the page, corners drag
+ var fr=st.querySelector('.cframe').getBoundingClientRect(),z=size(S.crop.rot),k=z[0]/fr.width,x=(e.clientX-fr.left)*k,y=(e.clientY-fr.top)*k,q=quad(),
+  i=h?+h.dataset.corner:q.map(function(p,j){return [Math.hypot(p[0]-x,p[1]-y),j]}).sort(function(a,b){return a[0]-b[0]})[0][1];
+ e.preventDefault();drag={id:e.pointerId,i:i,dx:q[i][0]-x,dy:q[i][1]-y,left:fr.left,top:fr.top,k:k};   // offset kept, so the corner never jumps
+ st.setPointerCapture(e.pointerId);st.querySelector('[data-corner="'+i+'"]').classList.add('on');loupe(i)}
+function pull(e){if(!drag||e.pointerId!==drag.id)return;moveCorner(drag.i,(e.clientX-drag.left)*drag.k+drag.dx,(e.clientY-drag.top)*drag.k+drag.dy);loupe(drag.i)}
+function drop(e){if(!drag||e.pointerId!==drag.id)return;drag=null;endLoupe()}
+function nudge(e){var h=e.target.closest&&e.target.closest('.hnd');if(!h)return false;
+ var d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return false;
+ var i=+h.dataset.corner,p=quad()[i],n=e.shiftKey?16:3,z=size(S.crop.rot);e.preventDefault();
+ moveCorner(i,p[0]+d[0]*n,p[1]+d[1]*n);loupe(i);p=quad()[i];
+ dev.querySelector('#cpos').textContent=cornerName(i)+' '+L('จากซ้าย ','from left ')+Math.round(p[0]/z[0]*100)+'% '+L('จากบน ','from top ')+Math.round(p[1]/z[1]*100)+'%';return true}
 
 /* ===== 3. check ===== */
 var PRINT=dinner();
@@ -800,7 +901,7 @@ function checkFoot(){var D=S.draft,c=Split.calc(D),d=c.diff,has=D.printedTotalSa
  var out='<div class="cmp"><span>'+L('คำนวณได้ ','Worked out ')+'<b class="num">'+f(c.total)+'</b></span>'+(has?'<span>'+L('ในบิล ','On the bill ')+'<b class="num">'+f(D.printedTotalSatang)+'</b></span>':'')+'</div>';
  if(!D.items.length) return out+btn('p w','assign',L('ใส่อย่างน้อย 1 รายการ','Add at least 1 item'),null,null,true);
  if(c.reason==='negative') return out+warn(L('ยอดติดลบ ตรวจช่องเศษปัด','The total is below zero. Check the rounding field'))+btn('p w','assign',L('ไปแจกรายการ','Next: who ate what'),null,null,true);
- if(d) return out+warn((d>0?L('ในบิลมากกว่าที่คำนวณ ','The bill is higher by '):L('ในบิลน้อยกว่าที่คำนวณ ','The bill is lower by '))+'<b class="num">'+f(Math.abs(d))+'</b> '+(big?L('มักเพราะอ่านราคาหรือจำนวนผิด','Usually a price or quantity was misread'):L('อาจเป็นเศษที่ร้านปัด','It may be the shop’s rounding')))+'<div class="two">'+btn('s','rounddiff',L('ใส่เป็นเศษปัด','Use as rounding'))+btn('p','assign',L('ไปแจกรายการ','Who ate what'),null,null,true)+'</div>';
+ if(d) return out+warn((d>0?L('ในบิลมากกว่าที่คำนวณ ','The bill is higher by '):L('ในบิลน้อยกว่าที่คำนวณ ','The bill is lower by '))+'<b class="num">'+f(Math.abs(d))+'</b> '+(big?L('มักเพราะอ่านราคาหรือจำนวนผิด','Usually a price or quantity was misread'):L('อาจเป็นเศษที่ร้านปัด','It may be the shop’s rounding')))+'<div class="two">'+btn('s','rounddiff',L('ใส่เป็นเศษปัด','Use as rounding'))+btn('p','assign',L('ไปแจกรายการ','Who ate what'),null,null,true)+'</div>'+(D.photo?btn('g k w','recrop',L('ตัดขอบใหม่ แล้วอ่านอีกครั้ง','Crop again and re-read'),'crop','check'):'');
  return out+(c.clipped?warn(L('ส่วนลดมากกว่าค่าอาหาร ใช้ไม่ได้ ','Discounts are larger than the food. Not used: ')+M(c.clipped)):'')+(blank?warn(L('มีรายการที่ราคาเป็น 0','Some items are priced at 0')):'')+'<p class="okl">'+I(has?'circle-check':'info')+(has?L('ตรงกับยอดในบิล','Matches the bill'):L('ใส่ยอดในบิลเพื่อให้แอปเช็กให้ได้','Enter the bill total so the app can check it'))+'</p>'+btn('p w','assign',L('ไปแจกรายการ','Next: who ate what'))}
 function vCheck(){var D=S.draft,c=Split.calc(D),sc=D.serviceChargeBp>0;
  return '<div class="head">'+head(L('ตรวจรายการ','Check items'),'backcheck')+'</div>'+(D.photo?'<div class="paneWrap'+(S.tall?' tall':'')+'"><div class="pane" tabindex="0" role="img" aria-label="'+L('รูปบิล','Photo of the bill')+'">'+receipt(S.hl)+'</div><button class="iconBtn" data-act="tall" aria-pressed="'+S.tall+'" aria-label="'+L('ขยายรูปบิล','Enlarge the photo')+'">'+I(S.tall?'zoom-out':'zoom-in')+'</button></div>':'')+
@@ -817,6 +918,7 @@ function vCheck(){var D=S.draft,c=Split.calc(D),sc=D.serviceChargeBp>0;
 
 /* ===== 4. who ate what ===== */
 function who(x,D){var ps=D.people.filter(function(p){return x.shares[p]>0}),w=ps.map(function(p){return x.shares[p]}),v=Split.gross(x)-Split.itemOff(x),even=w.every(function(n){return n===w[0]});
+ if(!ps.length&&!Split.gross(x)) return '<span class="who">'+L('ของฟรี ไม่ต้องเลือกคน','Free. No one needed')+'</span>';
  if(!ps.length) return '<span class="who no">'+I('circle-alert')+L('ยังไม่มีคนรับ','Nobody yet')+'</span>';
  return '<span class="who">'+(ps.length===D.people.length&&even&&ps.length>1?'':avs(ps))+(ps.length===1?pn(ps[0]):even?(ps.length===D.people.length?L('ทุกคน ','Everyone, '):'')+L('คนละ ','each ')+M(Split.share(v,w)[0]):ps.map(function(p){return pn(p)+' '+x.shares[p]}).join(' : '))+'</span>'}
 function vAssign(){var D=S.draft,c=Split.calc(D),B=S.brush,left=c.open.length;
@@ -899,10 +1001,10 @@ function sheetHtml(){var s=S.sheet,h='',t='',D=S.draft;
  return '<div class="scrim" data-act="scrim"><div class="sheet'+(s.seen?'':' in')+'" role="dialog" aria-modal="true" aria-label="'+t.replace(/<[^>]+>/g,'')+'"><div class="hd"><h3>'+t+'</h3><button class="iconBtn" data-act="close" aria-label="'+L('ปิด','Close')+'">'+I('x')+'</button></div>'+h+'</div></div>'}
 
 /* ---- prototype steps ---- */
-var V={hub:vHub,home:vHome,add:vAdd,read:vRead,fail:vFail,check:vCheck,assign:vAssign,payer:vPayer,bill:vBill,group:vGroup};
+var V={hub:vHub,home:vHome,add:vAdd,read:vRead,fail:vFail,check:vCheck,assign:vAssign,crop:vCrop,payer:vPayer,bill:vBill,group:vGroup};
 var steps=[
- {t:'แท็บหารบิล',s:['มีกลุ่มและบิล','ว่าง','หน้าหลัก']},{t:'เพิ่มบิล',s:['ถ่ายหรือเลือกรูป','กำลังอ่าน']},{t:'ตรวจรายการ',s:['ตรงบิล','แก้รายการ','ใส่เอง','เพิ่มส่วนลด']},
- {t:'ใครกินอะไร',s:['กำลังแจก','แจกครบ','แบ่งสัดส่วน','เพิ่มคน']},{t:'ใครจ่ายบิล',s:['ฉันจ่าย','จับคู่สลิปแล้ว','เพื่อนจ่าย']},{t:'สรุปต่อคน',s:['ดูที่มา','จ่ายแล้ว','แชร์']},
+ {t:'แท็บหารบิล',s:['มีกลุ่มและบิล','ว่าง','หน้าหลัก']},{t:'เพิ่มบิล',s:['ถ่ายหรือเลือกรูป','ตัดขอบ','หาขอบไม่เจอ','กำลังอ่าน']},{t:'ตรวจรายการ',s:['ตรงบิล','แก้รายการ','ใส่เอง','เพิ่มส่วนลด']},
+ {t:'ใครกินอะไร',s:['กำลังแจก','แจกครบ','แบ่งสัดส่วน','เพิ่มคน','มีของฟรี']},{t:'ใครจ่ายบิล',s:['ฉันจ่าย','จับคู่สลิปแล้ว','เพื่อนจ่าย']},{t:'สรุปต่อคน',s:['ดูที่มา','จ่ายแล้ว','แชร์']},
  {t:'กลุ่มหลายบิล',s:['หักกลบ','จ่ายครบ','ยังไม่มีบิล']},{t:'เมื่อมีปัญหา',s:['อ่านบิลไม่ออก','ยอดไม่ตรง','ไม่มีคนรับ','ลบบิลที่ผูกรายจ่าย']}];
 function evenAll(D){D.items.forEach(function(x){x.shares={};D.people.forEach(function(p){x.shares[p]=1})})}
 function sample(D){var m=[['me','a','b','c'],['me','a','b'],['a','b'],['c'],['me','a','b'],['me','a'],['me','a','b','c']];D.items.forEach(function(x,i){x.shares={};m[i].forEach(function(p){x.shares[p]=1})})}
@@ -910,13 +1012,13 @@ function preset(k,s){S=fresh();S.scr='hub';var D=S.draft=dinner(),q=k+'.'+s;
  function saveIt(link){D.link=link;S.bills.push(D);S.draft=null;S.view=D.id;S.scr='bill'}
  if(q==='0.1'){S.bills=[];S.groups=[];S.tx=[]}
  if(q==='0.2'){evenAll(D);saveIt('t1');S.scr='home'}
- if(k===1)S.scr=s?'read':'add';
+ if(k===1){S.scr=s===0?'add':s===3?'read':'crop';S.crop=newCrop(s!==2)}
  if(k===2){S.scr='check';if(s===1){S.edit=1;S.hl=1}if(s===2)S.draft=blank();if(s===3)S.sheet={t:'disc',scope:'bill',kind:'pct',val:'10'}}
- if(k===3){S.scr='assign';sample(D);if(s===0){D.items.slice(3).forEach(function(x){x.shares={}})}if(s===2){D.items[1].shares={me:2,a:1,b:1};S.sheet={t:'ratio',i:1}}if(s===3)S.sheet={t:'people'}}
+ if(k===3){S.scr='assign';sample(D);if(s===0){D.items.slice(3).forEach(function(x){x.shares={}})}if(s===2){D.items[1].shares={me:2,a:1,b:1};S.sheet={t:'ratio',i:1}}if(s===3)S.sheet={t:'people'};if(s===4)D.items.push({name:['น้ำแข็ง','Ice'],qty:4,unitPriceSatang:0,shares:{}})}
  if(k===4){S.scr='payer';evenAll(D);if(s===1)S.choice='same';if(s===2)D.paidBy='a'}
  if(k===5){if(s===1)evenAll(D);else sample(D);saveIt('t1');if(s===0)S.open={a:1};if(s===1)S.pays=[{key:D.id,from:'a',to:'me',satang:Split.calc(D).by.a.total,tx:'t2'}];if(s===2)S.sheet={t:'text',k:D.id}}
  if(k===6){S.scr='group';S.view='g1';S.draft=null;S.math=s===0;if(s===1)S.pays=owedIn('g1').map(function(x){x.key='g1';return x});if(s===2)S.bills=S.bills.filter(function(b){return !b.gid})}
- if(k===7){if(s===0)S.scr='fail';if(s===1){S.scr='check';D.items[1].unitPriceSatang=23000;D.items[1].unsure=true;S.hl=1}if(s===2){S.scr='assign';sample(D);D.items[4].shares={}}if(s===3){sample(D);saveIt('t1');S.sheet={t:'del',id:D.id,opt:'slip'}}}
+ if(k===7){S.crop=newCrop(true,s===1?'check':'fail');if(s===0)S.scr='fail';if(s===1){S.scr='check';D.items[1].unitPriceSatang=23000;D.items[1].unsure=true;S.hl=1}if(s===2){S.scr='assign';sample(D);D.items[4].shares={}}if(s===3){sample(D);saveIt('t1');S.sheet={t:'del',id:D.id,opt:'slip'}}}
 }
 function blank(photo){return {id:'n'+Date.now(),gid:S.newGid,photo:!!photo,name:'',date:['31 ธ.ค. 2569','31 Dec 2026'],people:['me','a'],paidBy:'me',items:[],personalDiscountsSatang:{},billDiscounts:[],serviceChargeBp:0,serviceChargeBase:'afterDiscount',vatMode:'none',roundingSatang:0,printedTotalSatang:null,link:null}}
 
@@ -926,12 +1028,12 @@ function selOf(e){var r='';if(e.dataset.b)return '[data-b="'+e.dataset.b+'"]';if
 function render(keep){
  var a=document.activeElement,sel=a&&dev.contains(a)?selOf(a):null,pos={};
  if(keep)['.scroll','.tray','.pane','.sheet'].forEach(function(q){var e=dev.querySelector(q);if(e)pos[q]=[e.scrollTop,e.scrollLeft]});
- LIVE={};dev.lang=lang;dev.innerHTML=V[S.scr]()+(S.sheet?sheetHtml():'')+'<div class="toast" role="status"></div>';
+ LIVE={};dev.lang=lang;dev.classList.toggle('cropping',S.scr==='crop');drag=null;dev.innerHTML=V[S.scr]()+(S.sheet?sheetHtml():'')+'<div class="toast" role="status"></div>';
  toastEl=dev.querySelector('.toast');if(S.toast)toastEl.innerHTML=I('circle-check')+'<span>'+S.toast+'</span>'+(S.undo?btn('g k','undo',L('เลิกทำ','Undo')):'');
  for(var q in pos){var e=dev.querySelector(q);if(e){e.scrollTop=pos[q][0];e.scrollLeft=pos[q][1]}}
  if(S.sheet){var sh=dev.querySelector('.sheet'),x=sel&&sh.querySelector(sel);if(!S.sheet.seen||!x)x=sh.querySelector(S.sheet.t==='del'?'[data-act=close].btn':'.iconBtn');S.sheet.seen=true;x.focus({preventScroll:true});$$('#device>*:not(.scrim)').forEach(function(z){z.inert=true})}
  else if(keep&&sel){var y=dev.querySelector(sel);if(y)y.focus({preventScroll:true})}
- mark();
+ mark();fitCrop();
  $$('[data-title]').forEach(function(z){z.textContent=(cur+1)+'/'+steps.length+' '+steps[cur].t});
  $$('[data-states]').forEach(function(z){z.innerHTML=steps[cur].s.map(function(n,i){return '<button class="st" data-st="'+i+'" aria-pressed="'+(i===st)+'">'+n+'</button>'}).join('');var on=z.querySelector('[aria-pressed=true]');if(on&&z.scrollWidth>z.clientWidth)z.scrollLeft=on.offsetLeft-z.offsetLeft-60});
  document.querySelector('[data-list]').innerHTML=steps.map(function(x,i){return '<li><button data-i="'+i+'"'+(i===cur?' aria-current="step"':'')+'><span>'+(i+1)+'</span>'+x.t+'</button></li>'}).join('');
@@ -944,8 +1046,8 @@ function stop(){timers.forEach(clearTimeout);timers=[]}
 function toast(m,undo){S.toast=m;S.undo=undo||null;clearTimeout(toast.t);toast.t=setTimeout(function(){S.toast=null;if(toastEl)toastEl.innerHTML=''},undo?7000:4000)}
 function jump(k,s){stop();cur=Math.max(0,Math.min(steps.length-1,k));st=s||0;preset(cur,st);render();if(cur===7&&st===2)A.findopen();try{history.replaceState(null,'','#'+(cur+1)+'.'+(st+1))}catch(e){}}
 /* moving inside the app keeps what the person did */
-var AT={hub:0,home:0,add:1,read:1,fail:7,check:2,assign:3,payer:4,bill:5,group:6};
-function to(scr,s){stop();S.scr=scr;cur=AT[scr];st=s||(scr==='home'?2:0);S.sheet=null;render();var h=dev.querySelector('h2');if(h)h.focus({preventScroll:true})}
+var AT={hub:0,home:0,add:1,read:1,crop:1,fail:7,check:2,assign:3,payer:4,bill:5,group:6};
+function to(scr,s){stop();S.scr=scr;cur=AT[scr];st=s||(scr==='home'?2:scr==='crop'?(S.crop.found?1:2):0);S.sheet=null;render();var h=dev.querySelector('h2');if(h)h.focus({preventScroll:true})}
 function closeSheet(){S.sheet=null;render(true);if(lastFocus){var e=dev.querySelector(lastFocus);if(e)e.focus({preventScroll:true})}}
 function openSheet(o,b){lastFocus=b?selOf(b):null;S.sheet=o;render(true)}
 function copy(k){var t=shareText(k);function ok(){S.sheet=null;toast(L('คัดลอกแล้ว','Copied'));render(true)}
@@ -960,7 +1062,12 @@ var A={
  hub:function(){to('hub')},add:function(){S.edit=null;to('add')},addto:function(a){S.newGid=a;to('add')},gid:function(a){S.newGid=a||null;render(true)},
  newgroup:function(a,b){openSheet({t:'group',pick:a==='pick'},b)},okgroup:function(){var n=(S.sheet.name||'').trim();if(!n){dev.querySelector('[data-s=name]').setAttribute('aria-invalid','true');dev.querySelector('[data-s=name]').focus();return}var g={id:'g'+Date.now(),name:n},p=S.sheet.pick;S.groups.push(g);if(p){S.newGid=g.id;S.sheet=null;render(true)}else{S.view=g.id;to('group')}},
  group:function(a){S.view=a;S.open={};to('group')},bill:function(a){S.view=a;S.open={};to('bill')},backgroup:function(){S.view=bill(S.view).gid;to('group')},
- read:function(){to('read',1);timers.push(setTimeout(function(){S.draft=dinner();S.draft.id='n'+Date.now();S.draft.gid=S.newGid;S.choice=null;S.edit=S.hl=null;to('check')},2400))},
+ shot:function(){S.crop=newCrop(true);to('crop')},
+ recrop:function(a){if(!S.crop)S.crop=newCrop(true);if(a==='check')S.crop.from='check';else if(S.scr==='fail')S.crop.from='fail';to('crop')},
+ backcrop:function(){var c=S.crop.from;to(c==='check'?'check':c==='fail'?'fail':'add')},
+ rotate:function(){S.crop.rot=(S.crop.rot+1)%4;render(true)},
+ readcrop:function(){A.read()},readall:function(){A.read()},
+ read:function(){var old=S.crop&&S.crop.from==='check'&&S.draft;to('read',3);timers.push(setTimeout(function(){var D=dinner();D.id=old?old.id:'n'+Date.now();D.gid=old?old.gid:S.newGid;D.link=old?old.link:null;S.draft=D;S.choice=null;S.edit=S.hl=null;to('check')},2400))},
  manual:function(){S.draft=blank();S.choice=null;S.hl=null;A.additem();to('check',2)},manualphoto:function(){S.draft=blank(true);S.choice=null;S.hl=null;A.additem();to('check',2)},
  backcheck:function(){if(S.editing){S.editing=false;S.view=S.draft.id;to('bill')}else to('add')},backassign:function(){to('check')},
  tall:function(){S.tall=!S.tall;render(true)},
@@ -1012,11 +1119,16 @@ document.addEventListener('input',function(e){var d=e.target.dataset,v=e.target.
  var o=S.draft,p=d.b.split('.');while(p.length>1)o=o[p.shift()];o[p[0]]=v;if(o.unsure)delete o.unsure;live()});
 document.addEventListener('focusin',function(e){var h=e.target.dataset&&e.target.dataset.hl;if(h&&S.scr==='check'){S.hl=h;mark()}});
 document.addEventListener('focusout',function(e){var d=e.target.dataset;if(d&&d.t==='money'&&e.target.value.trim()){var v=Split.parse(e.target.value);if(v!==null)e.target.value=f(v)}});
+document.addEventListener('pointerdown',grab);document.addEventListener('pointermove',pull);document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
+document.addEventListener('focusout',function(e){if(!drag&&e.target.classList.contains('hnd'))endLoupe()});
+window.addEventListener('resize',fitCrop);
 document.addEventListener('keydown',function(e){
+ if(!S.sheet&&nudge(e))return;
  if(S.sheet){if(e.key==='Escape')closeSheet();if(e.key==='Tab'){var fs=$$('.sheet button:not([aria-disabled=true]),.sheet input'),i=fs.indexOf(document.activeElement);e.preventDefault();fs[(i+(e.shiftKey?-1:1)+fs.length)%fs.length].focus()}return}
  if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;if(e.key==='ArrowRight'&&cur<steps.length-1)jump(cur+1);if(e.key==='ArrowLeft'&&cur>0)jump(cur-1)});
 var q=new URLSearchParams(location.search);if(q.get('lang')==='en')lang='en';if(q.get('theme'))document.documentElement.dataset.theme=q.get('theme');
 var m=/^#(\d)(?:\.(\d))?$/.exec(location.hash);jump(m?m[1]-1:0,m&&m[2]?m[2]-1:0);
+if(document.fonts)document.fonts.ready.then(fitCrop);
 })();
 </script>
 </body>

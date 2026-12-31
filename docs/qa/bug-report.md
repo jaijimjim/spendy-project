@@ -1,6 +1,6 @@
 # Bug Report — Omnitrix Money MVP_0001 (Sprint 1)
 
-> Owner: QA · อัปเดตล่าสุด **2026-12-31 (เพิ่ม BUG-048, 049, 050 ในตาราง ยังเปิด 16 ตัว ตรงกับบอร์ด)** · *ก่อนหน้า:* **2026-12-30 (`7109d2c`: BUG-046 และ BUG-037 Fixed in branch, verified · ไม่มี bug ใหม่)** · *ก่อนหน้า:* **2026-12-30 (`dece712`: BUG-046 Critical, BUG-047 Low · BUG-035/036/039/040 Fixed in branch, verified)** · *ก่อนหน้า:* **2026-12-30 (OMX-057 AC1b — สลิปจริงรอบ 2: เพิ่ม BUG-040/044 High, 041/042/043 Medium, 045 Low)** · *ก่อนหน้า:* **2026-12-30 (Sprint 3 — QA ของ PR #5 (OMX-062/058/060b) บน `main` @ `68af4a5`** — เพิ่ม BUG-036 (**High**, 060b) · BUG-037 (Low) · BUG-038 (Low, น่าจะมีก่อนแล้ว) · BUG-039 (Medium, 058)) · *ก่อนหน้า: 2026-12-17 (Sprint 3 — ยืนยัน BUG-033/034 บน `feat/s3-dev-061-064` @ `3af5ff0`** + CI run `49872982282`: BUG-033/034 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-035 (Low, มีอยู่ก่อนแล้วบน `main`)) · *ก่อนหน้า: 2026-12-16 ดึก (Sprint 3 — final QA before merge บน `feat/s3-dev-061-064` @ `523cece`** + CI run `49864934371`: BUG-023/030/031/032 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-033 (Medium, desktop) / BUG-034 (Low)) · *ก่อนหน้า: 2026-12-16 ค่ำ (Sprint 3 — re-test 061/064/060a บน `feat/s3-dev-061-064` @ `786d22e`** + CI run `49854451658`: BUG-022/024/025/026/027/028/029 Fixed in branch, verified — รอ deploy · BUG-023 Partially fixed → Reopened (Low) · เพิ่ม BUG-030/031/032) · *ก่อนหน้า: 2026-12-16 (Sprint 3 Day 1 — QA ตรวจ `feat/s3-dev-061-064` @ `76a1766`** (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586`: BUG-019/020/021 Fixed in branch, verified locally + CI — รอ deploy · เพิ่ม BUG-022/023/024/025) · *ก่อนหน้า: 2026-12-15 (Sprint 2 final QA — PR #3 @ `2999f61` + OMX-048 live run `49238028553`: BUG-014/015/017/018 partially fixed, BUG-017 Medium → Low, เพิ่ม BUG-020/021)* · *ก่อนหน้า: 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
+> Owner: QA · อัปเดตล่าสุด **2026-12-31 (`8e1ffd8`: RC sprint 4 · BUG-054, 055, 057, 058 verified · เพิ่ม BUG-059, 060, 061)** · *ก่อนหน้า:* **2026-12-31 (`5515f40`: BUG-048 Fixed in branch, verified · เพิ่ม BUG-056, 057 High, BUG-058 Medium)** · *ก่อนหน้า:* **2026-12-31 (เพิ่ม BUG-048, 049, 050 ในตาราง ยังเปิด 16 ตัว ตรงกับบอร์ด)** · *ก่อนหน้า:* **2026-12-30 (`7109d2c`: BUG-046 และ BUG-037 Fixed in branch, verified · ไม่มี bug ใหม่)** · *ก่อนหน้า:* **2026-12-30 (`dece712`: BUG-046 Critical, BUG-047 Low · BUG-035/036/039/040 Fixed in branch, verified)** · *ก่อนหน้า:* **2026-12-30 (OMX-057 AC1b — สลิปจริงรอบ 2: เพิ่ม BUG-040/044 High, 041/042/043 Medium, 045 Low)** · *ก่อนหน้า:* **2026-12-30 (Sprint 3 — QA ของ PR #5 (OMX-062/058/060b) บน `main` @ `68af4a5`** — เพิ่ม BUG-036 (**High**, 060b) · BUG-037 (Low) · BUG-038 (Low, น่าจะมีก่อนแล้ว) · BUG-039 (Medium, 058)) · *ก่อนหน้า: 2026-12-17 (Sprint 3 — ยืนยัน BUG-033/034 บน `feat/s3-dev-061-064` @ `3af5ff0`** + CI run `49872982282`: BUG-033/034 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-035 (Low, มีอยู่ก่อนแล้วบน `main`)) · *ก่อนหน้า: 2026-12-16 ดึก (Sprint 3 — final QA before merge บน `feat/s3-dev-061-064` @ `523cece`** + CI run `49864934371`: BUG-023/030/031/032 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-033 (Medium, desktop) / BUG-034 (Low)) · *ก่อนหน้า: 2026-12-16 ค่ำ (Sprint 3 — re-test 061/064/060a บน `feat/s3-dev-061-064` @ `786d22e`** + CI run `49854451658`: BUG-022/024/025/026/027/028/029 Fixed in branch, verified — รอ deploy · BUG-023 Partially fixed → Reopened (Low) · เพิ่ม BUG-030/031/032) · *ก่อนหน้า: 2026-12-16 (Sprint 3 Day 1 — QA ตรวจ `feat/s3-dev-061-064` @ `76a1766`** (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586`: BUG-019/020/021 Fixed in branch, verified locally + CI — รอ deploy · เพิ่ม BUG-022/023/024/025) · *ก่อนหน้า: 2026-12-15 (Sprint 2 final QA — PR #3 @ `2999f61` + OMX-048 live run `49238028553`: BUG-014/015/017/018 partially fixed, BUG-017 Medium → Low, เพิ่ม BUG-020/021)* · *ก่อนหน้า: 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
 > *(ก่อนหน้า: 2026-11-23 Sprint 2 Day 0 — BUG-009/010 จาก FB-011, impediment B3, O6 · Build เดิม local `main` + `vite preview` (Chromium 1243) · CI run `43827185503`)*
 > Severity ตาม grooming §2.3 — **Critical** data loss/leak/XSS · **High** flow หลักใช้ไม่ได้/ยอดรวมผิด · **Medium** extraction ผิดบางรูปแบบ, UI ผิดบางขนาดจอ, AC ไม่ครบแต่มี workaround · **Low** cosmetic
 > Regression: ทุก bug มี automated test — ตัวที่ยัง Open รันเป็น `test.fail()` / `it.fails` (CI เขียว, จะแดงเมื่อแก้แล้ว → ลบ marker)
@@ -46,32 +46,40 @@
 | BUG-035 | Low | OMX-027 / OMX-061 AC2 | **Desktop 1280×900 + text 200%:** ปุ่ม "เพิ่มรายการ" ใน sidebar ถูกตัด — sidebar `height: 100dvh` flex column ไม่มี overflow → ปุ่มถูกบีบเหลือ 51px ขณะข้อความ 2 บรรทัดสูง 70px (ข้อความขาวล้นออกนอกปุ่มบน/ล่าง อ่าน "เพิ่ม" ไม่ได้) · **มีอยู่ก่อนแล้ว** (`main` = ตัดด้านขวา nowrap, `523cece` = ตัดบน/ล่าง เหมือน HEAD) — ไม่ได้มาจาก 49fe89a/3af5ff0 | **Fixed in branch, verified** (QA 30 ธ.ค., `dece712`) — 1024/1280 × 100/200% × TH/EN ข้อความใน sidebar ถูกตัด 0, ยอด 7 หลักหน้า Home ไม่ถูกตัด (TC-273) | Dev |
 | BUG-036 | **High** | OMX-060b AC2 / OMX-060a | **มือถือ: เปิดสลิปแล้วยอดที่อ่านได้อยู่ใต้ footer** — ภาพสลิป fit-width (`max-height: 55dvh`) ดันกล่อง "ยอดที่อ่านได้" ลงไปใต้ปุ่ม "ยอดตรง ไปใบถัดไป" ที่ fixed: 390×844 เห็นยอด 1–2 จาก 5 ใบ, 320 = 0/5, 360 = 1/5, 200% ทุกความกว้าง 0/5 → กด "ยอดตรง" ได้โดยไม่เห็นยอดที่จะบันทึก (13.00 vs สลิป 65.00) | **Fixed in branch, verified** (QA 30 ธ.ค., `dece712`) — แนวตั้งที่ 100% เห็นยอดและภาพเต็มทุกใบ, ที่ 200% ยอดอยู่ในปุ่มยืนยันเสมอ (TC-271/272) · การพิมพ์แก้ยอด → BUG-046 | Dev |
 | BUG-037 | Low | OMX-060b (audit §6 กติกา 3) | เปิด Review ระหว่างที่ OCR ยังอ่านไม่ครบ → ใบเสี่ยง (ไม่มียอด/ยอดผิดปกติ/Low) ที่อ่านเสร็จทีหลัง**ไม่เปิดฟอร์มให้เอง** (ชุด `expanded` คำนวณครั้งเดียวตอน mount) | **Fixed in branch, verified** (QA 30 ธ.ค., `7109d2c`, TC-280) | Dev |
-| BUG-038 | Low | OMX-012a / OMX-061 AC3 (เห็นชัดขึ้นใน 060b) | Text 200% ที่ 320–390px: บรรทัดหมวด/วันที่·เวลาในการ์ด Review ถูก**ตัดแข็ง** ไม่มี "…" ("อาหารและเครื่ื", "13 พ.ย. 2569 · 1") — `.metaLine` `nowrap + overflow: hidden` บน flex (ไม่ได้เปลี่ยนใน PR #5 → น่าจะมีก่อนแล้ว) | **Open → Dev** | Dev |
+| BUG-038 | Low | OMX-012a / OMX-061 AC3 (เห็นชัดขึ้นใน 060b) | Text 200% ที่ 320–390px: บรรทัดหมวด/วันที่·เวลาในการ์ด Review ถูก**ตัดแข็ง** ไม่มี "…" ("อาหารและเครื่ื", "13 พ.ย. 2569 · 1") — `.metaLine` `nowrap + overflow: hidden` บน flex (ไม่ได้เปลี่ยนใน PR #5 → น่าจะมีก่อนแล้ว) | **Fixed in branch, verified** (QA 31 ธ.ค., `60fa6ab`) — 0/96 หน้าจอถูกตัด | Dev |
 | BUG-039 | Medium | OMX-058 AC4 | Keyword หมวดใหม่ false positive แบบ **High** (ไม่ highlight): ชื่อบุคคลที่นามสกุลขึ้นต้น "วัด" ("นาง สมศรี วัดแก้ว") → บริจาค · "ทัวร์นาเมนต์" → ท่องเที่ยว · ร้าน "ที่พักใจ" → ท่องเที่ยว · "ห้องอาหาร โรงแรม…" → ท่องเที่ยว | **Fixed in branch, verified** (QA 30 ธ.ค., `dece712`) — กรณีเดิมทุกแบบถูก, positive ไม่ถอย (TC-274) | Dev |
 | BUG-040 | **High** | OMX-057 AC1b / OMX-007 | PaoTang สลิปซื้อสลาก: "จำนวนสลากฯ N ใบ" ถูกใช้เป็นยอดเงิน (80 บาท → **1.00**) ช่องยอดไม่ถูก highlight | **Fixed in branch, verified** (QA 30 ธ.ค., `dece712`) — synthetic 12 แบบ + PaoTang ในเครื่อง amount 9/9, ยอดผิด 0 (TC-275) | Dev |
-| BUG-041 | Medium | OMX-057 AC1b / OMX-008 | Krungsri: วันที่ถูก 0/3 — 2 ใบไม่พบวันที่ (ตกเป็นวันนี้ + highlight), 1 ใบ**ผิดแบบเงียบ** (วันที่ 30 → 5) | **Open → Dev (block sync Krungsri)** | Dev |
+| BUG-041 | Medium | OMX-057 AC1b / OMX-008 | Krungsri: วันที่ถูก 0/3 — 2 ใบไม่พบวันที่ (ตกเป็นวันนี้ + highlight), 1 ใบ**ผิดแบบเงียบ** (วันที่ 30 → 5) | **Fixed in branch, verified** (QA 31 ธ.ค., `60fa6ab`) — ผิดแบบเงียบ 1→0 จาก 3 ใบ, ธนาคารอื่นไม่เตือนเพิ่ม 0/30; วันที่ยังอ่านถูก 0/3 | Dev |
 | BUG-042 | Medium | OMX-057 AC1b / OMX-008 | PaoTang: วันที่ถูก 4/9 — "ต.ค." OCR เป็นละติน 4 ใบ (ตกเป็นวันนี้), สลิปสลากได้**วันงวด**แทนวันทำรายการแบบเงียบ 1 ใบ · เวลาหาย 3 ใบ | **Open → Dev (block sync PaoTang)** | Dev |
 | BUG-043 | Medium | OMX-057 AC1b / OMX-009 | PaoTang: ชื่อร้านว่างทุกใบ (0/9) — layout ไม่มีป้าย "ไปยัง" และลูกศรไม่ถูก OCR | **Open → Dev** | Dev |
 | BUG-044 | **High** | OMX-057 / OMX-066 (sync) | **นับรายจ่ายซ้ำข้ามแอป:** เติม G-Wallet ใน Krungthai NEXT = รายจ่าย และการใช้จ่ายจาก G-Wallet ใน PaoTang = รายจ่ายอีกครั้ง | **Fixed in branch, verified** (QA รอบ 2, 31 ธ.ค., `6f4c667`) — รอ deploy · AC7 หลังปิดแล้วเปิดแอปใหม่ ทำต่อใน OMX-066b | Dev |
 | BUG-045 | Low | OMX-057 / OMX-010 | Krungsri: โอนให้บุคคลชื่อละตินไม่มีคำนำหน้า และโอนเข้าบัญชีตัวเอง → "อื่น ๆ" (Low, highlight) แทน "โอนให้บุคคล" · ไม่รู้จักธนาคาร | **Open → Dev** (บัญชีตัวเอง = OMX-039) | Dev |
 | BUG-046 | **Critical** | OMX-060b / OMX-060a AC3 | **มือถือ: พิมพ์แก้ยอดในใบที่เปิดอยู่ใบแรก แล้วเด้งไปใบถัดไปหลังตัวเลขตัวแรก** — 13.00 → พิมพ์ "180" ได้ **1.00** และนับว่ายืนยันแล้ว (อยู่บน live) | **Fixed in branch, verified** (QA 30 ธ.ค., `7109d2c`, TC-278/279) — **ยังอยู่บน live จนกว่าจะ deploy** | Dev 2 |
-| BUG-047 | Low | OMX-060b / OMX-011 | คำเตือน "อาจซ้ำ" / "ไม่แน่ใจยอดนี้" อยู่ใต้ footer เมื่อเปิดใบที่ 320px และที่ตัวอักษร 200% | **Open → Dev/Designer** | Dev |
-| BUG-048 | **High** | OMX-057 | สลิป MAKE อ่านยอดไม่ออกหรืออ่านผิด | **Open → Dev 1 (S4)** | Dev |
+| BUG-047 | Low | OMX-060b / OMX-011 | คำเตือน "อาจซ้ำ" / "ไม่แน่ใจยอดนี้" อยู่ใต้ footer เมื่อเปิดใบที่ 320px และที่ตัวอักษร 200% | **Fixed in branch, verified** (QA 31 ธ.ค., `60fa6ab`) — 48/48 หน้าจอเห็นคำเตือนโดยไม่เลื่อน | Dev |
+| BUG-048 | **High** | OMX-057 | สลิป MAKE อ่านยอดไม่ออกหรืออ่านผิด | **Fixed in branch, verified @ `5515f40`** | — |
 | BUG-049 | **High** | BUG-044 | ใบเติม G-Wallet ที่มี memo สั้น (`เติมเงิน`, `เติม`, `-`) ไม่ถูกข้าม จึงนับเป็นรายจ่ายซ้ำ | **Fixed in branch, verified** (QA รอบ 2, 31 ธ.ค., `6f4c667`) — รอ deploy | Dev |
 | BUG-050 | Medium | BUG-044 | เติมบัตรอื่นใน MAKE ถูกข้ามผิด เมื่อ OCR อ่านบรรทัดสแกนไม่ออกและ memo เป็น "เติมเงิน G-Wallet" | **Fixed in branch, verified** (QA รอบ 2, 31 ธ.ค., `6f4c667`) — รอ deploy | Dev |
 | BUG-051 | Medium | BUG-044 | ใบเติม G-Wallet ไม่ถูกข้าม เมื่อ OCR อ่านไอคอนลูกศรเป็นคำ 3 ตัวอักษรขึ้นไป (ถอยจาก `6f4c667`) | **Open → Dev** — พบด้วยข้อความสังเคราะห์ · สลิปจริงยังไม่เจอ | Dev |
 | BUG-052 | Medium | BUG-044 | ใบเติม G-Wallet ไม่ถูกข้าม เมื่อมีตัวเลขแบบยอดเงินอยู่เหนือผู้รับ: ยอด, นาฬิกา "09.41", เวลา "12.41" (ถอยจาก `6f4c667`) | **Open → Dev** — พบด้วยข้อความสังเคราะห์ | Dev |
 | BUG-053 | Low | BUG-044 | ใบเติม G-Wallet ไม่ถูกข้าม เมื่อ memo อยู่คนละบรรทัดกับป้ายและเป็น "โอนเงินสำเร็จ" หรือ "G-Wallet: …" (มีก่อน `6f4c667`) | **Open → Dev** | Dev |
+| BUG-054 | Medium | OMX-060b | ใบที่ไม่แน่ใจแค่วันที่ แต่คำเตือนบอกว่าไม่แน่ใจยอด | **Fixed in branch, verified** (QA 31 ธ.ค., `8e1ffd8`) | Dev |
+| BUG-055 | Low | OMX-078 | หารบิล: ส่วนลดรายคนในบรรทัดที่มาเป็น −0.01 ได้ | **Fixed in branch, verified** (QA 31 ธ.ค., `8e1ffd8`) | Dev |
+| BUG-056 | **High** | BUG-048 | ยอดต่ำกว่า 1,000 ที่อ่านผิดเหมือนกันทั้งสองรอบ ไม่มีคำเตือน (พบเฉพาะภาพสังเคราะห์ที่มีรอยบนตัวเลข) | **Open → PO** — แก้บางส่วน: ผิดเงียบ 22 → 6 จาก 50 ภาพสังเคราะห์ (QA 31 ธ.ค., `8e1ffd8`) | Dev |
+| BUG-057 | **High** | BUG-048 | การอ่านยอดซ้ำล้มเหลว แอปใช้ยอดรอบแรกโดยไม่เตือน (พบเมื่อบังคับให้ล้มเหลว) | **Fixed in branch, verified** (QA 31 ธ.ค., `8e1ffd8`) | Dev |
+| BUG-058 | Medium | BUG-048 | บรรทัดยอดหายและค่าธรรมเนียมไม่ใช่ 0 → แสดงค่าธรรมเนียมเป็นยอด (มีคำเตือน) | **Fixed in branch, verified** (QA 31 ธ.ค., `8e1ffd8`) | Dev |
+| BUG-059 | Medium | OMX-060b | ตัวอักษร 200% ที่จอ 320 และ 360: ช่องวันที่ในการ์ดตรวจกว้าง 0 px จึงแตะแก้วันที่ไม่ได้ (มีบนเว็บจริงแล้ว) | **Open → Dev** | Dev |
+| BUG-060 | Low | BUG-054 | แก้วันที่แล้ว ป้าย "ตรวจวันที่" ใต้แถบใบยังค้าง (จอแคบหรือตัวอักษรใหญ่) | **Open → Dev** | Dev |
+| BUG-061 | Medium | Privacy | test ของ BUG-041 มีบรรทัดวันที่จาก OCR ของสลิปจริง (เวลาจริงถึงวินาที) แต่เขียนว่าเป็นข้อความสังเคราะห์ | **Fixed** ก่อน push — เปลี่ยนเป็นค่าสมมติแล้ว | Dev |
 
-**Totals (2026-12-31):** 53 bugs · ตาม severity (ปัจจุบัน): **Critical 1 · High 10 · Medium 17 · Low 25** · *หมายเหตุ:* bug ที่เคยเป็น "Fixed in branch — รอ merge/deploy" ของ `feat/s3-dev-061-064` merge + deploy แล้วก่อน PR #5 (ไม่ได้ re-verify บน live ในรอบนี้ — คงสถานะเดิมในตาราง)
+**Totals (2026-12-31):** 58 bugs · ตาม severity (ปัจจุบัน): **Critical 1 · High 12 · Medium 19 · Low 26** · *หมายเหตุ:* bug ที่เคยเป็น "Fixed in branch — รอ merge/deploy" ของ `feat/s3-dev-061-064` merge + deploy แล้วก่อน PR #5 (ไม่ได้ re-verify บน live ในรอบนี้ — คงสถานะเดิมในตาราง)
 
 | Severity | ทั้งหมด | Closed | Fixed in branch (verified locally + CI) — รอ merge/deploy | **ยังเปิด** (รวม Partially fixed) |
 |---|---|---|---|---|
 | Critical | 1 | 0 | 1 (046) | **0** |
-| High | 10 | 1 (002) | 8 (009, 010, 011 — PR #3 · 026 — `feat/s3-dev-061-064` · 036, 040, 044, 049) | **1** — 048 |
-| Medium | 17 | 5 (001, 003, 004, 005, 006) | 7 (013 — PR #3 · 027, 030, 031, 033 · 039, 050) | **5** — 041, 042, 043, 051, 052 |
-| Low | 25 | 2 (008, 016) | 13 (037, 035, 019, 020, 021, 022, 023, 024, 025, 028, 029, 032, 034 — `feat/s3-dev-061-064`) | **10** — 007, 012, 014*, 015*, 017*, 018*, 038 *(ใหม่, น่าจะมีก่อนแล้ว)*, 045, 047, 053 |
-| **รวม** | **53** | **8** | **29** | **16** (* = partially fixed ใน PR #3) |
+| High | 12 | 1 (002) | 9 (009, 010, 011 — PR #3 · 026 — `feat/s3-dev-061-064` · 036, 040, 044, 048, 049) | **2** — 056, 057 |
+| Medium | 19 | 5 (001, 003, 004, 005, 006) | 7 (013 — PR #3 · 027, 030, 031, 033 · 039, 050) | **7** — 041, 042, 043, 051, 052, 054, 058 |
+| Low | 26 | 2 (008, 016) | 13 (037, 035, 019, 020, 021, 022, 023, 024, 025, 028, 029, 032, 034 — `feat/s3-dev-061-064`) | **11** — 007, 012, 014*, 015*, 017*, 018*, 038 *(ใหม่, น่าจะมีก่อนแล้ว)*, 045, 047, 053, 055 |
+| **รวม** | **58** | **8** | **30** | **20** (* = partially fixed ใน PR #3) |
 
 > *Totals 2026-12-17 (ยืนยัน BUG-033/034 @ `3af5ff0`):* 35 bugs · High 5 · Medium 10 · Low 20 · ยังเปิด 7 (Low ทั้งหมด)
 
@@ -247,7 +255,7 @@
 - **(b) disclaimer ถูกอ่านเป็น memo:** r10 (K PLUS บริจาค) `note = "ธนาคารได้รับข้อมูลการบริจาคของคุณ เพื่อการใช้สิทธิลด"` จากบรรทัด `หมายเหตุ: …` ที่เป็นข้อความของธนาคาร (ไม่ใช่ memo ผู้ใช้)
 - **(c) bank:** make = `null` 6/9 (ได้ `kplus` เฉพาะใบที่ OCR อ่าน "by KBank" ได้) · Krungthai r13 = `null` (OCR "กรงไทย")
 - **(d) type confidence Low 5/16** (r04, r05, r12, r13, r15) → `flags.lowType` = แสดง "ไม่แน่ใจว่าเป็นรายรับหรือรายจ่าย" ทั้งที่ type ถูก 16/16 — สาเหตุ: "ชําระเจิน" (known noise), "เติมเงินสําเร็จ"/"เติมเงินสําเร็อ" ไม่อยู่ใน rule แบบ strong
-- **Evidence (redacted, r12 make):** `ค่าธรรมเนียม … 0.00 บาท` → `เลขที่รายการ: 046379353jbldpx88JfE` → `รหัสร้านคํา: KB000026372581` → `ณ๑` → `ค่ากางเกง                                            ก  A`
+- **Evidence (redacted, r12 make):** `ค่าธรรมเนียม … 0.00 บาท` → `เลขที่รายการ: <เลขอ้างอิง>` → `รหัสร้านคํา: <รหัสร้าน>` → `ณ๑` → `<memo>`
 - **Suggestion:** memo make = บรรทัดสุดท้ายหลัง "รหัสธุรกรรม/เลขที่รายการ" ที่เป็นข้อความไทยล้วน (ตัด junk โลโก้ `ก  A`) · ตัด `หมายเหตุ: ธนาคาร…` ออกจาก memo · bank: "make" / "by KBank" → `kplus`, "กรงไทย" → `ktb` · "เติมเงินสำเร็จ" → expense rule strong
 
 ## BUG-016 — Review card at 320px: close button overlaps the type label
@@ -441,7 +449,7 @@
 
 ### BUG-041 — Krungsri: transaction date never read correctly
 - **Severity:** Medium (เทียบ BUG-013) · TC-262
-- **Repro:** วันที่จริง 30 ธ.ค. · OCR "2 ว305ธ.ค.2569 09:23:56" → ไม่พบวันที่ · OCR "2 ว05ธค.2569 09:24:18" → 5 ธ.ค. โดยไม่มี flag · ข้อความสะอาด "30 ธ.ค. 2569 09:23:25" → ถูก
+- **Repro:** OCR อ่านวันที่ปนโลโก้ เช่น (สมมติ) "1 ว107ธ.ค.2569" → ไม่พบวันที่ · "1 ว07ธค.2569" → ได้วันที่ 7 แทน 17 โดยไม่เตือน
 - **Cause:** OCR ของหัวสลิป (โลโก้ติดกับบรรทัดวันที่) ไม่ใช่กฎวันที่ล้วน ๆ
 - **Suggestion:** ใน sync เทียบกับวันที่ในชื่อไฟล์ (`receipt_YYYYMMDD…`) หรือเวลาไฟล์: ใช้เติมเมื่อไม่พบ และ highlight เมื่อไม่ตรงกัน · หรือ OCR ซ้ำเฉพาะส่วนหัวโดยตัดโลโก้
 
@@ -595,6 +603,8 @@
 | BUG-003 | TC-120 (no `test.fail`) mobile + desktop ✅ · ad-hoc scan 320px × TH/EN × 5 routes (Dashboard, Transactions, Add/Edit form, Add slip, Settings): `scrollWidth = 320` ทุกหน้า · 375/1280 explore matrix ยังผ่าน | **Pass → Closed** |
 | BUG-006 | Layer A `qa-ocr-prefix-noise-nai`, `rec-b08`, `rec-b12` + Dev false-positive guards ผ่าน (35/35 category) · Layer B real OCR b08/b12 = `transfer` → category **100%** (27/27) | **Pass → Closed** |
 | BUG-008 | EN 375px: placeholder "Search name, note, amount" กว้าง 197px ≤ พื้นที่ 233px (ไม่ถูกตัด) · TH ไม่เปลี่ยน | **Pass → Closed** |
+| BUG-054 | Medium | BUG-041 / OMX-060b | ใบที่สงสัยแค่**วันที่** ขึ้นข้อความ "ไม่แน่ใจยอดนี้" ผู้ใช้จึงตรวจแต่ยอด แล้วบันทึกวันที่ผิดได้ | **Fixed in branch, verified** (QA 31 ธ.ค., `8e1ffd8`) | Dev |
+| BUG-055 | Low | OMX-078 | หารบิล: ส่วนลดเฉพาะรายการของบางคนติดลบ 0.01 (ยอดรวมถูก) | **Fixed in branch, verified** (QA 31 ธ.ค., `8e1ffd8`) | Dev |
 
 Regression หลัง fix: lint/typecheck/format/i18n ✅ · Vitest 209/209 · build ✅ (170.2 KB gz) · Playwright 93 passed / 5 skipped (by design) / 0 failed — ไม่มี `test.fail` / `it.fails` เหลือ
 
@@ -610,9 +620,10 @@ Regression หลัง fix: lint/typecheck/format/i18n ✅ · Vitest 209/209 ·
 
 ## BUG-048 — MAKE slip amount unread or misread
 
-- **Severity:** High · **Status:** Open → Sprint 4 (Dev 1) · **Found by:** ผู้ใช้บน S25 Ultra, 2026-12-31
+- **Severity:** High · **Status:** Fixed in branch, verified @ `5515f40` · **Found by:** ผู้ใช้บน S25 Ultra, 2026-12-31
 - **Steps:** อัปโหลดสลิป MAKE ยอด 120.00 → แอปแสดง "อ่านยอดไม่ได้"
 - **Repro:** ภาพเดียวกัน 22 ขนาด: ถูก 19 · ไม่ออก 1 · ผิด 2 (5.00 มีคำเตือน `amountFallback` · 9,120.00 ไม่มีคำเตือน)
+- **Re-test:** 22 ขนาดเดิม: ถูก 22 (เตือน 9) · ผิด 0 · รายละเอียด `docs/agile/sprints/sprint-4/qa-bug-048.md`
 - **Note:** ทดสอบจากภาพตัดหน้าจอ ไม่ใช่ไฟล์สลิปต้นฉบับ · ผลเหมือนกันในตัวอ่านก่อนและหลัง PR #6
 
 ## BUG-049 — G-Wallet top-up with a short memo is not skipped
@@ -649,3 +660,57 @@ Regression หลัง fix: lint/typecheck/format/i18n ✅ · Vitest 209/209 ·
 - **Steps:** ใบเติม (สังเคราะห์) ที่ท้ายใบเป็น "บันทึกช่วยจำ" แล้วบรรทัดถัดไปเป็น "โอนเงินสำเร็จ" หรือ "G-Wallet: ค่าข้าว" → เปิด Review
 - **Expected:** ข้ามพร้อมเหตุผล · **Actual:** เหมือน BUG-051
 - **Cause:** `PAYER_RE` และ `OTHER_HEADER_RE` ตรวจทุกบรรทัด รวมบรรทัด memo ใต้ยอด
+
+## BUG-054 — A slip with only a doubtful date says the amount is doubtful
+- **Severity:** Medium (วันที่ผิดถูกบันทึกได้ แม้มีคำเตือน เพราะคำเตือนชี้ผิดช่อง · ยอดเงินไม่ผิด) · **Status:** Fixed in branch, verified @ `8e1ffd8` · **Found by:** QA, 2026-12-31 @ `60fa6ab`
+- **Steps:** มือถือ · สลิปสังเคราะห์ "โอนเงินสำเร็จ / ว05พ.ย. 69 14:35 น. / ไปยัง / GrabFood / จำนวน: 99.00 บาท" → เปิดตรวจรายการ
+- **Actual:** กล่องและคำอธิบายปุ่ม (screen reader) บอก "ไม่แน่ใจยอดนี้ — เทียบกับรูปสลิป แล้วกด “ยอดตรง”" · ช่องวันที่มีแค่ไอคอนเล็กในการ์ดด้านล่าง ซึ่งที่ 320px หรือ 200% ต้องเลื่อนถึงจะเห็น · กด "ยอดตรง" แล้วบันทึกวันที่ผิดได้
+- **Expected:** บอกว่าให้ตรวจวันที่ และแสดงวันที่ที่อ่านได้ใกล้ปุ่มยืนยัน
+- **Cause:** `isRiskySlip` รวมทุกเหตุผล (`confidence !== 'high'`) แต่มีข้อความเดียวเรื่องยอด · ใบ `noDate` มี confidence medium เหมือนกัน น่าจะเป็นด้วย (ยังไม่ได้ลอง)
+
+## BUG-055 — Bill split: one person's line discount can be −0.01
+- **Severity:** Low (ยอดของแต่ละคนและผลรวมถูก ผิดเฉพาะบรรทัดที่มา) · **Status:** Fixed in branch, verified @ `8e1ffd8` · **Found by:** QA, 2026-12-31 @ `60fa6ab`
+- **Steps:** `calculateBill` 1 รายการ ราคา 4 สตางค์ ส่วนลด 1 สตางค์ สัดส่วน 1:3:3
+- **Actual:** ค่าอาหาร 0/2/2 หลังลด 1/1/1 → ส่วนลด **−1**/1/1 · สุ่มเจอ 8 จาก 18,161 บิล · ฟังก์ชันในแบบเป็นเหมือนกัน
+- **Expected:** ส่วนลดรายคนไม่ติดลบ
+- **Cause:** ปัดเศษราคาเต็มกับราคาหลังลดแยกกัน
+
+## BUG-056 — An amount under 1,000 misread the same way twice has no warning
+- **Severity:** High (ยอดผิดโดยไม่มีคำเตือน) · โอกาสเกิดต่ำ: ไม่พบใน 276 ภาพจากสลิปจริง · **Status:** Open → PO (แก้บางส่วน @ `8e1ffd8`: ผิดเงียบ 22 → 6 จาก 50 ภาพ) · **Found by:** QA, 2026-12-31 @ `5515f40` (มีก่อนแล้ว ก่อนแก้เจอมากกว่า)
+- **Steps:** สลิปสังเคราะห์ยอด 390.00 กว้าง 949 px มีเส้นตั้งหนา 3 px ชิดซ้ายเลข 3 ตัวแรก → เปิดตรวจรายการ
+- **Actual:** 890.00 ไม่มีคำเตือน อ่านซ้ำก็ได้ 890.00 · ภาพแบบนี้ 50 ภาพ ผิดเงียบ 22 ก่อนแก้, 12 หลังแก้
+- **Expected:** มีคำเตือน
+- **Cause:** `checkWithReread` เชื่อเมื่อสองรอบตรงกัน และตรวจจุลภาคได้เฉพาะ 1,000 ขึ้นไป
+
+## BUG-057 — No warning when the second read of the amount fails
+- **Severity:** High (ยอดผิดโดยไม่มีคำเตือนได้) · โอกาสเกิดต่ำ: ต้องอ่านรอบแรกผิดและรอบสองล้มเหลวพร้อมกัน · **Status:** Fixed in branch, verified @ `8e1ffd8` · **Found by:** QA, 2026-12-31 @ `5515f40`
+- **Steps:** สลิปสังเคราะห์ยอด 330.00 กว้าง 762 px มีเส้น 3 px ที่เลข 3 ตัวแรก → บังคับให้ worker ตอบ reject ในการอ่านครั้งที่สอง
+- **Actual:** 830.00 ไม่มีคำเตือน (ถ้าอ่านซ้ำสำเร็จจะได้ 330.00 พร้อมคำเตือน)
+- **Expected:** เตือน เพราะยอดยังไม่ถูกตรวจ
+- **Cause:** `rereadAmount` คืน `undefined` เมื่อล้มเหลว ซึ่ง `parseSlip` แปลว่า "ไม่มีการอ่านซ้ำ" · test: `amountReread.qa.test.ts` (`it.fails`)
+
+## BUG-058 — The fee is shown as the amount when the amount line is lost
+- **Severity:** Medium (ยอดผิดแต่มีคำเตือน) · **Status:** Fixed in branch, verified @ `8e1ffd8` · **Found by:** QA, 2026-12-31 @ `5515f40` (มีก่อนแล้ว)
+- **Steps:** สลิปสังเคราะห์ยอด 120.00 สีจางจน OCR อ่านไม่เห็น ค่าธรรมเนียม 10.00 → เปิดตรวจรายการ
+- **Actual:** ยอด 10.00 พร้อมคำเตือน (3/3 ขนาด) · ไม่ได้อ่านช่องเหนือค่าธรรมเนียม
+- **Expected:** อ่านช่องเหนือค่าธรรมเนียม ถ้าไม่ออกให้เว้นว่าง
+- **Cause:** `locateAmount` ใช้ตัวเลขในบรรทัดใต้ป้าย "ค่าธรรมเนียม" เป็นยอดสำรอง จึงไม่เข้าทาง `gap` · test: `amountReread.qa.test.ts` (`it.fails`)
+
+## BUG-059 — The date cannot be edited at 200% text on a narrow phone
+- **Severity:** Medium (แก้วันที่ที่ผิดไม่ได้ · ยอดเงินไม่ผิด) · **Status:** Open → Dev · **Found by:** QA, 2026-12-31 @ `8e1ffd8` (มีก่อนแล้วใน `bc9eb59`)
+- **Steps:** จอ 320 หรือ 360 px ตัวอักษร 200% · เปิดใบที่สงสัยวันที่ → "แก้ยอด" → แตะช่องวันที่
+- **Actual:** ช่องกรอกกว้าง 0 px เห็นแค่ป้ายวันที่ · 412 px กว้าง 11–14 px · 320 px ที่ 150% กว้าง 12–15 px (ไอคอนเตือนทำให้แคบลงจาก 44–50 px)
+- **Expected:** แตะแก้ได้ กว้างอย่างน้อย 44 px
+- **Cause:** ป้ายวันที่อยู่แถวเดียวกับช่องกรอกและไม่ยอมหด · test: `qa-s4-rc1.spec.ts` (`test.fail`)
+
+## BUG-060 — The "check date" tag stays after the date is changed
+- **Severity:** Low · **Status:** Open → Dev · **Found by:** QA, 2026-12-31 @ `8e1ffd8`
+- **Steps:** 320 px · ใบที่สงสัยแค่วันที่ → เปลี่ยนวันที่ → เลื่อนขึ้นดูแถบบน
+- **Actual:** กล่องเลิกเตือนแล้ว แต่ป้ายยังบอก "ตรวจวันที่" จนกว่าจะยืนยัน
+- **Expected:** ป้ายหายพร้อมคำเตือนในกล่อง
+- **Cause:** `warningTag` ดูเฉพาะค่าที่ OCR อ่านได้ ไม่รู้ว่าผู้ใช้แก้แล้ว · test: `qa-s4-rc1.spec.ts` (`test.fail`)
+
+## BUG-061 — Real slip date lines in a public test file
+- **Severity:** Medium (ผิดกฎ "ห้ามข้อความ OCR ดิบลง git" · ไม่มีชื่อ เลขบัญชี หรือเลขอ้างอิง) · **Status:** Fixed (ก่อน push) · **Found by:** QA, 2026-12-31 @ `8e1ffd8`
+- **Where:** `src/domain/slip/slipDateKrungsri.test.ts` · วันที่และเวลาตรงกับสลิปจริง 3 ใบ และบรรทัดยอดตรงกับ 1 ใบในนั้น · 2 บรรทัดอยู่ในรายละเอียด BUG-041 ของไฟล์นี้บน `main` แล้ว
+- **Expected:** เปลี่ยนวัน เวลา และยอดเป็นค่าสมมติที่ยังมีรูปแบบอ่านผิดเหมือนเดิม ก่อน push branch

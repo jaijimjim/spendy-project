@@ -177,6 +177,7 @@ await test('open a ticket from every tab', async () => {
 });
 await test('send back to To do: button, undo, drag, failure', async () => {
   const p = await open({ hash: '#board' });
+  await p.setViewportSize({ width: 1280, height: 3000 }); // a drop target below the fold loses the drag
   const others = tickets.filter((t) => t.status === 'wait').map((t) => t.id);
   const wait = async () => (await lane(p, 'wait')).split(',').filter((x) => !others.includes(x)).join();
   eq(await wait(), 'OMX-901', 'start');
@@ -204,6 +205,7 @@ await test('send back to To do: button, undo, drag, failure', async () => {
 await test('a waiting ticket from outside the sprint stays on the board after sending back', async () => {
   const p = await open({ hash: '#board' });
   await p.evaluate(() => window.__write('tickets/OMX-907', (d) => { d['tickets/OMX-907'] = { id: 'OMX-907', title: 'ยังไม่วาง sprint', type: 'story', status: 'wait', owner: 'dev1', pts: 13 }; }));
+  await p.setViewportSize({ width: 1280, height: 3000 });
   const before = await p.locator('.lane.todo header span').textContent();
   await p.getByRole('button', { name: 'ส่ง OMX-907 กลับ To do' }).click();
   await p.locator('#bd-m', { hasText: 'ส่ง OMX-907' }).waitFor();
@@ -493,6 +495,138 @@ await test('layout, contrast and accessibility at 1280 / 390 / 360 / 320', async
     if (shots && width >= 390) await p.screenshot({ path: join(shots, `${tab}-${width}-${scheme}.png`), fullPage: true });
     if (tab === 'board') { await p.locator('.tk .tid', { hasText: 'BUG-901' }).click(); const o = await p.evaluate(() => { const n = document.getElementById('tk'); return n.scrollWidth - n.clientWidth; }); ok(o <= 0, at + ' panel overflow'); if (shots && width >= 390) await p.screenshot({ path: join(shots, `panel-${width}-${scheme}.png`) }); }
     await closes(p, at);
+  }
+});
+// approve button on waiting cards
+const asked = () => {
+  const d = seed();
+  for (const k of Object.keys(d)) if (k.startsWith('tickets/') && d[k].status === 'wait') delete d[k];
+  const w = { type: 'story', sprint: 'S9', status: 'wait', owner: 'dev1', prevOwner: 'dev1', pts: 3, plan: '-', ac: [], related: [] };
+  d['tickets/OMX-910'] = { ...w, id: 'OMX-910', title: 'ขึ้นเว็บ', waitFor: 'อนุมัติ', order: 1, ask: { kind: 'approve', label: 'อนุมัติขึ้นเว็บจริง', ref: 'PR #7' } };
+  d['tickets/OMX-911'] = { ...w, id: 'OMX-911', title: 'ไม่มี label', waitFor: 'อนุมัติ', order: 2, pts: 2, ask: { kind: 'approve', ref: 'PR #8' } };
+  d['tickets/OMX-912'] = { ...w, id: 'OMX-912', title: 'รอดูแบบ', owner: 'des', prevOwner: 'des', waitFor: 'ดูแบบ', order: 3, ask: { kind: 'approve', ref: 'แบบ' } };
+  d['tickets/OMX-913'] = { ...w, id: 'OMX-913', title: 'นัดทดสอบ', waitFor: 'นัดวันทดสอบ', order: 4 };
+  d['designs/c'] = { ticket: 'OMX-912', title: 'แบบรออนุมัติ', status: 'pending', images: [], links: [], createdAt: ago(200) };
+  return d;
+};
+const PLACES = [['#summary', '#wait-l', '#wait-m'], ['#board', '#lanes', '#bd-m'], ['panel', '#tkb', '#tk-m']];
+const at = async (where, o = {}) => {
+  const p = await open({ data: asked(), hash: where === 'panel' ? '#board' : where, ...o });
+  if (where === 'panel') { await p.locator('.tk .tid', { hasText: 'OMX-910' }).click(); p.root = '#tk'; }
+  return p;
+};
+const btn = (p, n) => p.locator(p.root || 'body').getByRole('button', { name: n, exact: true }); // the page behind the open panel has the same buttons
+const OK = 'อนุมัติขึ้นเว็บจริง OMX-910', UNDO = 'ย้อนการอนุมัติ OMX-910';
+await test('approve and undo from Summary, board and ticket panel, keyboard only', async () => {
+  for (const [where, root, msg] of PLACES) {
+    const p = await at(where);
+    const r = p.locator(root);
+    ok((await r.textContent()).includes('PR #7'), where + ' ref shown');
+    eq(await btn(p, OK).textContent(), 'อนุมัติขึ้นเว็บจริง', where + ' label');
+    ok((await btn(p, OK).getAttribute('class')).includes('pri'), where + ' approve is primary');
+    const back = btn(p, 'ส่ง OMX-910 กลับให้ทีมแก้');
+    eq(await back.textContent(), 'ส่งกลับให้ทีมแก้', where + ' secondary');
+    ok(!(await back.getAttribute('class')).includes('pri'), where + ' send back is secondary');
+    await btn(p, OK).focus(); await p.keyboard.press('Enter');
+    await btn(p, UNDO).waitFor();
+    let d = await doc(p, 'tickets/OMX-910');
+    ok(d.status === 'progress' && d.movedBy === '' && d.prevOwner === 'dev1' && d.movedAt === d.decision.at, where + ' fields ' + JSON.stringify(d));
+    eq(JSON.stringify([d.decision.result, d.decision.ref, d.decision.label]), JSON.stringify(['approved', 'PR #7', 'อนุมัติขึ้นเว็บจริง']), where + ' decision');
+    ok(/อนุมัติแล้ว .+ · รอทีมทำต่อ/.test(await r.textContent()), where + ' approved line');
+    eq(await btn(p, OK).count(), 0, where + ' approve gone');
+    eq(await focus(p), UNDO, where + ' focus after approve');
+    await p.keyboard.press('Enter'); await btn(p, OK).waitFor();
+    d = await doc(p, 'tickets/OMX-910'); ok(d.status === 'wait' && d.decision === null, where + ' undone');
+    ok(await focus(p) !== 'body' && await focus(p) !== OK, where + ' focus after undo is safe: ' + await focus(p));
+    await btn(p, 'ส่ง OMX-910 กลับให้ทีมแก้').focus(); await p.keyboard.press('Enter');
+    await p.waitForFunction(() => window.__read()['tickets/OMX-910'].status === 'todo');
+    await p.waitForTimeout(50); ok(await focus(p) !== 'body', where + ' focus after send back');
+    await closes(p, 'approve ' + where);
+  }
+});
+await test('after approval: lanes, points, filter, and undo ends when the team moves it', async () => {
+  const data = asked(); delete data['tickets/OMX-911'].sprint;
+  const p = await open({ data, hash: '#board' });
+  eq(await btn(p, 'อนุมัติ OMX-911').textContent(), 'อนุมัติ', 'default label');
+  const pts = async (k) => parseInt(await p.locator(`.lane.${k} header span`).textContent(), 10);
+  const [prog, count] = [await pts('progress'), await pts('wait')];
+  await btn(p, OK).click(); await p.locator('.lane.progress [data-id="OMX-910"]').waitFor();
+  eq(await pts('progress'), prog + 3, 'points move'); eq(await pts('wait'), count - 1, 'wait count');
+  ok(await p.isHidden('#bd-u'), 'no unrelated undo button beside the approval message');
+  await btn(p, 'อนุมัติ OMX-911').click(); await p.locator('.lane.progress [data-id="OMX-911"]').waitFor();
+  eq(await pts('progress'), prog + 3, 'ticket outside the sprint stays on the board, not in the score');
+  await p.locator('#bd-p button', { hasText: 'Harry' }).click(); ok((await lane(p, 'progress')).includes('OMX-910'), 'owner filter');
+  await p.locator('#bd-p button', { hasText: 'Ron' }).click(); ok(!(await lane(p, 'progress')).includes('OMX-910'), 'other owner');
+  await p.locator('#bd-p button', { hasText: 'ทุกคน' }).click();
+  await p.evaluate(() => window.__write('tickets/OMX-910', (d) => { d['tickets/OMX-910'] = { ...d['tickets/OMX-910'], status: 'qa' }; }));
+  await p.locator('.lane.qa [data-id="OMX-910"]').waitFor(); eq(await btn(p, UNDO).count(), 0, 'no undo once the team moved it');
+  await closes(p, 'after approval');
+});
+await test('a changed ref is never approved, and a status the team changed is never undone', async () => {
+  const put = (p, v) => p.evaluate((x) => { const d = window.__read(); d['tickets/OMX-910'] = { ...d['tickets/OMX-910'], ...x }; localStorage.setItem('__db', JSON.stringify(d)); }, v); // not yet received by the page
+  for (const [where, root, msg] of PLACES) {
+    const p = await at(where);
+    await put(p, { ask: { kind: 'approve', label: 'อนุมัติขึ้นเว็บจริง', ref: 'PR #9' } });
+    await btn(p, OK).click(); await p.locator(msg, { hasText: 'เปลี่ยนไปแล้ว' }).waitFor();
+    ok((await p.locator(root).textContent()).includes('PR #9'), where + ' shows the new ref');
+    eq((await p.evaluate(() => window.__writes)).length, 0, where + ' nothing written');
+    await btn(p, OK).click(); await btn(p, UNDO).waitFor(); eq((await doc(p, 'tickets/OMX-910')).decision.ref, 'PR #9', where + ' new ref approved on the second press');
+    await put(p, { status: 'qa' }); await btn(p, UNDO).click(); await p.locator(msg, { hasText: 'ย้อนการอนุมัติไม่ได้' }).waitFor();
+    eq((await doc(p, 'tickets/OMX-910')).status, 'qa', where + ' team status kept');
+    await closes(p, 'stale ' + where);
+  }
+});
+await test('approve: failure, busy, no answer', async () => {
+  for (const [where, , msg] of PLACES) {
+    let p = await at(where);
+    await p.evaluate(() => { window.__fail = 'tickets/'; }); await btn(p, OK).focus(); await p.keyboard.press('Enter');
+    await p.locator(msg, { hasText: 'ไม่สำเร็จ' }).waitFor(); await p.waitForTimeout(50); eq(await focus(p), OK, where + ' back on the button');
+    eq((await doc(p, 'tickets/OMX-910')).status, 'wait', where + ' unchanged');
+    p.context().leases.set('tickets/OMX-910', { holder: 'other', expiresAt: Date.now() + 60000, version: 1 });
+    await p.evaluate(() => { window.__fail = null; }); await btn(p, OK).click(); await p.locator(msg, { hasText: 'อีกหน้าต่าง' }).waitFor();
+    eq((await doc(p, 'tickets/OMX-910')).status, 'wait', where + ' busy writes nothing');
+    await closes(p, 'fail ' + where);
+    p = await at(where, { clock: true });
+    await p.evaluate(() => { window.__hang = 'tickets/'; }); await btn(p, OK).click(); await p.waitForFunction(() => window.__writes.length === 1);
+    await p.clock.runFor(10500); await p.locator(msg, { hasText: 'ยังไม่ยืนยัน' }).waitFor(); eq((await p.evaluate(() => window.__writes)).length, 1, where + ' sent once');
+    await closes(p, 'slow ' + where);
+  }
+});
+await test('waiting for a design goes to its card; other waiting tickets are unchanged', async () => {
+  for (const [where] of PLACES) {
+    const p = await open({ data: asked(), hash: where === 'panel' ? '#board' : where });
+    if (where === 'panel') { await p.locator('.tk .tid', { hasText: 'OMX-912' }).click(); p.root = '#tk'; }
+    eq(await btn(p, 'อนุมัติ OMX-912').count(), 0, where + ' no second approval');
+    await btn(p, 'ดูแบบและอนุมัติ OMX-912').focus(); await p.keyboard.press('Enter');
+    await p.waitForFunction(() => document.activeElement.matches('article.ds') && document.activeElement.textContent.includes('แบบรออนุมัติ'), null, { timeout: 3000 });
+    await p.waitForTimeout(100);
+    const top = await p.evaluate(() => document.activeElement.getBoundingClientRect().top); ok(top >= -1 && top < 900, where + ' scrolled to the card: ' + top);
+    eq(new URL(p.url()).hash, '#assets', where + ' tab'); ok(!(await p.evaluate(() => document.getElementById('tk').open)), where + ' panel closed');
+    eq((await p.evaluate(() => window.__writes)).length, 0, where + ' nothing written');
+    await closes(p, 'design ' + where);
+  }
+  const p = await open({ data: asked(), hash: '#board' }), c = p.locator('.tk[data-id="OMX-913"]');
+  eq(await c.locator('.w button').allTextContents().then((x) => x.join()), 'ส่งกลับ To do', 'test appointment card');
+  await p.goto(p.url().replace('#board', '#summary'));
+  eq(await p.locator('#wait-l [data-k="OMX-913"] button:not(.tid)').allTextContents().then((x) => x.join()), 'ดู ticket', 'summary unchanged');
+  await closes(p, 'plain wait');
+});
+await test('approve buttons: size, overflow and contrast', async () => {
+  for (const [width, scheme] of [[1280, 'light'], [390, 'light'], [390, 'dark'], [320, 'light'], [320, 'dark']]) for (const [where, root] of PLACES) {
+    const p = await at(where, { width, scheme }), name = `${where} ${width} ${scheme}`;
+    await p.evaluate(() => document.fonts.ready);
+    const check = async (state) => {
+      const r = await p.evaluate((s) => { const h = document.querySelector(s), w = document.documentElement.clientWidth, n = [...h.querySelectorAll('button:not(.tid,.rel)')].filter((b) => b.getBoundingClientRect().height);
+        return { small: n.filter((b) => b.getBoundingClientRect().height < 43.5).length, over: n.filter((b) => b.getBoundingClientRect().right > w + 1 || b.scrollWidth > b.clientWidth + 1).length, page: Math.max(document.documentElement.scrollWidth - w, document.getElementById('tk').open ? h.parentNode.scrollWidth - h.parentNode.clientWidth : 0) }; }, root);
+      ok(!r.small && !r.over && r.page <= 0, `${name} ${state} ${JSON.stringify(r)}`);
+      await p.evaluate(axe);
+      const v = await p.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map((x) => x.id + ': ' + x.nodes[0].html.slice(0, 90)));
+      ok(!v.length, `${name} ${state} axe ${v.join(' | ')}`);
+    };
+    await check('waiting');
+    if (shots && where === '#board' && width === 390 && scheme === 'light') await p.locator('.tk[data-id="OMX-910"]').screenshot({ path: join(shots, 'approve-390.png') });
+    await btn(p, OK).click(); await btn(p, UNDO).waitFor(); await check('approved');
+    await closes(p, name);
   }
 });
 await browser.close();

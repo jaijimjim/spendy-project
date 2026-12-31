@@ -264,3 +264,65 @@ describe('BUG-044 — G-Wallet top-up on the card', () => {
     expect(screen.getByRole('button', { name: 'นับเป็นรายจ่าย — รายการ 1' })).toBeInTheDocument();
   });
 });
+
+/** BUG-054: the warning names the field that is in doubt, and shows the date that was read. */
+describe('ReviewCard names the doubtful field (BUG-054)', () => {
+  const slip = (date: string, amount: string) => `โอนเงินสำเร็จ\n${date}\nไปยัง\nGrabFood\n${amount}`;
+  const OK_DATE = '05 พ.ย. 69 14:35 น.';
+  const BAD_DATE = 'ว05พ.ย. 69 14:35 น.';
+  const OK_AMOUNT = 'จำนวน: 99.00 บาท';
+  const box = () => screen.getByTestId('verify-amount');
+  const describedText = () => {
+    const button = screen.getByRole('button', { name: 'ยอดตรง — รายการ 1' });
+    return document.getElementById(button.getAttribute('aria-describedby')!)!.textContent!;
+  };
+
+  it('date only (unsure): says date, not amount, and shows the date in the box', () => {
+    renderCard(slip(BAD_DATE, OK_AMOUNT), 'th');
+    expect(box()).toHaveTextContent('ไม่แน่ใจวันที่');
+    expect(box()).not.toHaveTextContent('ไม่แน่ใจยอด');
+    expect(describedText()).toMatch(/ไม่แน่ใจวันที่.*วันที่ที่อ่านได้: .*5 พ\.ย\./);
+  });
+
+  it('date only (not found): says today is used', () => {
+    renderCard(slip('', OK_AMOUNT), 'th');
+    expect(describedText()).toMatch(/ไม่แน่ใจวันที่.*ไม่พบวันที่ในสลิป ใช้วันนี้: /);
+    expect(box()).not.toHaveTextContent('ไม่แน่ใจยอด');
+  });
+
+  it('amount and date: says both', () => {
+    renderCard(slip(BAD_DATE, '99.00'), 'th');
+    expect(describedText()).toContain('ไม่แน่ใจยอดและวันที่');
+  });
+
+  it('unusual amount and date: keeps the unusual-amount warning and adds the date', () => {
+    renderCard(slip(BAD_DATE, 'จำนวน: 20,000,000.00 บาท'), 'th');
+    expect(describedText()).toMatch(/ยอดนี้ดูผิดปกติ .*ตรวจวันที่ด้วย/);
+  });
+
+  it('no amount and date: says both', () => {
+    renderCard(slip(BAD_DATE, 'จำนวน:'), 'th');
+    expect(box()).toHaveTextContent(/อ่านยอดไม่ได้ .*ตรวจวันที่ด้วย/);
+  });
+
+  it('a duplicate with a doubtful date still shows the date', () => {
+    renderCard(slip(BAD_DATE, OK_AMOUNT), 'th', {
+      duplicate: { kind: 'possible', existingId: 'x' },
+    });
+    expect(box()).toHaveTextContent('อาจซ้ำ');
+    expect(box()).toHaveTextContent('วันที่ที่อ่านได้: ');
+  });
+
+  it('amount only: the amount warning is unchanged and no date line is added', () => {
+    renderCard(slip(OK_DATE, '99.00'), 'th');
+    expect(describedText()).toContain('ไม่แน่ใจยอดนี้');
+    expect(box()).not.toHaveTextContent('วันที่');
+  });
+
+  it('once the user sets the date, the date warning leaves the box', () => {
+    renderCard(slip(BAD_DATE, OK_AMOUNT), 'th');
+    fireEvent.change(screen.getByLabelText(/^วันที่/), { target: { value: '2026-11-04' } });
+    expect(box()).toHaveTextContent('ตรวจยอดกับสลิป');
+    expect(box()).not.toHaveTextContent('วันที่ที่อ่านได้');
+  });
+});

@@ -102,6 +102,20 @@ export function isRiskySlip(p: ParsedSlip): boolean {
   );
 }
 
+/**
+ * BUG-054: which fields a warning should name. A slip that is "not High" only because of its date
+ * has no doubt about the amount; any other reason still counts against the amount.
+ */
+export function slipDoubt(p: ParsedSlip): { amount: boolean; date: boolean } {
+  const date = p.flags.noDate || p.flags.dateUnsure;
+  const amount =
+    p.flags.noAmount ||
+    p.flags.amountUnusual ||
+    p.flags.amountFallback ||
+    (p.confidence !== 'high' && !date);
+  return { amount, date };
+}
+
 function isPositive(amount: string): boolean {
   const m = parseMoneyInput(amount);
   return m.ok && m.satang > 0;
@@ -215,7 +229,12 @@ export const useQueueStore = create<QueueState>((set, get) => {
       const result = await Promise.race([recognition, cancel.promise]).finally(cancel.dispose);
       const cur = get().items.find((i) => i.id === item.id);
       if (!cur || cur.status === 'cancelled') return; // result discarded (AC5)
-      const parsed = parseSlip(result.text, today());
+      const parsed = parseSlip(
+        result.text,
+        today(),
+        result.amountReread,
+        result.amountRereadConfidence,
+      );
       const saved = useAppStore.getState().transactions;
       let duplicate = findDuplicate(
         {

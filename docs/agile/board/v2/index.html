@@ -74,6 +74,7 @@ h2{font-size:20px;line-height:1.4}h3{font-size:16px}
 .waitbox{background:var(--warns);border-radius:14px;padding:14px 20px 8px}
 .wi{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 0}.wi+.wi{border-top:1px solid color-mix(in srgb,var(--warn) 30%,transparent)}
 .wi>div{flex:1 1 380px;display:flex;gap:12px;align-items:flex-start}.wi p{overflow-wrap:anywhere}
+.wi>div.acts{flex:0 1 auto;gap:10px;margin:0;align-items:center}.acts .btn,.tk .w .btn{overflow-wrap:anywhere}.said:not(:empty){margin:8px 0;font-weight:600}
 .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;align-items:start}
 .who{display:flex;align-items:center;gap:10px}
 .next{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
@@ -169,7 +170,7 @@ dialog{border:0;background:var(--sf);color:var(--ink)}dialog::backdrop{backgroun
       <div class="row"><h1 id="sum-h"></h1><span class="mut" id="sum-close"></span><a class="txtlink" style="margin-left:auto" href="https://jaijimjim.github.io/spendy-project/" target="_blank" rel="noopener">เปิดเว็บจริง</a></div>
       <div class="meter" id="sum-bar" role="img"></div><div class="leg" id="sum-leg"></div>
     </section>
-    <section class="waitbox"><div class="row"><h2 id="wait-h"></h2><a class="txtlink" href="#board">เปิด lane รอฉัน</a></div><div id="wait-l"></div></section>
+    <section class="waitbox"><div class="row"><h2 id="wait-h"></h2><a class="txtlink" href="#board">เปิด lane รอฉัน</a></div><p class="said" id="wait-m" role="status" tabindex="-1"></p><div id="wait-l"></div></section>
     <section><div class="row" style="margin-bottom:6px"><h2>ทีมตอนนี้</h2><a class="txtlink" href="#agents">ดูทีมทั้งหมด</a><span class="mut sm">% เป็นค่าประมาณจากแต่ละคน</span></div><div class="team" id="team"></div></section>
     <div class="two">
       <section><h2 style="margin-bottom:10px">ความคืบหน้าแต่ละ ticket</h2><div class="scrollx" tabindex="0" role="region" aria-label="ตาราง ticket ใน sprint"><table><thead><tr><th scope="col">Ticket</th><th scope="col">คนทำ</th><th scope="col">ขั้นตอน</th><th scope="col">แผน</th></tr></thead><tbody id="tbl"></tbody></table></div></section>
@@ -219,7 +220,7 @@ dialog{border:0;background:var(--sf);color:var(--ink)}dialog::backdrop{backgroun
       <h3 style="margin:18px 0 6px">รายงานตอนนี้</h3><div class="sample" id="rp-x"></div></section>
   </section>
 </main>
-<dialog id="tk" aria-labelledby="tk-h"><div class="bar"><button class="btn" type="button" id="tkback" hidden></button><button class="btn" type="button" id="tkx">ปิด</button></div><div id="tkb"></div></dialog>
+<dialog id="tk" aria-labelledby="tk-h"><div class="bar"><button class="btn" type="button" id="tkback" hidden></button><button class="btn" type="button" id="tkx">ปิด</button></div><p class="said" id="tk-m" role="status" tabindex="-1"></p><div id="tkb"></div></dialog>
 <dialog id="zoom" aria-label="ภาพขยาย"><button class="btn" id="zoomX" type="button">ปิด</button><img id="zoomI" alt=""></dialog>
 <script>
 {
@@ -268,6 +269,11 @@ function cur(){if(CF.sprint?.id)return str(CF.sprint.id);
  const l=tickets().filter(t=>t.sprint&&t.status!=='backlog').map(t=>str(t.sprint)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));return l[l.length-1]||''}
 const inSprint=s=>tickets().filter(t=>str(t.sprint)===s);
 const waiting=()=>tickets().filter(t=>t.status==='wait').sort(ord);
+/* what a waiting ticket asks the user to approve, and an approval the team has not acted on yet */
+const askOf=t=>t?.status==='wait'&&t.ask?.kind==='approve'?{label:str(t.ask.label),ref:str(t.ask.ref)}:null;
+const approved=t=>t?.status==='progress'&&t.decision?.result==='approved'&&t.movedAt===t.decision.at;
+const okText=t=>'อนุมัติแล้ว '+day(t.decision.at)+' · รอทีมทำต่อ';
+const pendingDesign=id=>[...DS].find(([,d])=>d.ticket===id&&(!d.status||d.status==='pending'))?.[0];
 const next=id=>inSprint(cur()).filter(t=>t.status==='todo'&&(returned(t)?id==='po':t.owner===id)).sort(ord);
 const mate=id=>arr(CF.latest?.team).find(m=>m&&m.id===id);
 const upd=m=>m?.updatedAt||CF.latest?.at;
@@ -314,6 +320,44 @@ try{const o=JSON.parse(sessionStorage.getItem(DK))||{};for(const [k,m] of [['p',
 const keep=()=>{const t=JSON.stringify({p:[...DR],d:[...DD]});if(t===kept)return;kept=t;try{DR.size||DD.size?sessionStorage.setItem(DK,t):sessionStorage.removeItem(DK)}catch(e){}};
 addEventListener('beforeunload',e=>{if(busy||IDS.some(lost)||[...DD].some(([id,x])=>DS.has(id)&&x.text.trim()!==str(DS.get(id).note).trim())){e.preventDefault();e.returnValue=''}});
 
+/* ---------- buttons of a waiting ticket: the same ones on Summary, the board and the ticket panel ---------- */
+const act=(c,text,label,f)=>{const b=el('button',c,text);b.type='button';b.setAttribute('aria-label',label);b.addEventListener('click',e=>{if(e.detail<2)f()});return b}; /* the second click of a double click may land on another ticket */
+const sendBtn=(t,back)=>{const b=act('btn send'+(back?'':' pri'),busyT.has(t.id)?'กำลังบันทึก…':back?'ส่งกลับให้ทีมแก้':'ส่งกลับ To do','ส่ง '+t.id+(back?' กลับให้ทีมแก้':' กลับ To do'),()=>move(t.id,'todo'));b.disabled=busyT.has(t.id);return b};
+/* a pending design is approved on its own card in Assets, never a second time here */
+function answers(t){const d=pendingDesign(t.id),a=askOf(t);
+ if(d){const q=sendBtn(t,false);q.classList.remove('pri');return[act('btn pri ok','ดูแบบและอนุมัติ','ดูแบบและอนุมัติ '+t.id,()=>goDesign(d)),q]}
+ if(!a)return[];
+ const text=a.label||'อนุมัติ',b=act('btn pri ok',busyT.has(t.id)?'กำลังบันทึก…':text,text+' '+t.id,()=>decide(t.id,a));b.disabled=busyT.has(t.id)||!ready.designs;return[b,sendBtn(t,true)]}
+const refLine=t=>{const a=askOf(t);return a?.ref&&!pendingDesign(t.id)?p('sm','เรื่องที่อนุมัติ: ',el('b','',a.ref)):null};
+const undoBtn=t=>{const at=t.decision.at,b=act('btn undo',busyT.has(t.id)?'กำลังบันทึก…':'ย้อนการอนุมัติ','ย้อนการอนุมัติ '+t.id,()=>decide(t.id,null,at));b.disabled=busyT.has(t.id);return b};
+
+/* where the user pressed: messages and focus stay there */
+const here=()=>$('tk').open?'tk-m':$('v-board').hidden?'wait-m':'bd-m';
+const area=m=>$({'tk-m':'tkb','wait-m':'wait-l','bd-m':'lanes'}[m]);
+const inCard=(m,id,sel)=>m==='tk-m'?area(m).querySelector(sel):[...area(m).querySelectorAll('[data-k]')].find(n=>n.dataset.k===id)?.querySelector(sel);
+const redraw=()=>{drawSummary();drawBoard();if($('tk').open)drawT()};
+const told=id=>busyT.size?'กำลังบันทึก…':flash&&(!id||flash.id===id)?flash.t:'';
+const tell=(n,t,err)=>{if(n.textContent!==t)n.textContent=t;n.style.color=err?'var(--bad)':''};
+/* seen: what was on screen when the button was made (ask to approve, or the time of the approval to undo) */
+let flashOp=0;
+async function decide(id,seen,undoAt){const t=T.get(id),undo=!seen;if(!t||busyT.has(id)||!db)return;
+ const m=here(),had=area(m).contains(document.activeElement),what=undo?'ย้อนการอนุมัติ ':'อนุมัติ ',to=undo?'wait':'progress',op=++flashOp;let v,focus=undo?'.tid':'.undo';
+ if(had)$(m).focus({preventScroll:true});busyT.add(id);flash=null;redraw();
+ const good=d=>({t:undo?'ย้อนการอนุมัติ '+id+' แล้ว การ์ดกลับมาอยู่รอฉัน':'อนุมัติ '+id+' แล้ว รอทีมทำต่อ',ap:1,id,done:to,op});
+ const no={t:what+id+' ไม่สำเร็จ การ์ดอยู่ที่เดิม ลองอีกครั้ง',err:1,ap:1,id,op},fail=()=>{flash=no;focus=undo?'.undo':'.ok'};
+ const apply=d=>{if(T.get(id)===t)T.set(id,{...d,...v,id})};
+ try{let fresh;
+  const r=await guarded('tickets/'+id,d=>undo?approved(d)&&d.decision.at===undoAt:d.status==='wait'&&d.ask?.kind==='approve'&&str(d.ask.ref)===seen.ref&&str(d.ask.label)===seen.label,null,
+   d=>{fresh=d;const at=now();return v=undo?{status:'wait',movedBy:'',movedAt:at,decision:null}:{status:'progress',movedBy:'',movedAt:at,prevOwner:d.prevOwner||d.owner||'',decision:{result:'approved',ref:seen.ref,label:seen.label,at}}},
+   ok=>{if(ok)apply(fresh);if(flash?.op===op){flash=ok?good():no;redraw()}});
+  if(r.st==='ok'){apply(r.d);flash=good()}
+  else if(r.st==='diff'){T.set(id,{...r.d,id});focus=null;flash={t:undo?'ทีมเปลี่ยน '+id+' ไปแล้ว ย้อนการอนุมัติไม่ได้':'เรื่องที่รออนุมัติของ '+id+' เปลี่ยนไปแล้ว ยังไม่ได้บันทึก ตรวจของใหม่ก่อนกดอีกครั้ง',err:1,ap:1,id,op}}
+  else if(r.st==='busy'){flash={t:'มีอีกหน้าต่างกำลังบันทึกอยู่ รอสักครู่แล้วลองอีกครั้ง',err:1,ap:1,id,op};focus=undo?'.undo':'.ok'}
+  else{flash={t:'ยังไม่ยืนยันว่า'+what+id+' แล้ว เน็ตอาจช้า อาจบันทึกสำเร็จแล้ว รอสักครู่ก่อนลองอีกครั้ง',err:1,ap:1,id,to,op};focus=null}}
+ catch(e){fail()}
+ busyT.delete(id);redraw();
+ if(had&&[document.body,$(m)].includes(document.activeElement))((focus&&inCard(m,id,focus))||$(m)).focus({preventScroll:true})}
+
 /* ---------- summary ---------- */
 const itemText=i=>[...(i.id?rich(i.id):[]),i.id&&i.title?' ':'',...rich(i.title)];
 const jobs=m=>arr(m?.items).filter(Boolean).map(i=>{const has=typeof i.pct==='number',v=has?Math.max(0,Math.min(100,Math.round(i.pct))):0;
@@ -336,10 +380,13 @@ function drawSummary(){
  $('sum-leg').replaceChildren(...parts.map(([k,t])=>el('span','',el('i','c-'+k),t+' '+by[k])));
  const w=waiting(),d=pend(),h=IDS.filter(id=>needsMe(mate(id))&&!w.some(t=>str(mate(id).needs).includes(t.id)));
  $('wait-h').textContent='รอฉัน '+(w.length+d.length+h.length)+' เรื่อง';
- swap($('wait-l'),...w.map(t=>{const b=el('button','btn','ดู ticket');b.type='button';b.setAttribute('aria-label','ดู ticket '+t.id);b.addEventListener('click',()=>openT(t.id));const n=waitItem(t.prevOwner||t.owner,b,p('',tid(t.id),' ',el('b','',str(t.waitFor)||str(t.title))),p('mut',name(t.prevOwner||t.owner)+' รอคำตอบใน ',str(t.title)));n.dataset.k=t.id;return n}),
-  ...d.map(([,x])=>waitItem('des',link('ดูแบบ','#designs','btn pri'),p('',...rich(x.ticket),x.ticket?' ':'',el('b','','อนุมัติแบบ '+str(x.title))),p('mut',name('des')+' ส่งแบบมาแล้ว'))),
+ tell($('wait-m'),told(),flash?.err);
+ const see=t=>act('btn','ดู ticket','ดู ticket '+t.id,()=>openT(t.id));
+ swap($('wait-l'),...w.map(t=>{const n=waitItem(t.prevOwner||t.owner,el('div','acts',...answers(t),see(t)),p('',tid(t.id),' ',el('b','',str(t.waitFor)||str(t.title))),p('mut',name(t.prevOwner||t.owner)+' รอคำตอบใน ',str(t.title)),refLine(t));n.dataset.k=t.id;return n}),
+  ...d.map(([did,x])=>waitItem('des',act('btn pri','ดูแบบและอนุมัติ','ดูแบบและอนุมัติ '+str(x.title),()=>goDesign(did)),p('',...rich(x.ticket),x.ticket?' ':'',el('b','','อนุมัติแบบ '+str(x.title))),p('mut',name('des')+' ส่งแบบมาแล้ว'))),
   ...h.map(id=>{const m=mate(id);return waitItem(id,jump('ดูรายละเอียด','#agents',()=>pick(id)),pill('help'),p('',...rich(m.needs)),p('mut',name(id)))}),
-  ...(w.length+d.length+h.length?[]:[p('mut','ไม่มีเรื่องรอฉัน')]));
+  ...(w.length+d.length+h.length?[]:[p('mut','ไม่มีเรื่องรอฉัน')]),
+  ...tickets().filter(approved).sort(ord).map(t=>{const n=waitItem(t.prevOwner||t.owner,el('div','acts',undoBtn(t),see(t)),p('',tid(t.id),' ',el('b','',str(t.title))),p('mut',okText(t)));n.dataset.k=t.id;return n}));
  swap($('team'),...IDS.map(id=>{const m=mate(id),nx=next(id),n=el('div','card',el('div','who',av(id,44),el('b','',name(id))),el('div','row',pill(m?.state),modelTag(id),oldTag(m)));n.dataset.k=id;n.children[1].style.marginTop='10px';
   if(m?.needs){const q=p('',str(m.needs).startsWith('ต้องการ')?'':'ต้องการ: ',...rich(m.needs));q.style.marginTop='10px';n.append(q)}
   const j=jobs(m);if(j.length)n.append(...j);else if(m?.last){const q=p('mut',...rich(m.last));q.style.marginTop='10px';n.append(q)}
@@ -362,32 +409,36 @@ const shown=()=>bf.sp??cur();
 function drawBar(){const s=shown(),o=new Set(tickets().map(t=>str(t.sprint)));o.add(cur());const l=[...o].sort((a,b)=>(a==='')-(b==='')||b.localeCompare(a,'en',{numeric:true}));
  if($('bd-s').dataset.sig!==l.join()+cur()+spName(cur())){$('bd-s').dataset.sig=l.join()+cur()+spName(cur());$('bd-s').replaceChildren(...l.map(v=>{const n=el('option','',spName(v));n.value=v;return n}))}
  $('bd-s').value=s;$('bd-h').textContent=spName(s);$('bd-goal').textContent=s===cur()&&CF.sprint?.goal?'เป้าหมาย: '+CF.sprint.goal:''}
-function ticketCard(t){const wt=t.status==='wait',rt=returned(t),own=rt||wt?t.prevOwner||t.owner:t.owner,pc=['progress','qa'].includes(t.status)?pctOf(t.id):null,ds=[...DS.values()].find(d=>d.ticket===t.id&&d.status!=='shipped');
+function ticketCard(t){const wt=t.status==='wait',rt=returned(t),ap=approved(t),own=rt||wt||ap?t.prevOwner||t.owner:t.owner,pc=['progress','qa'].includes(t.status)?pctOf(t.id):null,ds=[...DS.values()].find(d=>d.ticket===t.id&&d.status!=='shipped');
  const n=el('article','tk'+(rt?' back':''));n.dataset.k=n.dataset.id=t.id;n.draggable=(wt||rt)&&!busyT.has(t.id);
  n.append(el('div','r',tid(t.id),el('span','',typeof t.pts==='number'?t.pts+' pts':t.type==='bug'?'Bug':'')),el('div','t',...rich(t.title)));
  if(rt)n.append(el('div','',el('span','tag pri','รอ Hermione แจกงาน'),el('p','mut sm','เจ้าของเดิม')));
  n.append(el('div','o',av(own,26),el('b','',name(own)),t.plan==='Delay'&&el('span','tag bad','Delay'),t.type==='bug'&&t.severity&&el('span','tag'+(['Critical','High'].includes(t.severity)?' bad':''),str(t.severity)),ds&&el('span','tag '+(ds.status==='approved'?'ok':'warn'),STT[ds.status]?'แบบ: '+STT[ds.status]:'แบบ: รอฉันอนุมัติ')));
  if(t.out)n.append(p('mut sm','ไม่นับคะแนนใน sprint'));
  if(pc!==null)n.append(el('div','job',prog(pc,t.id),el('b','',pc+'%')));
- if(wt){const b=el('button','btn pri',busyT.has(t.id)?'กำลังบันทึก…':'ส่งกลับ To do');b.type='button';b.disabled=busyT.has(t.id);b.setAttribute('aria-label','ส่ง '+t.id+' กลับ To do');b.addEventListener('click',()=>move(t.id,'todo'));n.append(el('div','w',p('mut sm','รอฉัน'),el('b','',...rich(t.waitFor||'ยังไม่ได้ระบุว่ารออะไร')),b))}
+ if(wt){const a=answers(t),r=refLine(t);n.append(el('div','w',p('mut sm','รอฉัน'),el('b','',...rich(t.waitFor||'ยังไม่ได้ระบุว่ารออะไร')),r,...(a.length?a:[sendBtn(t,false)])))}
+ if(ap)n.append(el('div','w',p('sm',okText(t)),undoBtn(t)));
  return n}
 function drawBoard(){if(held){dirtyBoard=true;return}drawBar();
  $('bd-p').children.length||$('bd-p').append(...['all',...IDS].map(w=>{const b=el('button','chip',w==='all'?'ทุกคน':name(w));b.type='button';b.dataset.w=w;b.addEventListener('click',()=>{bf.who=w;drawBoard()});return b}));
  [...$('bd-p').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===bf.who));
- const s=shown(),base=[...new Set([...inSprint(s),...(s===cur()?[...waiting(),...tickets().filter(returned)]:[])])];
- const vis=t=>(bf.who==='all'||t.owner===bf.who||(t.status==='wait'&&t.prevOwner===bf.who)||(returned(t)&&(bf.who==='po'||t.prevOwner===bf.who)))&&(!bf.q||(t.id+' '+str(t.title)).toLowerCase().includes(bf.q));
+ const s=shown(),base=[...new Set([...inSprint(s),...(s===cur()?[...waiting(),...tickets().filter(t=>returned(t)||approved(t))]:[])])];
+ const vis=t=>(bf.who==='all'||t.owner===bf.who||((t.status==='wait'||approved(t))&&t.prevOwner===bf.who)||(returned(t)&&(bf.who==='po'||t.prevOwner===bf.who)))&&(!bf.q||(t.id+' '+str(t.title)).toLowerCase().includes(bf.q));
  swap($('lanes'),...LANES.map(k=>{const l=base.filter(t=>phase(t)===k&&vis(t)).sort((a,b)=>returned(b)-returned(a)||ord(a,b)),n=el('section','lane '+k,el('header','',el('h2','',PH[k]),el('span','',k==='wait'?l.length+' ใบ':sum(l.filter(t=>str(t.sprint)===s))+' pts')),el('div','list',...(l.length?l.map(ticketCard):[p('mut',bf.who!=='all'||bf.q?'ไม่มีงานที่ตรงตัวกรอง':k==='wait'?'ไม่มีเรื่องรอฉัน':'ไม่มีงาน')])));n.dataset.lane=k;n.setAttribute('aria-label',PH[k]);return n}));
  drawFlash()}
-function drawFlash(){if(flash?.to&&T.get(flash.id)?.status===flash.to&&!T.un?.has(flash.id))flash=null;const last=tickets().filter(returned).sort((a,b)=>ms(b.movedAt)-ms(a.movedAt))[0],m=$('bd-m');$('bd-u').hidden=!last;$('bd-u').dataset.move=last?.id||'';if(last)$('bd-u').setAttribute('aria-label','ย้าย '+last.id+' กลับไปรอฉัน');
- const txt=flash?flash.t:last?'ส่ง '+last.id+' กลับ To do แล้ว '+name('po')+' จะแจกงานคืนเจ้าของ':waiting().length?'ตอบเรื่องที่รอแล้ว กดส่งกลับ To do หรือลากการ์ดไป To do แล้ว '+name('po')+' จะแจกงานคืนเจ้าของ':'';
+function drawFlash(){if(flash?.to&&T.get(flash.id)?.status===flash.to&&!T.un?.has(flash.id))flash=null;if(flash?.done&&T.get(flash.id)?.status!==flash.done)flash=null;const last=tickets().filter(returned).sort((a,b)=>ms(b.movedAt)-ms(a.movedAt))[0],m=$('bd-m');$('bd-u').hidden=!last||!!flash?.ap;$('bd-u').dataset.move=last?.id||'';if(last)$('bd-u').setAttribute('aria-label','ย้าย '+last.id+' กลับไปรอฉัน');
+ const txt=flash?flash.t:last?'ส่ง '+last.id+' กลับ To do แล้ว '+name('po')+' จะแจกงานคืนเจ้าของ':waiting().some(askOf)?'กดปุ่มอนุมัติบนการ์ดเพื่ออนุมัติ หรือส่งกลับให้ทีมแก้':waiting().length?'ตอบเรื่องที่รอแล้ว กดส่งกลับ To do หรือลากการ์ดไป To do แล้ว '+name('po')+' จะแจกงานคืนเจ้าของ':'';
  if(m.dataset.t!==txt){m.dataset.t=txt;m.replaceChildren(...rich(txt))}m.style.color=flash?.err?'var(--bad)':''}
 async function move(id,to){const t=T.get(id);if(!t||busyT.has(id)||!db)return;const back=to==='wait';if(back?!returned(t):t.status!=='wait')return;
- const had=document.activeElement===$('bd-u')||!!document.activeElement?.closest?.('.tk'),v=back?{status:'wait',movedBy:'',movedAt:now()}:{status:'todo',movedBy:'user',movedAt:now(),prevOwner:t.prevOwner||t.owner||''};
- if(had)$('bd-m').focus({preventScroll:true});busyT.add(id);flash=null;drawBoard();
+ const m=here(),had=document.activeElement===$('bd-u')||area(m).contains(document.activeElement),v=back?{status:'wait',movedBy:'',movedAt:now()}:{status:'todo',movedBy:'user',movedAt:now(),prevOwner:t.prevOwner||t.owner||''};
+ if(had)$(m).focus({preventScroll:true});busyT.add(id);flash=null;redraw();
  try{await within(db.doc('tickets/'+id).update(v));if(T.get(id)===t)T.set(id,{...t,...v})}
- catch(e){flash=e===SLOW?{t:'ยังไม่ยืนยันว่าย้าย '+id+' แล้ว เน็ตอาจช้า อาจย้ายสำเร็จแล้ว รอสักครู่ก่อนลองอีกครั้ง',err:1,id,to:v.status}:{t:'ย้าย '+id+' ไม่สำเร็จ การ์ดอยู่ที่เดิม ลองอีกครั้ง',err:1}}
- busyT.delete(id);drawBoard();const at=document.activeElement;if(at!==document.body&&at!==$('bd-m'))return;
- if(had||(!flash&&!back)){const u=$('bd-u'),c=[...$('lanes').querySelectorAll('.tk')].find(n=>n.dataset.id===id)?.querySelector('.w .btn');(T.get(id)?.status==='wait'?c:u.hidden?null:u)?.focus({preventScroll:true});if(had&&document.activeElement===document.body)$('bd-m').focus({preventScroll:true})}}
+ catch(e){flash=e===SLOW?{t:'ยังไม่ยืนยันว่าย้าย '+id+' แล้ว เน็ตอาจช้า อาจย้ายสำเร็จแล้ว รอสักครู่ก่อนลองอีกครั้ง',err:1,id,to:v.status}:{t:'ย้าย '+id+' ไม่สำเร็จ การ์ดอยู่ที่เดิม ลองอีกครั้ง',err:1,id}}
+ busyT.delete(id);
+ if(m!=='bd-m'){flash=flash||{t:'ส่ง '+id+' กลับ To do แล้ว '+name('po')+' จะแจกงานคืนเจ้าของ',id,done:'todo'};redraw();
+  if(had&&[document.body,$(m)].includes(document.activeElement))((flash?.err&&inCard(m,id,'.send'))||$(m)).focus({preventScroll:true});return}
+ redraw();const at=document.activeElement;if(at!==document.body&&at!==$('bd-m'))return;
+ if(had||(!flash&&!back)){const u=$('bd-u'),c=inCard('bd-m',id,'.send');(T.get(id)?.status==='wait'?c:u.hidden?null:u)?.focus({preventScroll:true});if(had&&document.activeElement===document.body)$('bd-m').focus({preventScroll:true})}}
 $('bd-u').addEventListener('click',e=>move(e.currentTarget.dataset.move,'wait'));
 $('bd-s').addEventListener('change',e=>{bf.sp=e.target.value===cur()?null:e.target.value;drawBoard()});
 $('bd-q').addEventListener('input',e=>{bf.q=e.target.value.trim().toLowerCase();drawBoard()});
@@ -410,7 +461,9 @@ function drawT(){const id=stack[stack.length-1],t=T.get(id),b=$('tkb');if(!t)ret
  const pc=pctOf(id);if(pc!==null&&t.status!=='done')kv('คืบหน้า',pc+'% (ค่าประมาณ)');
  kv('แผน',...rich(t.plan&&t.plan!=='-'?t.plan:'ยังไม่กำหนด'));kv('ดีไซน์',...rich(t.design||'ไม่ต้องใช้'));
  const list=(tag,l)=>el(tag,'',...arr(l).map(x=>el('li','',...rich(x)))),k=[h];
- if(t.status==='wait'){const w=el('p','warnbox',el('b','','รอฉัน'),el('br'),...rich(t.waitFor));w.style.margin='0 0 14px';k.push(w)}
+ tell($('tk-m'),told(id),flash?.err);
+ if(t.status==='wait'){const a=answers(t),w=el('div','warnbox',el('b','','รอฉัน'),el('br'),...rich(t.waitFor),refLine(t),a.length?el('div','acts',...a):null);w.style.margin='0 0 14px';k.push(w)}
+ if(approved(t)){const w=el('div','warnbox',p('',okText(t)),el('div','acts',undoBtn(t)));w.style.margin='0 0 14px';k.push(w)}
  k.push(dl);if(arr(t.steps).length)k.push(el('h3','','ขั้นตอนทำซ้ำ'),list('ol',t.steps));
  if(arr(t.ac).length)k.push(el('h3','','เสร็จเมื่อ'),list('ul',t.ac));if(t.last)k.push(el('h3','','ล่าสุด'),p('',...rich(t.last)));
  const rel=arr(t.related).map(str);if(rel.length)k.push(el('h3','','Ticket ที่เกี่ยวข้อง'),...rel.map(r=>{const o=T.get(r);if(!o)return p('li',r);const q=el('button','rel',el('b','',r),' '+str(o.title));q.type='button';q.addEventListener('click',()=>openT(r));return q}));
@@ -435,6 +488,7 @@ function designCard(id){
   const ct=el('b'),cp=el('pre'),cm=cb('เก็บที่ฉันพิมพ์',()=>{base=key(DS.get(id));conf=false;DD.set(id,{text:ta.value,base});msg='กดปุ่มอีกครั้งเพื่อบันทึกข้อความของคุณแทนของใหม่'}),cn=cb('ใช้ของใหม่ ทิ้งที่พิมพ์',()=>{const d=DS.get(id);DD.delete(id);conf=false;base=key(d);ta.value=str(d.note);msg='ใช้ของใหม่แล้ว'});
   const cf=el('div','warnbox',ct,cp,el('div','acts',cm,cn));cf.setAttribute('role','alert');cf.hidden=true;
   const n=el('article','ds panel',shots,el('div','',stt,h,ds,l,f,cf,el('div','acts',...bs,sv)));
+  n.tabIndex=-1;h.id='ds-'+id;n.setAttribute('aria-labelledby',h.id);
   /* base: the decision the user saw when the text box was last in step with the db; mine: the last one sent from this card */
   const key=d=>JSON.stringify([str(d.status)||'pending',str(d.note),str(d.decidedAt)]);
   let last='',base=null,mine='',conf=false,sending=false,msg='',op=0;
@@ -565,11 +619,17 @@ async function setRp(m){const my=++rpOp,v={minutes:m,enabled:m>0,updatedAt:now()
   if(e===SLOW)w.then(()=>{if(my===rpOp){CF.report=v;delete $('rp-m').dataset.e;drawReport()}},()=>{if(my===rpOp)$('rp-m').textContent='บันทึกไม่สำเร็จ ลองอีกครั้ง'})}
  rpBusy=false;drawReport();[...$('rp').children].find(b=>Number(b.dataset.m)===m)?.focus({preventScroll:true})}
 
+/* ---------- from a ticket to its design card ---------- */
+let going=null;
+function land(){const c=cards.get(going);going=null;if(!c)return;c.n.scrollIntoView({block:'start'});c.n.focus({preventScroll:true})}
+function goDesign(id){going=id;if($('tk').open){from=null;$('tk').close()}
+ if(location.hash==='#assets')land();else location.hash='assets'}
+
 /* ---------- tabs ---------- */
 const OLD={'':'summary','board-view':'board',designs:'assets','test-files':'assets',docs:'assets',report:'agents'};
 function show(scroll){const h=location.hash.slice(1);if(h==='main-area')return;const v=['summary','board','assets','agents'].includes(h)?h:OLD[h]||'summary';
  ['summary','board','assets','agents'].forEach(k=>{$('v-'+k).hidden=k!==v});document.querySelectorAll('.tabs a').forEach(n=>n.dataset.v===v?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));seeTab();
- if(v==='agents')watchVer(curA());if(scroll){const t=OLD[h]&&h!=='board-view'&&h?$(h):null;t?t.scrollIntoView():window.scrollTo(0,0)}}
+ if(v==='agents')watchVer(curA());if(scroll){const t=OLD[h]&&h!=='board-view'&&h?$(h):null;t?t.scrollIntoView():window.scrollTo(0,0)}if(going&&v==='assets')land()}
 $('skip').addEventListener('click',e=>{e.preventDefault();$('main-area').focus()});
 /* narrow screens: keep the current tab in view and fade the side that has more tabs */
 const TB=document.querySelector('.tabs'),edge=()=>{TB.classList.toggle('l',TB.scrollLeft>1);TB.classList.toggle('r',TB.scrollLeft+TB.clientWidth<TB.scrollWidth-1)};
