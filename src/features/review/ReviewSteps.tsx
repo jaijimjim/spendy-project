@@ -162,7 +162,11 @@ function warningTag(item: QueueItem) {
     };
   if (!item.parsed || !isRiskySlip(item.parsed)) return null;
   // BUG-054: a slip in doubt only for its date says so
-  const { amount, date } = slipDoubt(item.parsed);
+  const doubt = slipDoubt(item.parsed);
+  const { amount } = doubt;
+  const date = doubt.date && !item.dateEdited;
+  // BUG-060: the date was the only doubt and the user has set it
+  if (doubt.date && !date && !amount) return null;
   return { dup: false, key: date && !amount ? 'review.dateTag' : 'review.confidence.low' };
 }
 

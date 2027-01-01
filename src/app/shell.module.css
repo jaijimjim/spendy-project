@@ -56,7 +56,7 @@
 .bottomNav ul {
   display: grid;
   /* BUG-023: minmax(0, …) — a long label ("Transactions" at 200%) must not widen its column */
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   height: 100%;
   margin: 0;
   padding: 0;
@@ -78,7 +78,7 @@
   text-decoration: none;
   width: 100%;
 }
-/* BUG-023: the bar has a fixed height and 4 equal columns, so its label grows with text size only
+/* BUG-023: the bar has a fixed height and 5 equal columns, so its label grows with text size only
    until it fills the column (≥ 12px, never below the 100% size); the icon + aria-current carry the
    rest and the page title repeats the word at full size. Last resort: wrap rather than overflow. */
 .navLabel {

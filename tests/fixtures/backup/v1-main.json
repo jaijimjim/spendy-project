@@ -1,0 +1,40 @@
+{
+  "app": "spendy-money",
+  "schemaVersion": 1,
+  "exportedAt": "2026-11-13T03:00:00.000Z",
+  "transactions": [
+    {
+      "source": "manual",
+      "createdAt": "2026-11-13T03:00:00.000Z",
+      "updatedAt": "2026-11-13T03:00:00.000Z",
+      "id": "t1",
+      "type": "expense",
+      "categoryId": "food",
+      "amountSatang": 12050,
+      "date": "2026-11-13",
+      "payee": "ร้านสมมติ"
+    },
+    {
+      "source": "manual",
+      "createdAt": "2026-11-13T03:00:00.000Z",
+      "updatedAt": "2026-11-13T03:00:00.000Z",
+      "id": "t2",
+      "type": "income",
+      "categoryId": "salary",
+      "amountSatang": 3000000,
+      "date": "2026-11-01"
+    },
+    {
+      "source": "manual",
+      "createdAt": "2026-11-13T03:00:00.000Z",
+      "updatedAt": "2026-11-13T03:00:00.000Z",
+      "id": "t3",
+      "type": "expense",
+      "categoryId": "food",
+      "amountSatang": 500,
+      "date": "2026-11-12",
+      "time": "12:00",
+      "note": "x"
+    }
+  ]
+}

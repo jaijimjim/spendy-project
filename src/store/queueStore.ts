@@ -50,6 +50,8 @@ export interface QueueItem {
    */
   decision: Decision;
   duplicate: DuplicateMatch;
+  /** BUG-060: the user has set the date, so it is no longer in doubt. */
+  dateEdited?: boolean;
 }
 
 export interface EnqueueResult {
@@ -383,7 +385,8 @@ export const useQueueStore = create<QueueState>((set, get) => {
             !isSkippedTopUp(i)
           )
             decision = 'pending';
-          return { ...i, draft: { ...i.draft, ...p }, decision };
+          const dateEdited = i.dateEdited || p.date !== undefined;
+          return { ...i, draft: { ...i.draft, ...p }, decision, dateEdited };
         }),
       }));
     },

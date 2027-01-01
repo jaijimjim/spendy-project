@@ -1,6 +1,6 @@
 # Bug Report — Omnitrix Money MVP_0001 (Sprint 1)
 
-> Owner: QA · อัปเดตล่าสุด **2026-12-31 (`8e1ffd8`: RC sprint 4 · BUG-054, 055, 057, 058 verified · เพิ่ม BUG-059, 060, 061)** · *ก่อนหน้า:* **2026-12-31 (`5515f40`: BUG-048 Fixed in branch, verified · เพิ่ม BUG-056, 057 High, BUG-058 Medium)** · *ก่อนหน้า:* **2026-12-31 (เพิ่ม BUG-048, 049, 050 ในตาราง ยังเปิด 16 ตัว ตรงกับบอร์ด)** · *ก่อนหน้า:* **2026-12-30 (`7109d2c`: BUG-046 และ BUG-037 Fixed in branch, verified · ไม่มี bug ใหม่)** · *ก่อนหน้า:* **2026-12-30 (`dece712`: BUG-046 Critical, BUG-047 Low · BUG-035/036/039/040 Fixed in branch, verified)** · *ก่อนหน้า:* **2026-12-30 (OMX-057 AC1b — สลิปจริงรอบ 2: เพิ่ม BUG-040/044 High, 041/042/043 Medium, 045 Low)** · *ก่อนหน้า:* **2026-12-30 (Sprint 3 — QA ของ PR #5 (OMX-062/058/060b) บน `main` @ `68af4a5`** — เพิ่ม BUG-036 (**High**, 060b) · BUG-037 (Low) · BUG-038 (Low, น่าจะมีก่อนแล้ว) · BUG-039 (Medium, 058)) · *ก่อนหน้า: 2026-12-17 (Sprint 3 — ยืนยัน BUG-033/034 บน `feat/s3-dev-061-064` @ `3af5ff0`** + CI run `49872982282`: BUG-033/034 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-035 (Low, มีอยู่ก่อนแล้วบน `main`)) · *ก่อนหน้า: 2026-12-16 ดึก (Sprint 3 — final QA before merge บน `feat/s3-dev-061-064` @ `523cece`** + CI run `49864934371`: BUG-023/030/031/032 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-033 (Medium, desktop) / BUG-034 (Low)) · *ก่อนหน้า: 2026-12-16 ค่ำ (Sprint 3 — re-test 061/064/060a บน `feat/s3-dev-061-064` @ `786d22e`** + CI run `49854451658`: BUG-022/024/025/026/027/028/029 Fixed in branch, verified — รอ deploy · BUG-023 Partially fixed → Reopened (Low) · เพิ่ม BUG-030/031/032) · *ก่อนหน้า: 2026-12-16 (Sprint 3 Day 1 — QA ตรวจ `feat/s3-dev-061-064` @ `76a1766`** (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586`: BUG-019/020/021 Fixed in branch, verified locally + CI — รอ deploy · เพิ่ม BUG-022/023/024/025) · *ก่อนหน้า: 2026-12-15 (Sprint 2 final QA — PR #3 @ `2999f61` + OMX-048 live run `49238028553`: BUG-014/015/017/018 partially fixed, BUG-017 Medium → Low, เพิ่ม BUG-020/021)* · *ก่อนหน้า: 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
+> Owner: QA · อัปเดตล่าสุด **2026-12-31 (`bd9e09d`: BUG-068 – 071 verified · เพิ่ม BUG-072 Medium, 073 – 075 Low)** · *ก่อนหน้า:* **2026-12-31 (`81d0bce`: BUG-063 – 067 verified · เพิ่ม BUG-068, 070 High, 069 Medium, 071 Low)** · *ก่อนหน้า:* **2026-12-31 (`f1c8e63`: หารบิล · BUG-062 verified · เพิ่ม BUG-063, 064 High, 065 Medium, 066, 067 Low)** · *ก่อนหน้า:* **2026-12-31 (`e62d29c`: BUG-059, 060 verified · เพิ่ม BUG-062 Low)** · *ก่อนหน้า:* **2026-12-31 (`8e1ffd8`: RC sprint 4 · BUG-054, 055, 057, 058 verified · เพิ่ม BUG-059, 060, 061)** · *ก่อนหน้า:* **2026-12-31 (`5515f40`: BUG-048 Fixed in branch, verified · เพิ่ม BUG-056, 057 High, BUG-058 Medium)** · *ก่อนหน้า:* **2026-12-31 (เพิ่ม BUG-048, 049, 050 ในตาราง ยังเปิด 16 ตัว ตรงกับบอร์ด)** · *ก่อนหน้า:* **2026-12-30 (`7109d2c`: BUG-046 และ BUG-037 Fixed in branch, verified · ไม่มี bug ใหม่)** · *ก่อนหน้า:* **2026-12-30 (`dece712`: BUG-046 Critical, BUG-047 Low · BUG-035/036/039/040 Fixed in branch, verified)** · *ก่อนหน้า:* **2026-12-30 (OMX-057 AC1b — สลิปจริงรอบ 2: เพิ่ม BUG-040/044 High, 041/042/043 Medium, 045 Low)** · *ก่อนหน้า:* **2026-12-30 (Sprint 3 — QA ของ PR #5 (OMX-062/058/060b) บน `main` @ `68af4a5`** — เพิ่ม BUG-036 (**High**, 060b) · BUG-037 (Low) · BUG-038 (Low, น่าจะมีก่อนแล้ว) · BUG-039 (Medium, 058)) · *ก่อนหน้า: 2026-12-17 (Sprint 3 — ยืนยัน BUG-033/034 บน `feat/s3-dev-061-064` @ `3af5ff0`** + CI run `49872982282`: BUG-033/034 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-035 (Low, มีอยู่ก่อนแล้วบน `main`)) · *ก่อนหน้า: 2026-12-16 ดึก (Sprint 3 — final QA before merge บน `feat/s3-dev-061-064` @ `523cece`** + CI run `49864934371`: BUG-023/030/031/032 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-033 (Medium, desktop) / BUG-034 (Low)) · *ก่อนหน้า: 2026-12-16 ค่ำ (Sprint 3 — re-test 061/064/060a บน `feat/s3-dev-061-064` @ `786d22e`** + CI run `49854451658`: BUG-022/024/025/026/027/028/029 Fixed in branch, verified — รอ deploy · BUG-023 Partially fixed → Reopened (Low) · เพิ่ม BUG-030/031/032) · *ก่อนหน้า: 2026-12-16 (Sprint 3 Day 1 — QA ตรวจ `feat/s3-dev-061-064` @ `76a1766`** (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586`: BUG-019/020/021 Fixed in branch, verified locally + CI — รอ deploy · เพิ่ม BUG-022/023/024/025) · *ก่อนหน้า: 2026-12-15 (Sprint 2 final QA — PR #3 @ `2999f61` + OMX-048 live run `49238028553`: BUG-014/015/017/018 partially fixed, BUG-017 Medium → Low, เพิ่ม BUG-020/021)* · *ก่อนหน้า: 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
 > *(ก่อนหน้า: 2026-11-23 Sprint 2 Day 0 — BUG-009/010 จาก FB-011, impediment B3, O6 · Build เดิม local `main` + `vite preview` (Chromium 1243) · CI run `43827185503`)*
 > Severity ตาม grooming §2.3 — **Critical** data loss/leak/XSS · **High** flow หลักใช้ไม่ได้/ยอดรวมผิด · **Medium** extraction ผิดบางรูปแบบ, UI ผิดบางขนาดจอ, AC ไม่ครบแต่มี workaround · **Low** cosmetic
 > Regression: ทุก bug มี automated test — ตัวที่ยัง Open รันเป็น `test.fail()` / `it.fails` (CI เขียว, จะแดงเมื่อแก้แล้ว → ลบ marker)
@@ -67,11 +67,31 @@
 | BUG-056 | **High** | BUG-048 | ยอดต่ำกว่า 1,000 ที่อ่านผิดเหมือนกันทั้งสองรอบ ไม่มีคำเตือน (พบเฉพาะภาพสังเคราะห์ที่มีรอยบนตัวเลข) | **Open → PO** — แก้บางส่วน: ผิดเงียบ 22 → 6 จาก 50 ภาพสังเคราะห์ (QA 31 ธ.ค., `8e1ffd8`) | Dev |
 | BUG-057 | **High** | BUG-048 | การอ่านยอดซ้ำล้มเหลว แอปใช้ยอดรอบแรกโดยไม่เตือน (พบเมื่อบังคับให้ล้มเหลว) | **Fixed in branch, verified** (QA 31 ธ.ค., `8e1ffd8`) | Dev |
 | BUG-058 | Medium | BUG-048 | บรรทัดยอดหายและค่าธรรมเนียมไม่ใช่ 0 → แสดงค่าธรรมเนียมเป็นยอด (มีคำเตือน) | **Fixed in branch, verified** (QA 31 ธ.ค., `8e1ffd8`) | Dev |
-| BUG-059 | Medium | OMX-060b | ตัวอักษร 200% ที่จอ 320 และ 360: ช่องวันที่ในการ์ดตรวจกว้าง 0 px จึงแตะแก้วันที่ไม่ได้ (มีบนเว็บจริงแล้ว) | **Open → Dev** | Dev |
-| BUG-060 | Low | BUG-054 | แก้วันที่แล้ว ป้าย "ตรวจวันที่" ใต้แถบใบยังค้าง (จอแคบหรือตัวอักษรใหญ่) | **Open → Dev** | Dev |
+| BUG-059 | Medium | OMX-060b | ตัวอักษร 200% ที่จอ 320 และ 360: ช่องวันที่ในการ์ดตรวจกว้าง 0 px จึงแตะแก้วันที่ไม่ได้ (มีบนเว็บจริงแล้ว) | **Fixed in branch, verified** (QA 31 ธ.ค., `e62d29c`) — รอ deploy | Dev |
+| BUG-060 | Low | BUG-054 | แก้วันที่แล้ว ป้าย "ตรวจวันที่" ใต้แถบใบยังค้าง (จอแคบหรือตัวอักษรใหญ่) | **Fixed in branch, verified** (QA 31 ธ.ค., `e62d29c`) — รอ deploy | Dev |
 | BUG-061 | Medium | Privacy | test ของ BUG-041 มีบรรทัดวันที่จาก OCR ของสลิปจริง (เวลาจริงถึงวินาที) แต่เขียนว่าเป็นข้อความสังเคราะห์ | **Fixed** ก่อน push — เปลี่ยนเป็นค่าสมมติแล้ว | Dev |
+| BUG-062 | Low | BUG-059 | ตัวอักษร 200%: ที่จอ 320 ปีในช่องวันที่ถูกไอคอนปฏิทินบัง และป้ายวันที่ชิดขอบล่างของช่องทุกจอ | **Fixed in branch, verified** (QA 31 ธ.ค., `f1c8e63`) — รอ deploy | Dev |
+| BUG-063 | **High** | OMX-079, 082 | แก้บิลที่ยืนยันแล้ว แม้พิมพ์เลขเดิม ยอด "รอรับคืน" หายจากหน้าหารบิล และขึ้น "ไม่มีค้าง" โดยไม่บอก | **Fixed in branch, verified** (QA 31 ธ.ค., `81d0bce`) — รอ deploy | Dev |
+| BUG-064 | **High** | OMX-080, 082 | แตะชื่อคนที่จ่ายคืนแล้วหนึ่งครั้ง เครื่องหมายจ่ายแล้วและรายการของเขาหาย ไม่ถามและเลิกทำไม่ได้ | **Fixed in branch, verified** (QA 31 ธ.ค., `81d0bce`) — รอ deploy | Dev |
+| BUG-065 | Medium | OMX-079, 082 | เปิดบิลเดียวกันสองแท็บ: แท็บที่เปิดค้างเขียนทับเครื่องหมายจ่ายแล้ว และทำให้บิลที่ลบแล้วกลับมา | **Fixed in branch, verified** (QA 31 ธ.ค., `81d0bce`) — รอ deploy | Dev |
+| BUG-066 | Low | OMX-079 | ปุ่มย้อนของเครื่อง: จากหน้าแจกของบิลที่เพิ่งยืนยันข้ามไปหน้าสรุป · แผ่นรายชื่อเปิดอยู่แล้วกดย้อน จะออกจากหน้าแทนการปิดแผ่น | **Fixed in branch, verified** (QA 31 ธ.ค., `81d0bce`) — รอ deploy | Dev |
+| BUG-067 | Low | OMX-080 | คีย์บอร์ด: ปิดแผ่นรายชื่อที่เปิดเองตอนเข้าหน้าแจก แล้ว focus ไปอยู่ต้นหน้า | **Fixed in branch, verified** (QA 31 ธ.ค., `81d0bce`) — รอ deploy | Dev |
+| BUG-068 | **High** | OMX-079 | กดเลิกทำการลบรายการหลังเอาคนกินออกจากบิล: รายการกลับมาบนจอแต่ไม่ถูกบันทึก และทุกอย่างที่แก้ต่อหายหมด | **Fixed in branch, verified** (QA 31 ธ.ค., `bd9e09d`) — รอ deploy | Dev |
+| BUG-069 | Medium | OMX-079 | ออกจากหน้ารายการทั้งที่มีช่องแดง: เศษปัดหาย หรือจำนวนค้างที่เลขตัวแรก ๆ แต่บิลยังนับในยอดโดยหน้าหารบิลไม่เตือน | **Fixed in branch, verified** (QA 31 ธ.ค., `bd9e09d`) — รอ deploy | Dev |
+| BUG-070 | **High** | OMX-080 | แตะจานสองครั้ง สัดส่วนที่ตั้งไว้ (เช่น 1:1:2) กลายเป็นเท่ากัน ยอดของแต่ละคนเปลี่ยนโดยไม่มีข้อความและเลิกทำไม่ได้ | **Fixed in branch, verified** (QA 31 ธ.ค., `bd9e09d`) — รอ deploy | Dev |
+| BUG-071 | Low | BUG-064 | จอ 320 ตัวอักษร 200% ชื่อยาว: ปุ่มเลิกทำในข้อความล้นขอบขวา อ่านไม่ครบแต่ยังกดได้ | **Fixed in branch, verified** (QA 31 ธ.ค., `bd9e09d`) — รอ deploy | Dev |
+| BUG-072 | Medium | BUG-069 | ช่องราคาหรือจำนวนขึ้นแดง แล้วกด Enter เพิ่มรายการ หรือแตะรายการอื่น: ข้อความแดงหาย ตัวเลขกลับเป็นค่าเดิม บิลยังนับโดยไม่บอก | **Open** (QA 31 ธ.ค., `bd9e09d`) | Dev |
+| BUG-073 | Low | BUG-070 | เอาคนออกจากบิลแล้วเพิ่มกลับ แตะจานแล้วได้สัดส่วนเก่า (เช่น 2) แทน 1 | **Open** (QA 31 ธ.ค., `bd9e09d`) | Dev |
+| BUG-074 | Low | OMX-080 | มือถือ: ข้อความหลังกด "หารเท่ากันทุกคน" บังแถบชื่อและยอด เมื่อรายการมีจำนวนพอดีจอ | **Open** (QA 31 ธ.ค., `bd9e09d`) | Dev |
+| BUG-075 | Low | BUG-068 | ข้อความ "พื้นที่เต็ม" ไม่บอกว่าต้องทำอะไร และไม่บอกว่าสิ่งที่แก้จะหายถ้าออกจากหน้า | **Open** (QA 31 ธ.ค., `bd9e09d`) | Dev, Designer |
 
-**Totals (2026-12-31):** 58 bugs · ตาม severity (ปัจจุบัน): **Critical 1 · High 12 · Medium 19 · Low 26** · *หมายเหตุ:* bug ที่เคยเป็น "Fixed in branch — รอ merge/deploy" ของ `feat/s3-dev-061-064` merge + deploy แล้วก่อน PR #5 (ไม่ได้ re-verify บน live ในรอบนี้ — คงสถานะเดิมในตาราง)
+**เพิ่มหลังตารางนี้ (`f1c8e63`):** BUG-062 แก้แล้ว · BUG-063 – 067 เปิดใหม่ (High 2 · Medium 1 · Low 2) รวม 64 bugs
+
+**เพิ่มหลังตารางนี้ (`81d0bce`):** BUG-063 – 067 แก้แล้ว · BUG-068 – 071 เปิดใหม่ (High 2 · Medium 1 · Low 1) รวม 68 bugs · ตัวเลขด้านล่างยังไม่รวมสามชุดนี้
+
+**เพิ่มหลังตารางนี้ (`bd9e09d`):** BUG-068 – 071 แก้แล้ว · BUG-072 – 075 เปิดใหม่ (Medium 1 · Low 3) รวม 72 bugs
+
+**Totals (2026-12-31):** 59 bugs · ตาม severity (ปัจจุบัน): **Critical 1 · High 12 · Medium 19 · Low 27** · *หมายเหตุ:* bug ที่เคยเป็น "Fixed in branch — รอ merge/deploy" ของ `feat/s3-dev-061-064` merge + deploy แล้วก่อน PR #5 (ไม่ได้ re-verify บน live ในรอบนี้ — คงสถานะเดิมในตาราง)
 
 | Severity | ทั้งหมด | Closed | Fixed in branch (verified locally + CI) — รอ merge/deploy | **ยังเปิด** (รวม Partially fixed) |
 |---|---|---|---|---|
@@ -697,20 +717,114 @@ Regression หลัง fix: lint/typecheck/format/i18n ✅ · Vitest 209/209 ·
 - **Cause:** `locateAmount` ใช้ตัวเลขในบรรทัดใต้ป้าย "ค่าธรรมเนียม" เป็นยอดสำรอง จึงไม่เข้าทาง `gap` · test: `amountReread.qa.test.ts` (`it.fails`)
 
 ## BUG-059 — The date cannot be edited at 200% text on a narrow phone
-- **Severity:** Medium (แก้วันที่ที่ผิดไม่ได้ · ยอดเงินไม่ผิด) · **Status:** Open → Dev · **Found by:** QA, 2026-12-31 @ `8e1ffd8` (มีก่อนแล้วใน `bc9eb59`)
+- **Severity:** Medium (แก้วันที่ที่ผิดไม่ได้ · ยอดเงินไม่ผิด) · **Status:** Fixed in branch, verified @ `e62d29c` · **Found by:** QA, 2026-12-31 @ `8e1ffd8` (มีก่อนแล้วใน `bc9eb59`)
 - **Steps:** จอ 320 หรือ 360 px ตัวอักษร 200% · เปิดใบที่สงสัยวันที่ → "แก้ยอด" → แตะช่องวันที่
 - **Actual:** ช่องกรอกกว้าง 0 px เห็นแค่ป้ายวันที่ · 412 px กว้าง 11–14 px · 320 px ที่ 150% กว้าง 12–15 px (ไอคอนเตือนทำให้แคบลงจาก 44–50 px)
 - **Expected:** แตะแก้ได้ กว้างอย่างน้อย 44 px
-- **Cause:** ป้ายวันที่อยู่แถวเดียวกับช่องกรอกและไม่ยอมหด · test: `qa-s4-rc1.spec.ts` (`test.fail`)
+- **Cause:** ป้ายวันที่อยู่แถวเดียวกับช่องกรอกและไม่ยอมหด
+- **Verified:** แตะและคีย์บอร์ด 48 แบบผ่าน (320/360/412 · 100/200% · TH/EN · สว่าง/มืด) และวันที่ที่บันทึกถูก · test: `qa-bug-059.spec.ts`, `review-date-button.spec.ts`
 
 ## BUG-060 — The "check date" tag stays after the date is changed
-- **Severity:** Low · **Status:** Open → Dev · **Found by:** QA, 2026-12-31 @ `8e1ffd8`
+- **Severity:** Low · **Status:** Fixed in branch, verified @ `e62d29c` · **Found by:** QA, 2026-12-31 @ `8e1ffd8`
 - **Steps:** 320 px · ใบที่สงสัยแค่วันที่ → เปลี่ยนวันที่ → เลื่อนขึ้นดูแถบบน
 - **Actual:** กล่องเลิกเตือนแล้ว แต่ป้ายยังบอก "ตรวจวันที่" จนกว่าจะยืนยัน
 - **Expected:** ป้ายหายพร้อมคำเตือนในกล่อง
-- **Cause:** `warningTag` ดูเฉพาะค่าที่ OCR อ่านได้ ไม่รู้ว่าผู้ใช้แก้แล้ว · test: `qa-s4-rc1.spec.ts` (`test.fail`)
+- **Cause:** `warningTag` ดูเฉพาะค่าที่ OCR อ่านได้ ไม่รู้ว่าผู้ใช้แก้แล้ว
+- **Verified:** ป้ายและคำเตือนวันที่หาย คำเตือนยอดยังอยู่ แม้แก้กลับเป็นวันที่เดิม · test: `qa-bug-059.spec.ts`
 
 ## BUG-061 — Real slip date lines in a public test file
 - **Severity:** Medium (ผิดกฎ "ห้ามข้อความ OCR ดิบลง git" · ไม่มีชื่อ เลขบัญชี หรือเลขอ้างอิง) · **Status:** Fixed (ก่อน push) · **Found by:** QA, 2026-12-31 @ `8e1ffd8`
 - **Where:** `src/domain/slip/slipDateKrungsri.test.ts` · วันที่และเวลาตรงกับสลิปจริง 3 ใบ และบรรทัดยอดตรงกับ 1 ใบในนั้น · 2 บรรทัดอยู่ในรายละเอียด BUG-041 ของไฟล์นี้บน `main` แล้ว
 - **Expected:** เปลี่ยนวัน เวลา และยอดเป็นค่าสมมติที่ยังมีรูปแบบอ่านผิดเหมือนเดิม ก่อน push branch
+
+## BUG-062 — At 200% text the year is cut off in the date field
+- **Severity:** Low (ป้ายข้างใต้บอกวันที่เต็ม · แก้และบันทึกได้ถูก) · **Status:** Fixed in branch, verified @ `f1c8e63` · **Found by:** QA, 2026-12-31 @ `e62d29c`
+- **Steps:** ตัวอักษร 200% จอ 320 px · เปิดใบใดก็ได้ → เปิดฟอร์ม → ดูช่องวันที่
+- **Actual:** เห็น "11/11/20" แล้วไอคอนปฏิทินบังส่วนที่เหลือ · ป้ายวันที่ชิดขอบล่างของช่อง (320, 360, 412 และ 1280 px)
+- **Expected:** เห็นปีครบ และมีช่องว่างใต้ป้าย
+- **Note:** ก่อนแก้ BUG-059 ไม่เห็นช่องกรอกเลย จึงไม่ใช่การถอยหลัง · ตรวจใน Chrome บนคอม มือถือจริงอาจแสดงต่างออกไป
+
+## BUG-063 — Editing a confirmed bill silently drops the money owed
+- **Severity:** High (ยอดรวมผิดโดยไม่มีคำเตือน) · **Status:** Fixed in branch, verified @ `81d0bce` · **Found by:** QA, 2026-12-31 @ `f1c8e63`
+- **Steps:** บิล 300.00 หาร 3 ฉันจ่าย ยืนยันแล้ว (รอรับคืน 200.00) · เปิดบิล → แก้บิล → พิมพ์ราคา 300 ซ้ำ หรือไปหน้าแจกแล้วแตะจานเดิมสองครั้ง → ย้อนกลับ
+- **Actual:** หน้าหารบิลขึ้นรอรับคืน 0.00 "ไม่มีค้าง" · มีแค่ป้าย "ร่าง" ที่แถวบิล · ต้องกดผ่านครบทุกขั้นอีกครั้งยอดจึงกลับมา
+- **Expected:** ตัวเลขไม่เปลี่ยน = สถานะไม่เปลี่ยน · ถ้าเปลี่ยนจริง บอกตอนออกจากบิล และหน้าหารบิลบอกว่ามีบิลร่างที่ยังไม่นับ ห้ามขึ้น "ไม่มีค้าง" เฉย ๆ
+- **Note:** เปิดดูแล้วย้อนกลับโดยไม่แตะอะไร ยอดอยู่ครบ · test: `qa-bill-split.spec.ts` (`test.fail`)
+
+## BUG-064 — One tap on a name erases what that person paid back
+- **Severity:** High (ยอดที่จ่ายคืนแล้วหายโดยไม่มีคำเตือน) · **Status:** Fixed in branch, verified @ `81d0bce` · **Found by:** QA, 2026-12-31 @ `f1c8e63`
+- **Steps:** บิลเดิม ทำเครื่องหมายว่าเอจ่าย 100.00 แล้ว · แก้บิล → หน้าแจก → ปุ่ม "คน" → แตะ "เอ" → แตะ "เอ" อีกครั้งเพื่อเอากลับ
+- **Actual:** เครื่องหมายจ่ายแล้วหาย เอเหลือ 0.00 ฉันกับบีกลายเป็นคนละ 150.00 และขึ้น "แจกครบ" สีเขียว · ไม่มีคำถามและไม่มีปุ่มเลิกทำ
+- **Expected:** ถามก่อนเมื่อคนนั้นจ่ายคืนแล้ว มีรายการ หรือมีคูปอง (การเปลี่ยนคนจ่ายถามอยู่แล้ว) หรือมีเลิกทำที่คืนได้ครบ
+- **Note:** test: `qa-bill-split.spec.ts` (`test.fail`)
+
+## BUG-065 — An open editor overwrites changes made in another tab
+- **Severity:** Medium (มีแถบ "ข้อมูลถูกอัปเดตจากแท็บอื่น" แต่ไม่บอกว่าจะเขียนทับ) · **Status:** Fixed in branch, verified @ `81d0bce` · **Found by:** QA, 2026-12-31 @ `f1c8e63`
+- **Steps:** แท็บ 1 เปิดหน้าแก้บิลค้างไว้ · แท็บ 2 ทำเครื่องหมายจ่ายแล้ว (หรือลบบิล) · แท็บ 1 แก้ชื่อบิล
+- **Actual:** เครื่องหมายจ่ายแล้วหาย หรือบิลที่ลบแล้วกลับมา
+- **Expected:** แท็บ 1 ใช้ข้อมูลล่าสุดก่อนบันทึก และไม่สร้างบิลที่ถูกลบขึ้นมาใหม่
+- **Note:** test: `qa-bill-split.spec.ts` (`test.fail`)
+
+## BUG-066 — Device back button skips a step or leaves the page
+- **Severity:** Low · **Status:** Fixed in branch, verified @ `81d0bce` · **Found by:** QA, 2026-12-31 @ `f1c8e63`
+- **Steps:** (ก) สร้างบิลจนถึงสรุป แล้วกดย้อนของเครื่องไปเรื่อย ๆ · (ข) หน้าแจก แผ่น "ใครอยู่ในบิลนี้" เปิดอยู่ กดย้อนของเครื่อง
+- **Actual:** (ก) สรุป → ใครจ่าย → ใครกินอะไร → สรุปอีกครั้ง ไม่ถึงหน้ารายการ · (ข) ออกไปหน้ารายการ · ข้อมูลไม่หายทั้งสองแบบ
+- **Expected:** (ก) ถึงหน้ารายการ · (ข) ปิดแผ่นก่อน
+
+## BUG-067 — Focus is lost after the people sheet closes
+- **Severity:** Low · **Status:** Fixed in branch, verified @ `81d0bce` · **Found by:** QA, 2026-12-31 @ `f1c8e63`
+- **Steps:** คีย์บอร์ดล้วน · บิลใหม่ → ไปแจกรายการ (แผ่นรายชื่อเปิดเอง) → เพิ่มชื่อ → Esc
+- **Actual:** focus อยู่ที่ body ต้องกด Tab จากต้นหน้าใหม่ · ใช้งานต่อจนจบได้
+- **Expected:** focus ไปที่ปุ่ม "คน" หรือหัวข้อหน้า
+
+## BUG-068 — Undo of a deleted item can stop the bill from saving
+- **Severity:** High (สิ่งที่แก้หายโดยไม่บอกว่าไม่ได้บันทึก) · **Status:** Fixed in branch, verified @ `bd9e09d` · **Found by:** QA, 2026-12-31 @ `81d0bce`
+- **Steps:** บิลที่ชาเป็นของเอคนเดียว · ลบชา → เพิ่มส่วนลด → ของคนเดียว → คน → แตะ "เอ" ออก → เสร็จ → เลิกทำ · แก้ราคาปลาเป็น 500 → ไปหน้าหารบิล
+- **Actual:** จอแสดงชาและราคา 500 แต่ในเครื่องยังเป็นบิลก่อนกดเลิกทำ การแก้หลังจากนั้นไม่ถูกบันทึกเลย · จอบอกแค่ "มีตัวเลขที่คิดต่อไม่ได้" · หน้าหารบิลนับยอดเก่าและขึ้น "ไม่มีค้าง"
+- **Expected:** เลิกทำแล้วบันทึกได้ (ตัดส่วนของคนที่ไม่อยู่แล้ว) · ถ้าบันทึกไม่ได้ต้องบอกเสมอ
+- **Note:** ทำได้ในแท็บเดียวด้วยการแตะห่างกัน 0.8 วินาที · เกิดเหมือนกันเมื่ออีกแท็บเอาคนออก แล้วแท็บนี้กดเลิกทำหรือเพิ่มคูปองให้คนนั้น · สาเหตุ: รายการอ้างถึงคนที่ไม่อยู่ในบิล ข้อมูลไม่ผ่านการตรวจ และ `update` คืน false เงียบ ๆ · test: `qa-bill-split-2.spec.ts`
+
+## BUG-069 — Leaving with a field in error keeps the bill counted
+- **Severity:** Medium (มีข้อความแดงที่ช่อง แต่หน้าหารบิลไม่เตือน) · **Status:** Fixed in branch, verified @ `bd9e09d` · **Found by:** QA, 2026-12-31 @ `81d0bce`
+- **Steps:** บิลที่ยืนยันแล้ว → แก้บิล → พิมพ์เศษปัด `30.555` หรือจำนวน `1000` → ออกไปหน้าหารบิล
+- **Actual:** เศษปัด 30.00 เดิมหายไปจากยอด · จำนวนบันทึกเป็น 100 · ยอดสุทธิในบิลหายจึงไม่ถูกเทียบ · บิลยังเป็นยืนยันแล้ว หน้าหารบิลไม่มีคำเตือน
+- **Expected:** เก็บค่าที่ใช้ได้ล่าสุดก่อนเริ่มพิมพ์ หรือนับเป็นบิลที่แก้ค้าง
+- **Note:** test: `qa-bill-split-2.spec.ts`
+
+## BUG-070 — Tapping a dish twice loses its portions
+- **Severity:** High (ยอดรอรับคืนเปลี่ยนโดยไม่มีคำเตือน) · **Status:** Fixed in branch, verified @ `bd9e09d` · **Found by:** QA, 2026-12-31 @ `81d0bce`
+- **Steps:** ปลา 400.00 สัดส่วน ฉัน 1 : เอ 1 : บี 2 ยืนยันแล้ว · แก้บิล → หน้าแจก → เลือก "บี" (หรือ "ทุกคน") → แตะปลาสองครั้ง
+- **Actual:** สัดส่วนเป็น 1:1:1 บีจาก 200.00 เหลือ 133.33 · บิลยังเป็นยืนยันแล้ว ไม่มีข้อความและไม่มีเลิกทำ (ตัวเลขใหม่เห็นได้ในแถบชื่อ)
+- **Expected:** แตะกลับแล้วได้สัดส่วนเดิม หรือมีข้อความพร้อมเลิกทำ
+- **Note:** test: `qa-bill-split-2.spec.ts`
+
+## BUG-071 — Undo runs off the screen at 320 px and 200% text
+- **Severity:** Low · **Status:** Fixed in branch, verified @ `bd9e09d` · **Found by:** QA, 2026-12-31 @ `81d0bce`
+- **Steps:** จอ 320 ตัวอักษร 200% · เอาคนชื่อยาวออกจากบิล
+- **Actual:** ปุ่ม "เลิกทำ" ในข้อความล้นขอบขวา (TH/EN) ยังกดได้
+- **Expected:** ปุ่มอยู่ในจอทั้งปุ่ม
+
+## BUG-072 — A number in error is dropped when its row closes
+- **Severity:** Medium (เท่า BUG-069: มีข้อความแดงตอนพิมพ์ และแถวแสดงเลขเดิม แต่หลังปิดแถวไม่มีคำเตือน) · **Status:** Open · **Found by:** QA, 2026-12-31 @ `bd9e09d`
+- **Steps:** บิลที่ยืนยันแล้ว → แก้บิล → เปิดรายการ → พิมพ์ราคา `500.555` หรือจำนวน `1000` (ช่องแดง) → กด Enter ในช่องราคา หรือแตะรายการอื่น หรือกด "เพิ่มรายการ"
+- **Actual:** แถวปิด ตัวเลขกลับเป็นค่าก่อนพิมพ์ บิลเป็นยืนยันแล้วอีกครั้ง หน้าหารบิลนับยอดเดิมและไม่เตือน
+- **Expected:** แถวยังเปิดพร้อมข้อความแดง หรือบอกว่าไม่ได้ใช้ค่าที่พิมพ์
+- **Note:** รายการใหม่ที่ยังไม่มีราคาไม่โดน เพราะยังเตือนว่าขาดราคา · test: `qa-bill-split-3.spec.ts` (`test.fail`)
+
+## BUG-073 — A person added again gets the old portion
+- **Severity:** Low (สัดส่วนใหม่เห็นได้ที่จานทันที) · **Status:** Open · **Found by:** QA, 2026-12-31 @ `bd9e09d`
+- **Steps:** ปลา 1:1:2 → เลือก "บี" แตะปลาเพื่อเอาออก → เอาบีออกจากบิล → เพิ่มบีกลับ → แตะปลา
+- **Actual:** บีได้ 2 ส่วน · **Expected:** เริ่มที่ 1 ส่วน เหมือนคนที่เพิ่งเพิ่ม
+- **Note:** test: `qa-bill-split-3.spec.ts` (`test.fail`)
+
+## BUG-074 — A message covers the names and their amounts
+- **Severity:** Low (หายเองในราว 6.5 วินาที) · **Status:** Open · **Found by:** QA, 2026-12-31 @ `bd9e09d` (ตัวสุ่มกด)
+- **Steps:** มือถือ 360 × 640 บิล 2 รายการ หรือ 375 × 812 บิล 4 รายการ → หน้าแจก → "หารเท่ากันทุกคน"
+- **Actual:** ข้อความทับแถบชื่อ มองไม่เห็นยอดที่เพิ่งเปลี่ยนและแตะชื่อไม่ได้ · **Expected:** ไม่ทับกัน
+- **Note:** test: `qa-bill-split-3.spec.ts` (`test.fail`)
+
+## BUG-075 — "Not saved" does not say what to do
+- **Severity:** Low (แถบเตือนด้านบนหน้ามีปุ่ม "ส่งออกข้อมูล" แต่พ้นจอได้เมื่อเลื่อนลง) · **Status:** Open · **Found by:** QA, 2026-12-31 @ `bd9e09d`
+- **Actual:** TH "พื้นที่เก็บข้อมูลในเครื่องเต็มหรือถูกปิด จึงบันทึกไม่ได้" · EN "Not saved. Storage on this device is full or blocked."
+- **Expected:** บอกขั้นต่อไป เช่น "ยังไม่ได้บันทึก พื้นที่ในเครื่องเต็ม อย่าเพิ่งปิดหน้านี้ ลบไฟล์ที่ไม่ใช้แล้วแก้อีกครั้ง"
+- **Note:** ข้อความ "ค่านี้ใช้กับบิลไม่ได้ จึงไม่ได้บันทึก บิลกลับเป็นก่อนแก้" เข้าใจได้ทั้ง TH และ EN

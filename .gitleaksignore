@@ -1,3 +1,5 @@
 # gitleaks false positives (fingerprint = commit:file:rule:line). Review every entry in PR.
 # localStorage backup key name in a unit test, not a secret (OMX-021 AC4 test, commit b7863f7).
 b7863f7e611a3e23b8f5ad5abbb72a1c722aff32:src/services/storage.test.ts:generic-api-key:29
+# Name of a localStorage key (spendy.bills.v1), not a secret
+8aeb2f1e863b20b93365a18015df4ab19c463a8d:src/store/billStore.ts:generic-api-key:14

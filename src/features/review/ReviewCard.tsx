@@ -126,7 +126,7 @@ export function ReviewCard({
         : p.flags.amountFallback
           ? t('review.checkField')
           : null;
-  const dateWarn = touched.date
+  const dateWarn = item.dateEdited
     ? null
     : p.flags.noDate
       ? t('review.noDate')
@@ -170,7 +170,10 @@ export function ReviewCard({
   // BUG-054: name the field in doubt; a field the user has set is no longer in doubt
   const doubt = slipDoubt(p);
   const amountDoubt = doubt.amount && !touched.amount;
-  const dateDoubt = doubt.date && !touched.date;
+  const dateDoubt = doubt.date && !item.dateEdited;
+  // BUG-059: the warning box leads to the field in doubt — the date, the amount, or both
+  const dateAsk = dateDoubt && !confirmed;
+  const amountAsk = !dateAsk || amountDoubt || !amountOk;
   const verifyKey = () => {
     if (!amountOk) return dateDoubt ? 'review.verifyNoAmountDate' : 'review.verifyNoAmount';
     if (dup)
@@ -206,11 +209,11 @@ export function ReviewCard({
   const boxRef = useRef<HTMLDivElement>(null);
   const amountRef = useRef<HTMLDivElement>(null);
   useFitSlipImage(imageRef, boxRef, amountRef, step && active);
-  const editAmount = () => {
+  const editField = (field: 'amount' | 'date') => {
     if (!expanded) onToggle();
-    // the form body mounts (mobile) on the next frame; then move focus into the amount field
+    // the form body mounts (mobile) on the next frame; then move focus into the field
     requestAnimationFrame(() => {
-      const el = document.getElementById(`${idp}-amount`);
+      const el = document.getElementById(`${idp}-${field}`);
       el?.focus();
       el?.scrollIntoView?.({ block: 'center' });
     });
@@ -392,16 +395,26 @@ export function ReviewCard({
               </Button>
             )}
             {/* spec: a pending duplicate offers only "บันทึกซ้ำ ยอดตรง" · "ข้ามไว้ก่อน" */}
-            {!(dup && amountOk && !confirmed) && (
+            {!(dup && amountOk && !confirmed) && amountAsk && (
               <Button
                 variant={amountOk ? 'secondary' : 'primary'}
                 aria-label={t(amountOk ? 'review.editAmountItem' : 'review.enterAmountItem', {
                   index,
                 })}
                 icon={<PencilLine size={20} aria-hidden="true" />}
-                onClick={editAmount}
+                onClick={() => editField('amount')}
               >
                 {t(amountOk ? 'review.editAmount' : 'review.enterAmount')}
+              </Button>
+            )}
+            {!(dup && amountOk && !confirmed) && dateAsk && (
+              <Button
+                variant="secondary"
+                aria-label={t('review.editDateItem', { index })}
+                icon={<PencilLine size={20} aria-hidden="true" />}
+                onClick={() => editField('date')}
+              >
+                {t('review.editDate')}
               </Button>
             )}
             {!confirmed && !step && (
