@@ -205,24 +205,25 @@ for (const [name, text] of [
 ] as const)
   for (const how of ['row', 'add', 'enter'] as const) {
     if (how === 'enter' && name === 'จำนวน') continue;
-    test.fail(
-      `BUG-072: "${text}" typed, then the row closes by ${how}: the number is not dropped without a word`,
-      async ({ page }) => {
-        await open(page, '?step=items');
-        await row(page, 0).click();
-        await field(page, name).click();
-        await page.keyboard.type(text);
-        await expect(field(page, name)).toHaveAttribute('aria-invalid', 'true');
-        if (how === 'row') await row(page, 1).click();
-        else if (how === 'add') await button(page, 'เพิ่มรายการ').click();
-        else await page.keyboard.press('Enter');
-        await page.waitForTimeout(300);
-        const said = (await page.getByTestId('toast').count()) > 0;
-        await page.goto('./#/bills');
-        const unfinished = await page.getByTestId('bills-unfinished').count();
-        expect(said || unfinished > 0).toBe(true);
-      },
-    );
+    test(`BUG-072: "${text}" typed, then the row closes by ${how}: the number is not dropped without a word`, async ({
+      page,
+    }) => {
+      await open(page, '?step=items');
+      await row(page, 0).click();
+      await field(page, name).click();
+      await page.keyboard.type(text);
+      await expect(field(page, name)).toHaveAttribute('aria-invalid', 'true');
+      if (how === 'row') await row(page, 1).click();
+      else if (how === 'add') await button(page, 'เพิ่มรายการ').click();
+      else await page.keyboard.press('Enter');
+      await page.waitForTimeout(300);
+      // The row stays open with what was typed and its error.
+      await expect(field(page, name)).toHaveValue(text);
+      await expect(field(page, name)).toHaveAttribute('aria-invalid', 'true');
+      await expect(field(page, name)).toBeFocused();
+      await page.goto('./#/bills');
+      await expect(page.getByTestId('bills-unfinished')).toHaveCount(1);
+    });
   }
 
 test('069: a rounding left in error, then the device back button', async ({ page }) => {
@@ -288,22 +289,21 @@ test('070: portions changed in the sheet after a tap are the ones that come back
   await expect.poll(() => shares(page)).toEqual({ me: 1, a: 1, b: 3 });
 });
 
-test.fail(
-  'BUG-073: a person taken off the bill and added again starts with one portion',
-  async ({ page }) => {
-    await open(page, '?step=assign', [bill({ settled: {} })]);
-    await brush(page, /บี/);
-    await dish(page).click();
-    await button(page, 'คน').click();
-    await inSheet(page, 'บี').click();
-    await expect.poll(async () => (await saved(page)).people.length).toBe(2);
-    await inSheet(page, 'บี').click();
-    await inSheet(page, 'เสร็จ').click();
-    await brush(page, /บี/);
-    await dish(page).click();
-    await expect.poll(async () => (await shares(page)).b).toBe(1);
-  },
-);
+test('BUG-073: a person taken off the bill and added again starts with one portion', async ({
+  page,
+}) => {
+  await open(page, '?step=assign', [bill({ settled: {} })]);
+  await brush(page, /บี/);
+  await dish(page).click();
+  await button(page, 'คน').click();
+  await inSheet(page, 'บี').click();
+  await expect.poll(async () => (await saved(page)).people.length).toBe(2);
+  await inSheet(page, 'บี').click();
+  await inSheet(page, 'เสร็จ').click();
+  await brush(page, /บี/);
+  await dish(page).click();
+  await expect.poll(async () => (await shares(page)).b).toBe(1);
+});
 
 test('070: off, the page is loaded again, on: the portion is 2 again or the screen shows it', async ({
   page,
@@ -360,16 +360,28 @@ for (const lang of ['th', 'en'] as const)
       await fits('full');
     });
 
-test.fail(
-  'BUG-074: a message does not cover the names and their amounts',
-  async ({ page, isMobile }) => {
+for (const [width, height, count] of [
+  [360, 640, 2],
+  [375, 812, 4],
+] as const)
+  test(`BUG-074: a message does not cover the names and their amounts (${width}x${height})`, async ({
+    page,
+    isMobile,
+  }) => {
     test.skip(!isMobile, 'phone layout');
-    await page.setViewportSize({ width: 360, height: 640 });
-    await open(page, '?step=assign');
+    await page.setViewportSize({ width, height });
+    const items = Array.from({ length: count }, (_, i) => ({
+      id: `i${i}`,
+      name: `จาน ${i}`,
+      unitPriceSatang: 10000,
+      qty: 1,
+      shares: { a: 1 },
+    }));
+    await open(page, '?step=assign', [bill({ items, settled: {} })]);
     await button(page, 'หารเท่ากันทุกคน').click();
     await page.waitForTimeout(700);
     const toast = (await page.getByTestId('toast').boundingBox())!;
     const tray = (await page.getByRole('group', { name: 'กำลังแจกให้' }).boundingBox())!;
     expect(toast.y >= tray.y + tray.height || toast.y + toast.height <= tray.y).toBe(true);
-  },
-);
+    expect(toast.y).toBeGreaterThanOrEqual(0);
+  });

@@ -26,11 +26,21 @@ describe('BUG-041 — Krungsri date', () => {
     expect(parse(slip('1 ว107ธ.ค.2569 10:11:12')).flags.noDate).toBe(true);
   });
 
+  // User decision 1 Jan 2027: the folder is open on condition that every date is warned about.
   it.each(['17 ธ.ค. 2569 10:11:12', 'วันที่17 ธ.ค. 2569', 'วันที่ทำรายการ 17 ธ.ค. 2569'])(
-    'reads "%s" without a warning',
+    'reads "%s" on a Krungsri slip and still asks for a check',
     (line) => {
       const r = parse(slip(line));
       expect(r.date).toBe('2026-12-17');
+      expect(r.flags).toMatchObject({ noDate: false, dateUnsure: true });
+      expect(r.confidence).not.toBe('high');
+    },
+  );
+
+  it.each(['', 'krungsri', 'K PLUS\nไปยัง บัญชีกรุงศรี', 'KSA123'])(
+    'other slips keep a clean date without a warning ("%s")',
+    (other) => {
+      const r = parse(slip('17 ธ.ค. 2569 10:11:12', other));
       expect(r.flags).toMatchObject({ noDate: false, dateUnsure: false });
     },
   );

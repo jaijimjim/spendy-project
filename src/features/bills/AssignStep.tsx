@@ -68,6 +68,7 @@ export function AssignStep({
   evaluation,
   update,
   takenAway,
+  onJoin,
   onNext,
   onItems,
 }: {
@@ -75,6 +76,7 @@ export function AssignStep({
   evaluation: Evaluation;
   update: Update;
   takenAway: TakenAway;
+  onJoin: (person: string) => void;
   onNext: () => void;
   onItems: () => void;
 }) {
@@ -102,13 +104,33 @@ export function AssignStep({
   // Messages and keyboard scrolling stay clear of the tray, whatever the text size.
   useLayoutEffect(() => {
     const root = document.documentElement;
-    const measure = () => root.style.setProperty('--omx-tray-h', `${tray.current!.offsetHeight}px`);
+    const measure = () => {
+      const bar = tray.current;
+      if (!bar) return;
+      root.style.setProperty('--omx-tray-h', `${bar.offsetHeight}px`);
+      // With few dishes the tray sits higher than where it sticks: messages go above it there
+      // too (BUG-074), but never so high that they leave the screen.
+      const { top, bottom } = bar.getBoundingClientRect();
+      const lift = window.innerHeight - parseFloat(getComputedStyle(bar).bottom) - bottom;
+      const message = document.querySelector<HTMLElement>('[data-testid="toast"]');
+      const room = top - (message?.offsetHeight ?? 0) - 24;
+      root.style.setProperty('--omx-tray-lift', `${Math.max(0, Math.min(lift, room))}px`);
+    };
     measure();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     observer?.observe(tray.current!);
+    observer?.observe(tray.current!.parentElement!);
+    window.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure);
+    // A new message: measure once the page behind it has its new layout.
+    const unsubscribe = useUiStore.subscribe(() => requestAnimationFrame(measure));
     return () => {
       observer?.disconnect();
+      window.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', measure);
+      unsubscribe();
       root.style.removeProperty('--omx-tray-h');
+      root.style.removeProperty('--omx-tray-lift');
     };
   }, []);
 
@@ -304,7 +326,12 @@ export function AssignStep({
           />
         )}
         {sheet?.kind === 'people' && (
-          <PeopleSheet bill={bill} update={updateFromSheet} onClose={() => setSheet(null)} />
+          <PeopleSheet
+            bill={bill}
+            update={updateFromSheet}
+            onJoin={onJoin}
+            onClose={() => setSheet(null)}
+          />
         )}
       </Modal>
     </>

@@ -4,10 +4,10 @@
   "title": "ทดสอบบนเครื่องจริงกับ TalkBack",
   "type": "story",
   "sprint": "S3",
-  "status": "wait",
+  "status": "todo",
   "owner": "qa",
-  "prevOwner": "qa",
-  "waitFor": "ทดสอบด้วยกัน ศ. 1 ม.ค. 21:00 น.",
+  "prevOwner": "",
+  "waitFor": null,
   "pts": 3,
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -15,13 +15,14 @@
    "ทดสอบบน S25 Ultra ครบทุกหน้า",
    "ใช้งานด้วย TalkBack ได้จนบันทึกรายการ"
   ],
-  "last": "นัดแล้ว ศ. 1 ม.ค. 2570 เวลา 21:00 น.",
+  "last": "ผู้ใช้ส่งกลับ To do 1 ม.ค. QA จะบันทึกผลเมื่อได้ภาพหรือคำตอบจากการลองบน S25",
   "related": [
    "OMX-066a",
    "OMX-060b",
    "OMX-062"
   ],
-  "order": 1
+  "order": 1,
+  "movedBy": ""
  },
  {
   "id": "BUG-044",
@@ -76,7 +77,7 @@
    "เลือกโฟลเดอร์ครั้งเดียว แล้วดูว่าเปิดครั้งถัดไปดึงเองได้ไหม",
    "ไม่อ่านโฟลเดอร์ที่ไม่ได้ติ๊ก"
   ],
-  "last": "ลองบน S25 31 ธ.ค. 16:04 น.: ตั้งค่าโฟลเดอร์ได้และได้สิทธิ์แล้ว กำลังหาสลิป ยังไม่รู้ว่าปิดแล้วเปิดใหม่สิทธิ์อยู่ไหม และลองในเบราว์เซอร์ที่เปิดจากแอปอื่น ต้องลองใน Chrome",
+  "last": "ลองบน S25 1 ม.ค. 15:15 น.: เพิ่ม 3 โฟลเดอร์ได้ พบสลิปใหม่ และดึงเข้าคิวครบ 20 ใบ เหลือดูว่าปิดแล้วเปิดใหม่ยังจำสิทธิ์ไหม",
   "related": [
    "OMX-066b",
    "OMX-065",
@@ -399,8 +400,8 @@
   "title": "ดึงสลิปเองเมื่อเปิดแอป",
   "type": "story",
   "sprint": "S4",
-  "status": "todo",
-  "owner": "dev1",
+  "status": "qa",
+  "owner": "qa",
   "pts": 5,
   "plan": "On track",
   "design": "อนุมัติแล้ว",
@@ -408,16 +409,20 @@
    "เปิดแอปหรือสลับกลับมาแล้วหาสลิปใหม่เอง",
    "ไม่อ่านโฟลเดอร์ที่ไม่ได้ติ๊ก",
    "ทุกใบต้องยืนยันยอดก่อนบันทึก",
-   "PaoTang และ Krungsri ล็อกไว้จนวัดผลผ่าน",
-   "เลือกโฟลเดอร์ธนาคารตรง ๆ เช่น K PLUS แทน Pictures ต้องใช้ได้เลย ไม่ติดที่ไม่พบโฟลเดอร์ย่อย"
+   "PaoTang ล็อกไว้จนวัดผลผ่าน",
+   "เลือกโฟลเดอร์ธนาคารตรง ๆ เช่น K PLUS แทน Pictures ต้องใช้ได้เลย ไม่ติดที่ไม่พบโฟลเดอร์ย่อย",
+   "เมื่อคิวเต็ม บอกว่าเหลืออีกกี่ใบและมีปุ่มไปตรวจทันที",
+   "เข้าหน้าดึงสลิปได้จากเมนูปกติ ไม่ต้องใช้ลิงก์",
+   "Krungsri ดึงได้ พร้อมข้อความเตือนให้ตรวจวันที่เอง"
   ],
-  "last": "เริ่มหลังรู้ผลลองบน S25 ศ. 1 ม.ค. 21:00 น.",
+  "last": "แก้บั๊กครบ 6 ข้อแล้ว 2 ม.ค. QA กำลังตรวจซ้ำ",
   "related": [
    "OMX-066a",
    "OMX-057",
    "BUG-044"
   ],
-  "order": 2
+  "order": 2,
+  "prevOwner": "dev1"
  },
  {
   "id": "BUG-042",
@@ -928,10 +933,10 @@
   "title": "Spike วัด OCR ใบเสร็จร้านอาหาร",
   "type": "story",
   "sprint": "S4",
-  "status": "todo",
+  "status": "done",
   "owner": "dev2",
   "pts": 2,
-  "plan": "At risk",
+  "plan": "Done",
   "design": "ไม่ต้องใช้",
   "ac": [
    "Given ใบเสร็จจริง ≥ 10 ใบ เก็บ local-only และ git-ignored, When รัน OCR ในเครื่อง, Then รายงานเป็นจำนวนนับ: ยอดสุทธิถูกกี่ใบ, บรรทัดรายการถูกกี่จากทั้งหมด (เช่น 42/60), VAT/SC/ส่วนลดถูกกี่ใบ และเวลาอ่านต่อใบ",
@@ -939,7 +944,7 @@
    "Given ผลวัด, When สรุป, Then เสนอ go/no-go และค่าประเมินใหม่ของ OMX-081 (ข้อเสนอเกณฑ์ go: ยอดสุทธิถูก ≥ 8/10 และรายการถูก ≥ 70%)",
    "Given สิ่งที่ commit, When ตรวจ git, Then ไม่มีรูป ข้อความ OCR ดิบ ชื่อร้าน หรือชื่อคนจากบิลจริง มีแค่ตัวเลขรวมและ fixture สังเคราะห์"
   ],
-  "last": "ลองบิลจริงใบแรกแล้ว: ตัดขอบก่อนอ่านถูกครบ 11 รายการ ยังมีบิลใบเดียวจากที่ตั้งไว้ 10 ใบ",
+  "last": "วัดแล้ว 8 ใบ: บิลพิมพ์ยอดถูก 4/5 รายการครบ 32/60 เขียนมืออ่านไม่ได้แต่แอปรู้ตัว ไม่มีเลขผิดแบบเงียบ",
   "related": [
    "OMX-081"
   ],
@@ -977,7 +982,7 @@
   "title": "แท็บหารบิล: ใส่บิลเดี่ยวเอง",
   "type": "story",
   "sprint": "S4",
-  "status": "wait",
+  "status": "done",
   "owner": "dev1",
   "pts": 5,
   "plan": "On track",
@@ -989,7 +994,7 @@
    "Given บิลร่าง, When รีเฟรชหน้า, Then ข้อมูลยังอยู่ และเก็บแยกจาก `omx.v1` เพื่อให้ build เก่าเขียนทับไม่ได้",
    "Given TH/EN, light/dark, 320–412 px, 200%, When ใช้งาน, Then ตรงดีไซน์ ปุ่ม ≥ 44 px"
   ],
-  "last": "QA ผ่าน 1 ม.ค. รอคุณอนุมัติขึ้นเว็บจริง",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "OMX-076",
    "OMX-078"
@@ -997,19 +1002,15 @@
   "order": 13,
   "out": true,
   "prevOwner": "dev1",
-  "waitFor": "อนุมัติขึ้นเว็บจริง (แท็บหารบิลรอบแรก)",
-  "ask": {
-   "kind": "approve",
-   "label": "อนุมัติขึ้นเว็บจริง",
-   "ref": "PR #9"
-  }
+  "waitFor": null,
+  "movedBy": ""
  },
  {
   "id": "OMX-080",
   "title": "แจกรายการให้คนและเลือกคนจ่าย",
   "type": "story",
   "sprint": "S4",
-  "status": "qa",
+  "status": "done",
   "owner": "dev1",
   "pts": 3,
   "plan": "On track",
@@ -1021,42 +1022,48 @@
    "Given ไข่ดาว 15.00 ไม่มีคนรับ, When จะสรุป, Then ไปต่อไม่ได้และชี้รายการนั้น",
    "Given ยังไม่เลือกคนจ่าย, When จะสรุป, Then ไปต่อไม่ได้"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "OMX-079"
   ],
   "order": 14,
-  "out": true
+  "out": true,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "OMX-081",
   "title": "สแกนบิลจากรูป",
   "type": "story",
-  "sprint": null,
-  "status": "backlog",
-  "owner": "dev1",
-  "pts": 5,
-  "plan": "-",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "pts": 8,
+  "plan": "At risk",
   "design": "อนุมัติแล้ว",
   "ac": [
    "Given ถ่ายหรือเลือกรูป, When OCR ในเครื่องเสร็จ, Then ได้รายการ จำนวน ราคา ส่วนลด SC VAT ยอดรวม และแก้/ลบ/เพิ่มได้ทุกช่อง",
    "Given อ่านรายการรวมได้ 588.50 แต่ยอดบนบิล 589.00, When ตรวจ, Then เตือนส่วนต่าง 0.50 และยืนยันไม่ได้",
    "Given อ่านไม่ออกเลย, When จบ OCR, Then ไปฟอร์มใส่เองได้ใน 1 แตะ รูปยังดูเทียบได้ และไม่เดายอด",
-   "Given ออฟไลน์จาก server ภายนอก, When ตรวจ network, Then ไม่มีรูปหรือข้อความถูกส่งออก และรูปไม่ถูกเก็บใน localStorage"
+   "Given ออฟไลน์จาก server ภายนอก, When ตรวจ network, Then ไม่มีรูปหรือข้อความถูกส่งออก และรูปไม่ถูกเก็บใน localStorage",
+   "ผลจากรูปเป็นร่างให้ตรวจเสมอ รูปเล็กหรือเบลอบอกให้ถ่ายใหม่หรือพิมพ์เอง",
+   "ลองกับบิลจากมือถือจริงที่ไม่ได้ใช้ปรับตัวอ่านก่อนขึ้นเว็บ"
   ],
-  "last": "ร่างแล้ว 31 ธ.ค.",
+  "last": "แก้บั๊กครบ 8 ข้อแล้ว 2 ม.ค. รอ QA ตรวจซ้ำต่อจาก OMX-066b",
   "related": [
    "OMX-077",
    "OMX-079"
   ],
-  "order": 15
+  "order": 15,
+  "prevOwner": "dev2",
+  "waitFor": null
  },
  {
   "id": "OMX-082",
   "title": "สรุป แชร์ และทำเครื่องหมายจ่ายแล้ว",
   "type": "story",
   "sprint": "S4",
-  "status": "qa",
+  "status": "done",
   "owner": "dev2",
   "pts": 3,
   "plan": "On track",
@@ -1067,12 +1074,14 @@
    "Given กด \"จ่ายแล้ว\" ของเอ, When รีเฟรช, Then สถานะคงอยู่ ยอดค้างเหลือ 109.85 และกดยกเลิกได้",
    "Given จ่ายแล้วแต่บิลถูกแก้จนยอดเปลี่ยน, When บันทึก, Then เตือนและแสดงส่วนต่าง"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "OMX-080"
   ],
   "order": 16,
-  "out": true
+  "out": true,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "OMX-083",
@@ -1150,7 +1159,7 @@
   "title": "Backup และย้ายข้อมูลหารบิล",
   "type": "story",
   "sprint": "S4",
-  "status": "qa",
+  "status": "done",
   "owner": "dev2",
   "pts": 3,
   "plan": "On track",
@@ -1162,12 +1171,14 @@
    "Given import ซ้ำ, When merge, Then ไม่เกิดบิลซ้ำ · Given ลบข้อมูลทั้งหมด, Then บิล กลุ่ม ชื่อคน และรูปถูกลบด้วย",
    "Given รูปบิล, When export, Then ไม่อยู่ในไฟล์ (เพดาน 5 MB) และหน้า export บอกไว้"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "OMX-079"
   ],
   "order": 15,
-  "out": true
+  "out": true,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "BUG-048",
@@ -1596,7 +1607,7 @@
   "severity": "Medium",
   "sprint": "S4",
   "out": true,
-  "status": "qa",
+  "status": "done",
   "owner": "dev2",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -1608,11 +1619,13 @@
    "ขยายตัวอักษร 200% บนจอกว้าง 360",
    "พยายามแตะแก้วันที่"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "BUG-054"
   ],
-  "order": 7.1
+  "order": 7.1,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "BUG-060",
@@ -1621,7 +1634,7 @@
   "severity": "Low",
   "sprint": "S4",
   "out": true,
-  "status": "qa",
+  "status": "done",
   "owner": "dev2",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -1632,11 +1645,13 @@
    "แก้วันที่ในใบที่ขึ้นเตือน",
    "ป้ายยังอยู่"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "BUG-054"
   ],
-  "order": 7.2
+  "order": 7.2,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "BUG-062",
@@ -1644,7 +1659,7 @@
   "type": "bug",
   "severity": "Low",
   "sprint": "S4",
-  "status": "qa",
+  "status": "done",
   "owner": "dev2",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -1655,12 +1670,14 @@
    "ตั้งตัวอักษร 200% บนจอกว้าง 320",
    "เปิดแก้วันที่"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "BUG-059"
   ],
   "order": 20,
-  "out": true
+  "out": true,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "BUG-063",
@@ -1668,7 +1685,7 @@
   "type": "bug",
   "severity": "High",
   "sprint": "S4",
-  "status": "qa",
+  "status": "done",
   "owner": "dev1",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -1680,12 +1697,14 @@
    "แก้บิลแล้วกลับไปหน้าหารบิล",
    "รอรับคืนเป็น 0.00"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "OMX-080"
   ],
   "order": 13.1,
-  "out": true
+  "out": true,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "BUG-064",
@@ -1693,7 +1712,7 @@
   "type": "bug",
   "severity": "High",
   "sprint": "S4",
-  "status": "qa",
+  "status": "done",
   "owner": "dev1",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -1705,12 +1724,14 @@
    "แก้บิลแล้วแตะเอาเอออก",
    "เครื่องหมายหาย"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "OMX-080"
   ],
   "order": 13.2,
-  "out": true
+  "out": true,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "BUG-065",
@@ -1718,7 +1739,7 @@
   "type": "bug",
   "severity": "Medium",
   "sprint": "S4",
-  "status": "qa",
+  "status": "done",
   "owner": "dev1",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -1729,12 +1750,14 @@
    "เปิดบิลเดียวกันสองแท็บ",
    "แก้ทั้งสองแท็บ"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "OMX-080"
   ],
   "order": 13.299999999999999,
-  "out": true
+  "out": true,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "BUG-066",
@@ -1742,7 +1765,7 @@
   "type": "bug",
   "severity": "Low",
   "sprint": "S4",
-  "status": "qa",
+  "status": "done",
   "owner": "dev1",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -1753,12 +1776,14 @@
    "ใส่บิลจนถึงหน้าเลือกคนจ่าย",
    "กดย้อนของเครื่อง"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "OMX-080"
   ],
   "order": 13.4,
-  "out": true
+  "out": true,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "BUG-067",
@@ -1766,7 +1791,7 @@
   "type": "bug",
   "severity": "Low",
   "sprint": "S4",
-  "status": "qa",
+  "status": "done",
   "owner": "dev1",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -1776,12 +1801,14 @@
   "steps": [
    "ใช้คีย์บอร์ดในหน้าหารบิล"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "OMX-080"
   ],
   "order": 13.5,
-  "out": true
+  "out": true,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "BUG-068",
@@ -1790,7 +1817,7 @@
   "severity": "High",
   "sprint": "S4",
   "out": true,
-  "status": "qa",
+  "status": "done",
   "owner": "dev1",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -1802,11 +1829,13 @@
    "เอาคนที่กินรายการนั้นออก",
    "กดเลิกทำ แล้วแก้ต่อ"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "OMX-080"
   ],
-  "order": 13.6
+  "order": 13.6,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "BUG-069",
@@ -1815,7 +1844,7 @@
   "severity": "Medium",
   "sprint": "S4",
   "out": true,
-  "status": "qa",
+  "status": "done",
   "owner": "dev1",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -1826,11 +1855,13 @@
    "แก้บิลให้มีช่องแดง",
    "กลับไปหน้าหารบิล"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "OMX-080"
   ],
-  "order": 13.7
+  "order": 13.7,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "BUG-070",
@@ -1839,7 +1870,7 @@
   "severity": "High",
   "sprint": "S4",
   "out": true,
-  "status": "qa",
+  "status": "done",
   "owner": "dev1",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -1851,11 +1882,13 @@
    "แตะจานเดิมสองครั้ง",
    "กลายเป็นหารเท่ากัน"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "OMX-080"
   ],
-  "order": 13.799999999999999
+  "order": 13.799999999999999,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "BUG-071",
@@ -1864,7 +1897,7 @@
   "severity": "Low",
   "sprint": "S4",
   "out": true,
-  "status": "qa",
+  "status": "done",
   "owner": "dev1",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
@@ -1875,11 +1908,13 @@
    "ตั้งตัวอักษร 200% บนจอ 320",
    "ลบรายการ"
   ],
-  "last": "QA ผ่าน 1 ม.ค. ขึ้นเว็บพร้อม OMX-079 เมื่อคุณอนุมัติ",
+  "last": "ขึ้นเว็บจริงแล้ว 1 ม.ค. (PR #9)",
   "related": [
    "OMX-080"
   ],
-  "order": 13.9
+  "order": 13.9,
+  "movedBy": "",
+  "waitFor": null
  },
  {
   "id": "BUG-072",
@@ -1887,8 +1922,8 @@
   "type": "bug",
   "severity": "Medium",
   "sprint": "S4",
-  "status": "todo",
-  "owner": "dev2",
+  "status": "qa",
+  "owner": "qa",
   "plan": "On track",
   "design": "ไม่ต้องใช้",
   "ac": [
@@ -1898,22 +1933,23 @@
    "พิมพ์ราคาผิดจนช่องแดง",
    "ปิดแถวนั้น"
   ],
-  "last": "QA พบ 1 ม.ค. แก้รอบถัดไป",
+  "last": "QA ผ่านแล้ว 1 ม.ค. รอขึ้นเว็บพร้อม OMX-066b",
   "related": [
    "OMX-080"
   ],
   "order": 14.5,
-  "out": true
+  "out": true,
+  "prevOwner": "dev2"
  },
  {
   "id": "BUG-073",
   "title": "หารบิล: สัดส่วนเก่ากลับมาหลังแตะออกและแตะกลับ",
   "type": "bug",
   "severity": "Low",
-  "sprint": null,
-  "status": "backlog",
-  "owner": "dev2",
-  "plan": "-",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "On track",
   "design": "ไม่ต้องใช้",
   "ac": [
    "สัดส่วนที่กลับมาต้องเป็นค่าล่าสุดที่เห็น"
@@ -1922,21 +1958,23 @@
    "ตั้งสัดส่วน",
    "แก้แล้วแตะจานออกและกลับ"
   ],
-  "last": "QA พบ 1 ม.ค. แก้รอบถัดไป",
+  "last": "QA ผ่านแล้ว 1 ม.ค. รอขึ้นเว็บพร้อม OMX-066b",
   "related": [
    "OMX-080"
   ],
-  "order": 14.6
+  "order": 14.6,
+  "prevOwner": "dev2",
+  "out": true
  },
  {
   "id": "BUG-074",
   "title": "หารบิล: ข้อความแจ้งบังยอด",
   "type": "bug",
   "severity": "Low",
-  "sprint": null,
-  "status": "backlog",
-  "owner": "dev2",
-  "plan": "-",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "On track",
   "design": "ไม่ต้องใช้",
   "ac": [
    "ข้อความไม่บังยอดเงิน"
@@ -1945,21 +1983,23 @@
    "ทำสิ่งที่มีข้อความเลิกทำ",
    "ดูยอดด้านล่าง"
   ],
-  "last": "QA พบ 1 ม.ค. แก้รอบถัดไป",
+  "last": "QA ผ่านแล้ว 1 ม.ค. รอขึ้นเว็บพร้อม OMX-066b",
   "related": [
    "OMX-080"
   ],
-  "order": 14.7
+  "order": 14.7,
+  "prevOwner": "dev2",
+  "out": true
  },
  {
   "id": "BUG-075",
   "title": "ข้อความพื้นที่เต็มไม่บอกวิธีแก้",
   "type": "bug",
   "severity": "Low",
-  "sprint": null,
-  "status": "backlog",
-  "owner": "dev2",
-  "plan": "-",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "On track",
   "design": "ไม่ต้องใช้",
   "ac": [
    "บอกว่าต้องทำอะไรต่อ"
@@ -1967,10 +2007,382 @@
   "steps": [
    "บันทึกตอนพื้นที่ในเครื่องเต็ม"
   ],
-  "last": "QA พบ 1 ม.ค. แก้รอบถัดไป",
+  "last": "QA ผ่านแล้ว 1 ม.ค. รอขึ้นเว็บพร้อม OMX-066b",
   "related": [
    "OMX-080"
   ],
-  "order": 14.8
+  "order": 14.8,
+  "prevOwner": "dev2",
+  "out": true
+ },
+ {
+  "id": "OMX-089",
+  "title": "แชร์บิลให้อ่านง่าย ส่งเป็นรูปได้ และใช้คำที่ไม่ใช่แค่ร้านอาหาร",
+  "type": "story",
+  "sprint": "S4",
+  "status": "wait",
+  "owner": "designer",
+  "prevOwner": "designer",
+  "waitFor": "user",
+  "pts": 5,
+  "plan": "At risk",
+  "design": "รออนุมัติ",
+  "ac": [
+   "ข้อความขึ้นต้นด้วยชื่อบิล ตามด้วยใครต้องโอนให้ใครเท่าไร อ่านรู้เรื่องใน LINE",
+   "แชร์เป็นรูปสรุปบิลได้ รูปสร้างในเครื่อง ไม่ส่งออกที่อื่น",
+   "คนรับรู้ว่า \"ฉัน\" คือใคร",
+   "ไม่มีคำว่าอาหารหรือจานในบิลที่ไม่ใช่ร้านอาหาร",
+   "กดแชร์ได้ทันทีโดยไม่ต้องบันทึกรูปก่อน",
+   "ใส่เลขบัญชีหรือพร้อมเพย์ของคนที่จ่ายไปก่อนได้ เก็บในเครื่องเท่านั้น",
+   "เพื่อนคัดลอกเฉพาะตัวเลขจากแชตได้"
+  ],
+  "last": "แก้ข้อความให้ชื่อบิลขึ้นก่อนตามที่ขอแล้ว 1 ม.ค. รออนุมัติ",
+  "related": [
+   "OMX-082"
+  ],
+  "order": 16.5,
+  "out": true,
+  "ask": {
+   "kind": "approve",
+   "label": "อนุมัติแบบแชร์บิล",
+   "ref": "omx-089-bill-share"
+  },
+  "movedBy": ""
+ },
+ {
+  "id": "BUG-076",
+  "title": "เปิดสองแท็บ บันทึกสลิปใบเดียวกันซ้ำได้โดยไม่เตือน",
+  "type": "bug",
+  "severity": "High",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "On track",
+  "design": "ไม่ต้องใช้",
+  "ac": [
+   "รายการเดียวต้องถูกบันทึกครั้งเดียวแม้เปิดหลายแท็บ"
+  ],
+  "steps": [
+   "ดู docs/agile/sprints/sprint-4/qa-omx-066b.md"
+  ],
+  "last": "Dev 1 แก้แล้ว 2 ม.ค. QA กำลังตรวจซ้ำ",
+  "related": [
+   "OMX-066b"
+  ],
+  "order": 14.9,
+  "out": true,
+  "prevOwner": "dev1"
+ },
+ {
+  "id": "BUG-077",
+  "title": "หน้าหลักค้างที่ 0% ตอนโหลดตัวอ่าน",
+  "type": "bug",
+  "severity": "Medium",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "On track",
+  "design": "ไม่ต้องใช้",
+  "ac": [
+   "เห็นว่ากำลังโหลดตัวอ่านและคืบหน้า"
+  ],
+  "steps": [
+   "ดู docs/agile/sprints/sprint-4/qa-omx-066b.md"
+  ],
+  "last": "Dev 1 แก้แล้ว 2 ม.ค. QA กำลังตรวจซ้ำ",
+  "related": [
+   "OMX-066b"
+  ],
+  "order": 14.91,
+  "out": true,
+  "prevOwner": "dev1"
+ },
+ {
+  "id": "BUG-078",
+  "title": "เน็ตช้าถูกตัดที่ 60 วินาทีทั้งที่ยังโหลดอยู่",
+  "type": "bug",
+  "severity": "Medium",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "On track",
+  "design": "ไม่ต้องใช้",
+  "ac": [
+   "ตัดเฉพาะเมื่อไม่มีความคืบหน้าจริง"
+  ],
+  "steps": [
+   "ดู docs/agile/sprints/sprint-4/qa-omx-066b.md"
+  ],
+  "last": "Dev 1 แก้แล้ว 2 ม.ค. QA กำลังตรวจซ้ำ",
+  "related": [
+   "OMX-066b"
+  ],
+  "order": 14.92,
+  "out": true,
+  "prevOwner": "dev1"
+ },
+ {
+  "id": "BUG-079",
+  "title": "รูปเสียกลับมาทุกครั้ง เอาออกไม่ได้",
+  "type": "bug",
+  "severity": "Medium",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "On track",
+  "design": "ไม่ต้องใช้",
+  "ac": [
+   "เอารูปที่อ่านไม่ได้ออกแล้วไม่กลับมา"
+  ],
+  "steps": [
+   "ดู docs/agile/sprints/sprint-4/qa-omx-066b.md"
+  ],
+  "last": "Dev 1 แก้แล้ว 2 ม.ค. QA กำลังตรวจซ้ำ",
+  "related": [
+   "OMX-066b"
+  ],
+  "order": 14.93,
+  "out": true,
+  "prevOwner": "dev1"
+ },
+ {
+  "id": "BUG-080",
+  "title": "เปิดสองแท็บ ใบที่ข้ามไว้กลับมา",
+  "type": "bug",
+  "severity": "Low",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "On track",
+  "design": "ไม่ต้องใช้",
+  "ac": [
+   "ใบที่ข้ามไม่กลับมา"
+  ],
+  "steps": [
+   "ดู docs/agile/sprints/sprint-4/qa-omx-066b.md"
+  ],
+  "last": "Dev 1 แก้แล้ว 2 ม.ค. QA กำลังตรวจซ้ำ",
+  "related": [
+   "OMX-066b"
+  ],
+  "order": 14.94,
+  "out": true,
+  "prevOwner": "dev1"
+ },
+ {
+  "id": "BUG-081",
+  "title": "\"เหลืออีก N ใบ\" นับรวมใบที่บันทึกแล้ว",
+  "type": "bug",
+  "severity": "Low",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "On track",
+  "design": "ไม่ต้องใช้",
+  "ac": [
+   "จำนวนที่เหลือตรงจริง"
+  ],
+  "steps": [
+   "ดู docs/agile/sprints/sprint-4/qa-omx-066b.md"
+  ],
+  "last": "Dev 1 แก้แล้ว 2 ม.ค. QA กำลังตรวจซ้ำ",
+  "related": [
+   "OMX-066b"
+  ],
+  "order": 14.950000000000001,
+  "out": true,
+  "prevOwner": "dev1"
+ },
+ {
+  "id": "BUG-082",
+  "title": "สแกนบิล: ส่วนลดใต้รายการไปลดให้คนอื่น แต่ขึ้นว่ายอดลงตัว",
+  "type": "bug",
+  "severity": "High",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "At risk",
+  "design": "ไม่ต้องใช้",
+  "ac": [
+   "ส่วนลดอยู่กับรายการที่ถูก ถ้าไม่แน่ใจให้ผู้ใช้เลือก"
+  ],
+  "steps": [
+   "ดู docs/agile/sprints/sprint-4/qa-omx-081.md"
+  ],
+  "last": "Dev 2 แก้แล้ว 2 ม.ค. รอ QA ตรวจซ้ำ",
+  "related": [
+   "OMX-081"
+  ],
+  "order": 15.1,
+  "out": true,
+  "prevOwner": "dev2"
+ },
+ {
+  "id": "BUG-083",
+  "title": "สแกนบิล: มีตัวอักษรหลังราคาแล้วรายการหาย",
+  "type": "bug",
+  "severity": "Medium",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "At risk",
+  "design": "ไม่ต้องใช้",
+  "ac": [
+   "ได้รายการครบ"
+  ],
+  "steps": [
+   "ดู docs/agile/sprints/sprint-4/qa-omx-081.md"
+  ],
+  "last": "Dev 2 แก้แล้ว 2 ม.ค. รอ QA ตรวจซ้ำ",
+  "related": [
+   "OMX-081"
+  ],
+  "order": 15.11,
+  "out": true,
+  "prevOwner": "dev2"
+ },
+ {
+  "id": "BUG-084",
+  "title": "สแกนบิล: ส่วนต่างเท่าไรก็กดเป็นเศษปัดได้",
+  "type": "bug",
+  "severity": "Medium",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "At risk",
+  "design": "ไม่ต้องใช้",
+  "ac": [
+   "ต่างเกิน 1 บาทต้องแก้ก่อน"
+  ],
+  "steps": [
+   "ดู docs/agile/sprints/sprint-4/qa-omx-081.md"
+  ],
+  "last": "Dev 2 แก้แล้ว 2 ม.ค. รอ QA ตรวจซ้ำ",
+  "related": [
+   "OMX-081"
+  ],
+  "order": 15.12,
+  "out": true,
+  "prevOwner": "dev2"
+ },
+ {
+  "id": "BUG-085",
+  "title": "สแกนบิล: รูปตะแคงไม่บอกให้หมุน",
+  "type": "bug",
+  "severity": "Medium",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "At risk",
+  "design": "ไม่ต้องใช้",
+  "ac": [
+   "แอปหมุนให้หรือบอกให้หมุน"
+  ],
+  "steps": [
+   "ดู docs/agile/sprints/sprint-4/qa-omx-081.md"
+  ],
+  "last": "Dev 2 แก้แล้ว 2 ม.ค. รอ QA ตรวจซ้ำ",
+  "related": [
+   "OMX-081"
+  ],
+  "order": 15.129999999999999,
+  "out": true,
+  "prevOwner": "dev2"
+ },
+ {
+  "id": "BUG-086",
+  "title": "สแกนบิล: คะแนนสะสมทับยอดสุทธิ",
+  "type": "bug",
+  "severity": "Medium",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "At risk",
+  "design": "ไม่ต้องใช้",
+  "ac": [
+   "คะแนนและยอดประหยัดไม่เป็นยอดสุทธิ"
+  ],
+  "steps": [
+   "ดู docs/agile/sprints/sprint-4/qa-omx-081.md"
+  ],
+  "last": "Dev 2 แก้แล้ว 2 ม.ค. รอ QA ตรวจซ้ำ",
+  "related": [
+   "OMX-081"
+  ],
+  "order": 15.139999999999999,
+  "out": true,
+  "prevOwner": "dev2"
+ },
+ {
+  "id": "BUG-087",
+  "title": "สแกนบิล: ไปจนจบได้โดยไม่มียอดสุทธิ",
+  "type": "bug",
+  "severity": "Low",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "At risk",
+  "design": "ไม่ต้องใช้",
+  "ac": [
+   "ต้องมียอดสุทธิก่อนไปต่อ"
+  ],
+  "steps": [
+   "ดู docs/agile/sprints/sprint-4/qa-omx-081.md"
+  ],
+  "last": "Dev 2 แก้แล้ว 2 ม.ค. รอ QA ตรวจซ้ำ",
+  "related": [
+   "OMX-081"
+  ],
+  "order": 15.15,
+  "out": true,
+  "prevOwner": "dev2"
+ },
+ {
+  "id": "BUG-088",
+  "title": "หารบิล: กด Enter ทันทีหลังพิมพ์ ราคาที่ผิดหายได้",
+  "type": "bug",
+  "severity": "Low",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "At risk",
+  "design": "ไม่ต้องใช้",
+  "ac": [
+   "เลขผิดต้องไม่หายเงียบ"
+  ],
+  "steps": [
+   "ดู docs/agile/sprints/sprint-4/qa-omx-081.md"
+  ],
+  "last": "Dev 2 แก้แล้ว 2 ม.ค. รอ QA ตรวจซ้ำ",
+  "related": [
+   "OMX-081"
+  ],
+  "order": 15.16,
+  "out": true,
+  "prevOwner": "dev2"
+ },
+ {
+  "id": "BUG-089",
+  "title": "สแกนบิล: รอคิวอยู่แต่ขึ้นว่ากำลังอ่าน",
+  "type": "bug",
+  "severity": "Low",
+  "sprint": "S4",
+  "status": "qa",
+  "owner": "qa",
+  "plan": "At risk",
+  "design": "ไม่ต้องใช้",
+  "ac": [
+   "บอกว่ากำลังรอ"
+  ],
+  "steps": [
+   "ดู docs/agile/sprints/sprint-4/qa-omx-081.md"
+  ],
+  "last": "Dev 2 แก้แล้ว 2 ม.ค. รอ QA ตรวจซ้ำ",
+  "related": [
+   "OMX-081"
+  ],
+  "order": 15.17,
+  "out": true,
+  "prevOwner": "dev2"
  }
 ]

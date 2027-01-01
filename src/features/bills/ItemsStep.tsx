@@ -33,6 +33,7 @@ export function ItemsStep({
   evaluation,
   update,
   onFieldError,
+  onJoin,
   onNext,
   onDelete,
 }: {
@@ -41,6 +42,7 @@ export function ItemsStep({
   update: Update;
   /** Whether a field shows an error; null = the fields are leaving the screen. */
   onFieldError: (bad: boolean | null) => void;
+  onJoin: (person: string) => void;
   onNext: () => void;
   onDelete: () => void;
 }) {
@@ -94,7 +96,15 @@ export function ItemsStep({
     return saved;
   };
 
+  /** A row with a number in error stays open, or the number is dropped without a word (BUG-072). */
+  const keptOpen = () => {
+    const bad = [`${open}-qty`, `${open}-price`].find((id) => invalid.has(id));
+    if (bad) document.getElementById(bad)?.focus();
+    return !!bad;
+  };
+
   const addItem = () => {
+    if (keptOpen()) return;
     const item = blankItem();
     update((b) => ({ ...b, items: [...b.items, item] }));
     setOpen(item.id);
@@ -203,7 +213,9 @@ export function ItemsStep({
                   type="button"
                   className={s.itemRow}
                   aria-expanded={open === item.id}
-                  onClick={() => setOpen(open === item.id ? null : item.id)}
+                  onClick={() => {
+                    if (!keptOpen()) setOpen(open === item.id ? null : item.id);
+                  }}
                 >
                   <span className={cn(s.num, ui.muted)}>{item.qty}×</span>
                   <span className={s.itemName}>
@@ -426,7 +438,12 @@ export function ItemsStep({
           />
         )}
         {sheet?.kind === 'people' && (
-          <PeopleSheet bill={bill} update={updateFromSheet} onClose={() => setSheet(null)} />
+          <PeopleSheet
+            bill={bill}
+            update={updateFromSheet}
+            onJoin={onJoin}
+            onClose={() => setSheet(null)}
+          />
         )}
       </Modal>
     </InvalidFields.Provider>

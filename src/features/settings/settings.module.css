@@ -10,6 +10,7 @@
 }
 .col {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--omx-space-4);
 }
 .sectionTitle {
@@ -53,7 +54,9 @@
 }
 .rowText {
   flex: 1;
+  min-width: 0; /* long words wrap at 200% text instead of widening the page */
   display: grid;
+  overflow-wrap: anywhere;
 }
 .rowTitle {
   font-weight: var(--omx-font-weight-semibold);

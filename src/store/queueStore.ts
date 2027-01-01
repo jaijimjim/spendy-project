@@ -15,9 +15,11 @@ import { findDuplicate, type DuplicateMatch } from '../domain/duplicate';
 import { hasErrors, validateDraft, type Draft } from '../domain/validation';
 import { parseMoneyInput, satangToInput } from '../domain/money';
 import type { Transaction } from '../domain/types';
-import { getOcrEngine } from '../services/ocr';
+import { isCheckDateFolder } from '../services/folderSync/sync';
+import { getOcrEngine, hasOcrEngine } from '../services/ocr';
 import { OcrError, type OcrErrorReason } from '../services/ocr/types';
 import { sha256Hex } from '../services/hash';
+import { withTabLock } from '../services/tabLock';
 import { nowIso, today } from '../services/clock';
 import { useAppStore } from './appStore';
 
@@ -60,9 +62,21 @@ export interface EnqueueResult {
   skippedCount: number;
 }
 
+export interface SaveResult {
+  /** false = nothing to save, or the write failed. */
+  ok: boolean;
+  saved: number;
+  /** BUG-076: the same image was saved meanwhile, in another tab: taken out, not saved again. */
+  already: number;
+  /** Looks like something saved meanwhile: not saved, back to "to check" with the warning. */
+  unsure: number;
+}
+
 interface QueueState {
   items: QueueItem[];
   running: boolean;
+  /** Slips here that another tab has just saved (BUG-076); a new object each time. */
+  savedElsewhere: { count: number } | null;
   enqueue(
     files: { blob: Blob; name: string; folder?: string; syncKey?: string }[],
   ): Promise<EnqueueResult>;
@@ -73,7 +87,7 @@ interface QueueState {
   /** OMX-060a / BUG-029: "ยอดตรง" → confirmed, "ข้ามไว้ก่อน" → skipped, tap again → pending. */
   setDecision(id: string, decision: Decision): void;
   discard(id: string): void;
-  saveConfirmed(): { ok: boolean; saved: number };
+  saveConfirmed(): Promise<SaveResult>;
   clear(): void;
 }
 
@@ -116,6 +130,16 @@ export function slipDoubt(p: ParsedSlip): { amount: boolean; date: boolean } {
     p.flags.amountFallback ||
     (p.confidence !== 'high' && !date);
   return { amount, date };
+}
+
+/** OMX-066b: from the Krungsri folder the date is always in doubt, also if its reference is unread. */
+export function doubtDateOfFolder(p: ParsedSlip, folder?: string): ParsedSlip {
+  if (!folder || !isCheckDateFolder(folder) || p.flags.noDate) return p;
+  return {
+    ...p,
+    confidence: p.confidence === 'high' ? 'medium' : p.confidence,
+    flags: { ...p.flags, dateUnsure: true },
+  };
 }
 
 function isPositive(amount: string): boolean {
@@ -175,6 +199,36 @@ export function draftToTransaction(item: QueueItem, id = uid(), now = nowIso()):
   return tx;
 }
 
+/** Compares what would be saved: the amount, date and payee as the user corrected them. */
+function duplicateOf(
+  { hash, parsed, draft }: Pick<QueueItem, 'hash' | 'parsed' | 'draft'>,
+  saved: readonly Transaction[],
+): DuplicateMatch {
+  if (!draft) return null;
+  const money = parseMoneyInput(draft.amount);
+  return findDuplicate(
+    {
+      imageHash: hash,
+      refNo: parsed?.refNo,
+      amountSatang: money.ok ? money.satang : null,
+      date: draft.date,
+      time: draft.time,
+      payee: draft.payee,
+    },
+    saved,
+  );
+}
+
+/** The user has not been warned about this match yet. */
+const isNewMatch = (item: QueueItem, match: DuplicateMatch): boolean =>
+  !!match && (!item.duplicate || (match.kind === 'exact' && item.duplicate.kind !== 'exact'));
+
+const warned = (item: QueueItem, duplicate: DuplicateMatch): QueueItem => ({
+  ...item,
+  duplicate,
+  decision: item.decision === 'confirmed' ? 'pending' : item.decision,
+});
+
 async function readHead(blob: Blob): Promise<Uint8Array> {
   return new Uint8Array(await blob.slice(0, 16).arrayBuffer());
 }
@@ -194,6 +248,8 @@ function cancellation(): { promise: Promise<never>; dispose: () => void } {
 export const useQueueStore = create<QueueState>((set, get) => {
   /** Raised by clear(): an enqueue still reading files then drops them ("delete all data"). */
   let epoch = 0;
+  /** A second tap on save does nothing until the first is done. */
+  let saving = false;
   const patch = (id: string, p: Partial<QueueItem>) =>
     set((s) => ({ items: s.items.map((it) => (it.id === id ? { ...it, ...p } : it)) }));
 
@@ -212,16 +268,22 @@ export const useQueueStore = create<QueueState>((set, get) => {
   }
 
   async function processOne(item: QueueItem): Promise<void> {
-    const engine = await getOcrEngine();
-    patch(item.id, { status: engine.isReady() ? 'recognizing' : 'loadingModel', progress: 0 });
     try {
+      if (!hasOcrEngine()) patch(item.id, { status: 'loadingModel', progress: 0 });
+      // the engine is loaded on demand; if that fails this slip fails, not the whole queue
+      const engine = await getOcrEngine().catch((e: unknown) => {
+        throw new OcrError('model', String(e));
+      });
+      patch(item.id, { status: engine.isReady() ? 'recognizing' : 'loadingModel', progress: 0 });
       const recognition = engine.recognize(item.blob, item.name, (p) => {
         const cur = get().items.find((i) => i.id === item.id);
         if (!cur || cur.status === 'cancelled') return;
+        const progress = Math.round(p.progress * 100);
         if (p.phase === 'loadingModel') {
-          if (cur.status !== 'loadingModel') patch(item.id, { status: 'loadingModel' });
+          // BUG-077: how much has come in, so that a slow first download can be seen moving
+          if (cur.status !== 'loadingModel' || progress > cur.progress)
+            patch(item.id, { status: 'loadingModel', progress });
         } else {
-          const progress = Math.round(p.progress * 100);
           if (cur.status !== 'recognizing' || progress !== cur.progress)
             patch(item.id, { status: 'recognizing', progress });
         }
@@ -231,23 +293,14 @@ export const useQueueStore = create<QueueState>((set, get) => {
       const result = await Promise.race([recognition, cancel.promise]).finally(cancel.dispose);
       const cur = get().items.find((i) => i.id === item.id);
       if (!cur || cur.status === 'cancelled') return; // result discarded (AC5)
-      const parsed = parseSlip(
-        result.text,
-        today(),
-        result.amountReread,
-        result.amountRereadConfidence,
+      const parsed = doubtDateOfFolder(
+        parseSlip(result.text, today(), result.amountReread, result.amountRereadConfidence),
+        item.folder,
       );
-      const saved = useAppStore.getState().transactions;
-      let duplicate = findDuplicate(
-        {
-          imageHash: item.hash,
-          refNo: parsed.refNo,
-          amountSatang: parsed.amountSatang,
-          date: parsed.date,
-          time: parsed.time,
-          payee: parsed.payee,
-        },
-        saved,
+      const draft = draftFromParsed(parsed);
+      let duplicate = duplicateOf(
+        { hash: item.hash, parsed, draft },
+        useAppStore.getState().transactions,
       );
       // Same refNo earlier in this batch ⇒ possible duplicate (OMX-011 AC5).
       if (!duplicate && parsed.refNo) {
@@ -259,7 +312,7 @@ export const useQueueStore = create<QueueState>((set, get) => {
         progress: 100,
         text: result.text,
         parsed,
-        draft: draftFromParsed(parsed),
+        draft,
         duplicate,
         decision: parsed.flags.walletTopUp ? 'skipped' : 'pending',
       });
@@ -275,6 +328,7 @@ export const useQueueStore = create<QueueState>((set, get) => {
   return {
     items: [],
     running: false,
+    savedElsewhere: null,
 
     async enqueue(files) {
       const startedIn = epoch;
@@ -411,18 +465,49 @@ export const useQueueStore = create<QueueState>((set, get) => {
       set((s) => ({ items: s.items.filter((i) => i.id !== id) }));
     },
 
-    /** Saves confirmed slips (OMX-060a AC2/AC6); pending and skipped ones stay in Review. */
-    saveConfirmed() {
-      const chosen = get().items.filter(isReadyToSave);
-      if (!chosen.length || chosen.some((i) => !isItemValid(i))) return { ok: false, saved: 0 };
-      const now = nowIso();
-      const txs = chosen.map((i) => draftToTransaction(i, uid(), now));
-      // One atomic write for the whole batch (OMX-012a AC4/AC7).
-      if (!useAppStore.getState().addMany(txs)) return { ok: false, saved: 0 };
-      const ids = new Set(chosen.map((i) => i.id));
-      for (const i of chosen) URL.revokeObjectURL(i.url);
-      set((s) => ({ items: s.items.filter((i) => !ids.has(i.id)) }));
-      return { ok: true, saved: txs.length };
+    /**
+     * Saves confirmed slips (OMX-060a AC2/AC6); pending and skipped ones stay in Review. BUG-076:
+     * one tab at a time, and checked against what is saved at that moment.
+     */
+    async saveConfirmed() {
+      const nothing = { ok: false, saved: 0, already: 0, unsure: 0 };
+      const tapped = get().items.filter(isReadyToSave);
+      if (saving || !tapped.length || tapped.some((i) => !isItemValid(i))) return nothing;
+      saving = true;
+      const startedIn = epoch;
+      return withTabLock((): SaveResult => {
+        if (epoch !== startedIn) return nothing; // all data deleted meanwhile
+        const onDisk = useAppStore.getState().latest();
+        const already = new Set<string>();
+        const unsure = new Map<string, DuplicateMatch>();
+        const chosen: QueueItem[] = [];
+        for (const i of tapped) {
+          const cur = get().items.find((x) => x.id === i.id);
+          // The other tab's save may have marked or removed it while this one waited for its turn:
+          // go by what the user saw when tapping, so that they are told.
+          const match = duplicateOf(cur ?? i, onDisk);
+          if (isNewMatch(i, match)) {
+            if (match!.kind === 'exact') already.add(i.id);
+            else unsure.set(i.id, match);
+          } else if (!cur || !isReadyToSave(cur) || !isItemValid(cur)) continue;
+          chosen.push(cur ?? i);
+        }
+        if (!chosen.length) return nothing;
+        const fresh = chosen.filter((i) => !already.has(i.id) && !unsure.has(i.id));
+        const now = nowIso();
+        // One atomic write for the whole batch (OMX-012a AC4/AC7). Without new ones it only brings
+        // this tab up to date.
+        if (!useAppStore.getState().addMany(fresh.map((i) => draftToTransaction(i, uid(), now))))
+          return nothing;
+        const gone = new Set([...already, ...fresh.map((i) => i.id)]);
+        for (const i of chosen) if (gone.has(i.id)) URL.revokeObjectURL(i.url);
+        set((s) => ({
+          items: s.items
+            .filter((i) => !gone.has(i.id))
+            .map((i) => (unsure.has(i.id) ? warned(i, unsure.get(i.id)!) : i)),
+        }));
+        return { ok: true, saved: fresh.length, already: already.size, unsure: unsure.size };
+      }).finally(() => (saving = false));
     },
 
     clear() {
@@ -432,6 +517,28 @@ export const useQueueStore = create<QueueState>((set, get) => {
       set({ items: [] });
     },
   };
+});
+
+/**
+ * BUG-076: another tab saved something. Its slips leave this queue when they came from a folder; one
+ * the user picked here stays, with the "already saved" warning.
+ */
+useAppStore.subscribe((now, before) => {
+  if (now.otherTabChanges === before.otherTabChanges) return;
+  const { items, discard } = useQueueStore.getState();
+  const hashes = new Set(now.transactions.flatMap((t) => t.slip?.imageHash ?? []));
+  const gone = items.filter(
+    (i) => i.syncKey && i.duplicate?.kind !== 'exact' && hashes.has(i.hash),
+  );
+  for (const i of gone) discard(i.id);
+  let count = gone.length;
+  const marked = useQueueStore.getState().items.map((i) => {
+    const match = i.status === 'done' ? duplicateOf(i, now.transactions) : null;
+    if (!isNewMatch(i, match)) return i;
+    count++;
+    return warned(i, match);
+  });
+  if (count) useQueueStore.setState({ items: marked, savedElsewhere: { count } });
 });
 
 export const reviewableItems = (items: QueueItem[]) => items.filter((i) => i.status === 'done');

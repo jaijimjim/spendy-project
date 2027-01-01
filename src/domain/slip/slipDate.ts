@@ -89,6 +89,9 @@ const DATE_LABEL_END = /(?:วันที่|เมื่อ|รายการ
 /** Krungsri reference number: its logo runs into the date line, so anything before the day is junk. */
 const KRUNGSRI_REF = /(?<![A-Za-z])KSA\d{14,}/;
 
+/** Its dates are misread too often (0 of 3 right) to be taken without a check, however clean. */
+export const isKrungsriSlip = (text: string): boolean => KRUNGSRI_REF.test(text);
+
 /**
  * BUG-041: "1 ว07ธค.2569" is really the 17th — OCR turned part of the day into a letter. A day glued
  * to a letter (or, on Krungsri, preceded by anything) cannot be trusted.
@@ -96,7 +99,7 @@ const KRUNGSRI_REF = /(?<![A-Za-z])KSA\d{14,}/;
 function dayInJunk(text: string, index: number): boolean {
   const before = text.slice(text.lastIndexOf('\n', index) + 1, index);
   if (DATE_LABEL_END.test(before)) return false;
-  return /[\p{L}\p{M}]$/u.test(before) || (before.trim() !== '' && KRUNGSRI_REF.test(text));
+  return /[\p{L}\p{M}]$/u.test(before) || (before.trim() !== '' && isKrungsriSlip(text));
 }
 
 /** All valid calendar dates found in the text, in order of appearance. */

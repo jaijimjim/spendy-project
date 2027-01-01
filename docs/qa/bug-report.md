@@ -1,6 +1,6 @@
 # Bug Report — Omnitrix Money MVP_0001 (Sprint 1)
 
-> Owner: QA · อัปเดตล่าสุด **2026-12-31 (`bd9e09d`: BUG-068 – 071 verified · เพิ่ม BUG-072 Medium, 073 – 075 Low)** · *ก่อนหน้า:* **2026-12-31 (`81d0bce`: BUG-063 – 067 verified · เพิ่ม BUG-068, 070 High, 069 Medium, 071 Low)** · *ก่อนหน้า:* **2026-12-31 (`f1c8e63`: หารบิล · BUG-062 verified · เพิ่ม BUG-063, 064 High, 065 Medium, 066, 067 Low)** · *ก่อนหน้า:* **2026-12-31 (`e62d29c`: BUG-059, 060 verified · เพิ่ม BUG-062 Low)** · *ก่อนหน้า:* **2026-12-31 (`8e1ffd8`: RC sprint 4 · BUG-054, 055, 057, 058 verified · เพิ่ม BUG-059, 060, 061)** · *ก่อนหน้า:* **2026-12-31 (`5515f40`: BUG-048 Fixed in branch, verified · เพิ่ม BUG-056, 057 High, BUG-058 Medium)** · *ก่อนหน้า:* **2026-12-31 (เพิ่ม BUG-048, 049, 050 ในตาราง ยังเปิด 16 ตัว ตรงกับบอร์ด)** · *ก่อนหน้า:* **2026-12-30 (`7109d2c`: BUG-046 และ BUG-037 Fixed in branch, verified · ไม่มี bug ใหม่)** · *ก่อนหน้า:* **2026-12-30 (`dece712`: BUG-046 Critical, BUG-047 Low · BUG-035/036/039/040 Fixed in branch, verified)** · *ก่อนหน้า:* **2026-12-30 (OMX-057 AC1b — สลิปจริงรอบ 2: เพิ่ม BUG-040/044 High, 041/042/043 Medium, 045 Low)** · *ก่อนหน้า:* **2026-12-30 (Sprint 3 — QA ของ PR #5 (OMX-062/058/060b) บน `main` @ `68af4a5`** — เพิ่ม BUG-036 (**High**, 060b) · BUG-037 (Low) · BUG-038 (Low, น่าจะมีก่อนแล้ว) · BUG-039 (Medium, 058)) · *ก่อนหน้า: 2026-12-17 (Sprint 3 — ยืนยัน BUG-033/034 บน `feat/s3-dev-061-064` @ `3af5ff0`** + CI run `49872982282`: BUG-033/034 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-035 (Low, มีอยู่ก่อนแล้วบน `main`)) · *ก่อนหน้า: 2026-12-16 ดึก (Sprint 3 — final QA before merge บน `feat/s3-dev-061-064` @ `523cece`** + CI run `49864934371`: BUG-023/030/031/032 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-033 (Medium, desktop) / BUG-034 (Low)) · *ก่อนหน้า: 2026-12-16 ค่ำ (Sprint 3 — re-test 061/064/060a บน `feat/s3-dev-061-064` @ `786d22e`** + CI run `49854451658`: BUG-022/024/025/026/027/028/029 Fixed in branch, verified — รอ deploy · BUG-023 Partially fixed → Reopened (Low) · เพิ่ม BUG-030/031/032) · *ก่อนหน้า: 2026-12-16 (Sprint 3 Day 1 — QA ตรวจ `feat/s3-dev-061-064` @ `76a1766`** (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586`: BUG-019/020/021 Fixed in branch, verified locally + CI — รอ deploy · เพิ่ม BUG-022/023/024/025) · *ก่อนหน้า: 2026-12-15 (Sprint 2 final QA — PR #3 @ `2999f61` + OMX-048 live run `49238028553`: BUG-014/015/017/018 partially fixed, BUG-017 Medium → Low, เพิ่ม BUG-020/021)* · *ก่อนหน้า: 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
+> Owner: QA · อัปเดตล่าสุด **2027-01-01 (`d797a9e`: BUG-072 – 075 verified · เพิ่ม BUG-076 High, 077 – 079 Medium, 080, 081 Low)** · *ก่อนหน้า:* **2026-12-31 (`bd9e09d`: BUG-068 – 071 verified · เพิ่ม BUG-072 Medium, 073 – 075 Low)** · *ก่อนหน้า:* **2026-12-31 (`81d0bce`: BUG-063 – 067 verified · เพิ่ม BUG-068, 070 High, 069 Medium, 071 Low)** · *ก่อนหน้า:* **2026-12-31 (`f1c8e63`: หารบิล · BUG-062 verified · เพิ่ม BUG-063, 064 High, 065 Medium, 066, 067 Low)** · *ก่อนหน้า:* **2026-12-31 (`e62d29c`: BUG-059, 060 verified · เพิ่ม BUG-062 Low)** · *ก่อนหน้า:* **2026-12-31 (`8e1ffd8`: RC sprint 4 · BUG-054, 055, 057, 058 verified · เพิ่ม BUG-059, 060, 061)** · *ก่อนหน้า:* **2026-12-31 (`5515f40`: BUG-048 Fixed in branch, verified · เพิ่ม BUG-056, 057 High, BUG-058 Medium)** · *ก่อนหน้า:* **2026-12-31 (เพิ่ม BUG-048, 049, 050 ในตาราง ยังเปิด 16 ตัว ตรงกับบอร์ด)** · *ก่อนหน้า:* **2026-12-30 (`7109d2c`: BUG-046 และ BUG-037 Fixed in branch, verified · ไม่มี bug ใหม่)** · *ก่อนหน้า:* **2026-12-30 (`dece712`: BUG-046 Critical, BUG-047 Low · BUG-035/036/039/040 Fixed in branch, verified)** · *ก่อนหน้า:* **2026-12-30 (OMX-057 AC1b — สลิปจริงรอบ 2: เพิ่ม BUG-040/044 High, 041/042/043 Medium, 045 Low)** · *ก่อนหน้า:* **2026-12-30 (Sprint 3 — QA ของ PR #5 (OMX-062/058/060b) บน `main` @ `68af4a5`** — เพิ่ม BUG-036 (**High**, 060b) · BUG-037 (Low) · BUG-038 (Low, น่าจะมีก่อนแล้ว) · BUG-039 (Medium, 058)) · *ก่อนหน้า: 2026-12-17 (Sprint 3 — ยืนยัน BUG-033/034 บน `feat/s3-dev-061-064` @ `3af5ff0`** + CI run `49872982282`: BUG-033/034 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-035 (Low, มีอยู่ก่อนแล้วบน `main`)) · *ก่อนหน้า: 2026-12-16 ดึก (Sprint 3 — final QA before merge บน `feat/s3-dev-061-064` @ `523cece`** + CI run `49864934371`: BUG-023/030/031/032 Fixed in branch, verified — รอ deploy · เพิ่ม BUG-033 (Medium, desktop) / BUG-034 (Low)) · *ก่อนหน้า: 2026-12-16 ค่ำ (Sprint 3 — re-test 061/064/060a บน `feat/s3-dev-061-064` @ `786d22e`** + CI run `49854451658`: BUG-022/024/025/026/027/028/029 Fixed in branch, verified — รอ deploy · BUG-023 Partially fixed → Reopened (Low) · เพิ่ม BUG-030/031/032) · *ก่อนหน้า: 2026-12-16 (Sprint 3 Day 1 — QA ตรวจ `feat/s3-dev-061-064` @ `76a1766`** (OMX-061 `0b59c68`, OMX-064 `4341ee2`) + CI run `49699995586`: BUG-019/020/021 Fixed in branch, verified locally + CI — รอ deploy · เพิ่ม BUG-022/023/024/025) · *ก่อนหน้า: 2026-12-15 (Sprint 2 final QA — PR #3 @ `2999f61` + OMX-048 live run `49238028553`: BUG-014/015/017/018 partially fixed, BUG-017 Medium → Low, เพิ่ม BUG-020/021)* · *ก่อนหน้า: 2026-12-14 (**PR #3 re-test** @ `b562566`: BUG-016 Closed, เพิ่ม BUG-017/018/019, หลักฐาน live ของ BUG-011 ก่อนแก้) · *ก่อนหน้า: 2026-11-23 (**Sprint 2 Day 1 ค่ำ** — QA verify PR #3 `feat/s2-parser-fixes` @ `d53f573`: BUG-009/010/011/013 Fixed (local + CI), BUG-014 บางส่วน, เพิ่ม BUG-016) · *ก่อนหน้า: Sprint 2 Day 1 — เพิ่ม BUG-011 … BUG-015 และขยาย scope BUG-009/010 จาก OMX-042 สลิปจริง n = 16; B3 ปิดแล้ว) · Build: `main` @ `6ebe779` (deploy run `45208481550`) · Layer C = redacted OCR text ใน `tests/fixtures/real-slips/redacted/` (ไม่มีรูป/ชื่อจริงใน repo)
 > *(ก่อนหน้า: 2026-11-23 Sprint 2 Day 0 — BUG-009/010 จาก FB-011, impediment B3, O6 · Build เดิม local `main` + `vite preview` (Chromium 1243) · CI run `43827185503`)*
 > Severity ตาม grooming §2.3 — **Critical** data loss/leak/XSS · **High** flow หลักใช้ไม่ได้/ยอดรวมผิด · **Medium** extraction ผิดบางรูปแบบ, UI ผิดบางขนาดจอ, AC ไม่ครบแต่มี workaround · **Low** cosmetic
 > Regression: ทุก bug มี automated test — ตัวที่ยัง Open รันเป็น `test.fail()` / `it.fails` (CI เขียว, จะแดงเมื่อแก้แล้ว → ลบ marker)
@@ -80,16 +80,25 @@
 | BUG-069 | Medium | OMX-079 | ออกจากหน้ารายการทั้งที่มีช่องแดง: เศษปัดหาย หรือจำนวนค้างที่เลขตัวแรก ๆ แต่บิลยังนับในยอดโดยหน้าหารบิลไม่เตือน | **Fixed in branch, verified** (QA 31 ธ.ค., `bd9e09d`) — รอ deploy | Dev |
 | BUG-070 | **High** | OMX-080 | แตะจานสองครั้ง สัดส่วนที่ตั้งไว้ (เช่น 1:1:2) กลายเป็นเท่ากัน ยอดของแต่ละคนเปลี่ยนโดยไม่มีข้อความและเลิกทำไม่ได้ | **Fixed in branch, verified** (QA 31 ธ.ค., `bd9e09d`) — รอ deploy | Dev |
 | BUG-071 | Low | BUG-064 | จอ 320 ตัวอักษร 200% ชื่อยาว: ปุ่มเลิกทำในข้อความล้นขอบขวา อ่านไม่ครบแต่ยังกดได้ | **Fixed in branch, verified** (QA 31 ธ.ค., `bd9e09d`) — รอ deploy | Dev |
-| BUG-072 | Medium | BUG-069 | ช่องราคาหรือจำนวนขึ้นแดง แล้วกด Enter เพิ่มรายการ หรือแตะรายการอื่น: ข้อความแดงหาย ตัวเลขกลับเป็นค่าเดิม บิลยังนับโดยไม่บอก | **Open** (QA 31 ธ.ค., `bd9e09d`) | Dev |
-| BUG-073 | Low | BUG-070 | เอาคนออกจากบิลแล้วเพิ่มกลับ แตะจานแล้วได้สัดส่วนเก่า (เช่น 2) แทน 1 | **Open** (QA 31 ธ.ค., `bd9e09d`) | Dev |
-| BUG-074 | Low | OMX-080 | มือถือ: ข้อความหลังกด "หารเท่ากันทุกคน" บังแถบชื่อและยอด เมื่อรายการมีจำนวนพอดีจอ | **Open** (QA 31 ธ.ค., `bd9e09d`) | Dev |
-| BUG-075 | Low | BUG-068 | ข้อความ "พื้นที่เต็ม" ไม่บอกว่าต้องทำอะไร และไม่บอกว่าสิ่งที่แก้จะหายถ้าออกจากหน้า | **Open** (QA 31 ธ.ค., `bd9e09d`) | Dev, Designer |
+| BUG-072 | Medium | BUG-069 | ช่องราคาหรือจำนวนขึ้นแดง แล้วกด Enter เพิ่มรายการ หรือแตะรายการอื่น: ข้อความแดงหาย ตัวเลขกลับเป็นค่าเดิม บิลยังนับโดยไม่บอก | **Fixed in branch, verified** (QA 1 ม.ค., `d797a9e`) — รอ deploy | Dev |
+| BUG-073 | Low | BUG-070 | เอาคนออกจากบิลแล้วเพิ่มกลับ แตะจานแล้วได้สัดส่วนเก่า (เช่น 2) แทน 1 | **Fixed in branch, verified** (QA 1 ม.ค., `d797a9e`) — รอ deploy | Dev |
+| BUG-074 | Low | OMX-080 | มือถือ: ข้อความหลังกด "หารเท่ากันทุกคน" บังแถบชื่อและยอด เมื่อรายการมีจำนวนพอดีจอ | **Fixed in branch, verified** (QA 1 ม.ค., `d797a9e`) — รอ deploy | Dev |
+| BUG-075 | Low | BUG-068 | ข้อความ "พื้นที่เต็ม" ไม่บอกว่าต้องทำอะไร และไม่บอกว่าสิ่งที่แก้จะหายถ้าออกจากหน้า | **Fixed in branch, verified** (QA 1 ม.ค., `d797a9e`) — รอ deploy | Dev, Designer |
+| BUG-076 | **High** | OMX-066b | เปิดแอปสองแท็บ ใบเดียวกันเข้าคิวทั้งสองแท็บ บันทึกแล้วในแท็บหนึ่ง อีกแท็บยังขึ้นเป็นสลิปใหม่และบันทึกซ้ำได้โดยไม่เตือน | **Fixed in branch, verified** (QA 1 ม.ค., `eae0f77`) — รอ deploy | Dev |
+| BUG-077 | Medium | OMX-066b | หน้าหลักและแถบดึงสลิปดูค้างตอนโหลดตัวอ่าน: แถบอยู่ที่ 0% ไม่ขยับ และไม่บอกว่ากำลังโหลด | **Fixed in branch, verified** (QA 1 ม.ค., `eae0f77`) — รอ deploy | Dev, Designer |
+| BUG-078 | Medium | OMX-066b | เน็ตช้า (128 kbps) ถูกตัดที่ 60 วินาทีทั้งที่ยังโหลดตัวอ่านอยู่ อ่านไม่ได้สักใบ | **Fixed in branch, verified** (QA 1 ม.ค., `eae0f77`) — รอ deploy | Dev |
+| BUG-079 | Medium | OMX-066b | รูปเสียในโฟลเดอร์กลับมาเป็น "พบสลิปใหม่" ทุกครั้งที่เปิดแอป และไม่มีปุ่มเอาออก | **Fixed in branch, verified** (QA 1 ม.ค., `eae0f77`) — รอ deploy | Dev, Designer |
+| BUG-080 | Low | OMX-066b | เปิดสองแท็บ ใบที่ข้ามในแท็บหนึ่งกลับมาอีกเมื่อเปิดแอปใหม่ | **Fixed in branch, verified** (QA 1 ม.ค., `eae0f77`) — รอ deploy | Dev |
+| BUG-081 | Low | OMX-066b | "เหลืออีก N ใบ" นับใบที่เคยอัปโหลดเองและบันทึกแล้วด้วย | **Fixed in branch, verified** (QA 1 ม.ค., `eae0f77`) — รอ deploy | Dev |
+| BUG-090 | Low | BUG-076 | รายการที่กรอกเองในสองแท็บ ถ้าบันทึกห่างกันไม่เกินราว 15 มิลลิวินาที เหลือรายการเดียว | **Open** (QA 1 ม.ค., `eae0f77`) ไม่บล็อกการขึ้นเว็บ | Dev |
 
 **เพิ่มหลังตารางนี้ (`f1c8e63`):** BUG-062 แก้แล้ว · BUG-063 – 067 เปิดใหม่ (High 2 · Medium 1 · Low 2) รวม 64 bugs
 
 **เพิ่มหลังตารางนี้ (`81d0bce`):** BUG-063 – 067 แก้แล้ว · BUG-068 – 071 เปิดใหม่ (High 2 · Medium 1 · Low 1) รวม 68 bugs · ตัวเลขด้านล่างยังไม่รวมสามชุดนี้
 
 **เพิ่มหลังตารางนี้ (`bd9e09d`):** BUG-068 – 071 แก้แล้ว · BUG-072 – 075 เปิดใหม่ (Medium 1 · Low 3) รวม 72 bugs
+
+**เพิ่มหลังตารางนี้ (`d797a9e`):** BUG-072 – 075 แก้แล้ว · BUG-076 – 081 เปิดใหม่ (High 1 · Medium 3 · Low 2) รวม 78 bugs
 
 **Totals (2026-12-31):** 59 bugs · ตาม severity (ปัจจุบัน): **Critical 1 · High 12 · Medium 19 · Low 27** · *หมายเหตุ:* bug ที่เคยเป็น "Fixed in branch — รอ merge/deploy" ของ `feat/s3-dev-061-064` merge + deploy แล้วก่อน PR #5 (ไม่ได้ re-verify บน live ในรอบนี้ — คงสถานะเดิมในตาราง)
 
@@ -805,26 +814,75 @@ Regression หลัง fix: lint/typecheck/format/i18n ✅ · Vitest 209/209 ·
 - **Expected:** ปุ่มอยู่ในจอทั้งปุ่ม
 
 ## BUG-072 — A number in error is dropped when its row closes
-- **Severity:** Medium (เท่า BUG-069: มีข้อความแดงตอนพิมพ์ และแถวแสดงเลขเดิม แต่หลังปิดแถวไม่มีคำเตือน) · **Status:** Open · **Found by:** QA, 2026-12-31 @ `bd9e09d`
+- **Severity:** Medium (เท่า BUG-069: มีข้อความแดงตอนพิมพ์ และแถวแสดงเลขเดิม แต่หลังปิดแถวไม่มีคำเตือน) · **Status:** Fixed in branch, verified @ `d797a9e` · **Found by:** QA, 2026-12-31 @ `bd9e09d`
 - **Steps:** บิลที่ยืนยันแล้ว → แก้บิล → เปิดรายการ → พิมพ์ราคา `500.555` หรือจำนวน `1000` (ช่องแดง) → กด Enter ในช่องราคา หรือแตะรายการอื่น หรือกด "เพิ่มรายการ"
 - **Actual:** แถวปิด ตัวเลขกลับเป็นค่าก่อนพิมพ์ บิลเป็นยืนยันแล้วอีกครั้ง หน้าหารบิลนับยอดเดิมและไม่เตือน
 - **Expected:** แถวยังเปิดพร้อมข้อความแดง หรือบอกว่าไม่ได้ใช้ค่าที่พิมพ์
 - **Note:** รายการใหม่ที่ยังไม่มีราคาไม่โดน เพราะยังเตือนว่าขาดราคา · test: `qa-bill-split-3.spec.ts` (`test.fail`)
 
 ## BUG-073 — A person added again gets the old portion
-- **Severity:** Low (สัดส่วนใหม่เห็นได้ที่จานทันที) · **Status:** Open · **Found by:** QA, 2026-12-31 @ `bd9e09d`
+- **Severity:** Low (สัดส่วนใหม่เห็นได้ที่จานทันที) · **Status:** Fixed in branch, verified @ `d797a9e` · **Found by:** QA, 2026-12-31 @ `bd9e09d`
 - **Steps:** ปลา 1:1:2 → เลือก "บี" แตะปลาเพื่อเอาออก → เอาบีออกจากบิล → เพิ่มบีกลับ → แตะปลา
 - **Actual:** บีได้ 2 ส่วน · **Expected:** เริ่มที่ 1 ส่วน เหมือนคนที่เพิ่งเพิ่ม
 - **Note:** test: `qa-bill-split-3.spec.ts` (`test.fail`)
 
 ## BUG-074 — A message covers the names and their amounts
-- **Severity:** Low (หายเองในราว 6.5 วินาที) · **Status:** Open · **Found by:** QA, 2026-12-31 @ `bd9e09d` (ตัวสุ่มกด)
+- **Severity:** Low (หายเองในราว 6.5 วินาที) · **Status:** Fixed in branch, verified @ `d797a9e` · **Found by:** QA, 2026-12-31 @ `bd9e09d` (ตัวสุ่มกด)
 - **Steps:** มือถือ 360 × 640 บิล 2 รายการ หรือ 375 × 812 บิล 4 รายการ → หน้าแจก → "หารเท่ากันทุกคน"
 - **Actual:** ข้อความทับแถบชื่อ มองไม่เห็นยอดที่เพิ่งเปลี่ยนและแตะชื่อไม่ได้ · **Expected:** ไม่ทับกัน
-- **Note:** test: `qa-bill-split-3.spec.ts` (`test.fail`)
+- **Note:** หลังแก้ ข้อความไม่ทับชื่อแล้ว แต่ทับรายการอาหารใบล่างได้จนกว่าจะหาย (ไม่เกิน 6.5 วินาที ยอดไม่เปลี่ยน) · test: `qa-bill-split-3.spec.ts` (`test.fail`)
 
 ## BUG-075 — "Not saved" does not say what to do
-- **Severity:** Low (แถบเตือนด้านบนหน้ามีปุ่ม "ส่งออกข้อมูล" แต่พ้นจอได้เมื่อเลื่อนลง) · **Status:** Open · **Found by:** QA, 2026-12-31 @ `bd9e09d`
+- **Severity:** Low (แถบเตือนด้านบนหน้ามีปุ่ม "ส่งออกข้อมูล" แต่พ้นจอได้เมื่อเลื่อนลง) · **Status:** Fixed in branch, verified @ `d797a9e` · **Found by:** QA, 2026-12-31 @ `bd9e09d`
 - **Actual:** TH "พื้นที่เก็บข้อมูลในเครื่องเต็มหรือถูกปิด จึงบันทึกไม่ได้" · EN "Not saved. Storage on this device is full or blocked."
 - **Expected:** บอกขั้นต่อไป เช่น "ยังไม่ได้บันทึก พื้นที่ในเครื่องเต็ม อย่าเพิ่งปิดหน้านี้ ลบไฟล์ที่ไม่ใช้แล้วแก้อีกครั้ง"
 - **Note:** ข้อความ "ค่านี้ใช้กับบิลไม่ได้ จึงไม่ได้บันทึก บิลกลับเป็นก่อนแก้" เข้าใจได้ทั้ง TH และ EN
+
+## BUG-076 — The same slip can be saved twice from two tabs
+- **Severity:** High (รายจ่ายนับซ้ำโดยไม่มีคำเตือน) · **Status:** Fixed in branch `889466a`, รอ QA ตรวจซ้ำ · **Found by:** QA, 2027-01-01 @ `d797a9e`
+- **Steps:** ตั้งค่าดึงสลิปแล้ว มีสลิปใหม่ 1 ใบ · เปิดแอปสองแท็บ รอจนทั้งสองแท็บขึ้น "พบสลิปใหม่ 1 ใบ" · แท็บ 1 ยืนยันและบันทึก · กลับไปแท็บ 2 → ตรวจยอด → ยอดตรง → บันทึก
+- **Actual:** แท็บ 2 ยังขึ้น "พบสลิปใหม่ 1 ใบ" หน้าตรวจไม่บอกว่าซ้ำ · บันทึกได้ 2 รายการ รายจ่าย 245.00 เป็น 490.00 · มีแค่แถบ "ข้อมูลถูกอัปเดตจากแท็บอื่น"
+- **Expected:** แท็บ 2 เอาใบนั้นออก หรือขึ้นว่าซ้ำก่อนให้ยืนยัน
+- **Note:** ตรวจซ้ำครั้งเดียวตอนอ่านเสร็จ ไม่ตรวจอีกเมื่อรายการเปลี่ยนหรือตอนบันทึก · เดิมต้องเลือกรูปเดียวกันเองทั้งสองแท็บ ตอนนี้แค่เปิดแท็บค้างไว้ก็เกิด · test: `qa-omx-066b.spec.ts` (`test.fail`)
+
+## BUG-077 — Home looks frozen while the reader loads
+- **Severity:** Medium (ผู้ใช้เคยแจ้งว่าดูเหมือนค้าง) · **Status:** Fixed in branch `9c1477a`, รอ QA ตรวจซ้ำ · **Found by:** QA, 2027-01-01 @ `d797a9e`
+- **Steps:** เครื่องที่ยังไม่เคยโหลดตัวอ่าน หรือเน็ตช้า · ตั้งค่าดึงสลิป → เริ่มดึง → ดูหน้าหลัก
+- **Actual:** "กำลังอ่านยอดใบที่ 1 จาก 3" แถบ 0% นิ่งได้ถึง 60 วินาที ไม่มีอะไรขยับ ไม่บอกว่ากำลังโหลด · หน้าเพิ่มสลิปบอกถูก ("กำลังโหลดโมเดลภาษา ~8 MB" และแถบวิ่ง)
+- **Expected:** หน้าหลัก ตั้งค่า และหน้าโฟลเดอร์บอกว่ากำลังโหลด และมีสิ่งที่ขยับ เหมือนหน้าเพิ่มสลิป
+- **Note:** test: `qa-omx-066b.spec.ts` (`test.fail`)
+
+## BUG-078 — A slow download of the reader is cut off after 60 seconds
+- **Severity:** Medium (เน็ตช้ามากอ่านไม่ได้เลย ก่อนมีการตัดเวลายังรอจนเสร็จได้) · **Status:** Fixed in branch `55efb50`, รอ QA ตรวจซ้ำ · **Found by:** QA, 2027-01-01 @ `d797a9e`
+- **Steps:** ล้าง cache · จำกัดความเร็วไฟล์ `tesseract/` ที่ 16 KB/วินาทีต่อไฟล์ (ราว 128 kbps) · อัปโหลด 2 ใบ
+- **Actual:** ทั้งสองใบ "อ่านนานเกินไปจึงหยุดใบนี้ไว้" ทั้งที่ไฟล์ยังโหลดอยู่ตลอด · ไฟล์ `eng` ถูกตัดกลางทาง ลองใหม่จึงเริ่มจากศูนย์
+- **Expected:** ไม่ตัดขณะที่ยังโหลดได้อยู่
+- **Note:** tesseract.js แจ้งความคืบหน้าเฉพาะเมื่อแต่ละไฟล์เริ่มและเสร็จ ไม่แจ้งระหว่างโหลด · ที่ 50 KB/วินาทีโดยไม่บีบอัด ใบแรกถูกตัด ใบที่สองผ่าน · ยังไม่มี test อัตโนมัติ
+
+## BUG-079 — A damaged image comes back as a new slip every time
+- **Severity:** Medium (ติด ไม่มีทางออกในแอปนอกจากปิดการดึง) · **Status:** Fixed in branch `0cb68b7`, รอ QA ตรวจซ้ำ · **Found by:** QA, 2027-01-01 @ `d797a9e`
+- **Steps:** มีรูปที่เปิดไม่ได้ในโฟลเดอร์ที่ติ๊ก · เปิดแอป → "ดูใบที่อ่านไม่ได้" · ปิดแล้วเปิดแอปใหม่
+- **Actual:** ขึ้น "พบสลิปใหม่ 1 ใบ" ทุกครั้ง · หน้าเพิ่มสลิปมีแค่ "ลองใหม่" กับ "กรอกเอง" เอาออกไม่ได้ และกินที่ในคิว 20 ใบ · กรอกเองแล้วก็ยังกลับมา
+- **Expected:** มีปุ่มเอาออกที่จำไว้ และแถบไม่เรียกใบที่อ่านไม่ได้ว่าสลิปใหม่
+- **Note:** test: `qa-omx-066b.spec.ts` (`test.fail`)
+
+## BUG-080 — A skip is forgotten when another tab is open
+- **Severity:** Low (ยอดไม่เปลี่ยน ต้องข้ามอีกครั้ง) · **Status:** Fixed in branch `84c01cd`, รอ QA ตรวจซ้ำ · **Found by:** QA, 2027-01-01 @ `d797a9e`
+- **Steps:** สองแท็บ มีสลิปใหม่ 2 ใบ · แท็บ 1 ข้าม 1 ใบ · กลับไปแท็บ 2 แล้วปิด · เปิดแอปใหม่
+- **Actual:** พบ 2 ใบ · **Expected:** พบ 1 ใบ
+- **Note:** แต่ละแท็บเขียนประวัติของตัวเองทับทั้งก้อน · test: `qa-omx-066b.spec.ts` (`test.fail`)
+
+## BUG-081 — "More in your folders" counts slips already saved
+- **Severity:** Low · **Status:** Fixed in branch `25b5393`, รอ QA ตรวจซ้ำ · **Found by:** QA, 2027-01-01 @ `d797a9e`
+- **Steps:** อัปโหลดเองและบันทึก 5 ใบ · เชื่อมโฟลเดอร์ที่มี 5 ใบนั้นกับใบใหม่ 22 ใบ
+- **Actual:** "เหลืออีก 7 ใบ" · **Expected:** "เหลืออีก 2 ใบ" (หรือบอกว่า "ไม่เกิน 7 ใบ")
+- **Note:** ใบเดิมไม่ถูกดึงซ้ำ ผิดแค่ตัวเลข · test: `qa-omx-066b.spec.ts` (`test.fail`)
+
+## BUG-090 — Two manual entries saved at the same instant in two tabs: one is lost
+
+- **Severity:** Low. The two saves must be within about 15 ms of each other, which one person cannot do by hand.
+- **Steps:** Open "add by hand" in two tabs, fill in both, and save both with a script at the same time.
+- **Result:** One transaction is stored. Lost 8 of 8 at 0 ms apart, 0 of 40 at about 15 ms or more.
+- **Expected:** Both are stored.
+- **Cause:** Only saving slips uses `withTabLock`. Manual entry (`addMany` from the form) does not; edit, delete, undo and import do not either (read in the code, not reproduced).
+- **Test:** `tests/e2e/qa-omx-066b-tabs.spec.ts` (`test.fixme`).

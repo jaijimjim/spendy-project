@@ -1,10 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  bringBackSkipped,
   checkPermission,
+  countImages,
   defaultSelection,
+  finishedIn,
   folderKey,
+  isBankFolder,
+  isLockedFolder,
   listSubfolders,
   markDone,
+  markSkipped,
   scanForNew,
   type ScanOptions,
 } from './sync';
@@ -185,7 +191,7 @@ describe('folder sync — new files, limits, dedupe (OMX-066a)', () => {
 
   it('never opens a locked folder, even from an older set-up', async () => {
     const t = fakeTree(PHONE);
-    const selected = ['krungsri', 'PaoTang', 'K PLUS'];
+    const selected = ['paotang', 'K PLUS'];
     const r = await scanForNew({ mode: 'root', root: t.root, selected }, EMPTY_STATE, opts());
     expect(t.listed).toEqual(['K PLUS']);
     expect(r.folders.map((f) => f.name)).toEqual(['K PLUS']);
@@ -268,5 +274,157 @@ describe('folder sync — permission (OMX-066a)', () => {
       ),
     ).toBe('denied');
     expect(log).toEqual(['prompt→denied']);
+  });
+});
+
+describe('folder sync — Krungsri is open, PaoTang stays locked (OMX-066b AC1b)', () => {
+  it('only PaoTang is locked; Krungsri is not ticked in advance', () => {
+    expect(isLockedFolder('paotang')).toBe(true);
+    expect(isLockedFolder('Krungsri')).toBe(false);
+    expect(defaultSelection(['Krungsri', 'PaoTang', 'K PLUS'])).toEqual(['K PLUS']);
+    expect(['Krungsri', 'K PLUS', 'LINE', 'Pictures'].map(isBankFolder)).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it.each(['root', 'folders'] as const)('a ticked Krungsri folder is read (%s)', async (mode) => {
+    const t = fakeTree(PHONE);
+    const config =
+      mode === 'root'
+        ? { mode, root: t.root, selected: ['Krungsri', 'PaoTang'] }
+        : { mode, folders: [t.dir('Krungsri'), t.dir('PaoTang')] };
+    const r = await scanForNew(config, EMPTY_STATE, opts());
+    expect(r.batch.map((b) => b.name)).toEqual(['ks1.jpg']);
+    expect(t.listed).toEqual(['Krungsri']);
+  });
+
+  it('a folder added next to Pictures is scanned and its permission counts', async () => {
+    const t = fakeTree(PHONE);
+    const extra = { ...t.dir('Krungsri'), queryPermission: async () => 'prompt' as const };
+    const config = { mode: 'root' as const, root: t.root, selected: ['K PLUS'], extra: [extra] };
+    const r = await scanForNew(config, EMPTY_STATE, opts());
+    expect(r.batch.map((b) => b.folder)).toEqual(['K PLUS', 'Krungsri']);
+    expect(await checkPermission(config, false)).toBe('prompt');
+  });
+});
+
+describe('folder sync — skipped slips (OMX-066b AC2)', () => {
+  const setUp = () => {
+    const t = fakeTree({
+      'K PLUS': [
+        { name: 'top-up.jpg', ageDays: 3 },
+        { name: 'saved.jpg', ageDays: 2 },
+      ],
+    });
+    return { t, config: { mode: 'root' as const, root: t.root, selected: ['K PLUS'] } };
+  };
+  it('never come back after the app opens again, until the user asks for them', async () => {
+    const { config } = setUp();
+    const r = await scanForNew(config, EMPTY_STATE, opts());
+    const [saved, topUp] = r.batch as [(typeof r.batch)[0], (typeof r.batch)[0]];
+    let state = markSkipped(markDone(r.state, [saved]), [topUp]);
+    expect(state.skipped).toHaveLength(1);
+    for (let i = 0; i < 2; i++) {
+      const again = await scanForNew(config, state, opts());
+      expect(again.batch).toEqual([]);
+      state = again.state; // the cursor has moved past both files
+    }
+    expect(state.skipped).toHaveLength(1);
+
+    state = bringBackSkipped(state);
+    expect(state.skipped).toEqual([]);
+    const back = await scanForNew(config, state, opts({ savedHashes: new Set([saved.hash]) }));
+    expect(back.batch.map((b) => b.name)).toEqual(['top-up.jpg']); // the saved one stays away
+  });
+
+  it('a copy of a skipped slip in another folder is skipped too', async () => {
+    const t = fakeTree({
+      'K PLUS': [{ name: 'a.jpg', ageDays: 2, bytes: 'X' }],
+      LINE: [{ name: 'b.jpg', ageDays: 1, bytes: 'X' }],
+    });
+    const one = { mode: 'root' as const, root: t.root, selected: ['K PLUS'] };
+    const r = await scanForNew(one, EMPTY_STATE, opts());
+    const state = markSkipped(r.state, r.batch);
+    const both = await scanForNew({ ...one, selected: ['K PLUS', 'LINE'] }, state, opts());
+    expect(both.batch).toEqual([]);
+  });
+});
+
+describe('folder sync — counting and stopping (OMX-066b)', () => {
+  it('counts images and their ages without reading any bytes', async () => {
+    const t = fakeTree({
+      'K PLUS': [
+        { name: 'a.jpg', ageDays: 2 },
+        { name: 'b.png', ageDays: 50 },
+        { name: 'c.txt', ageDays: 1 },
+      ],
+    });
+    expect(await countImages(t.dir('K PLUS'), true)).toEqual({
+      total: 2,
+      times: [NOW - 2 * DAY, NOW - 50 * DAY],
+    });
+    expect(t.read).toEqual([]);
+    t.opened.length = 0;
+    expect((await countImages(t.dir('K PLUS'), false)).total).toBe(2);
+    expect(t.opened).toEqual([]);
+  });
+
+  it('a full queue still tells how many are left, without reading bytes', async () => {
+    const t = fakeTree(PHONE);
+    const r = await scanForNew(
+      { mode: 'root', root: t.root, selected: ['K PLUS', 'MAKE by KBank'] },
+      EMPTY_STATE,
+      opts({ limit: 0 }),
+    );
+    expect([r.batch.length, r.remaining, t.read.length]).toEqual([0, 2, 0]);
+  });
+
+  it('BUG-081: finished slips and copies among the rest are told apart; each is read once', async () => {
+    const t = fakeTree({
+      'K PLUS': [
+        { name: 'new.jpg', ageDays: 1 },
+        { name: 'saved.jpg', ageDays: 2, bytes: 'saved' },
+        { name: 'skipped.jpg', ageDays: 3, bytes: 'skipped' },
+        { name: 'a.jpg', ageDays: 4, bytes: 'same' },
+        { name: 'b.jpg', ageDays: 5, bytes: 'same' },
+      ],
+    });
+    const o = opts({ limit: 1 });
+    const sha = (text: string) => o.hash(new TextEncoder().encode(text).buffer as ArrayBuffer);
+    const state = markSkipped(EMPTY_STATE, [{ key: 'x', hash: await sha('skipped') }]);
+    const r = await scanForNew({ mode: 'root', root: t.root, selected: ['K PLUS'] }, state, o);
+    expect([r.batch.length, r.remaining, r.rest.length]).toEqual([1, 4, 4]);
+    const cache = new Map<string, string>();
+    const count = async () =>
+      finishedIn(r.rest, state, {
+        savedHashes: new Set([await sha('saved')]),
+        hash: o.hash,
+        cache,
+      });
+    t.read.length = 0;
+    const late = await count();
+    expect(late.finished.map((f) => f.key.split('|')[1])).toEqual(['saved.jpg', 'skipped.jpg']);
+    expect(late.copies).toBe(1);
+    await count();
+    expect(t.read).toHaveLength(4);
+  });
+
+  it('stops reading files as soon as it is switched off', async () => {
+    const t = fakeTree(PHONE);
+    const config = { mode: 'root' as const, root: t.root, selected: ['K PLUS', 'MAKE by KBank'] };
+    await scanForNew(config, EMPTY_STATE, opts({ stopped: () => true }));
+    expect([t.listed, t.opened, t.read]).toEqual([[], [], []]);
+  });
+});
+
+describe('folder sync — asking again after a refusal (OMX-066b)', () => {
+  it('a tap asks even when the browser says denied', async () => {
+    const p = fakeTree(PHONE, { perm: 'denied', afterRequest: 'granted' });
+    const config = { mode: 'root' as const, root: p.root, selected: [] };
+    expect(await checkPermission(config, false)).toBe('denied');
+    expect(await checkPermission(config, true)).toBe('granted');
   });
 });

@@ -1,16 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  doubtDateOfFolder,
   draftFromParsed,
   draftToTransaction,
   isItemValid,
   isReadyToSave,
   isRiskySlip,
+  slipDoubt,
   useQueueStore,
   type QueueItem,
 } from './queueStore';
 import { useAppStore } from './appStore';
-import { createMemoryStorage } from '../services/storage';
+import { createMemoryStorage, makeEnvelope, saveEnvelope } from '../services/storage';
+import { setOcrEngine } from '../services/ocr';
+import { OcrError } from '../services/ocr/types';
 import { parseSlip } from '../domain/slip/parseSlip';
+import type { Transaction } from '../domain/types';
 
 const parsed = parseSlip(
   'โอนเงินสำเร็จ\n13 พ.ย. 69 14:35\nไปยัง GrabFood\nจำนวน: 245.00 บาท\nเลขที่รายการ: ABC123456',
@@ -30,6 +35,17 @@ const item = (over: Partial<QueueItem> = {}): QueueItem => ({
   decision: 'confirmed',
   duplicate: null,
   ...over,
+});
+
+describe('OMX-066b — the date of a slip from the Krungsri folder', () => {
+  it('is in doubt however clean it reads; other folders and hand-picked slips are as before', () => {
+    expect(parsed).toMatchObject({ confidence: 'high', flags: { dateUnsure: false } });
+    const k = doubtDateOfFolder(parsed, 'krungsri');
+    expect(k).toMatchObject({ confidence: 'medium', flags: { dateUnsure: true } });
+    expect(slipDoubt(k)).toEqual({ amount: false, date: true });
+    for (const f of [undefined, 'K PLUS', 'MAKE by KBank'])
+      expect(doubtDateOfFolder(parsed, f)).toBe(parsed);
+  });
 });
 
 describe('queue → transaction mapping (OMX-012a AC8)', () => {
@@ -113,9 +129,9 @@ describe('OMX-060a BUG-029 — single decision model: pending | confirmed | skip
       .items.filter(isReadyToSave)
       .map((i) => i.id);
 
-  it('nothing is ready until confirmed; save is refused', () => {
+  it('nothing is ready until confirmed; save is refused', async () => {
     expect(ready()).toEqual([]);
-    expect(useQueueStore.getState().saveConfirmed()).toEqual({ ok: false, saved: 0 });
+    expect(await useQueueStore.getState().saveConfirmed()).toMatchObject({ ok: false, saved: 0 });
     expect(useAppStore.getState().transactions).toHaveLength(0);
   });
 
@@ -208,13 +224,13 @@ describe('OMX-060a BUG-029 — single decision model: pending | confirmed | skip
     expect(get('c').decision).toBe('pending');
   });
 
-  it('AC6: saves only confirmed slips; skipped and pending stay in Review', () => {
+  it('AC6: saves only confirmed slips; skipped and pending stay in Review', async () => {
     const st = useQueueStore.getState();
     st.setDecision('a', 'confirmed');
     st.updateDraft('b', { amount: '180.00' });
     st.setDecision('b', 'confirmed');
     st.setDecision('c', 'skipped');
-    expect(useQueueStore.getState().saveConfirmed()).toEqual({ ok: true, saved: 2 });
+    expect(await useQueueStore.getState().saveConfirmed()).toMatchObject({ ok: true, saved: 2 });
     const saved = useAppStore
       .getState()
       .transactions.map((t) => t.amountSatang)
@@ -222,6 +238,115 @@ describe('OMX-060a BUG-029 — single decision model: pending | confirmed | skip
     expect(saved).toEqual([1300, 18000]);
     expect(useQueueStore.getState().items.map((i) => [i.id, i.decision])).toEqual([
       ['c', 'skipped'],
+    ]);
+  });
+});
+
+// Another tab = a write to the same storage that this tab has not seen, or only hears of later.
+describe('BUG-076 — the same slip open in two tabs', () => {
+  const q = (id: string, over: Partial<QueueItem> = {}): QueueItem =>
+    item({ id, hash: id.repeat(64), decision: 'confirmed', ...over });
+  const other = (id: string, over: Partial<QueueItem> = {}) => ({
+    ...draftToTransaction(q(id, over), `other-${id}`, '2026-11-13T00:00:00Z'),
+  });
+  const write = (...txs: Transaction[]) =>
+    saveEnvelope(
+      useAppStore.getState().storage!,
+      makeEnvelope([...useAppStore.getState().latest(), ...txs], { language: 'th' }),
+    );
+  const save = () => useQueueStore.getState().saveConfirmed();
+  const items = () => useQueueStore.getState().items;
+  const ids = () =>
+    useAppStore
+      .getState()
+      .latest()
+      .map((t) => t.id);
+  const different = { parsed: MISREAD_HIGH, draft: draftFromParsed(MISREAD_HIGH) };
+
+  beforeEach(() => {
+    useAppStore.setState({
+      ready: true,
+      transactions: [],
+      settings: { language: 'th' },
+      storage: createMemoryStorage(),
+    });
+  });
+
+  it('is not saved again, and what the other tab saved is kept', async () => {
+    useQueueStore.setState({ items: [q('a'), q('b', different)] });
+    write(other('a'));
+    expect(await save()).toEqual({ ok: true, saved: 1, already: 1, unsure: 0 });
+    expect(ids()).toHaveLength(2);
+    expect(ids()).toContain('other-a');
+    expect(useAppStore.getState().transactions).toHaveLength(2);
+    expect(items()).toEqual([]);
+  });
+
+  it('another picture of it is not saved without a warning; after the warning it can be', async () => {
+    useQueueStore.setState({ items: [q('b')] });
+    write(other('a')); // same reference number
+    expect(await save()).toEqual({ ok: true, saved: 0, already: 0, unsure: 1 });
+    expect(items()[0]).toMatchObject({
+      decision: 'pending',
+      duplicate: { kind: 'possible', existingId: 'other-a' },
+    });
+    useQueueStore.getState().setDecision('b', 'confirmed');
+    expect(await save()).toMatchObject({ ok: true, saved: 1 });
+    expect(ids()).toHaveLength(2);
+  });
+
+  it('a duplicate the user was warned about and wants anyway is saved', async () => {
+    write(other('a'));
+    const duplicate = { kind: 'exact', existingId: 'other-a' } as const;
+    useQueueStore.setState({ items: [q('a', { duplicate })] });
+    expect(await save()).toMatchObject({ saved: 1, already: 0 });
+  });
+
+  it('the other tab saves while this one waits for its turn: the user is still told', async () => {
+    const request = async (_name: string, _options: unknown, job: () => unknown) => {
+      write(other('a'));
+      useAppStore.getState().reloadFromStorage();
+      return job();
+    };
+    vi.stubGlobal('navigator', { locks: { request } });
+    useQueueStore.setState({ items: [q('a', { syncKey: 'k' }), q('b', different)] });
+    expect(await save()).toMatchObject({ ok: true, saved: 1, already: 1 });
+    useQueueStore.setState({ items: [q('a')] }); // picked by hand: marked instead of removed
+    useAppStore.getState().importReplace([]);
+    expect(await save()).toMatchObject({ ok: true, saved: 0, already: 1 });
+    vi.unstubAllGlobals();
+    expect(items()).toEqual([]);
+  });
+
+  it('a lock that never comes does not stop saving', async () => {
+    vi.useFakeTimers();
+    const request = (_name: string, { signal }: { signal: AbortSignal }) =>
+      new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error())));
+    vi.stubGlobal('navigator', { locks: { request } });
+    useQueueStore.setState({ items: [q('a')] });
+    const saved = save();
+    await vi.advanceTimersByTimeAsync(3000);
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    expect(await saved).toMatchObject({ ok: true, saved: 1 });
+  });
+
+  it('two taps on save write once', async () => {
+    useQueueStore.setState({ items: [q('a')] });
+    const both = await Promise.all([save(), save()]);
+    expect(both.map((r) => r.saved)).toEqual([1, 0]);
+    expect(ids()).toHaveLength(1);
+  });
+
+  it('once the other tab has saved: from a folder it leaves the queue, a picked one is marked', () => {
+    useQueueStore.setState({
+      items: [q('a', { syncKey: 'k' }), q('b'), q('c', { ...different, syncKey: 'c' })],
+    });
+    write(other('a'), other('b'));
+    useAppStore.getState().reloadFromStorage();
+    expect(items().map((i) => [i.id, i.decision, i.duplicate?.kind])).toEqual([
+      ['b', 'pending', 'exact'],
+      ['c', 'confirmed', undefined],
     ]);
   });
 });
@@ -260,10 +385,11 @@ describe('BUG-044 — G-Wallet top-up starts skipped', () => {
     );
     useAppStore.setState({
       ready: true,
-      transactions: [OLD],
+      transactions: [],
       settings: { language: 'th' },
       storage: createMemoryStorage(),
     });
+    useAppStore.getState().importReplace([OLD]);
     useQueueStore.setState({ items: [] });
     await useQueueStore.getState().enqueue([
       { name: 'top.png', blob: png(1) },
@@ -276,10 +402,10 @@ describe('BUG-044 — G-Wallet top-up starts skipped', () => {
     delete window.__OMX_TEST__;
   });
 
-  it('AC2/AC3/AC6: only the PaoTang payment is saved; the top-up stays and old items are untouched', () => {
+  it('AC2/AC3/AC6: only the PaoTang payment is saved; the top-up stays and old items are untouched', async () => {
     expect(items().map((i) => i.decision)).toEqual(['skipped', 'pending']);
     useQueueStore.getState().setDecision(items()[1]!.id, 'confirmed');
-    expect(useQueueStore.getState().saveConfirmed()).toEqual({ ok: true, saved: 1 });
+    expect(await useQueueStore.getState().saveConfirmed()).toMatchObject({ ok: true, saved: 1 });
     expect(
       saved()
         .filter((t) => t.id !== 'old')
@@ -296,19 +422,67 @@ describe('BUG-044 — G-Wallet top-up starts skipped', () => {
     expect(items()[0]).toMatchObject({ decision: 'skipped', draft: { amount: '250' } });
   });
 
-  it('AC4: counted as an expense by the user, it needs a confirmed amount and is saved as "other"', () => {
+  it('AC4: counted as an expense by the user, it needs a confirmed amount and is saved as "other"', async () => {
     const id = items()[0]!.id;
     const st = useQueueStore.getState();
     st.setDecision(id, 'pending');
-    expect(st.saveConfirmed().saved).toBe(0);
+    expect((await st.saveConfirmed()).saved).toBe(0);
     st.setDecision(id, 'confirmed');
     st.updateDraft(id, { amount: '250' });
     expect(items()[0]!.decision).toBe('pending'); // BUG-046 still applies
     st.setDecision(id, 'confirmed');
-    expect(st.saveConfirmed().saved).toBe(1);
+    expect((await st.saveConfirmed()).saved).toBe(1);
     expect(saved().find((t) => t.amountSatang === 25000)).toMatchObject({
       type: 'expense',
       categoryId: 'other',
     });
+  });
+});
+
+describe('OMX-066b — a slip that cannot be read does not stop the queue', () => {
+  const file = (n: number) => ({
+    name: `${n}.png`,
+    blob: {
+      size: 9,
+      type: 'image/png',
+      slice: () => ({
+        arrayBuffer: async () =>
+          new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, n]).buffer,
+      }),
+      arrayBuffer: async () => new Uint8Array([n]).buffer,
+    } as unknown as Blob,
+  });
+  afterEach(() => {
+    setOcrEngine(null);
+    useQueueStore.getState().clear();
+  });
+
+  it('fails the stuck one, reads the next, and a retry works', async () => {
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL() {} }),
+    );
+    useQueueStore.setState({ items: [], running: false });
+    let stuck = true;
+    setOcrEngine({
+      name: 'fake',
+      isReady: () => true,
+      terminate: async () => undefined,
+      recognize: async (_b, name) => {
+        if (name === '1.png' && stuck) throw new OcrError('stalled');
+        return { text: 'จำนวน 50.00 บาท', confidence: 90 };
+      },
+    });
+    await useQueueStore.getState().enqueue([file(1), file(2)]);
+    const state = () => useQueueStore.getState().items.map((i) => [i.name, i.status, i.failReason]);
+    await vi.waitFor(() =>
+      expect(state()).toEqual([
+        ['1.png', 'failed', 'stalled'],
+        ['2.png', 'done', undefined],
+      ]),
+    );
+    stuck = false;
+    useQueueStore.getState().retry(useQueueStore.getState().items[0]!.id);
+    await vi.waitFor(() => expect(state()[0]).toEqual(['1.png', 'done', undefined]));
   });
 });

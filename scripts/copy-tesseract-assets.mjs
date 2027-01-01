@@ -16,7 +16,7 @@ import {
   readFileSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -45,6 +45,12 @@ const copies = [
   ]),
 ];
 
+// The download bar counts with these sizes (BUG-078): they have to follow the packages.
+const known = readFileSync(join(root, 'src/services/ocr/readerFiles.ts'), 'utf8').replace(
+  /(\d)_(?=\d)/g,
+  '$1',
+);
+
 let total = 0;
 for (const [from, to] of copies) {
   if (!existsSync(from)) {
@@ -53,7 +59,13 @@ for (const [from, to] of copies) {
   }
   mkdirSync(dirname(to), { recursive: true });
   copyFileSync(from, to);
-  total += statSync(to).size;
+  const { size } = statSync(to);
+  const name = relative(out, to).replaceAll('\\', '/');
+  if (!known.includes(`'${name}': ${size},`)) {
+    console.error(`[tesseract-assets] set '${name}' to ${size} in src/services/ocr/readerFiles.ts`);
+    process.exit(1);
+  }
+  total += size;
 }
 
 const manifest = {

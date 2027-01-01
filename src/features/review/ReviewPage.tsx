@@ -81,6 +81,27 @@ export function ReviewPage() {
   const transactions = useAppStore((st) => st.transactions);
   const showToast = useUiStore((st) => st.showToast);
 
+  // BUG-076: say why slips left the list or need a check again, once the user looks at this tab.
+  useEffect(() => {
+    let tell: (() => void) | null = null;
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || !tell) return;
+      tell();
+      tell = null;
+    };
+    const stop = useQueueStore.subscribe((now, before) => {
+      if (!now.savedElsewhere || now.savedElsewhere === before.savedElsewhere) return;
+      const { count } = now.savedElsewhere;
+      tell = () => showToast({ message: t('review.savedElsewhere', { count }), variant: 'info' });
+      onVisible();
+    });
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [showToast, t]);
+
   const reviewable = reviewableItems(items);
   const stillProcessing = processingCount(items);
   const [savedAny, setSavedAny] = useState(false);
@@ -193,15 +214,20 @@ export function ReviewPage() {
   );
   useBeforeUnload(unsaved);
 
-  const save = () => {
+  const save = async () => {
     setShowErrors(true);
     if (!canSave) return;
-    const r = saveConfirmed();
+    const r = await saveConfirmed();
     if (!r.ok) return; // storage banner (OMX-012a AC7)
     setSavedAny(true);
+    const parts = [
+      r.saved > 0 && t('review.saved', { count: r.saved }),
+      r.already > 0 && t('review.alreadySaved', { count: r.already }),
+      r.unsure > 0 && t('review.maybeSaved', { count: r.unsure }),
+    ];
     showToast({
-      message: t('review.saved', { count: r.saved }),
-      variant: 'success',
+      message: parts.filter(Boolean).join(' · '),
+      variant: r.unsure ? 'warning' : r.already ? 'info' : 'success',
       action: {
         label: t('review.savedAction'),
         onAction: () => {
@@ -382,7 +408,7 @@ export function ReviewPage() {
                     <Button
                       disabled={!canSave}
                       aria-describedby={canSave ? hintId : `${hintId} ${reasonId}`}
-                      onClick={save}
+                      onClick={() => void save()}
                       data-testid="save-confirmed"
                     >
                       {t('review.saveCount', { count: ready.length })}

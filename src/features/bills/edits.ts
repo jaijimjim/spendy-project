@@ -53,6 +53,10 @@ export const ALL = '*';
 /** Dish id → portions taken away by a tap, while the bill is open (BUG-070). */
 export type TakenAway = Map<string, Shares>;
 
+/** Somebody added to the bill starts afresh, not with what a tap once took away (BUG-073). */
+export const forgetPerson = (memory: TakenAway, person: string) =>
+  memory.forEach((shares) => delete shares[person]);
+
 export const hasDish = (item: DraftItem, brush: string, people: StoredBill['people']) =>
   brush === ALL ? people.every((p) => (item.shares[p.id] ?? 0) > 0) : (item.shares[brush] ?? 0) > 0;
 

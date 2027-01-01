@@ -279,10 +279,13 @@ const sameName = (a: string, b: string) =>
 export function PeopleSheet({
   bill,
   update,
+  onJoin,
   onClose,
 }: {
   bill: StoredBill;
   update: Update;
+  /** Somebody is being added by hand; an undo does not come through here. */
+  onJoin: (person: string) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -317,7 +320,10 @@ export function PeopleSheet({
     : [];
 
   const toggle = (p: BillPerson) => {
-    if (!on(p)) return update((b) => withPerson(b, p));
+    if (!on(p)) {
+      onJoin(p.id);
+      return update((b) => withPerson(b, p));
+    }
     if (bill.people.length < 2) return;
     if (lostWith(bill, p.id)) setLeaving(p);
     else update((b) => withoutPerson(b, p.id));
@@ -349,6 +355,7 @@ export function PeopleSheet({
     if (known && on(known)) return setError(t('bills.nameTaken'));
     const person = known ?? { id: uid(), name };
     if (!known) setListed([...listed, person]);
+    onJoin(person.id);
     update((b) => withPerson(b, person));
     setText('');
     setError(null);

@@ -6,6 +6,7 @@
 import type { Page, RecognizeOptions, Worker } from 'tesseract.js';
 import { findAmountRegion, hasAmount, type OcrLine } from '../../domain/slip/amountRegion';
 import { cropImage, preprocessImage } from './preprocess';
+import { coreFile, downloadReader } from './readerFiles';
 import { OcrError, type OcrEngine, type OcrProgress, type OcrResult } from './types';
 
 const LANGS = 'tha+eng';
@@ -77,36 +78,51 @@ function withTimeout<T>(job: Promise<T>, ms: number): Promise<T | typeof TIMED_O
 export function createTesseractEngine(): OcrEngine {
   let worker: Worker | null = null;
   let workerPromise: Promise<Worker> | null = null;
+  /** The load that may set `worker`; a cancelled one may not. */
+  let loading: object | null = null;
   let listener: ((p: OcrProgress) => void) | null = null;
   let ready = false;
 
   async function getWorker(): Promise<Worker> {
     if (worker) return worker;
     if (!workerPromise) {
+      const load = {};
+      loading = load;
       workerPromise = (async () => {
         const { createWorker, OEM } = await import('tesseract.js');
+        let downloaded = 0;
+        await downloadReader(assetUrl, (progress) => {
+          downloaded = progress;
+          if (loading === load) listener?.({ phase: 'loadingModel', progress });
+        });
+        if (loading !== load) throw new OcrError('cancelled');
         const w = await createWorker(LANGS, OEM.LSTM_ONLY, {
           workerPath: assetUrl('worker.min.js'),
-          corePath: assetUrl('core'),
+          corePath: assetUrl(coreFile()),
           langPath: assetUrl('lang'),
           gzip: true,
           // Load the worker script directly (same origin) instead of via a blob: URL.
           workerBlobURL: false,
           logger: (m: { status: string; progress: number }) => {
-            if (!listener) return;
+            if (!listener || loading !== load) return;
             if (m.status === 'recognizing text')
               listener({ phase: 'recognizing', progress: m.progress });
-            else listener({ phase: 'loadingModel', progress: m.progress });
+            else listener({ phase: 'loadingModel', progress: downloaded });
           },
         });
         // Slips are mostly sparse blocks of text.
         await w.setParameters({ preserve_interword_spaces: '1' });
+        if (loading !== load) {
+          // Cancelled while it was loading, and another one may be there by now.
+          void w.terminate().catch(() => undefined);
+          throw new OcrError('cancelled');
+        }
         worker = w;
         ready = true;
         return w;
       })().catch((e: unknown) => {
-        workerPromise = null;
-        throw new OcrError('model', String(e));
+        if (loading === load) workerPromise = null;
+        throw e instanceof OcrError ? e : new OcrError('model', String(e));
       });
     }
     return workerPromise;
@@ -149,6 +165,7 @@ export function createTesseractEngine(): OcrEngine {
       const w = worker;
       worker = null;
       workerPromise = null;
+      loading = null;
       ready = false;
       listener = null;
       if (w) await w.terminate();
