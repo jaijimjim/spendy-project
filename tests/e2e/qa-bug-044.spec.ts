@@ -176,7 +176,7 @@ test('an old top-up in an imported backup is kept as it is (AC6)', async ({ page
   expect(kept).toEqual(old);
 });
 
-test('folder sync: a skipped top-up in the queue is not pulled twice (AC7, same visit)', async ({
+test('folder sync: a skipped top-up in the queue is not pulled twice, nor after reopening (AC7)', async ({
   page,
 }) => {
   await setup(page, { fakeOcr: FAKE });
@@ -198,14 +198,21 @@ test('folder sync: a skipped top-up in the queue is not pulled twice (AC7, same 
   );
   await page.goto('./#/sync');
   await page.getByRole('button', { name: 'เลือกโฟลเดอร์ Pictures' }).click();
-  await page.getByRole('button', { name: 'บันทึกและดึงสลิป' }).click();
-  await expect(page.getByText('พบสลิปใหม่ 1 ใบ')).toBeVisible();
+  await page.getByRole('button', { name: 'เริ่มดึง 1 รูป' }).click();
+  const line = page.getByTestId('sync-line');
+  await expect(line).toContainText('ข้ามไว้ 1 ใบ');
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(page.getByRole('link', { name: 'ตรวจยอด' })).toHaveCount(0); // nothing new
+  await expect(page.getByTestId('sync-bar')).toHaveCount(0); // nothing to check
   await page.goto('./#/add');
   await page.getByRole('button', { name: /ตรวจรายการ \(1/ }).click();
   await expect(page.getByTestId('review-card')).toHaveCount(1);
   await expect(status(page)).toHaveText('ยืนยันแล้ว 0 · ข้าม 1 · ยังไม่ตรวจ 0');
+  // the queue is gone after closing the app; the skip is not
+  page.on('dialog', (d) => void d.accept().catch(() => undefined));
+  await page.goto('./#/');
+  await page.reload();
+  await expect(line).toContainText('ไม่มีสลิปใหม่');
+  await expect(page.getByTestId('sync-bar')).toHaveCount(0);
 });
 
 for (const width of [320, 375, 412])

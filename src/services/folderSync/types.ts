@@ -1,5 +1,5 @@
 /**
- * OMX-066a spike — the slice of the File System Access API that folder sync uses. Real
+ * OMX-066 — the slice of the File System Access API that folder sync uses. Real
  * `FileSystemDirectoryHandle`s satisfy these shapes; unit tests inject fakes.
  */
 export type PermState = 'granted' | 'prompt' | 'denied';
@@ -27,14 +27,29 @@ export interface DirHandleLike {
   requestPermission?(d: { mode: 'read' }): Promise<PermState>;
 }
 
+interface ConfigBase {
+  /** First pull of a folder goes back this many days (default 30). */
+  days?: number;
+  /** AC6: switched off — nothing is read, but the folders are remembered. */
+  paused?: boolean;
+}
+
 /**
  * `root` = the user picked a parent (e.g. `Pictures`) once and ticked sub-folders; only ticked
- * sub-folders are ever opened. `folders` = fallback when the parent cannot be picked: one handle
- * per slip folder.
+ * sub-folders are ever opened. `extra` = folders picked one by one next to it. `folders` = only
+ * folders picked one by one. Set-ups saved by the trial page (OMX-066a) have the same shape.
  */
-export type SyncConfig =
-  | { mode: 'root'; root: DirHandleLike; selected: string[] }
-  | { mode: 'folders'; folders: DirHandleLike[] };
+export type SyncConfig = ConfigBase &
+  (
+    | { mode: 'root'; root: DirHandleLike; selected: string[]; extra?: DirHandleLike[] }
+    | { mode: 'folders'; folders: DirHandleLike[] }
+  );
+
+/** One finished file: `folder|name|size|lastModified` and its SHA-256. */
+export interface FileMark {
+  key: string;
+  hash: string;
+}
 
 export interface SyncState {
   /**
@@ -47,6 +62,10 @@ export interface SyncState {
   done: string[];
   /** SHA-256 of finished images (bounded). */
   hashes: string[];
+  /** Skipped or removed by the user, or a G-Wallet top-up: stays away until asked back. */
+  skipped?: FileMark[];
+  /** Last finished round, shown after the app opens again. */
+  last?: { at: number; found: number; refused: number };
 }
 
 export const EMPTY_STATE: SyncState = { since: {}, done: [], hashes: [] };
@@ -72,12 +91,24 @@ export interface PickedSlip {
   key: string;
 }
 
+/** A new file that has not been hashed yet. */
+export interface Candidate {
+  key: string;
+  folder: string;
+  file: FileLike;
+}
+
 export interface ScanResult {
   batch: PickedSlip[];
   folders: FolderReport[];
   /** Candidates whose hash was already known (saved or queued before). */
   duplicates: number;
-  /** Candidates left for the next round (queue limit, or unreadable just now). */
+  /**
+   * Candidates left for the next round (queue limit, or unreadable just now). Files not looked into
+   * yet are counted too, also when they were saved before: see `finishedIn` (BUG-081).
+   */
   remaining: number;
+  /** The candidates not looked into, because the queue is full. */
+  rest: Candidate[];
   state: SyncState;
 }

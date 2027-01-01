@@ -15,7 +15,7 @@ import type { StoredBill } from '../../domain/bill';
 import { nowIso, today } from '../../services/clock';
 import { useUiStore } from '../../store/uiStore';
 import { AssignStep } from './AssignStep';
-import type { TakenAway } from './edits';
+import { forgetPerson, type TakenAway } from './edits';
 import { ItemsStep } from './ItemsStep';
 import { blankBill, evaluate, isBlankItem, uid, type Step } from './model';
 import { PayerStep } from './PayerStep';
@@ -94,6 +94,7 @@ function BillEditor({ initial }: { initial: StoredBill }) {
   const [session] = useState(() => billSession(initial, !!saved));
   /** Kept here, so it lasts from step to step. */
   const [takenAway] = useState<TakenAway>(() => new Map());
+  const onJoin = (person: string) => forgetPerson(takenAway, person);
   const [{ unsaved, exists }, setShown] = useState({
     unsaved: session.unsaved,
     exists: session.exists,
@@ -164,6 +165,7 @@ function BillEditor({ initial }: { initial: StoredBill }) {
           evaluation={evaluation}
           update={update}
           onFieldError={onFieldError}
+          onJoin={onJoin}
           onDelete={askDelete}
           onNext={() => {
             if (bill.items.some(isBlankItem))
@@ -178,6 +180,7 @@ function BillEditor({ initial }: { initial: StoredBill }) {
           evaluation={evaluation}
           update={update}
           takenAway={takenAway}
+          onJoin={onJoin}
           onItems={() => go('items')}
           onNext={() => go('payer')}
         />

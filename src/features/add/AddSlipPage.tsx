@@ -30,6 +30,8 @@ import { useUiStore } from '../../store/uiStore';
 import { useFormat } from '../../i18n/format';
 import { ACCEPT_ATTR, filesFromList, useEnqueueFiles } from './useEnqueue';
 import { useBeforeUnload } from './useBeforeUnload';
+import { folderSyncSupported } from '../../store/folderSyncStore';
+import { UnsupportedCard } from '../sync/FolderSyncPage';
 import ui from '../../components/ui.module.css';
 import s from './add.module.css';
 import { cn } from '../../components/cn';
@@ -39,7 +41,9 @@ function statusText(t: TFunction, item: QueueItem): string {
     case 'waiting':
       return t('queue.status.waiting');
     case 'loadingModel':
-      return t('queue.status.loadingModel');
+      return item.progress > 0 && item.progress < 100
+        ? t('queue.status.loadingPercent', { percent: item.progress })
+        : t('queue.status.loadingModel');
     case 'recognizing':
       return t('queue.status.recognizing', { percent: item.progress });
     case 'done':
@@ -57,6 +61,7 @@ function QueueRow({ item }: { item: QueueItem }) {
   const navigate = useNavigate();
   const remove = useQueueStore((st) => st.remove);
   const retry = useQueueStore((st) => st.retry);
+  const discard = useQueueStore((st) => st.discard);
   const text = statusText(t, item);
   const p = item.parsed;
   return (
@@ -101,9 +106,18 @@ function QueueRow({ item }: { item: QueueItem }) {
                 variant="ghost"
                 size="sm"
                 icon={<PencilLine size={18} aria-hidden="true" />}
-                onClick={() => navigate('/transactions/new')}
+                onClick={() => navigate('/transactions/new', { state: { slipId: item.id } })}
               >
                 {t('queue.enterManually')}
+              </Button>
+              {/* BUG-079: out of the queue, and not pulled from its folder again */}
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<X size={18} aria-hidden="true" />}
+                onClick={() => discard(item.id)}
+              >
+                {t('queue.takeOut')}
               </Button>
             </span>
           </>
@@ -112,7 +126,9 @@ function QueueRow({ item }: { item: QueueItem }) {
             <span className={s.itemStatus}>{text}</span>
             <ProgressBar
               value={item.progress}
-              indeterminate={item.status === 'loadingModel'}
+              indeterminate={
+                item.status === 'loadingModel' && (item.progress === 0 || item.progress === 100)
+              }
               label={t('queue.progressLabel', { name: item.name })}
             />
           </>
@@ -254,6 +270,7 @@ export function AddSlipPage() {
             <p className={s.rules}>{t('addSlip.fileRules')}</p>
             <p className={s.rules}>{t('addSlip.tips')}</p>
           </div>
+          {!folderSyncSupported() && <UnsupportedCard />}
         </div>
 
         <div className={s.col}>

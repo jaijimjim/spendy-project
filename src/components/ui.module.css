@@ -491,8 +491,8 @@
   /* OMX-061 AC4: above the bottom nav or a fixed action footer (ActionFooter), whichever is taller */
   bottom: calc(
     max(var(--omx-bottom-nav-h) + var(--omx-safe-bottom), var(--omx-action-footer-h, 0px)) +
-      var(--omx-tray-h, 0px) + var(--omx-space-3)
-  ); /* the people tray of a bill sits on top of the footer (OMX-080) */
+      var(--omx-tray-h, 0px) + var(--omx-tray-lift, 0px) + var(--omx-space-3)
+  ); /* the people tray of a bill sits on top of the footer (OMX-080), or higher (BUG-074) */
   z-index: var(--omx-z-toast);
   width: min(420px, calc(100vw - 32px));
   transform: translateX(-50%);
@@ -593,6 +593,8 @@
 /* ---------- Empty state (§6.13) ---------- */
 .empty {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* "transactions" at 200% must wrap, not widen the page */
+  overflow-wrap: anywhere;
   justify-items: center;
   gap: var(--omx-space-3);
   padding: var(--omx-space-8) var(--omx-space-4);
@@ -617,6 +619,7 @@
 }
 .emptyActions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--omx-space-2);
   width: min(100%, 320px);
   margin-top: var(--omx-space-2);

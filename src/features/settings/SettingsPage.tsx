@@ -21,6 +21,7 @@ import { useAppStore } from '../../store/appStore';
 import { importBills, useBillStore } from '../../store/billStore';
 import { mergeBills } from '../../domain/bill/merge';
 import type { StoredBill } from '../../domain/bill/stored';
+import { SyncSettings } from '../sync/SyncSettings';
 import { useFolderSyncStore } from '../../store/folderSyncStore';
 import { useQueueStore } from '../../store/queueStore';
 import { useUiStore } from '../../store/uiStore';
@@ -333,6 +334,7 @@ export function SettingsPage() {
   useEffect(() => initBills(), [initBills]);
   const hasData = count > 0 || billCount > 0;
   const clearQueue = useQueueStore((st) => st.clear);
+  const canSync = useFolderSyncStore((st) => st.phase !== 'unsupported');
   const showToast = useUiStore((st) => st.showToast);
   const [exportOpen, setExportOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -356,6 +358,8 @@ export function SettingsPage() {
               <LangSwitch />
             </div>
           </section>
+
+          <SyncSettings />
 
           <ThemeSection />
 
@@ -433,6 +437,12 @@ export function SettingsPage() {
                     {t(`settings.privacyBody${n}`)}
                   </li>
                 ))}
+                {canSync && (
+                  <li>
+                    <Check size={16} aria-hidden="true" />
+                    {t('folderSync.privacy')}
+                  </li>
+                )}
               </ul>
             </div>
           </section>
@@ -464,7 +474,7 @@ export function SettingsPage() {
         cancelLabel={t('common.cancel')}
         onConfirm={() => {
           setConfirmDelete(false);
-          void useFolderSyncStore.getState().reset(); // OMX-066a: folder access + sync history
+          void useFolderSyncStore.getState().reset(); // OMX-066: folder access + sync history
           clearQueue();
           deleteBills();
           deleteAll();

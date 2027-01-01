@@ -8,6 +8,7 @@ import { BILLS_KEY, useBillStore } from '../../store/billStore';
 import { useUiStore } from '../../store/uiStore';
 import {
   ALL,
+  forgetPerson,
   restoreItem,
   restoreShares,
   splitEqually,
@@ -21,7 +22,7 @@ import {
 import { withoutPerson } from './model';
 import { billSession, type BillSession } from './session';
 
-const { th } = JSON.parse(deckText);
+const { th, en } = JSON.parse(deckText);
 initI18n('th').addResourceBundle('th', 'translation', { bills: th.bills }, true, true);
 
 const NOW = '2026-12-31T03:00:00.000Z';
@@ -70,6 +71,27 @@ beforeEach(() => {
   useBillStore.getState().init();
   useBillStore.getState().save(bill());
   session = billSession(bill(), true);
+});
+
+describe('BUG-073: a person added again starts afresh', () => {
+  it('gets one portion, not the one a tap took away before', () => {
+    const memory = new Map();
+    session.update(tapDish('fish', 'b', memory));
+    session.update((b) => withoutPerson(b, 'b'));
+    forgetPerson(memory, 'b');
+    session.update((b) => ({ ...b, people: [...b.people, { id: 'b', name: 'b' }] }));
+    session.update(tapDish('fish', 'b', memory));
+    expect(disk().items[0]!.shares).toEqual({ [ME]: 1, a: 1, b: 1 });
+  });
+});
+
+describe('BUG-075: "not saved" says what to do', () => {
+  it.each([
+    ['th', th.bills.notSavedFull, ['อย่าเพิ่งออกจากหน้านี้', 'แก้อีกครั้ง']],
+    ['en', en.bills.notSavedFull, ['Stay here', 'free space', 'edit again']],
+  ])('%s', (_, text, steps) => {
+    for (const step of steps) expect(text).toContain(step);
+  });
 });
 
 describe('BUG-068: a change is saved, or the user is told', () => {

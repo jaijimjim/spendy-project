@@ -1,5 +1,6 @@
 /** Chooses the OCR engine: fake for tests/demos, Tesseract otherwise. Lazy so Tesseract stays out of the initial bundle. */
 import { testHooks } from '../testHooks';
+import { withStallGuard } from './stallGuard';
 import type { OcrEngine } from './types';
 
 let engine: OcrEngine | null = null;
@@ -14,11 +15,14 @@ export function wantsFakeOcr(): boolean {
   }
 }
 
+/** false = its code still has to be downloaded. */
+export const hasOcrEngine = (): boolean => engine !== null;
+
 export async function getOcrEngine(): Promise<OcrEngine> {
   if (engine) return engine;
   engine = wantsFakeOcr()
     ? (await import('./fakeEngine')).createFakeEngine()
-    : (await import('./tesseractEngine')).createTesseractEngine();
+    : withStallGuard((await import('./tesseractEngine')).createTesseractEngine());
   return engine;
 }
 

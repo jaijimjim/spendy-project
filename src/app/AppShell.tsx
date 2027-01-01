@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ChevronRight,
+  FolderSync,
   House,
   ImageUp,
   ListOrdered,
@@ -26,6 +27,7 @@ import { useBillStore } from '../store/billStore';
 import { ACCEPT_ATTR, filesFromList, useEnqueueFiles } from '../features/add/useEnqueue';
 import { ErrorBoundary } from './ErrorBoundary';
 import { useFolderAutoSync } from '../features/sync/useFolderAutoSync';
+import { useFolderSyncStore } from '../store/folderSyncStore';
 import s from './shell.module.css';
 import { cn } from '../components/cn';
 
@@ -136,6 +138,9 @@ function AddSheet() {
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const enqueueFiles = useEnqueueFiles();
+  const canSync = useFolderSyncStore((st) => st.phase !== 'unsupported');
+  const syncConfig = useFolderSyncStore((st) => st.config);
+  const syncHint = !syncConfig ? 'setUpHint' : syncConfig.paused ? 'sheetPaused' : 'sheetNow';
 
   return (
     <>
@@ -176,6 +181,33 @@ function AddSheet() {
               <ChevronRight size={20} aria-hidden="true" />
             </button>
           </li>
+          {canSync && (
+            <li>
+              <button
+                type="button"
+                className={s.sheetRow}
+                onClick={() => {
+                  setOpen(false);
+                  if (!syncConfig) return navigate('/sync');
+                  if (syncConfig.paused) return navigate('/settings');
+                  // in this tap: the browser may ask for access again
+                  void useFolderSyncStore.getState().sync('tap');
+                  navigate('/');
+                }}
+              >
+                <span className={s.sheetIcon} aria-hidden="true">
+                  <FolderSync size={22} />
+                </span>
+                <span className={s.sheetText}>
+                  <span className={s.sheetTitle}>
+                    {t(syncConfig ? 'folderSync.syncNow' : 'folderSync.setUp')}
+                  </span>
+                  <span className={s.sheetHint}>{t(`folderSync.${syncHint}`)}</span>
+                </span>
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+            </li>
+          )}
           <li>
             <button
               type="button"
@@ -257,9 +289,10 @@ export function AppShell() {
   const addOpen = useUiStore((st) => st.addSheetOpen);
   const setAddOpen = useUiStore((st) => st.setAddSheetOpen);
   useRouteFocus();
-  useFolderAutoSync();
   const focusedFlow =
     location.pathname === '/add/review' || /^\/(transactions|bills)\/./.test(location.pathname);
+  useFolderAutoSync(focusedFlow); // never while checking slips, filling a form or splitting a bill
+  const ownFooter = focusedFlow || location.pathname === '/sync';
   const isAdd = location.pathname.startsWith('/add');
 
   const navItems = [
@@ -319,14 +352,14 @@ export function AppShell() {
         </div>
       </aside>
 
-      <main id="main" tabIndex={-1} className={cn(s.main, focusedFlow && s.mainFocused)}>
+      <main id="main" tabIndex={-1} className={cn(s.main, ownFooter && s.mainFocused)}>
         <AppBanners />
         <ErrorBoundary key={location.pathname}>
           <Outlet />
         </ErrorBoundary>
       </main>
 
-      {!focusedFlow && (
+      {!ownFooter && (
         <nav className={s.bottomNav} aria-label={t('nav.label')}>
           <ul>
             {navItems.map(({ to, label, Icon, end }) => (

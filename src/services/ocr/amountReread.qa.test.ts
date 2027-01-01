@@ -15,6 +15,7 @@ const { recognize, terminate, createWorker, preprocessImage, cropImage } = vi.ho
   cropImage: vi.fn(),
 }));
 vi.mock('tesseract.js', () => ({ OEM: { LSTM_ONLY: 1 }, createWorker }));
+vi.mock('./readerFiles', () => ({ coreFile: () => 'core', downloadReader: async () => undefined }));
 vi.mock('./preprocess', () => ({ preprocessImage, cropImage }));
 
 beforeEach(() => {
@@ -228,5 +229,26 @@ describe('BUG-058: amount line lost and the fee is not 0', () => {
     recognize.mockResolvedValueOnce(first);
     recognize.mockResolvedValueOnce({ data: { text: '120.00 บาท' } });
     expect(outcome(await run())).toEqual({ satang: 12000, warned: true });
+  });
+});
+
+describe('OMX-066b: a worker that hangs while loading', () => {
+  it('is replaced; when it turns up late it is thrown away', async () => {
+    const engine = createTesseractEngine();
+    const late = { recognize: vi.fn(), terminate: vi.fn(async () => undefined) };
+    let arrive: (w: unknown) => void = () => undefined;
+    createWorker.mockImplementationOnce(() => new Promise((r) => (arrive = r)));
+    const first = run(engine).catch((e: { reason: string }) => e.reason);
+    await vi.waitFor(() => expect(createWorker).toHaveBeenCalledTimes(1));
+    await engine.terminate();
+
+    const lines = slip(['920.00 บาท']);
+    recognize.mockResolvedValueOnce(firstRead(lines));
+    recognize.mockResolvedValueOnce({ data: { text: '920.00' } });
+    expect(outcome(await run(engine))).toEqual({ satang: 92000, warned: false });
+    arrive({ ...late, setParameters: async () => undefined });
+    expect(await first).toBe('cancelled');
+    expect(late.terminate).toHaveBeenCalledTimes(1);
+    expect(engine.isReady()).toBe(true); // the new worker stays
   });
 });

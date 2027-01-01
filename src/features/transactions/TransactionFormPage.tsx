@@ -18,6 +18,7 @@ import {
 } from '../../components/FormControls';
 import { EmptyState } from '../../components/Feedback';
 import { useAppStore } from '../../store/appStore';
+import { useQueueStore } from '../../store/queueStore';
 import { useUiStore } from '../../store/uiStore';
 import { nowIso, today } from '../../services/clock';
 import { parseMoneyInput, satangToInput } from '../../domain/money';
@@ -57,6 +58,18 @@ function draftFrom(tx: Transaction | undefined): Draft {
     payee: tx.payee ?? '',
     note: tx.note ?? '',
   };
+}
+
+/** BUG-076: only what the user changed here, on top of an edit made meanwhile in another tab. */
+function withChanges(now: Draft, initial: Draft, draft: Draft): Draft {
+  const next = { ...now };
+  if (draft.type !== initial.type || draft.categoryId !== initial.categoryId) {
+    next.type = draft.type;
+    next.categoryId = draft.categoryId;
+  }
+  for (const k of ['amount', 'date', 'time', 'payee', 'note'] as const)
+    if (draft[k] !== initial[k]) next[k] = draft[k];
+  return next;
 }
 
 export function TransactionFormPage() {
@@ -146,28 +159,32 @@ export function TransactionFormPage() {
     }
     savingRef.current = true;
     setSaving(true);
-    const money = parseMoneyInput(draft.amount);
+    const values = existing ? withChanges(draftFrom(existing), initial, draft) : draft;
+    const money = parseMoneyInput(values.amount);
     const now = nowIso();
     const tx: Transaction = {
       id: existing?.id ?? uid(),
-      type: draft.type,
-      categoryId: draft.categoryId!,
+      type: values.type,
+      categoryId: values.categoryId!,
       amountSatang: money.ok ? money.satang : 0,
-      date: draft.date,
+      date: values.date,
       source: existing?.source ?? 'manual',
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
       ...(existing?.slip ? { slip: existing.slip } : {}),
     };
-    if (draft.time) tx.time = draft.time;
-    if (draft.payee.trim()) tx.payee = draft.payee.trim(); // trimmed (AC6)
-    if (draft.note.trim()) tx.note = draft.note.trim();
+    if (values.time) tx.time = values.time;
+    if (values.payee.trim()) tx.payee = values.payee.trim(); // trimmed (AC6)
+    if (values.note.trim()) tx.note = values.note.trim();
     const ok = existing ? update(tx) : add([tx]);
     setSaving(false);
     if (!ok) {
       savingRef.current = false;
       return; // storage banner shown; form stays open with data
     }
+    // BUG-079: typed in for a slip that could not be read, so that slip is finished
+    const slipId = (location.state as { slipId?: string } | null)?.slipId;
+    if (slipId && !existing) useQueueStore.getState().discard(slipId);
     showToast({
       message: t(existing ? 'form.updatedToast' : 'form.savedToast'),
       variant: 'success',

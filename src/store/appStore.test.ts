@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useAppStore } from './appStore';
-import { createMemoryStorage, STORAGE_KEY } from '../services/storage';
+import { createMemoryStorage, makeEnvelope, saveEnvelope, STORAGE_KEY } from '../services/storage';
 import type { Transaction } from '../domain/types';
 
 const tx = (id: string): Transaction => ({
@@ -55,5 +55,33 @@ describe('appStore commit/rollback', () => {
   it('merges imports by id', () => {
     useAppStore.getState().addMany([tx('a')]);
     expect(useAppStore.getState().importMerge([tx('a'), tx('c')])).toEqual({ ok: true, added: 1 });
+  });
+
+  it('BUG-076: every write keeps what another tab added, edited or deleted', () => {
+    const st = () => useAppStore.getState();
+    const disk = () => st().latest();
+    /** What another tab does; this tab has not heard of it yet. */
+    const elsewhere = (change: (txs: Transaction[]) => Transaction[]) =>
+      saveEnvelope(st().storage!, makeEnvelope(change(disk()), { language: 'th' }));
+    const edited = { ...tx('a'), amountSatang: 777 };
+    st().addMany([tx('a'), tx('b'), tx('c')]);
+
+    elsewhere((txs) => [...txs.map((t) => (t.id === 'a' ? edited : t)), tx('new')]);
+    st().addMany([tx('mine')]);
+    st().update({ ...tx('b'), amountSatang: 5 });
+    const removed = st().remove('c')!;
+    st().restore(removed);
+    st().importMerge([tx('imported')]);
+    st().setLanguage('en');
+    expect(
+      disk()
+        .map((t) => t.id)
+        .sort(),
+    ).toEqual(['a', 'b', 'c', 'imported', 'mine', 'new']);
+    expect(disk().find((t) => t.id === 'a')).toEqual(edited);
+
+    elsewhere((txs) => txs.filter((t) => t.id !== 'b'));
+    expect(st().update({ ...tx('b'), amountSatang: 9 })).toBe(false); // it does not come back
+    expect(disk().some((t) => t.id === 'b')).toBe(false);
   });
 });

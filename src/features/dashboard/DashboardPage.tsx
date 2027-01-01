@@ -30,14 +30,16 @@ import { MINUS } from '../../domain/money';
 import { useFormat } from '../../i18n/format';
 import { ACCEPT_ATTR, filesFromList, useEnqueueFiles } from '../add/useEnqueue';
 import { CategoryBars, TrendChart } from './charts';
-import { FolderSyncCard } from '../sync/FolderSyncCard';
+import { SetupCard } from '../sync/SetupCard';
+import { SyncBar, SyncBarSpace, SyncLine } from '../sync/SyncBar';
+import { useFolderSyncStore } from '../../store/folderSyncStore';
 import { AmountText } from '../../components/AmountText';
 import ui from '../../components/ui.module.css';
 import s from './dashboard.module.css';
 import { cn } from '../../components/cn';
 
 /** First-use empty state with Upload (opens picker in the same gesture) + Manual (OMX-026 AC1). */
-export function FirstUseEmpty() {
+export function FirstUseEmpty({ quiet = false }: { quiet?: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -51,6 +53,7 @@ export function FirstUseEmpty() {
         actions={
           <>
             <Button
+              variant={quiet ? 'secondary' : 'primary'}
               icon={<ImageUp size={20} aria-hidden="true" />}
               onClick={() => fileRef.current?.click()}
             >
@@ -91,6 +94,7 @@ export function DashboardPage() {
   const all = useAppStore((st) => st.transactions);
   const ym = useUiStore((st) => st.selectedMonth);
   const setFilters = useUiStore((st) => st.setFilters);
+  const askSetup = useFolderSyncStore((st) => st.phase === 'notSetUp' && !st.dismissed);
   const setAddOpen = useUiStore((st) => st.setAddSheetOpen);
 
   const month = useMemo(() => inMonth(all, ym), [all, ym]);
@@ -105,9 +109,11 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader title={t('dashboard.title')} />
-      <FolderSyncCard />
+      <SyncLine />
+      <SyncBar />
+      {askSetup && <SetupCard onHome />}
       {all.length === 0 ? (
-        <FirstUseEmpty />
+        <FirstUseEmpty quiet={askSetup} />
       ) : (
         <>
           <div className={s.monthRow}>
@@ -238,6 +244,7 @@ export function DashboardPage() {
           </div>
         </>
       )}
+      <SyncBarSpace />
     </>
   );
 }

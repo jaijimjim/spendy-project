@@ -176,10 +176,13 @@ export function ReviewCard({
   const amountAsk = !dateAsk || amountDoubt || !amountOk;
   const verifyKey = () => {
     if (!amountOk) return dateDoubt ? 'review.verifyNoAmountDate' : 'review.verifyNoAmount';
-    if (dup)
-      return item.duplicate!.kind === 'exact'
-        ? 'review.verifyDuplicate'
-        : 'review.verifyPossibleDuplicate';
+    if (dup) {
+      const key =
+        item.duplicate!.kind === 'exact'
+          ? 'review.verifyDuplicate'
+          : 'review.verifyPossibleDuplicate';
+      return dateDoubt ? `${key}Date` : key;
+    }
     if (p.flags.amountUnusual && !touched.amount)
       return dateDoubt ? 'review.verifyUnusualDate' : 'review.verifyUnusual';
     if (amountDoubt) return dateDoubt ? 'review.verifyRiskyDate' : 'review.verifyRisky';
@@ -394,7 +397,8 @@ export function ReviewCard({
                 )}
               </Button>
             )}
-            {/* spec: a pending duplicate offers only "บันทึกซ้ำ ยอดตรง" · "ข้ามไว้ก่อน" */}
+            {/* spec: a pending duplicate offers only "บันทึกซ้ำ ยอดตรง" · "ข้ามไว้ก่อน", plus the
+                date when it is in doubt (OMX-066b) */}
             {!(dup && amountOk && !confirmed) && amountAsk && (
               <Button
                 variant={amountOk ? 'secondary' : 'primary'}
@@ -407,7 +411,7 @@ export function ReviewCard({
                 {t(amountOk ? 'review.editAmount' : 'review.enterAmount')}
               </Button>
             )}
-            {!(dup && amountOk && !confirmed) && dateAsk && (
+            {dateAsk && (
               <Button
                 variant="secondary"
                 aria-label={t('review.editDateItem', { index })}

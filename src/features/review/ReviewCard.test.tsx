@@ -309,8 +309,13 @@ describe('ReviewCard names the doubtful field (BUG-054)', () => {
     renderCard(slip(BAD_DATE, OK_AMOUNT), 'th', {
       duplicate: { kind: 'possible', existingId: 'x' },
     });
-    expect(box()).toHaveTextContent('อาจซ้ำ');
+    expect(box()).toHaveTextContent(/อาจซ้ำ.*ตรวจวันที่ด้วย/);
     expect(box()).toHaveTextContent('วันที่ที่อ่านได้: ');
+    expect(screen.getByRole('button', { name: /^แก้วันที่/ })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/^วันที่/), { target: { value: '2026-11-04' } });
+    expect(box()).toHaveTextContent('อาจซ้ำ');
+    expect(box()).not.toHaveTextContent('ตรวจวันที่ด้วย');
+    expect(screen.queryByRole('button', { name: /^แก้วันที่/ })).toBeNull();
   });
 
   it('amount only: the amount warning is unchanged and no date line is added', () => {

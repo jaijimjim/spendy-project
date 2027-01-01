@@ -35,7 +35,7 @@ export interface OcrEngine {
   isReady(): boolean;
 }
 
-export type OcrErrorReason = 'corrupt' | 'model' | 'cancelled' | 'unknown';
+export type OcrErrorReason = 'corrupt' | 'model' | 'cancelled' | 'stalled' | 'unknown';
 
 export class OcrError extends Error {
   constructor(

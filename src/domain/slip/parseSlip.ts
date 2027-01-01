@@ -9,7 +9,7 @@ import { categorize, type CategoryResult } from './categorize';
 import { extractArrowPayee, extractTrailingMemo } from './arrowPayee';
 import { hasThai, normalizeText, toColumnLines, toLines } from './normalize';
 import { extractParties } from './parties';
-import { findDates, findSalaryDate, findTime } from './slipDate';
+import { findDates, findSalaryDate, findTime, isKrungsriSlip } from './slipDate';
 import { detectType, type TypeResult } from './type';
 import { isWalletTopUp } from './walletTopUp';
 
@@ -102,7 +102,7 @@ export function parseSlip(
   const accept = (d: string) => d <= today && d >= minDate;
   const found = typeResult.isSalary ? null : findDates(text, thai).find((c) => accept(c.date));
   const date = typeResult.isSalary ? findSalaryDate(lines, thai, accept) : (found?.date ?? null);
-  const dateUnsure = !!found?.unsure;
+  const dateUnsure = !!found && (!!found.unsure || isKrungsriSlip(text));
   const time = findTime(text);
 
   const categoryResult = categorize({
